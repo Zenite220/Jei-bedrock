@@ -199,6 +199,9 @@
     },
     "modularrouters:gui_configure": {
       "textures": "textures/modularrouters/items/gui_configure"
+    },
+    "modularrouters:modular_router": {
+      "textures": "textures/modularrouters/items/modular_router"
     }
   }
 }

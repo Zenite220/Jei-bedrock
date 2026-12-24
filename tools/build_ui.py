@@ -398,10 +398,11 @@ def router_ui():
                                                    "$background_images": "common.empty_panel"},
           "hotbar_slot@common.container_item": {"$item_collection_name": "hotbar_items",
                                                 "$background_images": "common.empty_panel"},
-          # Clicking a control moves its item out at once instead of picking it up; the script sees the empty
-          # slot, applies the click and puts the control back.
+          # A click picks the control's item up; the script sees the empty slot, applies the click, clears the
+          # cursor and puts the control back. A tap cannot pick up, so on touch screens it moves the item instead.
           "control_click@common.container_slot_button_prototype": {"button_mappings": [
-              *({"from_button_id": f, "to_button_id": "button.container_auto_place", "mapping_type": "pressed"}
+              *({"from_button_id": f, "to_button_id": f"button.container_{action}", "mapping_type": "pressed", "ignored": when}
+                for action, when in (("take_all_place_all", "$touch"), ("auto_place", "(not $touch)"))
                 for f in ("button.menu_select", "button.menu_ok", "button.menu_secondary_select",
                           "button.controller_select", "button.controller_secondary_select", "button.menu_auto_place")),
               {"to_button_id": "button.container_slot_hovered", "mapping_type": "pressed"}]},

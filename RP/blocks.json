@@ -7,6 +7,9 @@
   "modularrouters:modular_router": {
     "sound": "metal"
   },
+  "modularrouters:modular_router_emitter": {
+    "sound": "metal"
+  },
   "modularrouters:template_frame": {
     "sound": "stone"
   }

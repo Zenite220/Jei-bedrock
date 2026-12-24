@@ -1,0 +1,6 @@
+{
+  "name": "modular-routers-client-tests",
+  "private": true,
+  "description": "Test players that join a local Bedrock Dedicated Server over the network",
+  "dependencies": { "bedrock-protocol": "3.62.0" }
+}

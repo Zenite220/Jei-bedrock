@@ -11,6 +11,7 @@ import colorsys
 import hashlib
 import io
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -171,6 +172,29 @@ def crop(im, uvwh):
     return im.crop((u, v, u + w, v + h))
 
 
+def block_icon(faces, size=64):
+    """A cube the way Java draws blocks in the inventory: turned by [30, 225, 0], sides shaded."""
+    c, k = math.cos(math.radians(225)), math.sin(math.radians(225))
+
+    def project(x, y, z):
+        x, y, z = x - 0.5, y - 0.5, z - 0.5
+        x, z = x * c + z * k, -x * k + z * c
+        return x * 0.625 * size + size / 2, (z * 0.5 - y * math.cos(math.radians(30))) * 0.625 * size + size / 2
+    out = Image.new("RGBA", (size, size))
+    for face, origin, u, v, light in (("up", (0, 1, 0), (1, 1, 0), (0, 1, 1), 1.0), ("north", (1, 1, 0), (0, 1, 0), (1, 0, 0), 0.6),
+                                      ("east", (1, 1, 1), (1, 1, 0), (1, 0, 1), 0.8)):
+        (ox, oy), (ux, uy), (vx, vy) = project(*origin), project(*u), project(*v)
+        ux, uy, vx, vy = ux - ox, uy - oy, vx - ox, vy - oy
+        det, tex = ux * vy - uy * vx, faces[face].convert("RGB")
+        for y in range(size):
+            for x in range(size):
+                dx, dy = x + 0.5 - ox, y + 0.5 - oy
+                a, b = (dx * vy - dy * vx) / det, (ux * dy - uy * dx) / det
+                if 0 <= a < 1 and 0 <= b < 1:
+                    out.putpixel((x, y), (*(round(ch * light) for ch in tex.getpixel((int(a * 16), int(b * 16)))), 255))
+    return out
+
+
 def items(jar, rp):
     """Flattens the layer0/1/2 item models. Bedrock item icons are one texture, so tints are baked in."""
     atlas = {}
@@ -199,9 +223,13 @@ def items(jar, rp):
     icon.alpha_composite(crop(jar.texture("gui/widgets"), WIDGETS["regulator"]))
     save_png(icon, rp / f"{TEX}/items/gui_configure.png")
     atlas[f"{MODID}:gui_configure"] = {"textures": f"{TEX}/items/gui_configure"}
+    # A router that kept its modules is a separate item, which cannot borrow the block's own 3D icon.
+    save_png(block_icon({f: jar.image(f"{A}textures/block/modular_router_{t}.png")
+                         for f, t in (("up", "top"), ("north", "front"), ("east", "side"))}), rp / f"{TEX}/items/modular_router.png")
+    atlas[f"{MODID}:modular_router"] = {"textures": f"{TEX}/items/modular_router"}
     write_json(rp / "textures/item_texture.json",
                {"resource_pack_name": MODID, "texture_name": "atlas.items", "texture_data": atlas})
-    return sorted(a for a in atlas if ":gui_" not in a)
+    return sorted(a for a in atlas if ":gui_" not in a and not a.endswith(":modular_router"))
 
 
 def blocks(jar, rp):
@@ -254,9 +282,10 @@ def blocks(jar, rp):
         return {**{f: short[f] for f in sorted(set(faces.values()))}, "*": short["particle"]}
 
     router, on = materials("modular_router_off"), materials("modular_router_on")
-    # Sounds only: textures and geometry of data-driven blocks come from the behaviour pack in Phase 2.
+    # Sounds only: textures and geometry of data-driven blocks come from the behaviour pack (tools/build_bp.py).
     write_json(rp / "blocks.json", {"format_version": [1, 1, 0],
                                     f"{MODID}:modular_router": {"sound": "metal"},
+                                    f"{MODID}:modular_router_emitter": {"sound": "metal"},
                                     f"{MODID}:template_frame": {"sound": "stone"}})
     return {"modular_router": {"geometry": f"geometry.{MODID}.modular_router",
                                "material_instances": {"active=false": router, "active=true": on},
@@ -536,6 +565,41 @@ PORT_STRINGS = {
 }
 
 
+def wrap(text, cjk, width=44):
+    """Break long lines: Java wraps tooltips by itself, Bedrock's item hover text does not."""
+    out = []
+    for line in text.split("\n"):
+        words, cur = (list(line), "") if cjk else (line.split(" "), "")
+        limit, sep = (width // 2, "") if cjk else (width, " ")
+        for w in words:
+            if cur and len(re.sub("§.", "", cur + sep + w)) > limit:
+                out.append(cur)
+                cur = w
+            else:
+                cur = cur + sep + w if cur else w
+        out.append(cur)
+    return "\n".join(x.strip() for x in out)
+
+
+def control_texts(t, lang):
+    """Names of the items that act as buttons in the router screen, made from the Java tooltips."""
+    cjk, tip, item = lang.startswith(("zh", "ja")), f"{MODID}.guiText.tooltip.", f"item.{MODID}:gui_"
+    out = {f"{item}redstone_{m}": f"{t[tip + 'redstone.label']}: §e{t[tip + 'redstone.' + m]}"
+           for m in ("always", "low", "high", "never", "pulse")}
+    for state, name in ((False, "off"), (True, "on")):
+        head, _, rest = t[f"{tip}eco.{str(state).lower()}"].partition("\n")
+        out[f"{item}eco_{name}"] = head.strip()
+        out[f"{MODID}.port.eco.{name}"] = wrap(rest.strip(), cjk)
+    for d in ("from_router", "to_router", "none"):
+        out[f"{item}energy_{d}"] = wrap(t[f"{tip}energy.{d}"], cjk)
+    out[f"{item}energy_warning_low"] = "§6" + wrap(t[f"{MODID}.itemText.misc.energyWarning"], cjk)
+    out[f"{item}energy_warning_none"] = "§6" + wrap(t[f"{MODID}.itemText.misc.energyWarning.noBuffer"], cjk)
+    router = t[f"tile.{MODID}:modular_router.name"]
+    out[f"{item}energy_gauge"] = "FE"
+    out[f"tile.{MODID}:modular_router_emitter.name"] = out[f"item.{MODID}:modular_router_configured"] = router
+    return out
+
+
 def texts(jar, rp):
     langs = {l: jar.json(f"{A}lang/{l}.json") for l in LANGS}
     en = langs["en_us"]
@@ -567,6 +631,7 @@ def texts(jar, rp):
         out.update({k: repair_placeholders(k, v, en[k]) for k, v in rows.items()})
         for k, v in PORT_STRINGS[bl].items():
             out[f"{MODID}.port.{k}"] = v
+        out.update(control_texts(out, jl))
         out.update({**book_texts["en_us"], **book_texts[jl]})
         lines = [f"{k}={lang_value(v)}" for k, v in out.items()]
         path = rp / f"texts/{bl}.lang"

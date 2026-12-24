@@ -1,0 +1,3246 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "modularrouters:modular_router_emitter",
+      "menu_category": {
+        "category": "none",
+        "is_hidden_in_commands": true
+      },
+      "states": {
+        "modularrouters:active": [
+          false,
+          true
+        ],
+        "modularrouters:emit_a": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "modularrouters:emit_b": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.modularrouters.modular_router"
+      },
+      "minecraft:material_instances": {
+        "back": {
+          "texture": "modularrouters:modular_router_back",
+          "render_method": "opaque"
+        },
+        "bottom": {
+          "texture": "modularrouters:modular_router_bottom",
+          "render_method": "opaque"
+        },
+        "front": {
+          "texture": "modularrouters:modular_router_front",
+          "render_method": "opaque"
+        },
+        "side": {
+          "texture": "modularrouters:modular_router_side",
+          "render_method": "opaque"
+        },
+        "top": {
+          "texture": "modularrouters:modular_router_top",
+          "render_method": "opaque"
+        },
+        "*": {
+          "texture": "modularrouters:modular_router_other",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 1.5
+      },
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible"
+      ],
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 30.0
+      },
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:map_color": "#5A6E64",
+      "minecraft:light_dampening": 15,
+      "minecraft:loot": "loot_tables/modularrouters/modular_router.json",
+      "minecraft:tick": {
+        "interval_range": [
+          1,
+          1
+        ],
+        "looping": true
+      },
+      "minecraft:block_entity": {
+        "container": {
+          "slot_count": 22,
+          "title": "modularrouters:modular_router"
+        },
+        "dynamic_properties": true
+      },
+      "modularrouters:router": {},
+      "minecraft:redstone_producer": {
+        "power": 0,
+        "connected_faces": []
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:active')",
+        "components": {
+          "minecraft:material_instances": {
+            "back": {
+              "texture": "modularrouters:modular_router_back",
+              "render_method": "opaque"
+            },
+            "bottom": {
+              "texture": "modularrouters:modular_router_bottom",
+              "render_method": "opaque"
+            },
+            "front": {
+              "texture": "modularrouters:modular_router_front_active",
+              "render_method": "opaque"
+            },
+            "side": {
+              "texture": "modularrouters:modular_router_side",
+              "render_method": "opaque"
+            },
+            "top": {
+              "texture": "modularrouters:modular_router_top",
+              "render_method": "opaque"
+            },
+            "*": {
+              "texture": "modularrouters:modular_router_other",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 0 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 1 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 2 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 3 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 4 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 5 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 6 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 7 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 8 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 9 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 10 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 11 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 12 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "south",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "south",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "north",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "north",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "south",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "south",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "north",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 13 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "north",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "south",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "south",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "south",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "south",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "north",
+              "south",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "north",
+              "south",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 14 && q.block_state('modularrouters:emit_b') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "north",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 15 && q.block_state('modularrouters:emit_b') == 0",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 15 && q.block_state('modularrouters:emit_b') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "north",
+              "south",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 15 && q.block_state('modularrouters:emit_b') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "north",
+              "south",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 15 && q.block_state('modularrouters:emit_b') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "north",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 15 && q.block_state('modularrouters:emit_b') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 15 && q.block_state('modularrouters:emit_b') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 15 && q.block_state('modularrouters:emit_b') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 15 && q.block_state('modularrouters:emit_b') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 15 && q.block_state('modularrouters:emit_b') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 15 && q.block_state('modularrouters:emit_b') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 15 && q.block_state('modularrouters:emit_b') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit_a') == 15 && q.block_state('modularrouters:emit_b') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

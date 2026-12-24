@@ -9,39 +9,42 @@ This file is updated by hand from here on.
 
 | Mark | Asset | Function |
 |---|---|---|
-| ✅ | Converted, and passes the static checks in `tools/validate_rp.py` | Implemented and tested in the game |
+| ✅ | Converted, and passes the static checks in `tools/validate_rp.py` | Implemented, and its logic tested on a real Bedrock server |
 | 🟡 | Built and checked statically, but its look depends on the game engine and needs an in-game look | Implemented, not tested in the game |
 | ⬜ | Not done | Not started (the number is the phase it belongs to) |
 
-**State after Phase 1: no function is implemented.** There is no behavior pack yet, so nothing here can be used in a world.
-Nothing has been loaded in Minecraft, because the build machine has no game client.
+**State after Phase 2: the router itself works; it has nothing to do yet.** All modules, filters, augments and recipes are Phase 3.
+Until then the router and upgrades come from the creative menu or `/give`.
+
+"Tested" means on Bedrock Dedicated Server 1.26.71, with test modules, simulated players, and test players on real network
+connections (`tests/`). No game client was available, so **nothing has been seen on a screen yet**: see `LIMITATIONS.md`.
 
 ## 1. Blocks
 
 | ID | Java properties | Model and textures | Function |
 |---|---|---|---|
-| `modular_router` | metal; hardness 1.5, resistance 6.0 (20000 with Blast Upgrade); iron pickaxe; states `facing`, `active`, `can_emit`; comparator output | ✅ geometry, 10 textures, 12-frame active animation | ⬜ 2 |
+| `modular_router` | metal; hardness 1.5, resistance 6.0 (20000 with Blast Upgrade); faster with a pickaxe, drops with any tool; states `facing`, `active`, `can_emit`; comparator output | ✅ geometry, 10 textures, 12-frame active animation | ✅ |
 | `template_frame` | stands in for the Extruder Mk2 template blocks; no item, no drops | ✅ geometry, texture | ⬜ 3 |
 
 ## 2. Router systems (Phase 2)
 
 | System | Java behaviour to match | Function |
 |---|---|---|
-| Slots | 1 buffer, 9 modules, 5 upgrades; modules run in slot order | ⬜ 2 |
-| Tick rate | 20 ticks, −2 per Speed Upgrade, minimum 2 | ⬜ 2 |
-| Items per operation | 2^n for n Stack Upgrades, maximum 64 | ⬜ 2 |
-| Fluid rate | 50 mB/t + 10 per Fluid Upgrade, maximum 400 | ⬜ 2 |
-| Energy buffer | 50,000 FE capacity and 1,000 FE/t per Energy Upgrade; direction from router, to router or none | ⬜ 2 |
-| Redstone modes | always, low, high, never, pulse | ⬜ 2 |
-| Redstone output | per face, weak or strong, from Detector modules | ⬜ 2 |
-| Comparator output | from the buffer | ⬜ 2 |
-| Eco mode | after 100 idle ticks, runs every 100 ticks | ⬜ 2 |
-| Active state | front animation while working, off with 3 Mufflers | ⬜ 2 |
-| Persistence | settings, modules, upgrades and custom name kept on the dropped item; buffer contents drop | ⬜ 2 |
-| Hopper and pipe access | buffer slot only | ⬜ 2 |
-| Permissions | Security Upgrade list; Override Card bypasses it | ⬜ 2 |
-| Multiplayer | several players in one router, no item duplication or loss | ⬜ 2 |
-| Range | base and maximum per module, changed by Range augments | ⬜ 2 |
+| Slots | 1 buffer, 9 modules, 5 upgrades; modules run in slot order | ✅ |
+| Tick rate | 20 ticks, −2 per Speed Upgrade, minimum 2 | ✅ |
+| Items per operation | 2^n for n Stack Upgrades, maximum 64 | ✅ value given to modules |
+| Fluid rate | 50 mB/t + 10 per Fluid Upgrade, maximum 400 | ✅ allowance given to modules |
+| Energy buffer | 50,000 FE capacity and 1,000 FE/t per Energy Upgrade; direction from router, to router or none | ✅ |
+| Redstone modes | always, low, high, never, pulse | ✅ |
+| Redstone output | per face, weak or strong, from Detector modules | ✅ alternative for mixed levels |
+| Comparator output | from the buffer | ✅ alternative |
+| Eco mode | after 100 idle ticks, runs every 100 ticks | ✅ |
+| Active state | front animation while working, off with 3 Mufflers | ✅ state; look not seen |
+| Persistence | settings, modules, upgrades and custom name kept on the dropped item; buffer contents drop | ✅ except the custom name, which Java does not keep either |
+| Hopper and pipe access | buffer slot only | ✅ hoppers |
+| Permissions | Security Upgrade list; Override Card bypasses it | ✅ access check; editing the list ⬜ 3 |
+| Multiplayer | several players in one router, no item duplication or loss | ✅ |
+| Range | base and maximum per module, changed by Range augments | ✅ calculation; used by modules ⬜ 3 |
 
 ## 3. Modules (22)
 
@@ -95,15 +98,15 @@ One slot per type.
 
 | ID | Name | Limit | Effect | Icon | Function |
 |---|---|---|---|---|---|
-| `blast_upgrade` | Blast Upgrade | 1 | explosion-proof | ✅ | ⬜ 3 |
+| `blast_upgrade` | Blast Upgrade | 1 | explosion-proof | ✅ | ✅ |
 | `camouflage_upgrade` | Camouflage Upgrade | 1 | copies the look of a block | ✅ | ⬜ 3 |
-| `energy_upgrade` | Energy Upgrade | 64 | +50,000 FE, +1,000 FE/t | ✅ | ⬜ 3 |
-| `fluid_upgrade` | Fluid Transfer Upgrade | 35 | +10 mB/t | ✅ | ⬜ 3 |
-| `muffler_upgrade` | Muffler Upgrade | 3 | 1 sounds, 2 particles, 3 animation | ✅ | ⬜ 3 |
-| `security_upgrade` | Security Upgrade | 1 | owner plus 6 players | ✅ | ⬜ 3 |
-| `speed_upgrade` | Speed Upgrade | 9 | −2 ticks | ✅ | ⬜ 3 |
-| `stack_upgrade` | Stack Upgrade | 6 | doubles items per operation | ✅ | ⬜ 3 |
-| `sync_upgrade` | Sync Upgrade | 1 | tuning 0–19; has its own screen | ✅ | ⬜ 3 |
+| `energy_upgrade` | Energy Upgrade | 64 | +50,000 FE, +1,000 FE/t | ✅ | ✅ |
+| `fluid_upgrade` | Fluid Transfer Upgrade | 35 | +10 mB/t | ✅ | ✅ allowance; no fluid module yet ⬜ 3 |
+| `muffler_upgrade` | Muffler Upgrade | 3 | 1 sounds, 2 particles, 3 animation | ✅ | ✅ sound and animation; particles ⬜ 3 |
+| `security_upgrade` | Security Upgrade | 1 | owner plus 6 players | ✅ | ✅ access; adding players ⬜ 3 |
+| `speed_upgrade` | Speed Upgrade | 9 | −2 ticks | ✅ | ✅ |
+| `stack_upgrade` | Stack Upgrade | 6 | doubles items per operation | ✅ | ✅ |
+| `sync_upgrade` | Sync Upgrade | 1 | tuning 0–19; has its own screen | ✅ | ✅ timing; tuning screen ⬜ 3 |
 
 ## 5. Augments (11)
 
@@ -138,7 +141,7 @@ One slot per type.
 | `blank_module` | Blank Module | crafting part | ✅ | ⬜ 3 |
 | `blank_upgrade` | Blank Upgrade | crafting part | ✅ | ⬜ 3 |
 | `augment_core` | Augment Core | crafting part | ✅ | ⬜ 3 |
-| `override_card` | Security Override Card | bypasses Security Upgrades; no recipe | ✅ | ⬜ 3 |
+| `override_card` | Security Override Card | bypasses Security Upgrades; no recipe | ✅ | ✅ |
 | `manual` | Guide book | guide book, 55 entries | ✅ | ⬜ 3 |
 
 Creative tab "Modular Routers": ⬜ 3. `range_upgrade` and `rangedown_upgrade` still have names in the Java language files, but no such items exist.
@@ -208,13 +211,13 @@ Creative tab "Modular Routers": ⬜ 3. `range_upgrade` and `rangedown_upgrade` s
 | `void_module` | shapeless | blank_module + lava_bucket | 1 | ⬜ 3 |
 | `xp_vacuum_augment` | shapeless | augment_core + soul_sand | 1 | ⬜ 3 |
 
-Also: 1 loot table ⬜ 2, 54 recipe-unlock advancements (become recipe `unlock` rules) ⬜ 3, and 11 tags ⬜ 3.
+Also: 1 loot table ✅, 54 recipe-unlock advancements (become recipe `unlock` rules) ⬜ 3, and 11 tags ⬜ 3.
 
 ## 9. Sounds
 
 | Sound | Played for | File, subtitle | Function |
 |---|---|---|---|
-| `error` | refused access, bad target or camouflage, bad regex | ✅ | ⬜ 2–3 |
+| `error` | refused access, bad target or camouflage, bad regex | ✅ | ✅ refused access, others ⬜ 3 |
 | `success` | target set, filter merged, upgrade configured | ✅ (stereo mixed to mono, so it can be positioned) | ⬜ 3 |
 | `thud` | Flinger throw | ✅ | ⬜ 3 |
 
@@ -222,12 +225,12 @@ Also: 1 loot table ⬜ 2, 54 recipe-unlock advancements (become recipe `unlock` 
 
 | Asset | Source | Converted | Function |
 |---|---|---|---|
-| Router, template frame geometry | block models | ✅ | ⬜ 2–3 |
-| Front face animation | `.mcmeta`, 12 frames, 2 ticks each | ✅ flipbook | ⬜ 2 |
+| Router, template frame geometry | block models | ✅ | 🟡 router, ⬜ 3 frame |
+| Front face animation | `.mcmeta`, 12 frames, 2 ticks each | ✅ flipbook | 🟡 |
 | Item beams, thick and thin | code only (`BeamRenderer`) | 🟡 particles, colour set by script | ⬜ 3 |
 | Items flying along beams | code only | 🟡 client entity, model, animation | ⬜ 3 |
 | Target and camouflage highlight boxes | code only | 🟡 particle | ⬜ 3 |
-| Energy warning blink | code only | 🟡 UI animation | ⬜ 2 |
+| Energy warning blink | code only | 🟡 UI animation | 🟡 |
 | `particleblob.png` | not used by this version of the Java mod | ✅ kept | – |
 
 The jar has no entity models and no animation files of its own.
@@ -240,7 +243,7 @@ red marks a slot, blue a help area, purple an icon chosen at run time, and label
 
 | Screen | Size | Layout | Drawn | Function |
 |---|---|---|---|---|
-| Router | 176×186 | [router](docs/previews/router.png) | 🟡 | ⬜ 2 |
+| Router | 176×186 | [router](docs/previews/router.png) | 🟡 | 🟡 logic tested, look not seen |
 | Module (plain) | 192×198 | [module.basic](docs/previews/module.basic.png) | 🟡 | ⬜ 3 |
 | Activator Module | 192×198 | [module.activator](docs/previews/module.activator.png) | 🟡 | ⬜ 3 |
 | Breaker Module | 192×198 | [module.breaker](docs/previews/module.breaker.png) | 🟡 | ⬜ 3 |
@@ -277,6 +280,7 @@ Number and text entry window (mod's frame around a Bedrock form): 🟡, function
 ## 13. Config (62)
 
 Names, including the misspelling `mBperFluidUpgade`, are as in the jar.
+The ✅ ones are changed by an operator with `/modularrouters:config <key> [value]` and stored in the world.
 
 | File | Key | Default | Allowed | Function |
 |---|---|---|---|---|
@@ -304,16 +308,16 @@ Names, including the misspelling `mBperFluidUpgade`, are as in the jar.
 | Common | `extruderPushEntities` | true | on/off | ⬜ 3 |
 | Common | `breakerHarvestLevelLimit` | true | on/off | ⬜ 3 |
 | Common | `dimensionBlacklist` | [] | list | ⬜ 3 |
-| Common | `baseTickRate` | 20 | 1 or more | ⬜ 2 |
-| Common | `ticksPerUpgrade` | 2 | 1 or more | ⬜ 2 |
-| Common | `hardMinTickRate` | 2 | 1 or more | ⬜ 2 |
-| Common | `ecoTimeout` | 100 | 1 or more | ⬜ 2 |
-| Common | `lowPowerTickRate` | 100 | 1 or more | ⬜ 2 |
-| Common | `fluidBaseTransferRate` | 50 | 1 or more | ⬜ 2 |
-| Common | `fluidMaxTransferRate` | 400 | 1 or more | ⬜ 2 |
-| Common | `mBperFluidUpgade` | 10 | 1 or more | ⬜ 2 |
-| Common | `fePerEnergyUpgrade` | 50000 | 1 or more | ⬜ 2 |
-| Common | `feXferPerEnergyUpgrade` | 1000 | 1 or more | ⬜ 2 |
+| Common | `baseTickRate` | 20 | 1 or more | ✅ |
+| Common | `ticksPerUpgrade` | 2 | 1 or more | ✅ |
+| Common | `hardMinTickRate` | 2 | 1 or more | ✅ |
+| Common | `ecoTimeout` | 100 | 1 or more | ✅ |
+| Common | `lowPowerTickRate` | 100 | 1 or more | ✅ |
+| Common | `fluidBaseTransferRate` | 50 | 1 or more | ✅ |
+| Common | `fluidMaxTransferRate` | 400 | 1 or more | ✅ |
+| Common | `mBperFluidUpgade` | 10 | 1 or more | ✅ |
+| Common | `fePerEnergyUpgrade` | 50000 | 1 or more | ✅ |
+| Common | `feXferPerEnergyUpgrade` | 1000 | 1 or more | ✅ |
 | Common | `blockBreakXPDrops` | true | on/off | ⬜ 3 |
 | Common | `activatorModuleEnergyCost` | 0 | 0 or more | ⬜ 3 |
 | Common | `activatorModuleEnergyCostAttack` | 150 | 0 or more | ⬜ 3 |
@@ -364,8 +368,8 @@ JEI, Jade, The One Probe and FTB Filter System have no Bedrock version to connec
 
 | Item | State |
 |---|---|
-| `RP/` | 🟡 complete for Phase 1, not opened in the game |
-| `BP/` with scripts | ⬜ 2–3 |
+| `RP/` | 🟡 complete, not opened in the game |
+| `BP/` with scripts | router ✅, modules ⬜ 3 |
 | Licence and attribution | ✅ `LICENSE`, `NOTICE.md` |
-| Gameplay and multiplayer tests, reports | ⬜ 4 |
+| Gameplay and multiplayer tests, reports | router tests in `tests/`; full tests and reports ⬜ 4 |
 | `Modular_Routers_Complete.mcaddon` | ⬜ 4 |

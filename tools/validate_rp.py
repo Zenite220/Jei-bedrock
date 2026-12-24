@@ -130,8 +130,9 @@ def png_size(p):
     return struct.unpack(">II", p.read_bytes()[16:24])
 
 
+ICON = "modular_router.png"  # the 3D block icon that Java draws itself, rendered at 64 x 64
 check("item and block textures are 16 wide", (f"{p.name} {png_size(p)}" for d in ("items", "blocks")
-      for p in (RP / f"textures/{NS}/{d}").glob("*.png") if png_size(p)[0] != 16))
+      for p in (RP / f"textures/{NS}/{d}").glob("*.png") if png_size(p)[0] != (64 if p.name == ICON else 16)))
 terrain = docs["textures/terrain_texture.json"]["texture_data"]
 check("flipbooks", (f"{f['atlas_tile']}" for f in docs["textures/flipbook_textures.json"] if f["atlas_tile"] not in terrain
                     or png_size(RP / f"{f['flipbook_texture']}.png")[1] != 16 * len(f["frames"])))

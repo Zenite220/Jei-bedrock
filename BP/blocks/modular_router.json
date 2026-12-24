@@ -1,0 +1,159 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "modularrouters:modular_router",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "modularrouters:active": [
+          false,
+          true
+        ]
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.modularrouters.modular_router"
+      },
+      "minecraft:material_instances": {
+        "back": {
+          "texture": "modularrouters:modular_router_back",
+          "render_method": "opaque"
+        },
+        "bottom": {
+          "texture": "modularrouters:modular_router_bottom",
+          "render_method": "opaque"
+        },
+        "front": {
+          "texture": "modularrouters:modular_router_front",
+          "render_method": "opaque"
+        },
+        "side": {
+          "texture": "modularrouters:modular_router_side",
+          "render_method": "opaque"
+        },
+        "top": {
+          "texture": "modularrouters:modular_router_top",
+          "render_method": "opaque"
+        },
+        "*": {
+          "texture": "modularrouters:modular_router_other",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 1.5
+      },
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible"
+      ],
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 30.0
+      },
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:map_color": "#5A6E64",
+      "minecraft:light_dampening": 15,
+      "minecraft:loot": "loot_tables/modularrouters/modular_router.json",
+      "minecraft:tick": {
+        "interval_range": [
+          1,
+          1
+        ],
+        "looping": true
+      },
+      "minecraft:block_entity": {
+        "container": {
+          "slot_count": 22,
+          "title": "modularrouters:modular_router"
+        },
+        "dynamic_properties": true
+      },
+      "modularrouters:router": {},
+      "minecraft:redstone_consumer": {
+        "min_power": 0,
+        "propagates_power": false
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:active')",
+        "components": {
+          "minecraft:material_instances": {
+            "back": {
+              "texture": "modularrouters:modular_router_back",
+              "render_method": "opaque"
+            },
+            "bottom": {
+              "texture": "modularrouters:modular_router_bottom",
+              "render_method": "opaque"
+            },
+            "front": {
+              "texture": "modularrouters:modular_router_front_active",
+              "render_method": "opaque"
+            },
+            "side": {
+              "texture": "modularrouters:modular_router_side",
+              "render_method": "opaque"
+            },
+            "top": {
+              "texture": "modularrouters:modular_router_top",
+              "render_method": "opaque"
+            },
+            "*": {
+              "texture": "modularrouters:modular_router_other",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -6,15 +6,16 @@ How each Java feature maps to Bedrock **1.26.70** (`@minecraft/server` 2.12.0, `
 - **Alternative**: the result is close, but works differently. The difference is described.
 - **Not possible**: Bedrock offers no way to do it.
 
-Behaviour marked "Phase 2" or "Phase 3" is a plan, not something that works today. Update the row when the feature is built.
+Behaviour marked "Phase 3" is a plan, not something that works today. The router rows describe what is built and tested.
 
 ## Not tested in the game
 
-Phase 1 was made without a Minecraft client. Files were checked for valid JSON, Mojang's schemas (particles, client entity,
-sounds) and unresolved references. That cannot show how the game draws them. Check these first when Phase 2 puts a router in a world:
+The router's behaviour was tested on a real server, but no game client was available. So nobody has yet seen how the game draws
+anything. Check these first, with both packs in a world:
 
 1. The router opens with its own GUI, and barrels, chests and other packs' containers still look normal.
-2. Clicking the redstone, eco, energy and configure buttons empties their slot, so the script can react.
+2. Clicking the redstone, eco and energy buttons works with mouse, controller and touch. The server side was tested with the
+   same inventory actions that these clicks should send.
 3. The energy gauge follows the durability of its item.
 4. Items show inside form screens when given a numeric ID, including blocks and items from other add-ons.
 5. Forms of other add-ons still look normal.
@@ -27,15 +28,21 @@ sounds) and unresolved references. That cannot show how the game draws them. Che
 |---|---|---|
 | Block, model, 4 facings, active state | custom block with geometry, states and permutations | Same |
 | Buffer, module and upgrade slots | `minecraft:block_entity` container | Same. The engine keeps the slots in step for all players |
-| Which items a slot accepts | block containers cannot restrict items | Alternative: the script returns wrong items to the player. They are visible in the slot for a moment |
-| GUI buttons and gauge | containers have no buttons | Alternative: items in 7 extra slots act as controls. Hoppers must be kept out of them (Phase 2) |
-| Custom router name as GUI title | the title selects the layout | Alternative: the title is always "Modular Router". The name is kept on the item |
-| Router data | 1 KB of block dynamic properties per pack | Alternative: larger data goes in world dynamic properties, keyed by position |
-| Forge Energy | no energy system | Alternative: energy is a script value. Routers and any add-on that uses the port's script interface can exchange it; other add-ons' machines cannot |
-| Redstone input and output | `redstone_consumer`, `redstone_producer` | Alternative: one power level for all chosen faces, and only one face can be strongly powered. Java allows a level per face |
-| Comparator output from the buffer | the engine decides how a container reads | To be confirmed in Phase 2 |
-| Hoppers use only the buffer slot | the engine decides which slots hoppers use | To be confirmed in Phase 2 |
-| Blast Upgrade | `ExplosionBeforeEvent` can change the affected blocks | Alternative: the script removes the router from an explosion's block list |
+| Which items a slot accepts | block containers cannot restrict items | Alternative: the script moves a wrong item to the right slot or returns it. It is visible in the slot for a moment |
+| Shift-click into a router | the engine fills the first free slot | Alternative: the script then moves modules and upgrades to their own slots |
+| GUI buttons and gauge | containers have no buttons | Alternative: items in 7 extra slots act as controls. They exist only while someone is looking, and are removed anywhere else. The configure button appears with Phase 3 |
+| Custom router name | – | Same: Java's router does not keep a name either. The title is always "Modular Router" |
+| Router data | 1 KB of block dynamic properties per pack | Same: everything fits in the block |
+| Redstone mode, modules and upgrades stay in the dropped router | item data only on items that do not stack | Alternative: a router with something to remember drops as a separate, unstackable item. In creative mode, where Java deletes them, modules and upgrades drop loose |
+| Forge Energy | no energy system | Alternative: energy is a script value. Items tagged `modularrouters:energy_item` hold 100 FE per point of durability, and other add-ons can use the script event `modularrouters:energy`. **Without such an add-on nothing produces energy** |
+| Energy use shown in the GUI | – | Alternative: counts all 9 modules. Java forgets the ninth |
+| Redstone input | `redstone_consumer` | Same |
+| Redstone output | `redstone_producer`; a block cannot be both consumer and producer | Alternative: the block changes to a second variant while it emits. All powered faces share one level, and only one face can power strongly. The change waits while someone has the screen open |
+| Comparator output from the buffer | comparators ignore add-on containers | Alternative: the router sends the signal to a comparator that touches it. Reading through a solid block does not work |
+| Hoppers use only the buffer slot | hoppers ignore add-on containers | Alternative: the script moves items at the vanilla speed. Hopper minecarts and droppers do not work |
+| Pulse mode after a restart | – | Same, including Java's quirk that a signal which was already on does not count as a new pulse |
+| Blast Upgrade | `ExplosionBeforeEvent` can change the affected blocks | Alternative: the script removes the router from an explosion's block list. Withers and the Ender Dragon, which break blocks in another way, are not stopped |
+| Security Upgrade access | – | Alternative: owner and trusted players may open the router, as the manual says. Java's code checks only the trusted players, and lets everyone in when there are none |
 | Camouflage Upgrade | a block cannot take another block's model at run time | Alternative, design open: likely a display on top of the router for full blocks. Stairs, glass and similar may not look right |
 | Works while its chunk is loaded | scripts run only in ticking chunks | Same in practice; the ticking distance is the world's simulation distance |
 

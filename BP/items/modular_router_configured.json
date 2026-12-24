@@ -1,0 +1,22 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modularrouters:modular_router_configured",
+      "menu_category": {
+        "category": "none",
+        "is_hidden_in_commands": true
+      }
+    },
+    "components": {
+      "minecraft:icon": "modularrouters:modular_router",
+      "minecraft:display_name": {
+        "value": "item.modularrouters:modular_router_configured"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:block_placer": {
+        "block": "modularrouters:modular_router"
+      }
+    }
+  }
+}

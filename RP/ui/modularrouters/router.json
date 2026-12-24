@@ -18,33 +18,75 @@
   "button_mappings": [
    {
     "from_button_id": "button.menu_select",
+    "to_button_id": "button.container_take_all_place_all",
+    "mapping_type": "pressed",
+    "ignored": "$touch"
+   },
+   {
+    "from_button_id": "button.menu_ok",
+    "to_button_id": "button.container_take_all_place_all",
+    "mapping_type": "pressed",
+    "ignored": "$touch"
+   },
+   {
+    "from_button_id": "button.menu_secondary_select",
+    "to_button_id": "button.container_take_all_place_all",
+    "mapping_type": "pressed",
+    "ignored": "$touch"
+   },
+   {
+    "from_button_id": "button.controller_select",
+    "to_button_id": "button.container_take_all_place_all",
+    "mapping_type": "pressed",
+    "ignored": "$touch"
+   },
+   {
+    "from_button_id": "button.controller_secondary_select",
+    "to_button_id": "button.container_take_all_place_all",
+    "mapping_type": "pressed",
+    "ignored": "$touch"
+   },
+   {
+    "from_button_id": "button.menu_auto_place",
+    "to_button_id": "button.container_take_all_place_all",
+    "mapping_type": "pressed",
+    "ignored": "$touch"
+   },
+   {
+    "from_button_id": "button.menu_select",
     "to_button_id": "button.container_auto_place",
-    "mapping_type": "pressed"
+    "mapping_type": "pressed",
+    "ignored": "(not $touch)"
    },
    {
     "from_button_id": "button.menu_ok",
     "to_button_id": "button.container_auto_place",
-    "mapping_type": "pressed"
+    "mapping_type": "pressed",
+    "ignored": "(not $touch)"
    },
    {
     "from_button_id": "button.menu_secondary_select",
     "to_button_id": "button.container_auto_place",
-    "mapping_type": "pressed"
+    "mapping_type": "pressed",
+    "ignored": "(not $touch)"
    },
    {
     "from_button_id": "button.controller_select",
     "to_button_id": "button.container_auto_place",
-    "mapping_type": "pressed"
+    "mapping_type": "pressed",
+    "ignored": "(not $touch)"
    },
    {
     "from_button_id": "button.controller_secondary_select",
     "to_button_id": "button.container_auto_place",
-    "mapping_type": "pressed"
+    "mapping_type": "pressed",
+    "ignored": "(not $touch)"
    },
    {
     "from_button_id": "button.menu_auto_place",
     "to_button_id": "button.container_auto_place",
-    "mapping_type": "pressed"
+    "mapping_type": "pressed",
+    "ignored": "(not $touch)"
    },
    {
     "to_button_id": "button.container_slot_hovered",

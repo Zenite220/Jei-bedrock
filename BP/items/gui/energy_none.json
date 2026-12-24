@@ -1,0 +1,24 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modularrouters:gui_energy_none",
+      "menu_category": {
+        "category": "none",
+        "is_hidden_in_commands": true
+      }
+    },
+    "components": {
+      "minecraft:icon": "modularrouters:gui_energy_none",
+      "minecraft:display_name": {
+        "value": "item.modularrouters:gui_energy_none"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:tags": {
+        "tags": [
+          "modularrouters:gui"
+        ]
+      }
+    }
+  }
+}

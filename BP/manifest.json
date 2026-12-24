@@ -1,0 +1,62 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Modular Routers Complete [BP]",
+    "description": "Unofficial Bedrock port of Modular Routers by Des Herriott (MIT). Port by Daniel.",
+    "uuid": "908f5163-d853-414b-a6e1-ef9c6f2eed05",
+    "version": [
+      0,
+      2,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "a32e39aa-088b-4208-b146-3aa669e42831",
+      "version": [
+        0,
+        2,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "3dfe8e3d-2f37-4989-b705-6b6989d8e9de",
+      "version": [
+        0,
+        2,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "8999acf4-0b04-47e0-8d87-54f7d6d1d70a",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Daniel (Bedrock port)",
+      "Des Herriott (original Java mod)"
+    ],
+    "license": "MIT",
+    "url": "https://github.com/desht/ModularRouters"
+  }
+}

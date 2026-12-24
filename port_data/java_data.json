@@ -1,0 +1,1255 @@
+{
+  "recipes": {
+    "activator_module": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "D": {
+          "item": "minecraft:dispenser"
+        },
+        "L": {
+          "item": "minecraft:lever"
+        },
+        "M": {
+          "item": "modularrouters:blank_module"
+        },
+        "Q": {
+          "tag": "c:gems/quartz"
+        },
+        "R": {
+          "tag": "c:dusts/redstone"
+        }
+      },
+      "pattern": [
+        "RLR",
+        "DMD",
+        "RQR"
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:activator_module"
+      }
+    },
+    "augment_core": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:blank_module"
+        },
+        {
+          "item": "modularrouters:blank_upgrade"
+        }
+      ],
+      "result": {
+        "count": 4,
+        "id": "modularrouters:augment_core"
+      }
+    },
+    "blank_module": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "G": {
+          "tag": "c:nuggets/gold"
+        },
+        "P": {
+          "item": "minecraft:paper"
+        },
+        "R": {
+          "tag": "c:dusts/redstone"
+        }
+      },
+      "pattern": [
+        " R ",
+        "PPP",
+        "GGG"
+      ],
+      "result": {
+        "count": 6,
+        "id": "modularrouters:blank_module"
+      }
+    },
+    "blank_upgrade": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "G": {
+          "tag": "c:nuggets/gold"
+        },
+        "L": {
+          "tag": "c:gems/lapis"
+        },
+        "P": {
+          "item": "minecraft:paper"
+        }
+      },
+      "pattern": [
+        "PPG",
+        "PLG",
+        " PG"
+      ],
+      "result": {
+        "count": 4,
+        "id": "modularrouters:blank_upgrade"
+      }
+    },
+    "blast_upgrade": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "B": {
+          "item": "modularrouters:blank_upgrade"
+        },
+        "I": {
+          "item": "minecraft:iron_bars"
+        },
+        "O": {
+          "tag": "c:obsidians"
+        }
+      },
+      "pattern": [
+        "IOI",
+        "OBO",
+        "IOI"
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:blast_upgrade"
+      }
+    },
+    "breaker_module": {
+      "type": "modularrouters:breaker_module",
+      "category": "misc"
+    },
+    "bulk_item_filter": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "D": {
+          "tag": "c:gems/diamond"
+        },
+        "G": {
+          "tag": "c:glass_blocks"
+        },
+        "I": {
+          "tag": "c:ingots/iron"
+        },
+        "M": {
+          "item": "modularrouters:blank_module"
+        }
+      },
+      "pattern": [
+        "IGI",
+        "MDM",
+        "IGI"
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:bulk_item_filter"
+      }
+    },
+    "camouflage_upgrade": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:blank_upgrade"
+        },
+        {
+          "tag": "c:dyes/red"
+        },
+        {
+          "tag": "c:dyes/green"
+        },
+        {
+          "tag": "c:dyes/blue"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:camouflage_upgrade"
+      }
+    },
+    "detector_module": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:blank_module"
+        },
+        {
+          "item": "minecraft:comparator"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:detector_module"
+      }
+    },
+    "distributor_module": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "M": {
+          "item": "modularrouters:blank_module"
+        },
+        "S": {
+          "item": "modularrouters:sender_module_2"
+        }
+      },
+      "pattern": [
+        " S ",
+        "SMS"
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:distributor_module"
+      }
+    },
+    "dropper_module": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:blank_module"
+        },
+        {
+          "item": "minecraft:dropper"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:dropper_module"
+      }
+    },
+    "energy_distributor_module": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:energy_output_module"
+        },
+        {
+          "item": "modularrouters:distributor_module"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:energy_distributor_module"
+      }
+    },
+    "energy_output_module": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "B": {
+          "item": "modularrouters:blank_module"
+        },
+        "G": {
+          "tag": "c:ingots/gold"
+        },
+        "Q": {
+          "tag": "c:gems/quartz"
+        },
+        "R": {
+          "tag": "c:storage_blocks/redstone"
+        }
+      },
+      "pattern": [
+        " R ",
+        "GBG",
+        " Q "
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:energy_output_module"
+      }
+    },
+    "energy_upgrade": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "B": {
+          "item": "modularrouters:blank_upgrade"
+        },
+        "G": {
+          "tag": "c:ingots/gold"
+        },
+        "Q": {
+          "tag": "c:gems/quartz"
+        },
+        "R": {
+          "tag": "c:storage_blocks/redstone"
+        }
+      },
+      "pattern": [
+        "QRQ",
+        " B ",
+        "QGQ"
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:energy_upgrade"
+      }
+    },
+    "extruder_module_1": {
+      "type": "modularrouters:extruder_module_1",
+      "category": "misc"
+    },
+    "extruder_module_2": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:blank_module"
+        },
+        {
+          "tag": "c:chests/wooden"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:extruder_module_2"
+      }
+    },
+    "fast_pickup_augment": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:augment_core"
+        },
+        {
+          "item": "minecraft:fishing_rod"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:fast_pickup_augment"
+      }
+    },
+    "filter_round_robin_augment": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:augment_core"
+        },
+        {
+          "item": "minecraft:clock"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:filter_round_robin_augment"
+      }
+    },
+    "flinger_module": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:dropper_module"
+        },
+        {
+          "item": "minecraft:gunpowder"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:flinger_module"
+      }
+    },
+    "fluid_module": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "C": {
+          "item": "minecraft:cauldron"
+        },
+        "G": {
+          "tag": "c:glass_blocks"
+        },
+        "M": {
+          "item": "modularrouters:blank_module"
+        }
+      },
+      "pattern": [
+        " C ",
+        "GMG"
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:fluid_module"
+      }
+    },
+    "fluid_module_2": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:fluid_module"
+        },
+        {
+          "item": "minecraft:prismarine_shard"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:fluid_module_2"
+      }
+    },
+    "fluid_module_2_x4": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:fluid_module"
+        },
+        {
+          "item": "modularrouters:fluid_module"
+        },
+        {
+          "item": "modularrouters:fluid_module"
+        },
+        {
+          "item": "modularrouters:fluid_module"
+        },
+        {
+          "item": "minecraft:prismarine_shard"
+        }
+      ],
+      "result": {
+        "count": 4,
+        "id": "modularrouters:fluid_module_2"
+      }
+    },
+    "fluid_upgrade": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "B": {
+          "item": "modularrouters:blank_upgrade"
+        },
+        "G": {
+          "tag": "c:glass_blocks"
+        },
+        "U": {
+          "item": "minecraft:bucket"
+        }
+      },
+      "pattern": [
+        " U ",
+        "GBG"
+      ],
+      "result": {
+        "count": 3,
+        "id": "modularrouters:fluid_upgrade"
+      }
+    },
+    "guide_book": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "patchouli"
+        }
+      ],
+      "type": "modularrouters:guide_book",
+      "category": "misc"
+    },
+    "inspection_filter": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "B": {
+          "item": "modularrouters:bulk_item_filter"
+        },
+        "E": {
+          "item": "minecraft:spider_eye"
+        },
+        "P": {
+          "item": "minecraft:paper"
+        }
+      },
+      "pattern": [
+        "EBE",
+        " P "
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:inspection_filter"
+      }
+    },
+    "mimic_augment": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:augment_core"
+        },
+        {
+          "tag": "c:obsidians"
+        },
+        {
+          "tag": "c:dusts/redstone"
+        },
+        {
+          "tag": "c:dusts/glowstone"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:mimic_augment"
+      }
+    },
+    "mod_filter": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:bulk_item_filter"
+        },
+        {
+          "item": "minecraft:repeater"
+        },
+        {
+          "item": "minecraft:redstone_torch"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:mod_filter"
+      }
+    },
+    "modular_router": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "B": {
+          "item": "minecraft:iron_bars"
+        },
+        "I": {
+          "tag": "c:ingots/iron"
+        },
+        "M": {
+          "item": "modularrouters:blank_module"
+        }
+      },
+      "pattern": [
+        "IBI",
+        "BMB",
+        "IBI"
+      ],
+      "result": {
+        "count": 4,
+        "id": "modularrouters:modular_router"
+      }
+    },
+    "muffler_upgrade": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "B": {
+          "item": "modularrouters:blank_upgrade"
+        },
+        "W": {
+          "tag": "minecraft:wool"
+        }
+      },
+      "pattern": [
+        " W ",
+        "WBW",
+        " W "
+      ],
+      "result": {
+        "count": 4,
+        "id": "modularrouters:muffler_upgrade"
+      }
+    },
+    "pickup_delay_augment": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:augment_core"
+        },
+        {
+          "tag": "c:slimeballs"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:pickup_delay_augment"
+      }
+    },
+    "placer_module": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:blank_module"
+        },
+        {
+          "item": "minecraft:dispenser"
+        },
+        {
+          "item": "minecraft:dirt"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:placer_module"
+      }
+    },
+    "player_module": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "C": {
+          "item": "minecraft:diamond_chestplate"
+        },
+        "H": {
+          "item": "minecraft:diamond_helmet"
+        },
+        "P": {
+          "item": "modularrouters:puller_module_2"
+        },
+        "S": {
+          "item": "modularrouters:sender_module_3"
+        },
+        "Z": {
+          "item": "minecraft:wither_skeleton_skull"
+        }
+      },
+      "pattern": [
+        " H ",
+        "SZP",
+        " C "
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:player_module"
+      }
+    },
+    "puller_module_1": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:blank_module"
+        },
+        {
+          "item": "minecraft:sticky_piston"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:puller_module_1"
+      }
+    },
+    "puller_module_2": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:puller_module_1"
+        },
+        {
+          "tag": "c:ender_pearls"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:puller_module_2"
+      }
+    },
+    "puller_module_2_x4": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:puller_module_1"
+        },
+        {
+          "item": "modularrouters:puller_module_1"
+        },
+        {
+          "item": "modularrouters:puller_module_1"
+        },
+        {
+          "item": "modularrouters:puller_module_1"
+        },
+        {
+          "tag": "c:ender_pearls"
+        }
+      ],
+      "result": {
+        "count": 4,
+        "id": "modularrouters:puller_module_2"
+      }
+    },
+    "pushing_augment": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "M": {
+          "item": "modularrouters:augment_core"
+        },
+        "P": {
+          "item": "minecraft:piston"
+        }
+      },
+      "pattern": [
+        "PMP"
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:pushing_augment"
+      }
+    },
+    "range_down_augment": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "M": {
+          "item": "modularrouters:augment_core"
+        },
+        "Q": {
+          "tag": "c:gems/quartz"
+        },
+        "S": {
+          "tag": "c:rods/wooden"
+        }
+      },
+      "pattern": [
+        " S ",
+        "QMQ",
+        " Q "
+      ],
+      "result": {
+        "count": 4,
+        "id": "modularrouters:range_down_augment"
+      }
+    },
+    "range_down_from_up": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:range_up_augment"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:range_down_augment"
+      }
+    },
+    "range_up_augment": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "M": {
+          "item": "modularrouters:augment_core"
+        },
+        "Q": {
+          "tag": "c:gems/quartz"
+        },
+        "S": {
+          "tag": "c:rods/wooden"
+        }
+      },
+      "pattern": [
+        " Q ",
+        "QMQ",
+        " S "
+      ],
+      "result": {
+        "count": 4,
+        "id": "modularrouters:range_up_augment"
+      }
+    },
+    "range_up_from_down": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:range_down_augment"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:range_up_augment"
+      }
+    },
+    "redstone_augment": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "M": {
+          "item": "modularrouters:augment_core"
+        },
+        "R": {
+          "tag": "c:dusts/redstone"
+        },
+        "T": {
+          "item": "minecraft:redstone_torch"
+        }
+      },
+      "pattern": [
+        " T ",
+        "RMR",
+        " T "
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:redstone_augment"
+      }
+    },
+    "regex_filter": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:bulk_item_filter"
+        },
+        {
+          "item": "minecraft:comparator"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:regex_filter"
+      }
+    },
+    "regulator_augment": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "C": {
+          "item": "minecraft:comparator"
+        },
+        "M": {
+          "item": "modularrouters:augment_core"
+        },
+        "Q": {
+          "tag": "c:gems/quartz"
+        }
+      },
+      "pattern": [
+        " Q ",
+        "CMC",
+        " Q "
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:regulator_augment"
+      }
+    },
+    "reset_module": {
+      "type": "modularrouters:module_reset",
+      "category": "misc"
+    },
+    "security_upgrade": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "B": {
+          "item": "modularrouters:blank_upgrade"
+        },
+        "N": {
+          "tag": "c:nuggets/gold"
+        },
+        "Q": {
+          "tag": "c:gems/quartz"
+        },
+        "R": {
+          "tag": "c:dusts/redstone"
+        }
+      },
+      "pattern": [
+        " Q ",
+        "NBN",
+        " R "
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:security_upgrade"
+      }
+    },
+    "sender_module_1": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:blank_module"
+        },
+        {
+          "item": "minecraft:bow"
+        },
+        {
+          "tag": "minecraft:arrows"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:sender_module_1"
+      }
+    },
+    "sender_module_1_alt": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:blank_module"
+        },
+        {
+          "item": "minecraft:piston"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:sender_module_1"
+      }
+    },
+    "sender_module_2": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:sender_module_1"
+        },
+        {
+          "tag": "c:ender_pearls"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:sender_module_2"
+      }
+    },
+    "sender_module_2_x4": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:sender_module_1"
+        },
+        {
+          "item": "modularrouters:sender_module_1"
+        },
+        {
+          "item": "modularrouters:sender_module_1"
+        },
+        {
+          "item": "modularrouters:sender_module_1"
+        },
+        {
+          "tag": "c:ender_pearls"
+        }
+      ],
+      "result": {
+        "count": 4,
+        "id": "modularrouters:sender_module_2"
+      }
+    },
+    "sender_module_3": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:sender_module_2"
+        },
+        {
+          "item": "minecraft:end_stone"
+        },
+        {
+          "item": "minecraft:ender_chest"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:sender_module_3"
+      }
+    },
+    "speed_upgrade": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "B": {
+          "item": "modularrouters:blank_upgrade"
+        },
+        "G": {
+          "tag": "c:gunpowders"
+        },
+        "I": {
+          "tag": "c:ingots/gold"
+        },
+        "N": {
+          "tag": "c:nuggets/gold"
+        },
+        "R": {
+          "tag": "c:dusts/redstone"
+        },
+        "Z": {
+          "tag": "c:rods/blaze"
+        }
+      },
+      "pattern": [
+        "RIR",
+        "NBN",
+        "GZG"
+      ],
+      "result": {
+        "count": 3,
+        "id": "modularrouters:speed_upgrade"
+      }
+    },
+    "stack_augment": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:augment_core"
+        },
+        {
+          "item": "modularrouters:stack_upgrade"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:stack_augment"
+      }
+    },
+    "stack_upgrade": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:blank_upgrade"
+        },
+        {
+          "tag": "minecraft:stone_bricks"
+        },
+        {
+          "tag": "c:bricks"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:stack_upgrade"
+      }
+    },
+    "sync_upgrade": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "B": {
+          "item": "modularrouters:blank_upgrade"
+        },
+        "R": {
+          "tag": "c:dusts/redstone"
+        },
+        "S": {
+          "tag": "c:stones"
+        },
+        "T": {
+          "item": "minecraft:redstone_torch"
+        }
+      },
+      "pattern": [
+        "RST",
+        "RBR"
+      ],
+      "result": {
+        "count": 16,
+        "id": "modularrouters:sync_upgrade"
+      }
+    },
+    "tag_filter": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:bulk_item_filter"
+        },
+        {
+          "item": "minecraft:paper"
+        },
+        {
+          "tag": "c:dyes/black"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:tag_filter"
+      }
+    },
+    "vacuum_module": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:blank_module"
+        },
+        {
+          "item": "minecraft:hopper"
+        },
+        {
+          "item": "minecraft:ender_eye"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:vacuum_module"
+      }
+    },
+    "void_module": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:blank_module"
+        },
+        {
+          "item": "minecraft:lava_bucket"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:void_module"
+      }
+    },
+    "xp_vacuum_augment": {
+      "type": "minecraft:crafting_shapeless",
+      "category": "misc",
+      "ingredients": [
+        {
+          "item": "modularrouters:augment_core"
+        },
+        {
+          "item": "minecraft:soul_sand"
+        }
+      ],
+      "result": {
+        "count": 1,
+        "id": "modularrouters:xp_vacuum_augment"
+      }
+    }
+  },
+  "tags": {
+    "minecraft:block/mineable/pickaxe": [
+      "modularrouters:modular_router"
+    ],
+    "minecraft:block/needs_iron_tool": [
+      "modularrouters:modular_router"
+    ],
+    "modularrouters:block/camo_blacklist": [],
+    "modularrouters:entity_type/activator_attack_blacklist": [],
+    "modularrouters:entity_type/activator_interact_blacklist": [
+      "minecraft:villager",
+      "minecraft:wandering_trader"
+    ],
+    "modularrouters:item/activator_blacklist": [
+      {
+        "id": "notenoughwands:acceleration_wand",
+        "required": false
+      }
+    ],
+    "modularrouters:item/augments": [
+      "modularrouters:fast_pickup_augment",
+      "modularrouters:filter_round_robin_augment",
+      "modularrouters:mimic_augment",
+      "modularrouters:pickup_delay_augment",
+      "modularrouters:pushing_augment",
+      "modularrouters:range_down_augment",
+      "modularrouters:range_up_augment",
+      "modularrouters:redstone_augment",
+      "modularrouters:regulator_augment",
+      "modularrouters:stack_augment",
+      "modularrouters:xp_vacuum_augment"
+    ],
+    "modularrouters:item/filters": [
+      "modularrouters:bulk_item_filter",
+      "modularrouters:inspection_filter",
+      "modularrouters:mod_filter",
+      "modularrouters:regex_filter",
+      "modularrouters:tag_filter"
+    ],
+    "modularrouters:item/modules": [
+      "modularrouters:activator_module",
+      "modularrouters:breaker_module",
+      "modularrouters:creative_module",
+      "modularrouters:detector_module",
+      "modularrouters:distributor_module",
+      "modularrouters:dropper_module",
+      "modularrouters:energy_distributor_module",
+      "modularrouters:energy_output_module",
+      "modularrouters:extruder_module_1",
+      "modularrouters:extruder_module_2",
+      "modularrouters:flinger_module",
+      "modularrouters:fluid_module",
+      "modularrouters:fluid_module_2",
+      "modularrouters:placer_module",
+      "modularrouters:player_module",
+      "modularrouters:puller_module_1",
+      "modularrouters:puller_module_2",
+      "modularrouters:sender_module_1",
+      "modularrouters:sender_module_2",
+      "modularrouters:sender_module_3",
+      "modularrouters:vacuum_module",
+      "modularrouters:void_module"
+    ],
+    "modularrouters:item/player_module_blacklist": [],
+    "modularrouters:item/upgrades": [
+      "modularrouters:blast_upgrade",
+      "modularrouters:camouflage_upgrade",
+      "modularrouters:energy_upgrade",
+      "modularrouters:fluid_upgrade",
+      "modularrouters:muffler_upgrade",
+      "modularrouters:security_upgrade",
+      "modularrouters:speed_upgrade",
+      "modularrouters:stack_upgrade",
+      "modularrouters:sync_upgrade"
+    ]
+  },
+  "loot_tables": {
+    "modular_router": {
+      "type": "minecraft:block",
+      "pools": [
+        {
+          "bonus_rolls": 0.0,
+          "conditions": [
+            {
+              "condition": "minecraft:survives_explosion"
+            }
+          ],
+          "entries": [
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "function": "minecraft:copy_name",
+                  "source": "block_entity"
+                },
+                {
+                  "function": "minecraft:copy_components",
+                  "include": [
+                    "modularrouters:saved_redstone",
+                    "modularrouters:saved_modules",
+                    "modularrouters:saved_upgrades"
+                  ],
+                  "source": "block_entity"
+                }
+              ],
+              "name": "modularrouters:modular_router"
+            }
+          ],
+          "rolls": 1.0
+        }
+      ],
+      "random_sequence": "modularrouters:blocks/modular_router"
+    }
+  },
+  "advancements": 54
+}

@@ -1,0 +1,38 @@
+{
+  "resource_pack_name": "modularrouters",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "modularrouters:modular_router_back": {
+      "textures": "textures/modularrouters/blocks/modular_router_back"
+    },
+    "modularrouters:modular_router_bottom": {
+      "textures": "textures/modularrouters/blocks/modular_router_bottom"
+    },
+    "modularrouters:modular_router_front": {
+      "textures": "textures/modularrouters/blocks/modular_router_front"
+    },
+    "modularrouters:modular_router_front_active": {
+      "textures": "textures/modularrouters/blocks/modular_router_front_active"
+    },
+    "modularrouters:modular_router_other": {
+      "textures": "textures/modularrouters/blocks/modular_router_other"
+    },
+    "modularrouters:modular_router_side": {
+      "textures": "textures/modularrouters/blocks/modular_router_side"
+    },
+    "modularrouters:modular_router_top": {
+      "textures": "textures/modularrouters/blocks/modular_router_top"
+    },
+    "modularrouters:port_closed": {
+      "textures": "textures/modularrouters/blocks/port_closed"
+    },
+    "modularrouters:port_open": {
+      "textures": "textures/modularrouters/blocks/port_open"
+    },
+    "modularrouters:template_frame": {
+      "textures": "textures/modularrouters/blocks/template_frame"
+    }
+  }
+}

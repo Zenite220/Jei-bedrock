@@ -1,0 +1,1470 @@
+{
+  "name": "modularrouters.patchouli.book.name",
+  "landing_text": "modularrouters.book.landing",
+  "model": "modularrouters:manual",
+  "categories": [
+    {
+      "id": "intro",
+      "sortnum": 0,
+      "icon": "minecraft:knowledge_book",
+      "name": "modularrouters.book.intro.name",
+      "description": "modularrouters.book.intro.description",
+      "entries": [
+        {
+          "id": "augments",
+          "name": "modularrouters.book.intro.augments.name",
+          "icon": "modularrouters:augment_core",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.intro.augments.0.text",
+              "links": [
+                "intro/modular_router",
+                "intro/modules",
+                "intro/upgrades"
+              ]
+            },
+            {
+              "type": "image",
+              "images": [
+                "textures/modularrouters/book/augments"
+              ],
+              "text": "modularrouters.book.intro.augments.1.text"
+            }
+          ]
+        },
+        {
+          "id": "filters",
+          "name": "modularrouters.book.intro.filters.name",
+          "icon": "modularrouters:bulk_item_filter",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.intro.filters.0.text",
+              "links": [
+                "filters/bulk_item",
+                "intro/modules"
+              ]
+            },
+            {
+              "type": "image",
+              "images": [
+                "textures/modularrouters/book/bulk_filter"
+              ],
+              "text": "modularrouters.book.intro.filters.1.text"
+            }
+          ]
+        },
+        {
+          "id": "misc",
+          "name": "modularrouters.book.intro.misc.name",
+          "icon": "minecraft:book",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.intro.misc.0.text"
+            },
+            {
+              "type": "spotlight",
+              "item": "modularrouters:override_card",
+              "anchor": "override",
+              "text": "modularrouters.book.intro.misc.1.text",
+              "links": [
+                "upgrades/security#override"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:blank_module",
+              "recipe2": "modularrouters:blank_upgrade"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:augment_core"
+            }
+          ]
+        },
+        {
+          "id": "modular_router",
+          "name": "modularrouters.book.intro.modular_router.name",
+          "icon": "modularrouters:modular_router",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.intro.modular_router.0.text",
+              "links": [
+                "intro/modules"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.intro.modular_router.1.text"
+            }
+          ]
+        },
+        {
+          "id": "modules",
+          "name": "modularrouters.book.intro.modules.name",
+          "icon": "modularrouters:breaker_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.intro.modules.0.text",
+              "links": [
+                "intro/modular_router"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.intro.modules.1.text"
+            },
+            {
+              "type": "image",
+              "images": [
+                "textures/modularrouters/book/module_gui"
+              ],
+              "text": "modularrouters.book.intro.modules.2.text"
+            },
+            {
+              "type": "text",
+              "anchor": "filter",
+              "title": "modularrouters.book.intro.modules.3.title",
+              "text": "modularrouters.book.intro.modules.3.text"
+            },
+            {
+              "type": "text",
+              "anchor": "direction",
+              "title": "modularrouters.book.intro.modules.4.title",
+              "text": "modularrouters.book.intro.modules.4.text",
+              "links": [
+                "modules/sender2"
+              ]
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.intro.modules.5.title",
+              "text": "modularrouters.book.intro.modules.5.text",
+              "links": [
+                "https://minecraft.gamepedia.com/Tag",
+                "router/termination"
+              ]
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.intro.modules.6.title",
+              "text": "modularrouters.book.intro.modules.6.text"
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.intro.modules.7.title",
+              "text": "modularrouters.book.intro.modules.7.text",
+              "links": [
+                "modules/detector"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "overview",
+          "name": "modularrouters.book.intro.overview.name",
+          "icon": "minecraft:cake",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.intro.overview.0.text"
+            },
+            {
+              "type": "image",
+              "images": [
+                "textures/modularrouters/book/modular_router"
+              ],
+              "text": "modularrouters.book.intro.overview.1.text"
+            }
+          ]
+        },
+        {
+          "id": "upgrades",
+          "name": "modularrouters.book.intro.upgrades.name",
+          "icon": "modularrouters:speed_upgrade",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.intro.upgrades.0.text",
+              "links": [
+                "intro/modular_router"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "router",
+      "sortnum": 1,
+      "icon": "modularrouters:modular_router",
+      "name": "modularrouters.book.router.name",
+      "description": "modularrouters.book.router.description",
+      "entries": [
+        {
+          "id": "modular_router",
+          "name": "modularrouters.book.router.modular_router.name",
+          "icon": "modularrouters:modular_router",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.router.modular_router.0.text"
+            },
+            {
+              "type": "image",
+              "images": [
+                "textures/modularrouters/book/router_gui"
+              ],
+              "text": "modularrouters.book.router.modular_router.1.text"
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.router.modular_router.2.title",
+              "text": "modularrouters.book.router.modular_router.2.text"
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.router.modular_router.3.title",
+              "text": "modularrouters.book.router.modular_router.3.text",
+              "links": [
+                "intro/modules"
+              ]
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.router.modular_router.4.title",
+              "text": "modularrouters.book.router.modular_router.4.text",
+              "links": [
+                "intro/upgrades",
+                "upgrades/speed",
+                "upgrades/stack"
+              ]
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.router.modular_router.5.title",
+              "text": "modularrouters.book.router.modular_router.5.text"
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.router.modular_router.6.title",
+              "text": "modularrouters.book.router.modular_router.6.text",
+              "links": [
+                "upgrades/speed"
+              ]
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.router.modular_router.7.title",
+              "text": "modularrouters.book.router.modular_router.7.text",
+              "links": [
+                "modules/vacuum"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:modular_router"
+            }
+          ]
+        },
+        {
+          "id": "termination",
+          "name": "modularrouters.book.router.termination.name",
+          "icon": "minecraft:barrier",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.router.termination.0.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.router.termination.1.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.router.termination.2.text",
+              "links": [
+                "modules/sender_1",
+                "modules/void"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.router.termination.3.text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modules",
+      "sortnum": 2,
+      "icon": "modularrouters:sender_module_1",
+      "name": "modularrouters.book.modules.name",
+      "description": "modularrouters.book.modules.description",
+      "entries": [
+        {
+          "id": "activator",
+          "name": "modularrouters.book.modules.activator.name",
+          "icon": "modularrouters:activator_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.activator.0.text"
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.modules.activator.1.title",
+              "text": "modularrouters.book.modules.activator.1.text"
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.modules.activator.2.title",
+              "text": "modularrouters.book.modules.activator.2.text"
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.modules.activator.3.title",
+              "text": "modularrouters.book.modules.activator.3.text",
+              "links": [
+                "upgrades/energy",
+                "upgrades/speed"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.activator.4.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:activator_module"
+            }
+          ]
+        },
+        {
+          "id": "breaker",
+          "name": "modularrouters.book.modules.breaker.name",
+          "icon": "modularrouters:breaker_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.breaker.0.text",
+              "links": [
+                "intro/modules#direction",
+                "router/item_router"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.breaker.1.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.breaker.2.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:breaker_module"
+            }
+          ]
+        },
+        {
+          "id": "creative",
+          "name": "modularrouters.book.modules.creative.name",
+          "icon": "modularrouters:creative_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.creative.0.text"
+            }
+          ]
+        },
+        {
+          "id": "detector",
+          "name": "modularrouters.book.modules.detector.name",
+          "icon": "modularrouters:detector_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.detector.0.text",
+              "links": [
+                "intro/modules#direction"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:detector_module"
+            }
+          ]
+        },
+        {
+          "id": "distributor",
+          "name": "modularrouters.book.modules.distributor.name",
+          "icon": "modularrouters:distributor_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.distributor.0.text",
+              "links": [
+                "modules/sender_2"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.distributor.1.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:distributor_module"
+            }
+          ]
+        },
+        {
+          "id": "dropper",
+          "name": "modularrouters.book.modules.dropper.name",
+          "icon": "modularrouters:dropper_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.dropper.0.text",
+              "links": [
+                "intro/modules#direction"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:dropper_module"
+            }
+          ]
+        },
+        {
+          "id": "energy_distributor",
+          "name": "modularrouters.book.modules.energy_distributor.name",
+          "icon": "modularrouters:energy_distributor_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.energy_distributor.0.text",
+              "links": [
+                "modules/distributor",
+                "modules/energy_output"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.energy_distributor.1.text",
+              "links": [
+                "modules/energy_output",
+                "upgrades/energy"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:energy_distributor_module"
+            }
+          ]
+        },
+        {
+          "id": "energy_output",
+          "name": "modularrouters.book.modules.energy_output.name",
+          "icon": "modularrouters:energy_output_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.energy_output.0.text",
+              "links": [
+                "upgrades/energy"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:energy_output_module"
+            }
+          ]
+        },
+        {
+          "id": "extruder_1",
+          "name": "modularrouters.book.modules.extruder_1.name",
+          "icon": "modularrouters:extruder_module_1",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.extruder_1.0.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.extruder_1.1.text",
+              "links": [
+                "augments/range_up",
+                "upgrades/camouflage"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.extruder_1.2.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.extruder_1.3.text",
+              "links": [
+                "modules/placer",
+                "upgrades/sync"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.extruder_1.4.text",
+              "links": [
+                "modules/breaker"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:extruder_module_1"
+            }
+          ]
+        },
+        {
+          "id": "extruder_2",
+          "name": "modularrouters.book.modules.extruder_2.name",
+          "icon": "modularrouters:extruder_module_2",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.extruder_2.0.text",
+              "links": [
+                "modules/extruder_1"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.extruder_2.1.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:extruder_module_2"
+            }
+          ]
+        },
+        {
+          "id": "flinger",
+          "name": "modularrouters.book.modules.flinger.name",
+          "icon": "modularrouters:flinger_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.flinger.0.text",
+              "links": [
+                "modules/dropper"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.flinger.1.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:flinger_module"
+            }
+          ]
+        },
+        {
+          "id": "fluid",
+          "name": "modularrouters.book.modules.fluid.name",
+          "icon": "modularrouters:fluid_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.fluid.0.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.fluid.1.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.fluid.2.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.fluid.3.text",
+              "links": [
+                "upgrades/fluid",
+                "upgrades/speed"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.fluid.4.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:fluid_module"
+            }
+          ]
+        },
+        {
+          "id": "fluid_2",
+          "name": "modularrouters.book.modules.fluid_2.name",
+          "icon": "modularrouters:fluid_module_2",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.fluid_2.0.text",
+              "links": [
+                "augments/range_up",
+                "modules/fluid_1"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.fluid_2.1.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:fluid_module_2"
+            }
+          ]
+        },
+        {
+          "id": "placer",
+          "name": "modularrouters.book.modules.placer.name",
+          "icon": "modularrouters:placer_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.placer.0.text",
+              "links": [
+                "intro/modules#direction"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.placer.1.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:placer_module"
+            }
+          ]
+        },
+        {
+          "id": "player",
+          "name": "modularrouters.book.modules.player.name",
+          "icon": "modularrouters:player_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.player.0.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.player.1.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.player.2.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.player.3.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.player.4.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:player_module"
+            }
+          ]
+        },
+        {
+          "id": "puller_1",
+          "name": "modularrouters.book.modules.puller_1.name",
+          "icon": "modularrouters:puller_module_1",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.puller_1.0.text",
+              "links": [
+                "intro/modules#direction"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:puller_module_1"
+            }
+          ]
+        },
+        {
+          "id": "puller_2",
+          "name": "modularrouters.book.modules.puller_2.name",
+          "icon": "modularrouters:puller_module_2",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.puller_2.0.text",
+              "links": [
+                "augments/range_up",
+                "modules/puller_1"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.puller_2.1.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:puller_module_2",
+              "recipe2": "modularrouters:puller_module_2_x4"
+            }
+          ]
+        },
+        {
+          "id": "sender_1",
+          "name": "modularrouters.book.modules.sender_1.name",
+          "icon": "modularrouters:sender_module_1",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.sender_1.0.text",
+              "links": [
+                "augments/range_up",
+                "intro/modules#direction"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:sender_module_1",
+              "recipe2": "modularrouters:sender_module_1_alt"
+            }
+          ]
+        },
+        {
+          "id": "sender_2",
+          "name": "modularrouters.book.modules.sender_2.name",
+          "icon": "modularrouters:sender_module_2",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.sender_2.0.text",
+              "links": [
+                "augments/range_up",
+                "modules/sender_1"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.sender_2.1.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:sender_module_2",
+              "recipe2": "modularrouters:sender_module_2_x4"
+            }
+          ]
+        },
+        {
+          "id": "sender_3",
+          "name": "modularrouters.book.modules.sender_3.name",
+          "icon": "modularrouters:sender_module_3",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.sender_3.0.text",
+              "links": [
+                "modules/sender_3"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:sender_module_3"
+            }
+          ]
+        },
+        {
+          "id": "vacuum",
+          "name": "modularrouters.book.modules.vacuum.name",
+          "icon": "modularrouters:vacuum_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.vacuum.0.text",
+              "links": [
+                "augments/range_down",
+                "augments/range_up"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.vacuum.1.text",
+              "links": [
+                "intro/modules#direction"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:vacuum_module"
+            }
+          ]
+        },
+        {
+          "id": "void",
+          "name": "modularrouters.book.modules.void.name",
+          "icon": "modularrouters:void_module",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.modules.void.0.text",
+              "links": [
+                "intro/modules#filter"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:void_module"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upgrades",
+      "sortnum": 3,
+      "icon": "modularrouters:speed_upgrade",
+      "name": "modularrouters.book.upgrades.name",
+      "description": "modularrouters.book.upgrades.description",
+      "entries": [
+        {
+          "id": "blast",
+          "name": "modularrouters.book.upgrades.blast.name",
+          "icon": "modularrouters:blast_upgrade",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.blast.0.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:blast_upgrade"
+            }
+          ]
+        },
+        {
+          "id": "camouflage",
+          "name": "modularrouters.book.upgrades.camouflage.name",
+          "icon": "modularrouters:camouflage_upgrade",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.camouflage.0.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:camouflage_upgrade"
+            }
+          ]
+        },
+        {
+          "id": "energy",
+          "name": "modularrouters.book.upgrades.energy.name",
+          "icon": "modularrouters:energy_upgrade",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.energy.0.text"
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.upgrades.energy.1.title",
+              "text": "modularrouters.book.upgrades.energy.1.text",
+              "links": [
+                "modules/energy_distributor",
+                "modules/energy_output"
+              ]
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.upgrades.energy.2.title",
+              "text": "modularrouters.book.upgrades.energy.2.text",
+              "links": [
+                "modules/activator"
+              ]
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.upgrades.energy.3.title",
+              "text": "modularrouters.book.upgrades.energy.3.text"
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.upgrades.energy.4.title",
+              "text": "modularrouters.book.upgrades.energy.4.text",
+              "links": [
+                "upgrades/speed"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:energy_upgrade"
+            }
+          ]
+        },
+        {
+          "id": "fluid",
+          "name": "modularrouters.book.upgrades.fluid.name",
+          "icon": "modularrouters:fluid_upgrade",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.fluid.0.text",
+              "links": [
+                "modules/fluid",
+                "modules/fluid_2",
+                "router/modular_router"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:fluid_upgrade"
+            }
+          ]
+        },
+        {
+          "id": "muffler",
+          "name": "modularrouters.book.upgrades.muffler.name",
+          "icon": "modularrouters:muffler_upgrade",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.muffler.0.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.muffler.1.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:muffler_upgrade"
+            }
+          ]
+        },
+        {
+          "id": "security",
+          "name": "modularrouters.book.upgrades.security.name",
+          "icon": "modularrouters:security_upgrade",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.security.0.text"
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.upgrades.security.1.title",
+              "text": "modularrouters.book.upgrades.security.1.text"
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.upgrades.security.2.title",
+              "text": "modularrouters.book.upgrades.security.2.text",
+              "links": [
+                "modules/activator",
+                "modules/breaker",
+                "modules/placer"
+              ]
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.upgrades.security.3.title",
+              "text": "modularrouters.book.upgrades.security.3.text",
+              "links": [
+                "modules/activator"
+              ]
+            },
+            {
+              "type": "spotlight",
+              "item": "modularrouters:override_card",
+              "anchor": "override",
+              "text": "modularrouters.book.upgrades.security.4.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.security.5.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:security_upgrade"
+            }
+          ]
+        },
+        {
+          "id": "speed",
+          "name": "modularrouters.book.upgrades.speed.name",
+          "icon": "modularrouters:speed_upgrade",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.speed.0.text",
+              "links": [
+                "router/modular_router"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.speed.1.text",
+              "links": [
+                "upgrades/stack"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:speed_upgrade"
+            }
+          ]
+        },
+        {
+          "id": "stack",
+          "name": "modularrouters.book.upgrades.stack.name",
+          "icon": "modularrouters:stack_upgrade",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.stack.0.text",
+              "links": [
+                "modules/sender_1"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.stack.1.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:stack_upgrade"
+            }
+          ]
+        },
+        {
+          "id": "sync",
+          "name": "modularrouters.book.upgrades.sync.name",
+          "icon": "modularrouters:sync_upgrade",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.sync.0.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.sync.1.text",
+              "links": [
+                "modules/extruder_1",
+                "upgrades/speed"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.sync.2.text",
+              "links": [
+                "upgrades/speed"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.upgrades.sync.3.text",
+              "links": [
+                "upgrades/speed"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:sync_upgrade"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "augments",
+      "sortnum": 4,
+      "icon": "modularrouters:xp_vacuum_augment",
+      "name": "modularrouters.book.augments.name",
+      "description": "modularrouters.book.augments.description",
+      "entries": [
+        {
+          "id": "fast_pickup",
+          "name": "modularrouters.book.augments.fast_pickup.name",
+          "icon": "modularrouters:fast_pickup_augment",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.fast_pickup.0.text",
+              "links": [
+                "modules/vacuum"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:fast_pickup_augment"
+            }
+          ]
+        },
+        {
+          "id": "mimic",
+          "name": "modularrouters.book.augments.mimic.name",
+          "icon": "modularrouters:mimic_augment",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.mimic.0.text",
+              "links": [
+                "modules/extruder_2"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:mimic_augment"
+            }
+          ]
+        },
+        {
+          "id": "pickup_delay",
+          "name": "modularrouters.book.augments.pickup_delay.name",
+          "icon": "modularrouters:pickup_delay_augment",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.pickup_delay.0.text",
+              "links": [
+                "modules/dropper",
+                "modules/flinger"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:pickup_delay_augment"
+            }
+          ]
+        },
+        {
+          "id": "pushing",
+          "name": "modularrouters.book.augments.pushing.name",
+          "icon": "modularrouters:pushing_augment",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.pushing.0.text",
+              "links": [
+                "modules/extruder_1",
+                "modules/extruder_2"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:pushing_augment"
+            }
+          ]
+        },
+        {
+          "id": "range_down",
+          "name": "modularrouters.book.augments.range_down.name",
+          "icon": "modularrouters:range_down_augment",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.range_down.0.text",
+              "links": [
+                "modules/extruder_1",
+                "modules/extruder_2",
+                "modules/fluid_2",
+                "modules/puller_1",
+                "modules/puller_2",
+                "modules/sender_1",
+                "modules/sender_2",
+                "modules/vacuum"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:range_down_augment",
+              "recipe2": "modularrouters:range_down_from_up"
+            }
+          ]
+        },
+        {
+          "id": "range_up",
+          "name": "modularrouters.book.augments.range_up.name",
+          "icon": "modularrouters:range_up_augment",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.range_up.0.text",
+              "links": [
+                "modules/extruder_1",
+                "modules/extruder_2",
+                "modules/fluid_2",
+                "modules/puller_1",
+                "modules/puller_2",
+                "modules/sender_1",
+                "modules/sender_2",
+                "modules/vacuum"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:range_up_augment",
+              "recipe2": "modularrouters:range_up_from_down"
+            }
+          ]
+        },
+        {
+          "id": "redstone",
+          "name": "modularrouters.book.augments.redstone.name",
+          "icon": "modularrouters:redstone_augment",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.redstone.0.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:redstone_augment"
+            }
+          ]
+        },
+        {
+          "id": "regulator",
+          "name": "modularrouters.book.augments.regulator.name",
+          "icon": "modularrouters:regulator_augment",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.regulator.0.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.regulator.1.text",
+              "links": [
+                "modules/player",
+                "modules/puller_1",
+                "modules/puller_2",
+                "modules/sender_1",
+                "modules/sender_2",
+                "modules/sender_3"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.regulator.2.text",
+              "links": [
+                "modules/breaker",
+                "modules/dropper",
+                "modules/flinger",
+                "modules/placer",
+                "modules/vacuum",
+                "modules/void"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.regulator.3.text",
+              "links": [
+                "modules/fluid",
+                "modules/fluid_2"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:regulator_augment"
+            }
+          ]
+        },
+        {
+          "id": "stack",
+          "name": "modularrouters.book.augments.stack.name",
+          "icon": "modularrouters:stack_augment",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.stack.0.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.stack.1.text",
+              "links": [
+                "router/modular_router",
+                "upgrades/stack"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:stack_augment"
+            }
+          ]
+        },
+        {
+          "id": "xp_vacuum",
+          "name": "modularrouters.book.augments.xp_vacuum.name",
+          "icon": "modularrouters:xp_vacuum_augment",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.xp_vacuum.0.text",
+              "links": [
+                "modules/vacuum"
+              ]
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.augments.xp_vacuum.1.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:xp_vacuum_augment"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "filters",
+      "sortnum": 5,
+      "icon": "modularrouters:bulk_item_filter",
+      "name": "modularrouters.book.filters.name",
+      "description": "modularrouters.book.filters.description",
+      "entries": [
+        {
+          "id": "bulk_item",
+          "name": "modularrouters.book.filters.bulk_item.name",
+          "icon": "modularrouters:bulk_item_filter",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.filters.bulk_item.0.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.filters.bulk_item.1.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.filters.bulk_item.2.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.filters.bulk_item.3.text",
+              "links": [
+                "modules/sender_2"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:bulk_item_filter"
+            }
+          ]
+        },
+        {
+          "id": "ftb_filter_system",
+          "name": "modularrouters.book.filters.ftb_filter_system.name",
+          "icon": "ftbfiltersystem:smart_filter",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.filters.ftb_filter_system.0.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.filters.ftb_filter_system.1.text"
+            }
+          ]
+        },
+        {
+          "id": "inspection",
+          "name": "modularrouters.book.filters.inspection.name",
+          "icon": "modularrouters:inspection_filter",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.filters.inspection.0.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.filters.inspection.1.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.filters.inspection.2.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:inspection_filter"
+            }
+          ]
+        },
+        {
+          "id": "mod",
+          "name": "modularrouters.book.filters.mod.name",
+          "icon": "modularrouters:mod_filter",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.filters.mod.0.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.filters.mod.1.text"
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:mod_filter"
+            }
+          ]
+        },
+        {
+          "id": "regex",
+          "name": "modularrouters.book.filters.regex.name",
+          "icon": "modularrouters:regex_filter",
+          "pages": [
+            {
+              "type": "text",
+              "text": "modularrouters.book.filters.regex.0.text",
+              "links": [
+                "https://regexone.com/"
+              ]
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.filters.regex.1.title",
+              "text": "modularrouters.book.filters.regex.1.text"
+            },
+            {
+              "type": "text",
+              "text": "modularrouters.book.filters.regex.2.text"
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.filters.regex.3.title",
+              "text": "modularrouters.book.filters.regex.3.text"
+            },
+            {
+              "type": "text",
+              "title": "modularrouters.book.filters.regex.4.title",
+              "text": "modularrouters.book.filters.regex.4.text",
+              "links": [
+                "modules/player"
+              ]
+            },
+            {
+              "type": "crafting",
+              "recipe": "modularrouters:regex_filter"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

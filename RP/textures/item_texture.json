@@ -1,0 +1,204 @@
+{
+  "resource_pack_name": "modularrouters",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "modularrouters:activator_module": {
+      "textures": "textures/modularrouters/items/activator_module"
+    },
+    "modularrouters:augment_core": {
+      "textures": "textures/modularrouters/items/augment_core"
+    },
+    "modularrouters:blank_module": {
+      "textures": "textures/modularrouters/items/blank_module"
+    },
+    "modularrouters:blank_upgrade": {
+      "textures": "textures/modularrouters/items/blank_upgrade"
+    },
+    "modularrouters:blast_upgrade": {
+      "textures": "textures/modularrouters/items/blast_upgrade"
+    },
+    "modularrouters:breaker_module": {
+      "textures": "textures/modularrouters/items/breaker_module"
+    },
+    "modularrouters:bulk_item_filter": {
+      "textures": "textures/modularrouters/items/bulk_item_filter"
+    },
+    "modularrouters:camouflage_upgrade": {
+      "textures": "textures/modularrouters/items/camouflage_upgrade"
+    },
+    "modularrouters:creative_module": {
+      "textures": "textures/modularrouters/items/creative_module"
+    },
+    "modularrouters:detector_module": {
+      "textures": "textures/modularrouters/items/detector_module"
+    },
+    "modularrouters:distributor_module": {
+      "textures": "textures/modularrouters/items/distributor_module"
+    },
+    "modularrouters:distributor_module_pull": {
+      "textures": "textures/modularrouters/items/distributor_module_pull"
+    },
+    "modularrouters:dropper_module": {
+      "textures": "textures/modularrouters/items/dropper_module"
+    },
+    "modularrouters:energy_distributor_module": {
+      "textures": "textures/modularrouters/items/energy_distributor_module"
+    },
+    "modularrouters:energy_distributor_module_pull": {
+      "textures": "textures/modularrouters/items/energy_distributor_module_pull"
+    },
+    "modularrouters:energy_output_module": {
+      "textures": "textures/modularrouters/items/energy_output_module"
+    },
+    "modularrouters:energy_upgrade": {
+      "textures": "textures/modularrouters/items/energy_upgrade"
+    },
+    "modularrouters:extruder_module_1": {
+      "textures": "textures/modularrouters/items/extruder_module_1"
+    },
+    "modularrouters:extruder_module_2": {
+      "textures": "textures/modularrouters/items/extruder_module_2"
+    },
+    "modularrouters:fast_pickup_augment": {
+      "textures": "textures/modularrouters/items/fast_pickup_augment"
+    },
+    "modularrouters:filter_round_robin_augment": {
+      "textures": "textures/modularrouters/items/filter_round_robin_augment"
+    },
+    "modularrouters:flinger_module": {
+      "textures": "textures/modularrouters/items/flinger_module"
+    },
+    "modularrouters:fluid_module": {
+      "textures": "textures/modularrouters/items/fluid_module"
+    },
+    "modularrouters:fluid_module_2": {
+      "textures": "textures/modularrouters/items/fluid_module_2"
+    },
+    "modularrouters:fluid_upgrade": {
+      "textures": "textures/modularrouters/items/fluid_upgrade"
+    },
+    "modularrouters:inspection_filter": {
+      "textures": "textures/modularrouters/items/inspection_filter"
+    },
+    "modularrouters:manual": {
+      "textures": "textures/modularrouters/items/manual"
+    },
+    "modularrouters:mimic_augment": {
+      "textures": "textures/modularrouters/items/mimic_augment"
+    },
+    "modularrouters:mod_filter": {
+      "textures": "textures/modularrouters/items/mod_filter"
+    },
+    "modularrouters:muffler_upgrade": {
+      "textures": "textures/modularrouters/items/muffler_upgrade"
+    },
+    "modularrouters:override_card": {
+      "textures": "textures/modularrouters/items/override_card"
+    },
+    "modularrouters:pickup_delay_augment": {
+      "textures": "textures/modularrouters/items/pickup_delay_augment"
+    },
+    "modularrouters:placer_module": {
+      "textures": "textures/modularrouters/items/placer_module"
+    },
+    "modularrouters:player_module": {
+      "textures": "textures/modularrouters/items/player_module"
+    },
+    "modularrouters:puller_module_1": {
+      "textures": "textures/modularrouters/items/puller_module_1"
+    },
+    "modularrouters:puller_module_2": {
+      "textures": "textures/modularrouters/items/puller_module_2"
+    },
+    "modularrouters:pushing_augment": {
+      "textures": "textures/modularrouters/items/pushing_augment"
+    },
+    "modularrouters:range_down_augment": {
+      "textures": "textures/modularrouters/items/range_down_augment"
+    },
+    "modularrouters:range_up_augment": {
+      "textures": "textures/modularrouters/items/range_up_augment"
+    },
+    "modularrouters:redstone_augment": {
+      "textures": "textures/modularrouters/items/redstone_augment"
+    },
+    "modularrouters:regex_filter": {
+      "textures": "textures/modularrouters/items/regex_filter"
+    },
+    "modularrouters:regulator_augment": {
+      "textures": "textures/modularrouters/items/regulator_augment"
+    },
+    "modularrouters:security_upgrade": {
+      "textures": "textures/modularrouters/items/security_upgrade"
+    },
+    "modularrouters:sender_module_1": {
+      "textures": "textures/modularrouters/items/sender_module_1"
+    },
+    "modularrouters:sender_module_2": {
+      "textures": "textures/modularrouters/items/sender_module_2"
+    },
+    "modularrouters:sender_module_3": {
+      "textures": "textures/modularrouters/items/sender_module_3"
+    },
+    "modularrouters:speed_upgrade": {
+      "textures": "textures/modularrouters/items/speed_upgrade"
+    },
+    "modularrouters:stack_augment": {
+      "textures": "textures/modularrouters/items/stack_augment"
+    },
+    "modularrouters:stack_upgrade": {
+      "textures": "textures/modularrouters/items/stack_upgrade"
+    },
+    "modularrouters:sync_upgrade": {
+      "textures": "textures/modularrouters/items/sync_upgrade"
+    },
+    "modularrouters:tag_filter": {
+      "textures": "textures/modularrouters/items/tag_filter"
+    },
+    "modularrouters:vacuum_module": {
+      "textures": "textures/modularrouters/items/vacuum_module"
+    },
+    "modularrouters:void_module": {
+      "textures": "textures/modularrouters/items/void_module"
+    },
+    "modularrouters:xp_vacuum_augment": {
+      "textures": "textures/modularrouters/items/xp_vacuum_augment"
+    },
+    "modularrouters:gui_energy_from_router": {
+      "textures": "textures/modularrouters/gui/widgets/energy_from_router"
+    },
+    "modularrouters:gui_energy_none": {
+      "textures": "textures/modularrouters/gui/widgets/energy_none"
+    },
+    "modularrouters:gui_energy_to_router": {
+      "textures": "textures/modularrouters/gui/widgets/energy_to_router"
+    },
+    "modularrouters:gui_energy_warning": {
+      "textures": "textures/modularrouters/gui/widgets/energy_warning"
+    },
+    "modularrouters:gui_redstone_always": {
+      "textures": "textures/modularrouters/gui/widgets/redstone_always"
+    },
+    "modularrouters:gui_redstone_low": {
+      "textures": "textures/modularrouters/gui/widgets/redstone_low"
+    },
+    "modularrouters:gui_redstone_high": {
+      "textures": "textures/modularrouters/gui/widgets/redstone_high"
+    },
+    "modularrouters:gui_redstone_never": {
+      "textures": "textures/modularrouters/gui/widgets/redstone_never"
+    },
+    "modularrouters:gui_redstone_pulse": {
+      "textures": "textures/modularrouters/gui/widgets/redstone_pulse"
+    },
+    "modularrouters:gui_eco_off": {
+      "textures": "textures/modularrouters/gui/widgets/eco_off"
+    },
+    "modularrouters:gui_eco_on": {
+      "textures": "textures/modularrouters/gui/widgets/eco_on"
+    },
+    "modularrouters:gui_configure": {
+      "textures": "textures/modularrouters/items/gui_configure"
+    }
+  }
+}

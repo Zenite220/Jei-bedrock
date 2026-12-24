@@ -1,0 +1,6 @@
+{
+ "ui_defs": [
+  "ui/modularrouters/forms.json",
+  "ui/modularrouters/router.json"
+ ]
+}

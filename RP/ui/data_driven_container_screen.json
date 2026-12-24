@@ -1,0 +1,28 @@
+{
+ "namespace": "data_driven_container",
+ "screen@common.inventory_screen_common": {
+  "$close_on_player_hurt|default": true,
+  "$use_custom_pocket_toast|default": false,
+  "close_on_player_hurt": "$close_on_player_hurt",
+  "use_custom_pocket_toast": "$use_custom_pocket_toast",
+  "variables": [
+   {
+    "requires": "($desktop_screen and (not ($container_title = 'modularrouters:modular_router')))",
+    "$screen_content": "data_driven_container.desktop_panel",
+    "$screen_bg_content": "common.screen_background",
+    "$screen_background_alpha": 0.4
+   },
+   {
+    "requires": "($pocket_screen and (not ($container_title = 'modularrouters:modular_router')))",
+    "$use_custom_pocket_toast": true,
+    "$screen_content": "data_driven_container.pocket_panel"
+   },
+   {
+    "requires": "($container_title = 'modularrouters:modular_router')",
+    "$screen_content": "modularrouters_router.panel",
+    "$screen_bg_content": "common.screen_background",
+    "$screen_background_alpha": 0.4
+   }
+  ]
+ }
+}

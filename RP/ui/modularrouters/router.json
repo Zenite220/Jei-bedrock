@@ -1,0 +1,703 @@
+{
+ "namespace": "modularrouters_router",
+ "slot@common.container_item": {
+  "anchor_from": "top_left",
+  "anchor_to": "top_left",
+  "$item_collection_name": "container_items",
+  "$background_images": "common.empty_panel"
+ },
+ "inventory_slot@common.container_item": {
+  "$item_collection_name": "inventory_items",
+  "$background_images": "common.empty_panel"
+ },
+ "hotbar_slot@common.container_item": {
+  "$item_collection_name": "hotbar_items",
+  "$background_images": "common.empty_panel"
+ },
+ "control_click@common.container_slot_button_prototype": {
+  "button_mappings": [
+   {
+    "from_button_id": "button.menu_select",
+    "to_button_id": "button.container_auto_place",
+    "mapping_type": "pressed"
+   },
+   {
+    "from_button_id": "button.menu_ok",
+    "to_button_id": "button.container_auto_place",
+    "mapping_type": "pressed"
+   },
+   {
+    "from_button_id": "button.menu_secondary_select",
+    "to_button_id": "button.container_auto_place",
+    "mapping_type": "pressed"
+   },
+   {
+    "from_button_id": "button.controller_select",
+    "to_button_id": "button.container_auto_place",
+    "mapping_type": "pressed"
+   },
+   {
+    "from_button_id": "button.controller_secondary_select",
+    "to_button_id": "button.container_auto_place",
+    "mapping_type": "pressed"
+   },
+   {
+    "from_button_id": "button.menu_auto_place",
+    "to_button_id": "button.container_auto_place",
+    "mapping_type": "pressed"
+   },
+   {
+    "to_button_id": "button.container_slot_hovered",
+    "mapping_type": "pressed"
+   }
+  ]
+ },
+ "hover_only@common.container_slot_button_prototype": {
+  "button_mappings": [
+   {
+    "to_button_id": "button.container_slot_hovered",
+    "mapping_type": "pressed"
+   }
+  ]
+ },
+ "control_background": {
+  "type": "image",
+  "texture": "textures/modularrouters/gui/widgets/button",
+  "size": [
+   16,
+   16
+  ]
+ },
+ "control_button@modularrouters_router.slot": {
+  "$button_ref": "modularrouters_router.control_click",
+  "$stack_count_required": false,
+  "$durability_bar_required": false,
+  "$storage_bar_required": false,
+  "$background_images": "modularrouters_router.control_background"
+ },
+ "control_icon@modularrouters_router.control_button": {
+  "$background_images": "common.empty_panel",
+  "$item_renderer_size": [
+   14,
+   14
+  ]
+ },
+ "gauge": {
+  "type": "panel",
+  "anchor_from": "top_left",
+  "anchor_to": "top_left",
+  "size": [
+   14,
+   64
+  ],
+  "layer": 2,
+  "$item_collection_name": "container_items",
+  "controls": [
+   {
+    "empty": {
+     "type": "image",
+     "texture": "textures/modularrouters/gui/energy_empty",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hover_text",
+       "binding_name_override": "#mr_hover",
+       "binding_type": "collection",
+       "binding_collection_name": "container_items"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not (#mr_hover = ''))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "full": {
+     "type": "image",
+     "texture": "textures/modularrouters/gui/energy_full",
+     "layer": 2,
+     "clip_direction": "down",
+     "bindings": [
+      {
+       "binding_name": "#item_durability_current_amount",
+       "binding_name_override": "#mr_now",
+       "binding_type": "collection",
+       "binding_collection_name": "container_items"
+      },
+      {
+       "binding_name": "#item_durability_total_amount",
+       "binding_name_override": "#mr_max",
+       "binding_type": "collection",
+       "binding_collection_name": "container_items"
+      },
+      {
+       "binding_name": "#hover_text",
+       "binding_name_override": "#mr_hover",
+       "binding_type": "collection",
+       "binding_collection_name": "container_items"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not (#mr_hover = ''))",
+       "target_property_name": "#visible"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(1.0 - ((#mr_now * 1.0) / #mr_max))",
+       "target_property_name": "#clip_ratio"
+      }
+     ]
+    }
+   },
+   {
+    "hover@modularrouters_router.hover_only": {
+     "size": [
+      "100%",
+      "100%"
+     ],
+     "layer": 5
+    }
+   }
+  ]
+ },
+ "blink_on": {
+  "anim_type": "alpha",
+  "from": 1,
+  "to": 1,
+  "duration": 1.75,
+  "next": "@modularrouters_router.blink_off"
+ },
+ "blink_off": {
+  "anim_type": "alpha",
+  "from": 0,
+  "to": 0,
+  "duration": 0.25,
+  "next": "@modularrouters_router.blink_on"
+ },
+ "warning": {
+  "type": "panel",
+  "anchor_from": "top_left",
+  "anchor_to": "top_left",
+  "size": [
+   16,
+   16
+  ],
+  "layer": 6,
+  "$item_collection_name": "container_items",
+  "controls": [
+   {
+    "icon": {
+     "type": "image",
+     "texture": "textures/modularrouters/gui/widgets/energy_warning",
+     "layer": 1,
+     "alpha": "@modularrouters_router.blink_on",
+     "bindings": [
+      {
+       "binding_name": "#hover_text",
+       "binding_name_override": "#mr_hover",
+       "binding_type": "collection",
+       "binding_collection_name": "container_items"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not (#mr_hover = ''))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "hover@modularrouters_router.hover_only": {
+     "size": [
+      "100%",
+      "100%"
+     ],
+     "layer": 5
+    }
+   }
+  ]
+ },
+ "energy_panel": {
+  "type": "panel",
+  "anchor_from": "top_left",
+  "anchor_to": "top_left",
+  "size": [
+   32,
+   100
+  ],
+  "offset": [
+   -27,
+   0
+  ],
+  "layer": 0,
+  "controls": [
+   {
+    "image": {
+     "type": "image",
+     "texture": "textures/modularrouters/gui/router_energy_panel",
+     "bindings": [
+      {
+       "binding_name": "#hover_text",
+       "binding_name_override": "#mr_hover",
+       "binding_type": "collection",
+       "binding_collection_name": "container_items"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not (#mr_hover = ''))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "gui": {
+  "type": "panel",
+  "size": [
+   176,
+   186
+  ],
+  "controls": [
+   {
+    "energy": {
+     "type": "collection_panel",
+     "collection_name": "container_items",
+     "size": [
+      "100%",
+      "100%"
+     ],
+     "layer": 0,
+     "controls": [
+      {
+       "panel@modularrouters_router.energy_panel": {
+        "collection_index": 19
+       }
+      }
+     ]
+    }
+   },
+   {
+    "background": {
+     "type": "image",
+     "texture": "textures/modularrouters/gui/router",
+     "layer": 1
+    }
+   },
+   {
+    "title": {
+     "type": "label",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      5
+     ],
+     "layer": 3,
+     "text": "tile.modularrouters:modular_router.name",
+     "localize": true,
+     "color": [
+      0.251,
+      0.251,
+      0.251
+     ],
+     "size": [
+      176,
+      9
+     ],
+     "text_alignment": "center"
+    }
+   },
+   {
+    "label_0": {
+     "type": "label",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      8,
+      28
+     ],
+     "layer": 3,
+     "text": "modularrouters.guiText.label.buffer",
+     "localize": true,
+     "color": [
+      0.251,
+      0.251,
+      0.251
+     ]
+    }
+   },
+   {
+    "label_1": {
+     "type": "label",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      80,
+      28
+     ],
+     "layer": 3,
+     "text": "modularrouters.guiText.label.upgrades",
+     "localize": true,
+     "color": [
+      0.251,
+      0.251,
+      0.251
+     ]
+    }
+   },
+   {
+    "label_2": {
+     "type": "label",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      8,
+      60
+     ],
+     "layer": 3,
+     "text": "modularrouters.guiText.label.modules",
+     "localize": true,
+     "color": [
+      0.251,
+      0.251,
+      0.251
+     ]
+    }
+   },
+   {
+    "label_3": {
+     "type": "label",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      8,
+      94
+     ],
+     "layer": 3,
+     "text": "modularrouters.port.inventory",
+     "localize": true,
+     "color": [
+      0.251,
+      0.251,
+      0.251
+     ]
+    }
+   },
+   {
+    "slots": {
+     "type": "collection_panel",
+     "collection_name": "container_items",
+     "size": [
+      "100%",
+      "100%"
+     ],
+     "layer": 5,
+     "controls": [
+      {
+       "buffer@modularrouters_router.slot": {
+        "collection_index": 0,
+        "offset": [
+         7,
+         39
+        ]
+       }
+      },
+      {
+       "module_0@modularrouters_router.slot": {
+        "collection_index": 1,
+        "offset": [
+         7,
+         71
+        ]
+       }
+      },
+      {
+       "module_1@modularrouters_router.slot": {
+        "collection_index": 2,
+        "offset": [
+         25,
+         71
+        ]
+       }
+      },
+      {
+       "module_2@modularrouters_router.slot": {
+        "collection_index": 3,
+        "offset": [
+         43,
+         71
+        ]
+       }
+      },
+      {
+       "module_3@modularrouters_router.slot": {
+        "collection_index": 4,
+        "offset": [
+         61,
+         71
+        ]
+       }
+      },
+      {
+       "module_4@modularrouters_router.slot": {
+        "collection_index": 5,
+        "offset": [
+         79,
+         71
+        ]
+       }
+      },
+      {
+       "module_5@modularrouters_router.slot": {
+        "collection_index": 6,
+        "offset": [
+         97,
+         71
+        ]
+       }
+      },
+      {
+       "module_6@modularrouters_router.slot": {
+        "collection_index": 7,
+        "offset": [
+         115,
+         71
+        ]
+       }
+      },
+      {
+       "module_7@modularrouters_router.slot": {
+        "collection_index": 8,
+        "offset": [
+         133,
+         71
+        ]
+       }
+      },
+      {
+       "module_8@modularrouters_router.slot": {
+        "collection_index": 9,
+        "offset": [
+         151,
+         71
+        ]
+       }
+      },
+      {
+       "upgrade_0@modularrouters_router.slot": {
+        "collection_index": 10,
+        "offset": [
+         79,
+         39
+        ]
+       }
+      },
+      {
+       "upgrade_1@modularrouters_router.slot": {
+        "collection_index": 11,
+        "offset": [
+         97,
+         39
+        ]
+       }
+      },
+      {
+       "upgrade_2@modularrouters_router.slot": {
+        "collection_index": 12,
+        "offset": [
+         115,
+         39
+        ]
+       }
+      },
+      {
+       "upgrade_3@modularrouters_router.slot": {
+        "collection_index": 13,
+        "offset": [
+         133,
+         39
+        ]
+       }
+      },
+      {
+       "upgrade_4@modularrouters_router.slot": {
+        "collection_index": 14,
+        "offset": [
+         151,
+         39
+        ]
+       }
+      },
+      {
+       "redstone@modularrouters_router.control_button": {
+        "collection_index": 15,
+        "offset": [
+         151,
+         9
+        ]
+       }
+      },
+      {
+       "eco@modularrouters_router.control_button": {
+        "collection_index": 16,
+        "offset": [
+         131,
+         9
+        ]
+       }
+      },
+      {
+       "configure@modularrouters_router.control_button": {
+        "collection_index": 17,
+        "offset": [
+         27,
+         9
+        ]
+       }
+      },
+      {
+       "energy_direction@modularrouters_router.control_icon": {
+        "collection_index": 18,
+        "offset": [
+         -10,
+         38
+        ]
+       }
+      },
+      {
+       "energy_gauge@modularrouters_router.gauge": {
+        "collection_index": 19,
+        "offset": [
+         -21,
+         15
+        ]
+       }
+      },
+      {
+       "energy_warning_no_upgrade@modularrouters_router.warning": {
+        "collection_index": 20,
+        "offset": [
+         4,
+         4
+        ]
+       }
+      },
+      {
+       "energy_warning_low@modularrouters_router.warning": {
+        "collection_index": 21,
+        "offset": [
+         -22,
+         4
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "inventory": {
+     "type": "grid",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      7,
+      103
+     ],
+     "size": [
+      162,
+      54
+     ],
+     "grid_dimensions": [
+      9,
+      3
+     ],
+     "layer": 5,
+     "collection_name": "inventory_items",
+     "grid_item_template": "modularrouters_router.inventory_slot"
+    }
+   },
+   {
+    "hotbar": {
+     "type": "grid",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      7,
+      161
+     ],
+     "size": [
+      162,
+      18
+     ],
+     "grid_dimensions": [
+      9,
+      1
+     ],
+     "layer": 5,
+     "collection_name": "hotbar_items",
+     "grid_item_template": "modularrouters_router.hotbar_slot"
+    }
+   },
+   {
+    "close@common.close_button": {
+     "offset": [
+      16,
+      0
+     ],
+     "layer": 10
+    }
+   }
+  ]
+ },
+ "panel": {
+  "type": "panel",
+  "controls": [
+   {
+    "container_gamepad_helpers@common.container_gamepad_helpers": {}
+   },
+   {
+    "selected_item_details_factory@common.selected_item_details_factory": {
+     "control_name": "@common.selected_item_details"
+    }
+   },
+   {
+    "item_lock_notification_factory@common.item_lock_notification_factory": {
+     "control_name": "@common.item_lock_notification"
+    }
+   },
+   {
+    "root_panel@common.root_panel": {
+     "size": [
+      176,
+      186
+     ],
+     "layer": 1,
+     "controls": [
+      {
+       "gui@modularrouters_router.gui": {
+        "layer": 1
+       }
+      },
+      {
+       "take_progress@common.inventory_take_progress_icon_button": {}
+      },
+      {
+       "flying_item_renderer@common.flying_item_renderer": {
+        "layer": 25
+       }
+      },
+      {
+       "selected_icon@common.inventory_selected_icon_button": {}
+      },
+      {
+       "gamepad_cursor@common.gamepad_cursor_button": {}
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

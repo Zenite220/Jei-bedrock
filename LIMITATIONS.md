@@ -1,0 +1,104 @@
+# Limitations and Bedrock compatibility
+
+How each Java feature maps to Bedrock **1.26.70** (`@minecraft/server` 2.12.0, `@minecraft/server-ui` 2.4.0).
+
+- **Same**: Bedrock has an equivalent.
+- **Alternative**: the result is close, but works differently. The difference is described.
+- **Not possible**: Bedrock offers no way to do it.
+
+Behaviour marked "Phase 2" or "Phase 3" is a plan, not something that works today. Update the row when the feature is built.
+
+## Not tested in the game
+
+Phase 1 was made without a Minecraft client. Files were checked for valid JSON, Mojang's schemas (particles, client entity,
+sounds) and unresolved references. That cannot show how the game draws them. Check these first when Phase 2 puts a router in a world:
+
+1. The router opens with its own GUI, and barrels, chests and other packs' containers still look normal.
+2. Clicking the redstone, eco, energy and configure buttons empties their slot, so the script can react.
+3. The energy gauge follows the durability of its item.
+4. Items show inside form screens when given a numeric ID, including blocks and items from other add-ons.
+5. Forms of other add-ons still look normal.
+6. Screens fit on a phone, with touch and with a controller.
+7. Beam, highlight and flying item effects have the right position, size and colour.
+
+## Router
+
+| Java | Bedrock | Mapping |
+|---|---|---|
+| Block, model, 4 facings, active state | custom block with geometry, states and permutations | Same |
+| Buffer, module and upgrade slots | `minecraft:block_entity` container | Same. The engine keeps the slots in step for all players |
+| Which items a slot accepts | block containers cannot restrict items | Alternative: the script returns wrong items to the player. They are visible in the slot for a moment |
+| GUI buttons and gauge | containers have no buttons | Alternative: items in 7 extra slots act as controls. Hoppers must be kept out of them (Phase 2) |
+| Custom router name as GUI title | the title selects the layout | Alternative: the title is always "Modular Router". The name is kept on the item |
+| Router data | 1 KB of block dynamic properties per pack | Alternative: larger data goes in world dynamic properties, keyed by position |
+| Forge Energy | no energy system | Alternative: energy is a script value. Routers and any add-on that uses the port's script interface can exchange it; other add-ons' machines cannot |
+| Redstone input and output | `redstone_consumer`, `redstone_producer` | Alternative: one power level for all chosen faces, and only one face can be strongly powered. Java allows a level per face |
+| Comparator output from the buffer | the engine decides how a container reads | To be confirmed in Phase 2 |
+| Hoppers use only the buffer slot | the engine decides which slots hoppers use | To be confirmed in Phase 2 |
+| Blast Upgrade | `ExplosionBeforeEvent` can change the affected blocks | Alternative: the script removes the router from an explosion's block list |
+| Camouflage Upgrade | a block cannot take another block's model at run time | Alternative, design open: likely a display on top of the router for full blocks. Stairs, glass and similar may not look right |
+| Works while its chunk is loaded | scripts run only in ticking chunks | Same in practice; the ticking distance is the world's simulation distance |
+
+## Screens
+
+| Java | Bedrock | Mapping |
+|---|---|---|
+| Module, filter and Sync Upgrade screens | server forms redrawn with JSON UI | Alternative: same layout, but a click sends the form and opens the next one, so the screen may flicker |
+| Dragging items into filter slots | forms cannot hold items | Alternative: click an item, then a slot. Augment slots work the same way |
+| Two players editing one module | forms do not refresh by themselves | Alternative: the script checks that the module is unchanged before saving |
+| Typing in a field, mouse wheel, arrow keys | forms with custom layouts have no text fields | Alternative: clicking the field opens a small entry window. Wheel and arrow keys do not work |
+| Middle click or the C key to configure an installed module | add-ons cannot add keys or see middle clicks | Alternative: a "configure" button in the router opens a module picker |
+| Tooltips and mouse-over help | no pointer on touch screens | Same with mouse; Not possible on touch, where only names are shown |
+| Shift for more item information | item text cannot react to keys | Alternative: the settings are always listed, up to 20 lines of 50 characters |
+| Patchouli manual | no such mod | Alternative: a screen in the mod's own style. Patchouli's book artwork is not in the jar and is not copied |
+| `alwaysShowSettings`, `moduleGuiBackgroundTint` and other client options | packs have no per-player client config | Alternative: options stored per player by script (Phase 3) |
+
+Two Minecraft UI files are overridden, `server_form.json` and `data_driven_container_screen.json`. Anything not marked as belonging
+to this port is passed to Mojang's layout. Another pack that replaces the same controls can still conflict; the higher pack wins.
+
+## Modules, upgrades, augments and filters (Phase 3)
+
+| Java | Bedrock | Mapping |
+|---|---|---|
+| Item components with module settings | dynamic properties | Same, but only for items that do not stack: configured modules and filters have a stack size of 1 |
+| Modules reach any block with an item handler | `minecraft:inventory` containers only | Alternative: vanilla and add-on containers work. Sided rules, such as furnace input and output, must be written by hand |
+| Activator acts as a fake player | simulated players exist only for GameTest | Alternative: the script reproduces a list of vanilla uses (tools, buckets, bone meal, shears, food, vehicles…). Other add-ons' item uses will mostly not react |
+| Breaker drops with enchantments | loot from `LootTableManager` with the tool | Same. The pickaxe's Fortune and Silk Touch apply |
+| Placer | placing by script | Alternative: orientation and block-specific placing rules are written by hand |
+| Extruder pushes entities | no block-push event | Alternative: impulse or teleport |
+| Extruder Mk2 template blocks copy any block | same limit as camouflage | Alternative, design open |
+| Player Module | inventory, equipment and `ender_inventory` components | Same, all five sections |
+| Player Module while the player is offline | no access | Same: Java also needs the player online |
+| Sender Mk3 to unloaded chunks or other dimensions | needs a loaded chunk | Same: Java also skips unloaded targets |
+| Fluids in tanks by the millibucket | cauldrons have 6 levels; no tank interface | Alternative: whole buckets with the world and cauldrons, and bucket or bottle items in the buffer. Partial amounts are kept in the router |
+| XP to liquid from other mods | no such mods | Alternative: orbs become Bottles o' Enchanting, or solid forms if an add-on has them |
+| Energy modules | see Forge Energy above | Alternative |
+| Tags beginning with `c:` | Bedrock has fewer item tags | Alternative: explicit item lists |
+| Mod Filter | an item's mod is its ID namespace | Same |
+| Tag Filter | uses Bedrock tags | Alternative: tags differ from Java, so filters cannot be copied across |
+| Regex Filter | JavaScript expressions | Same, except Java-only syntax |
+| Inspection Filter | durability, enchantment and food are readable | Alternative: energy works for this port's items; fluid for buckets and bottles |
+| "Match components" | not all item data is readable | Alternative: compares name, lore, enchantments, durability and dynamic properties |
+| Security Upgrade and claim mods | no claim mods | Same for access to the router; claims do not apply |
+| Breaker and Extruder recipes keep the pickaxe | recipes cannot copy item data, and the crafting event does not name the ingredients | Alternative, design open: likely the player adds the pickaxe to the crafted module by using it |
+| Recipe that resets a module | a recipe gives a new item | Same for settings and augments, which Java also discards. The kept pickaxe needs the solution above |
+| Recipe advancements | recipe `unlock` | Same |
+| Server config file | none | Alternative: world settings changed by an operator with a command |
+
+## Assets
+
+| Java | Bedrock | Mapping |
+|---|---|---|
+| Beams, flying items, highlight boxes | drawn by code in Java | Alternative: particles and a client entity made for this port |
+| Highlight boxes visible through walls | particles are hidden by blocks; text shapes need not be | Alternative: the box is hidden by blocks, with a text marker at the target that shows through them (Phase 3) |
+| `success.ogg` is stereo | positioned sounds must be mono | Alternative: mixed to mono |
+| Texts for French, Korean, Russian and Chinese | the jar has 28 lines missing in each, and the manual only in English and Japanese | Those are in English, as in Java |
+| Three outdated tooltips in those languages | their placeholders do not match the current mod | Corrected; `upgradeCount` uses the English line in some |
+| Japanese manual has one page more in "Overview" | pages follow the English manual | The extra text was added to the page before it |
+| `%d` and `%.02f` in texts | Bedrock fills in `%s` | Changed to `%s`; scripts must round the number first |
+
+## Other mods and the Marketplace
+
+- JEI, Jade, The One Probe and FTB Filter System do not exist on Bedrock. Not possible.
+- Mojang's Creator Tools check for Marketplace add-ons rejects packs with custom UI. This port can be shared as a `.mcaddon`,
+  but not sold or published as a Marketplace add-on.

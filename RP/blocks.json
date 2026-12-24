@@ -1,0 +1,13 @@
+{
+  "format_version": [
+    1,
+    1,
+    0
+  ],
+  "modularrouters:modular_router": {
+    "sound": "metal"
+  },
+  "modularrouters:template_frame": {
+    "sound": "stone"
+  }
+}

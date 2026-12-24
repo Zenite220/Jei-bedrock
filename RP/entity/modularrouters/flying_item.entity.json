@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "modularrouters:flying_item",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/modularrouters/particle/solid"
+      },
+      "geometry": {
+        "default": "geometry.modularrouters.flying_item"
+      },
+      "animations": {
+        "spin": "animation.modularrouters.flying_item.spin",
+        "fade": "animation.modularrouters.flying_item.fade"
+      },
+      "scripts": {
+        "animate": [
+          "spin",
+          {
+            "fade": "query.property('modularrouters:fade')"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

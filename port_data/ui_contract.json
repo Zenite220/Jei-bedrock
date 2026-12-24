@@ -1,0 +1,2040 @@
+{
+ "router_container": {
+  "title": "modularrouters:modular_router",
+  "slot_count": 22,
+  "slots": {
+   "buffer": 0,
+   "module_0": 1,
+   "module_1": 2,
+   "module_2": 3,
+   "module_3": 4,
+   "module_4": 5,
+   "module_5": 6,
+   "module_6": 7,
+   "module_7": 8,
+   "module_8": 9,
+   "upgrade_0": 10,
+   "upgrade_1": 11,
+   "upgrade_2": 12,
+   "upgrade_3": 13,
+   "upgrade_4": 14,
+   "redstone": 15,
+   "eco": 16,
+   "configure": 17,
+   "energy_direction": 18,
+   "energy_gauge": 19,
+   "energy_warning_no_upgrade": 20,
+   "energy_warning_low": 21
+  },
+  "energy_gauge": "item with durability; keep damage >= 1 so the amounts are always reported"
+ },
+ "forms": {
+  "title": "mr:<screen>; followed by nothing. Module screens use mr:module.<variant>; and also show 'module'.",
+  "rules": [
+   "send buttons in index order and never skip one",
+   "empty text hides an element",
+   "icon = texture path starting with textures/, or an item aux id as a decimal string",
+   "slot text is 'c:NN;tooltip' ('s:' when selected), NN is the count padded to 2 characters",
+   "an unlabelled but visible element needs a non-empty text such as a space",
+   "help_* elements are sent only while mouse-over help is on"
+  ],
+  "entry": "ModalFormData titled mr:entry;<title> is drawn in the mod's frame",
+  "screens": {
+   "module": {
+    "java_screen": "ModuleScreen",
+    "size": [
+     192,
+     198
+    ],
+    "extends": null,
+    "elements": {
+     "background": {
+      "index": 0,
+      "kind": "image"
+     },
+     "title": {
+      "index": 1,
+      "kind": "label"
+     },
+     "back": {
+      "index": 2,
+      "kind": "icon"
+     },
+     "help": {
+      "index": 3,
+      "kind": "icon"
+     },
+     "filter_0": {
+      "index": 4,
+      "kind": "slot"
+     },
+     "filter_1": {
+      "index": 5,
+      "kind": "slot"
+     },
+     "filter_2": {
+      "index": 6,
+      "kind": "slot"
+     },
+     "filter_3": {
+      "index": 7,
+      "kind": "slot"
+     },
+     "filter_4": {
+      "index": 8,
+      "kind": "slot"
+     },
+     "filter_5": {
+      "index": 9,
+      "kind": "slot"
+     },
+     "filter_6": {
+      "index": 10,
+      "kind": "slot"
+     },
+     "filter_7": {
+      "index": 11,
+      "kind": "slot"
+     },
+     "filter_8": {
+      "index": 12,
+      "kind": "slot"
+     },
+     "augment_0": {
+      "index": 13,
+      "kind": "slot"
+     },
+     "augment_1": {
+      "index": 14,
+      "kind": "slot"
+     },
+     "augment_2": {
+      "index": 15,
+      "kind": "slot"
+     },
+     "augment_3": {
+      "index": 16,
+      "kind": "slot"
+     },
+     "whitelist": {
+      "index": 17,
+      "kind": "button"
+     },
+     "match_damage": {
+      "index": 18,
+      "kind": "button"
+     },
+     "match_components": {
+      "index": 19,
+      "kind": "button"
+     },
+     "match_item_tag": {
+      "index": 20,
+      "kind": "button"
+     },
+     "match_all": {
+      "index": 21,
+      "kind": "button"
+     },
+     "termination": {
+      "index": 22,
+      "kind": "button"
+     },
+     "direction_none": {
+      "index": 23,
+      "kind": "button"
+     },
+     "direction_up": {
+      "index": 24,
+      "kind": "button"
+     },
+     "direction_left": {
+      "index": 25,
+      "kind": "button"
+     },
+     "direction_front": {
+      "index": 26,
+      "kind": "button"
+     },
+     "direction_right": {
+      "index": 27,
+      "kind": "button"
+     },
+     "direction_down": {
+      "index": 28,
+      "kind": "button"
+     },
+     "direction_back": {
+      "index": 29,
+      "kind": "button"
+     },
+     "redstone": {
+      "index": 30,
+      "kind": "button"
+     },
+     "regulator_icon": {
+      "index": 31,
+      "kind": "icon"
+     },
+     "regulator": {
+      "index": 32,
+      "kind": "field"
+     },
+     "help_filter": {
+      "index": 33,
+      "kind": "help"
+     },
+     "help_filter_control": {
+      "index": 34,
+      "kind": "help"
+     },
+     "help_direction": {
+      "index": 35,
+      "kind": "help"
+     },
+     "help_augments": {
+      "index": 36,
+      "kind": "help"
+     },
+     "inv_0": {
+      "index": 37,
+      "kind": "slot"
+     },
+     "inv_1": {
+      "index": 38,
+      "kind": "slot"
+     },
+     "inv_2": {
+      "index": 39,
+      "kind": "slot"
+     },
+     "inv_3": {
+      "index": 40,
+      "kind": "slot"
+     },
+     "inv_4": {
+      "index": 41,
+      "kind": "slot"
+     },
+     "inv_5": {
+      "index": 42,
+      "kind": "slot"
+     },
+     "inv_6": {
+      "index": 43,
+      "kind": "slot"
+     },
+     "inv_7": {
+      "index": 44,
+      "kind": "slot"
+     },
+     "inv_8": {
+      "index": 45,
+      "kind": "slot"
+     },
+     "inv_9": {
+      "index": 46,
+      "kind": "slot"
+     },
+     "inv_10": {
+      "index": 47,
+      "kind": "slot"
+     },
+     "inv_11": {
+      "index": 48,
+      "kind": "slot"
+     },
+     "inv_12": {
+      "index": 49,
+      "kind": "slot"
+     },
+     "inv_13": {
+      "index": 50,
+      "kind": "slot"
+     },
+     "inv_14": {
+      "index": 51,
+      "kind": "slot"
+     },
+     "inv_15": {
+      "index": 52,
+      "kind": "slot"
+     },
+     "inv_16": {
+      "index": 53,
+      "kind": "slot"
+     },
+     "inv_17": {
+      "index": 54,
+      "kind": "slot"
+     },
+     "inv_18": {
+      "index": 55,
+      "kind": "slot"
+     },
+     "inv_19": {
+      "index": 56,
+      "kind": "slot"
+     },
+     "inv_20": {
+      "index": 57,
+      "kind": "slot"
+     },
+     "inv_21": {
+      "index": 58,
+      "kind": "slot"
+     },
+     "inv_22": {
+      "index": 59,
+      "kind": "slot"
+     },
+     "inv_23": {
+      "index": 60,
+      "kind": "slot"
+     },
+     "inv_24": {
+      "index": 61,
+      "kind": "slot"
+     },
+     "inv_25": {
+      "index": 62,
+      "kind": "slot"
+     },
+     "inv_26": {
+      "index": 63,
+      "kind": "slot"
+     },
+     "hotbar_0": {
+      "index": 64,
+      "kind": "slot"
+     },
+     "hotbar_1": {
+      "index": 65,
+      "kind": "slot"
+     },
+     "hotbar_2": {
+      "index": 66,
+      "kind": "slot"
+     },
+     "hotbar_3": {
+      "index": 67,
+      "kind": "slot"
+     },
+     "hotbar_4": {
+      "index": 68,
+      "kind": "slot"
+     },
+     "hotbar_5": {
+      "index": 69,
+      "kind": "slot"
+     },
+     "hotbar_6": {
+      "index": 70,
+      "kind": "slot"
+     },
+     "hotbar_7": {
+      "index": 71,
+      "kind": "slot"
+     },
+     "hotbar_8": {
+      "index": 72,
+      "kind": "slot"
+     }
+    }
+   },
+   "module.basic": {
+    "java_screen": "ModuleScreen",
+    "size": [
+     192,
+     198
+    ],
+    "extends": "module",
+    "elements": {}
+   },
+   "module.activator": {
+    "java_screen": "ActivatorModuleScreen",
+    "size": [
+     192,
+     198
+    ],
+    "extends": "module",
+    "elements": {
+     "action": {
+      "index": 73,
+      "kind": "button"
+     },
+     "sneak": {
+      "index": 74,
+      "kind": "button"
+     },
+     "look_or_entity_mode": {
+      "index": 75,
+      "kind": "button"
+     },
+     "label_action": {
+      "index": 76,
+      "kind": "label"
+     },
+     "label_sneak": {
+      "index": 77,
+      "kind": "label"
+     },
+     "label_look_or_entity_mode": {
+      "index": 78,
+      "kind": "label"
+     },
+     "help_action": {
+      "index": 79,
+      "kind": "help"
+     },
+     "help_sneak": {
+      "index": 80,
+      "kind": "help"
+     },
+     "help_look_or_entity_mode": {
+      "index": 81,
+      "kind": "help"
+     }
+    }
+   },
+   "module.breaker": {
+    "java_screen": "BreakerModuleScreen",
+    "size": [
+     192,
+     198
+    ],
+    "extends": "module",
+    "elements": {
+     "match_type": {
+      "index": 73,
+      "kind": "button"
+     },
+     "help_match_type": {
+      "index": 74,
+      "kind": "help"
+     }
+    }
+   },
+   "module.detector": {
+    "java_screen": "DetectorModuleScreen",
+    "size": [
+     192,
+     198
+    ],
+    "extends": "module",
+    "elements": {
+     "signal_icon": {
+      "index": 73,
+      "kind": "icon"
+     },
+     "signal_level": {
+      "index": 74,
+      "kind": "field"
+     },
+     "signal_type": {
+      "index": 75,
+      "kind": "text_button"
+     },
+     "help_signal_level": {
+      "index": 76,
+      "kind": "help"
+     },
+     "help_signal_type": {
+      "index": 77,
+      "kind": "help"
+     }
+    }
+   },
+   "module.distributor": {
+    "java_screen": "DistributorModuleScreen",
+    "size": [
+     192,
+     198
+    ],
+    "extends": "module",
+    "elements": {
+     "module_icon": {
+      "index": 73,
+      "kind": "icon"
+     },
+     "strategy": {
+      "index": 74,
+      "kind": "button"
+     },
+     "router_icon": {
+      "index": 75,
+      "kind": "icon"
+     },
+     "transfer_direction": {
+      "index": 76,
+      "kind": "button"
+     },
+     "help_strategy": {
+      "index": 77,
+      "kind": "help"
+     },
+     "help_transfer_direction": {
+      "index": 78,
+      "kind": "help"
+     }
+    }
+   },
+   "module.energy_distributor": {
+    "java_screen": "EnergyDistributorModuleScreen",
+    "size": [
+     192,
+     198
+    ],
+    "extends": "module",
+    "elements": {
+     "router_icon": {
+      "index": 73,
+      "kind": "icon"
+     },
+     "transfer_direction": {
+      "index": 74,
+      "kind": "button"
+     },
+     "help_transfer_direction": {
+      "index": 75,
+      "kind": "help"
+     }
+    }
+   },
+   "module.extruder_2": {
+    "java_screen": "ExtruderModule2Screen",
+    "size": [
+     192,
+     198
+    ],
+    "extends": "module",
+    "elements": {
+     "template_0": {
+      "index": 73,
+      "kind": "slot"
+     },
+     "template_1": {
+      "index": 74,
+      "kind": "slot"
+     },
+     "template_2": {
+      "index": 75,
+      "kind": "slot"
+     },
+     "template_3": {
+      "index": 76,
+      "kind": "slot"
+     },
+     "template_4": {
+      "index": 77,
+      "kind": "slot"
+     },
+     "template_5": {
+      "index": 78,
+      "kind": "slot"
+     },
+     "template_6": {
+      "index": 79,
+      "kind": "slot"
+     },
+     "template_7": {
+      "index": 80,
+      "kind": "slot"
+     },
+     "template_8": {
+      "index": 81,
+      "kind": "slot"
+     },
+     "info": {
+      "index": 82,
+      "kind": "icon"
+     },
+     "help_template": {
+      "index": 83,
+      "kind": "help"
+     }
+    }
+   },
+   "module.flinger": {
+    "java_screen": "FlingerModuleScreen",
+    "size": [
+     192,
+     198
+    ],
+    "extends": "module",
+    "elements": {
+     "speed_icon": {
+      "index": 73,
+      "kind": "icon"
+     },
+     "speed": {
+      "index": 74,
+      "kind": "field"
+     },
+     "pitch_icon": {
+      "index": 75,
+      "kind": "icon"
+     },
+     "pitch": {
+      "index": 76,
+      "kind": "field"
+     },
+     "yaw_icon": {
+      "index": 77,
+      "kind": "icon"
+     },
+     "yaw": {
+      "index": 78,
+      "kind": "field"
+     },
+     "help_speed": {
+      "index": 79,
+      "kind": "help"
+     },
+     "help_pitch": {
+      "index": 80,
+      "kind": "help"
+     },
+     "help_yaw": {
+      "index": 81,
+      "kind": "help"
+     }
+    }
+   },
+   "module.fluid": {
+    "java_screen": "FluidModuleScreen",
+    "size": [
+     192,
+     198
+    ],
+    "extends": "module",
+    "elements": {
+     "transfer_icon": {
+      "index": 73,
+      "kind": "icon"
+     },
+     "max_transfer": {
+      "index": 74,
+      "kind": "field"
+     },
+     "router_icon": {
+      "index": 75,
+      "kind": "icon"
+     },
+     "transfer_direction": {
+      "index": 76,
+      "kind": "button"
+     },
+     "water_icon": {
+      "index": 77,
+      "kind": "icon"
+     },
+     "force_empty": {
+      "index": 78,
+      "kind": "button"
+     },
+     "label_force_empty": {
+      "index": 79,
+      "kind": "label"
+     },
+     "fluid_regulator_icon": {
+      "index": 80,
+      "kind": "icon"
+     },
+     "fluid_regulator": {
+      "index": 81,
+      "kind": "field"
+     },
+     "regulation_type": {
+      "index": 82,
+      "kind": "text_button"
+     },
+     "help_max_transfer": {
+      "index": 83,
+      "kind": "help"
+     },
+     "help_transfer_direction": {
+      "index": 84,
+      "kind": "help"
+     },
+     "help_force_empty": {
+      "index": 85,
+      "kind": "help"
+     }
+    }
+   },
+   "module.player": {
+    "java_screen": "PlayerModuleScreen",
+    "size": [
+     192,
+     198
+    ],
+    "extends": "module",
+    "elements": {
+     "router_icon": {
+      "index": 73,
+      "kind": "icon"
+     },
+     "transfer_direction": {
+      "index": 74,
+      "kind": "button"
+     },
+     "section": {
+      "index": 75,
+      "kind": "button"
+     },
+     "help_player_control": {
+      "index": 76,
+      "kind": "help"
+     }
+    }
+   },
+   "module.vacuum": {
+    "java_screen": "VacuumModuleScreen",
+    "size": [
+     192,
+     198
+    ],
+    "extends": "module",
+    "elements": {
+     "xp_type": {
+      "index": 73,
+      "kind": "button"
+     },
+     "eject": {
+      "index": 74,
+      "kind": "button"
+     },
+     "label_xp_type": {
+      "index": 75,
+      "kind": "label"
+     },
+     "label_eject": {
+      "index": 76,
+      "kind": "label"
+     },
+     "help_xp_type": {
+      "index": 77,
+      "kind": "help"
+     },
+     "help_eject": {
+      "index": 78,
+      "kind": "help"
+     }
+    }
+   },
+   "bulk_item_filter": {
+    "java_screen": "BulkItemFilterScreen",
+    "size": [
+     176,
+     233
+    ],
+    "extends": null,
+    "elements": {
+     "title": {
+      "index": 0,
+      "kind": "label"
+     },
+     "back": {
+      "index": 1,
+      "kind": "icon"
+     },
+     "filter_0": {
+      "index": 2,
+      "kind": "slot"
+     },
+     "filter_1": {
+      "index": 3,
+      "kind": "slot"
+     },
+     "filter_2": {
+      "index": 4,
+      "kind": "slot"
+     },
+     "filter_3": {
+      "index": 5,
+      "kind": "slot"
+     },
+     "filter_4": {
+      "index": 6,
+      "kind": "slot"
+     },
+     "filter_5": {
+      "index": 7,
+      "kind": "slot"
+     },
+     "filter_6": {
+      "index": 8,
+      "kind": "slot"
+     },
+     "filter_7": {
+      "index": 9,
+      "kind": "slot"
+     },
+     "filter_8": {
+      "index": 10,
+      "kind": "slot"
+     },
+     "filter_9": {
+      "index": 11,
+      "kind": "slot"
+     },
+     "filter_10": {
+      "index": 12,
+      "kind": "slot"
+     },
+     "filter_11": {
+      "index": 13,
+      "kind": "slot"
+     },
+     "filter_12": {
+      "index": 14,
+      "kind": "slot"
+     },
+     "filter_13": {
+      "index": 15,
+      "kind": "slot"
+     },
+     "filter_14": {
+      "index": 16,
+      "kind": "slot"
+     },
+     "filter_15": {
+      "index": 17,
+      "kind": "slot"
+     },
+     "filter_16": {
+      "index": 18,
+      "kind": "slot"
+     },
+     "filter_17": {
+      "index": 19,
+      "kind": "slot"
+     },
+     "filter_18": {
+      "index": 20,
+      "kind": "slot"
+     },
+     "filter_19": {
+      "index": 21,
+      "kind": "slot"
+     },
+     "filter_20": {
+      "index": 22,
+      "kind": "slot"
+     },
+     "filter_21": {
+      "index": 23,
+      "kind": "slot"
+     },
+     "filter_22": {
+      "index": 24,
+      "kind": "slot"
+     },
+     "filter_23": {
+      "index": 25,
+      "kind": "slot"
+     },
+     "filter_24": {
+      "index": 26,
+      "kind": "slot"
+     },
+     "filter_25": {
+      "index": 27,
+      "kind": "slot"
+     },
+     "filter_26": {
+      "index": 28,
+      "kind": "slot"
+     },
+     "filter_27": {
+      "index": 29,
+      "kind": "slot"
+     },
+     "filter_28": {
+      "index": 30,
+      "kind": "slot"
+     },
+     "filter_29": {
+      "index": 31,
+      "kind": "slot"
+     },
+     "filter_30": {
+      "index": 32,
+      "kind": "slot"
+     },
+     "filter_31": {
+      "index": 33,
+      "kind": "slot"
+     },
+     "filter_32": {
+      "index": 34,
+      "kind": "slot"
+     },
+     "filter_33": {
+      "index": 35,
+      "kind": "slot"
+     },
+     "filter_34": {
+      "index": 36,
+      "kind": "slot"
+     },
+     "filter_35": {
+      "index": 37,
+      "kind": "slot"
+     },
+     "filter_36": {
+      "index": 38,
+      "kind": "slot"
+     },
+     "filter_37": {
+      "index": 39,
+      "kind": "slot"
+     },
+     "filter_38": {
+      "index": 40,
+      "kind": "slot"
+     },
+     "filter_39": {
+      "index": 41,
+      "kind": "slot"
+     },
+     "filter_40": {
+      "index": 42,
+      "kind": "slot"
+     },
+     "filter_41": {
+      "index": 43,
+      "kind": "slot"
+     },
+     "filter_42": {
+      "index": 44,
+      "kind": "slot"
+     },
+     "filter_43": {
+      "index": 45,
+      "kind": "slot"
+     },
+     "filter_44": {
+      "index": 46,
+      "kind": "slot"
+     },
+     "filter_45": {
+      "index": 47,
+      "kind": "slot"
+     },
+     "filter_46": {
+      "index": 48,
+      "kind": "slot"
+     },
+     "filter_47": {
+      "index": 49,
+      "kind": "slot"
+     },
+     "filter_48": {
+      "index": 50,
+      "kind": "slot"
+     },
+     "filter_49": {
+      "index": 51,
+      "kind": "slot"
+     },
+     "filter_50": {
+      "index": 52,
+      "kind": "slot"
+     },
+     "filter_51": {
+      "index": 53,
+      "kind": "slot"
+     },
+     "filter_52": {
+      "index": 54,
+      "kind": "slot"
+     },
+     "filter_53": {
+      "index": 55,
+      "kind": "slot"
+     },
+     "clear": {
+      "index": 56,
+      "kind": "button"
+     },
+     "merge": {
+      "index": 57,
+      "kind": "button"
+     },
+     "load": {
+      "index": 58,
+      "kind": "button"
+     },
+     "inv_0": {
+      "index": 59,
+      "kind": "slot"
+     },
+     "inv_1": {
+      "index": 60,
+      "kind": "slot"
+     },
+     "inv_2": {
+      "index": 61,
+      "kind": "slot"
+     },
+     "inv_3": {
+      "index": 62,
+      "kind": "slot"
+     },
+     "inv_4": {
+      "index": 63,
+      "kind": "slot"
+     },
+     "inv_5": {
+      "index": 64,
+      "kind": "slot"
+     },
+     "inv_6": {
+      "index": 65,
+      "kind": "slot"
+     },
+     "inv_7": {
+      "index": 66,
+      "kind": "slot"
+     },
+     "inv_8": {
+      "index": 67,
+      "kind": "slot"
+     },
+     "inv_9": {
+      "index": 68,
+      "kind": "slot"
+     },
+     "inv_10": {
+      "index": 69,
+      "kind": "slot"
+     },
+     "inv_11": {
+      "index": 70,
+      "kind": "slot"
+     },
+     "inv_12": {
+      "index": 71,
+      "kind": "slot"
+     },
+     "inv_13": {
+      "index": 72,
+      "kind": "slot"
+     },
+     "inv_14": {
+      "index": 73,
+      "kind": "slot"
+     },
+     "inv_15": {
+      "index": 74,
+      "kind": "slot"
+     },
+     "inv_16": {
+      "index": 75,
+      "kind": "slot"
+     },
+     "inv_17": {
+      "index": 76,
+      "kind": "slot"
+     },
+     "inv_18": {
+      "index": 77,
+      "kind": "slot"
+     },
+     "inv_19": {
+      "index": 78,
+      "kind": "slot"
+     },
+     "inv_20": {
+      "index": 79,
+      "kind": "slot"
+     },
+     "inv_21": {
+      "index": 80,
+      "kind": "slot"
+     },
+     "inv_22": {
+      "index": 81,
+      "kind": "slot"
+     },
+     "inv_23": {
+      "index": 82,
+      "kind": "slot"
+     },
+     "inv_24": {
+      "index": 83,
+      "kind": "slot"
+     },
+     "inv_25": {
+      "index": 84,
+      "kind": "slot"
+     },
+     "inv_26": {
+      "index": 85,
+      "kind": "slot"
+     },
+     "hotbar_0": {
+      "index": 86,
+      "kind": "slot"
+     },
+     "hotbar_1": {
+      "index": 87,
+      "kind": "slot"
+     },
+     "hotbar_2": {
+      "index": 88,
+      "kind": "slot"
+     },
+     "hotbar_3": {
+      "index": 89,
+      "kind": "slot"
+     },
+     "hotbar_4": {
+      "index": 90,
+      "kind": "slot"
+     },
+     "hotbar_5": {
+      "index": 91,
+      "kind": "slot"
+     },
+     "hotbar_6": {
+      "index": 92,
+      "kind": "slot"
+     },
+     "hotbar_7": {
+      "index": 93,
+      "kind": "slot"
+     },
+     "hotbar_8": {
+      "index": 94,
+      "kind": "slot"
+     }
+    }
+   },
+   "inspection_filter": {
+    "java_screen": "InspectionFilterScreen",
+    "size": [
+     176,
+     191
+    ],
+    "extends": null,
+    "elements": {
+     "title": {
+      "index": 0,
+      "kind": "label"
+     },
+     "back": {
+      "index": 1,
+      "kind": "icon"
+     },
+     "subject": {
+      "index": 2,
+      "kind": "text_button"
+     },
+     "operator": {
+      "index": 3,
+      "kind": "text_button"
+     },
+     "value": {
+      "index": 4,
+      "kind": "field"
+     },
+     "add": {
+      "index": 5,
+      "kind": "button"
+     },
+     "match": {
+      "index": 6,
+      "kind": "text_button"
+     },
+     "delete_0": {
+      "index": 7,
+      "kind": "button"
+     },
+     "delete_1": {
+      "index": 8,
+      "kind": "button"
+     },
+     "delete_2": {
+      "index": 9,
+      "kind": "button"
+     },
+     "delete_3": {
+      "index": 10,
+      "kind": "button"
+     },
+     "delete_4": {
+      "index": 11,
+      "kind": "button"
+     },
+     "delete_5": {
+      "index": 12,
+      "kind": "button"
+     },
+     "entry_0": {
+      "index": 13,
+      "kind": "label"
+     },
+     "entry_1": {
+      "index": 14,
+      "kind": "label"
+     },
+     "entry_2": {
+      "index": 15,
+      "kind": "label"
+     },
+     "entry_3": {
+      "index": 16,
+      "kind": "label"
+     },
+     "entry_4": {
+      "index": 17,
+      "kind": "label"
+     },
+     "entry_5": {
+      "index": 18,
+      "kind": "label"
+     }
+    }
+   },
+   "mod_filter": {
+    "java_screen": "ModFilterScreen",
+    "size": [
+     176,
+     252
+    ],
+    "extends": null,
+    "elements": {
+     "title": {
+      "index": 0,
+      "kind": "label"
+     },
+     "back": {
+      "index": 1,
+      "kind": "icon"
+     },
+     "sample": {
+      "index": 2,
+      "kind": "slot"
+     },
+     "candidate": {
+      "index": 3,
+      "kind": "label"
+     },
+     "add": {
+      "index": 4,
+      "kind": "button"
+     },
+     "delete_0": {
+      "index": 5,
+      "kind": "button"
+     },
+     "delete_1": {
+      "index": 6,
+      "kind": "button"
+     },
+     "delete_2": {
+      "index": 7,
+      "kind": "button"
+     },
+     "delete_3": {
+      "index": 8,
+      "kind": "button"
+     },
+     "delete_4": {
+      "index": 9,
+      "kind": "button"
+     },
+     "delete_5": {
+      "index": 10,
+      "kind": "button"
+     },
+     "entry_0": {
+      "index": 11,
+      "kind": "label"
+     },
+     "entry_1": {
+      "index": 12,
+      "kind": "label"
+     },
+     "entry_2": {
+      "index": 13,
+      "kind": "label"
+     },
+     "entry_3": {
+      "index": 14,
+      "kind": "label"
+     },
+     "entry_4": {
+      "index": 15,
+      "kind": "label"
+     },
+     "entry_5": {
+      "index": 16,
+      "kind": "label"
+     },
+     "inv_0": {
+      "index": 17,
+      "kind": "slot"
+     },
+     "inv_1": {
+      "index": 18,
+      "kind": "slot"
+     },
+     "inv_2": {
+      "index": 19,
+      "kind": "slot"
+     },
+     "inv_3": {
+      "index": 20,
+      "kind": "slot"
+     },
+     "inv_4": {
+      "index": 21,
+      "kind": "slot"
+     },
+     "inv_5": {
+      "index": 22,
+      "kind": "slot"
+     },
+     "inv_6": {
+      "index": 23,
+      "kind": "slot"
+     },
+     "inv_7": {
+      "index": 24,
+      "kind": "slot"
+     },
+     "inv_8": {
+      "index": 25,
+      "kind": "slot"
+     },
+     "inv_9": {
+      "index": 26,
+      "kind": "slot"
+     },
+     "inv_10": {
+      "index": 27,
+      "kind": "slot"
+     },
+     "inv_11": {
+      "index": 28,
+      "kind": "slot"
+     },
+     "inv_12": {
+      "index": 29,
+      "kind": "slot"
+     },
+     "inv_13": {
+      "index": 30,
+      "kind": "slot"
+     },
+     "inv_14": {
+      "index": 31,
+      "kind": "slot"
+     },
+     "inv_15": {
+      "index": 32,
+      "kind": "slot"
+     },
+     "inv_16": {
+      "index": 33,
+      "kind": "slot"
+     },
+     "inv_17": {
+      "index": 34,
+      "kind": "slot"
+     },
+     "inv_18": {
+      "index": 35,
+      "kind": "slot"
+     },
+     "inv_19": {
+      "index": 36,
+      "kind": "slot"
+     },
+     "inv_20": {
+      "index": 37,
+      "kind": "slot"
+     },
+     "inv_21": {
+      "index": 38,
+      "kind": "slot"
+     },
+     "inv_22": {
+      "index": 39,
+      "kind": "slot"
+     },
+     "inv_23": {
+      "index": 40,
+      "kind": "slot"
+     },
+     "inv_24": {
+      "index": 41,
+      "kind": "slot"
+     },
+     "inv_25": {
+      "index": 42,
+      "kind": "slot"
+     },
+     "inv_26": {
+      "index": 43,
+      "kind": "slot"
+     },
+     "hotbar_0": {
+      "index": 44,
+      "kind": "slot"
+     },
+     "hotbar_1": {
+      "index": 45,
+      "kind": "slot"
+     },
+     "hotbar_2": {
+      "index": 46,
+      "kind": "slot"
+     },
+     "hotbar_3": {
+      "index": 47,
+      "kind": "slot"
+     },
+     "hotbar_4": {
+      "index": 48,
+      "kind": "slot"
+     },
+     "hotbar_5": {
+      "index": 49,
+      "kind": "slot"
+     },
+     "hotbar_6": {
+      "index": 50,
+      "kind": "slot"
+     },
+     "hotbar_7": {
+      "index": 51,
+      "kind": "slot"
+     },
+     "hotbar_8": {
+      "index": 52,
+      "kind": "slot"
+     }
+    }
+   },
+   "tag_filter": {
+    "java_screen": "TagFilterScreen",
+    "size": [
+     256,
+     252
+    ],
+    "extends": null,
+    "elements": {
+     "title": {
+      "index": 0,
+      "kind": "label"
+     },
+     "back": {
+      "index": 1,
+      "kind": "icon"
+     },
+     "sample": {
+      "index": 2,
+      "kind": "slot"
+     },
+     "candidate": {
+      "index": 3,
+      "kind": "label"
+     },
+     "add": {
+      "index": 4,
+      "kind": "button"
+     },
+     "delete_0": {
+      "index": 5,
+      "kind": "button"
+     },
+     "delete_1": {
+      "index": 6,
+      "kind": "button"
+     },
+     "delete_2": {
+      "index": 7,
+      "kind": "button"
+     },
+     "delete_3": {
+      "index": 8,
+      "kind": "button"
+     },
+     "delete_4": {
+      "index": 9,
+      "kind": "button"
+     },
+     "delete_5": {
+      "index": 10,
+      "kind": "button"
+     },
+     "entry_0": {
+      "index": 11,
+      "kind": "label"
+     },
+     "entry_1": {
+      "index": 12,
+      "kind": "label"
+     },
+     "entry_2": {
+      "index": 13,
+      "kind": "label"
+     },
+     "entry_3": {
+      "index": 14,
+      "kind": "label"
+     },
+     "entry_4": {
+      "index": 15,
+      "kind": "label"
+     },
+     "entry_5": {
+      "index": 16,
+      "kind": "label"
+     },
+     "inv_0": {
+      "index": 17,
+      "kind": "slot"
+     },
+     "inv_1": {
+      "index": 18,
+      "kind": "slot"
+     },
+     "inv_2": {
+      "index": 19,
+      "kind": "slot"
+     },
+     "inv_3": {
+      "index": 20,
+      "kind": "slot"
+     },
+     "inv_4": {
+      "index": 21,
+      "kind": "slot"
+     },
+     "inv_5": {
+      "index": 22,
+      "kind": "slot"
+     },
+     "inv_6": {
+      "index": 23,
+      "kind": "slot"
+     },
+     "inv_7": {
+      "index": 24,
+      "kind": "slot"
+     },
+     "inv_8": {
+      "index": 25,
+      "kind": "slot"
+     },
+     "inv_9": {
+      "index": 26,
+      "kind": "slot"
+     },
+     "inv_10": {
+      "index": 27,
+      "kind": "slot"
+     },
+     "inv_11": {
+      "index": 28,
+      "kind": "slot"
+     },
+     "inv_12": {
+      "index": 29,
+      "kind": "slot"
+     },
+     "inv_13": {
+      "index": 30,
+      "kind": "slot"
+     },
+     "inv_14": {
+      "index": 31,
+      "kind": "slot"
+     },
+     "inv_15": {
+      "index": 32,
+      "kind": "slot"
+     },
+     "inv_16": {
+      "index": 33,
+      "kind": "slot"
+     },
+     "inv_17": {
+      "index": 34,
+      "kind": "slot"
+     },
+     "inv_18": {
+      "index": 35,
+      "kind": "slot"
+     },
+     "inv_19": {
+      "index": 36,
+      "kind": "slot"
+     },
+     "inv_20": {
+      "index": 37,
+      "kind": "slot"
+     },
+     "inv_21": {
+      "index": 38,
+      "kind": "slot"
+     },
+     "inv_22": {
+      "index": 39,
+      "kind": "slot"
+     },
+     "inv_23": {
+      "index": 40,
+      "kind": "slot"
+     },
+     "inv_24": {
+      "index": 41,
+      "kind": "slot"
+     },
+     "inv_25": {
+      "index": 42,
+      "kind": "slot"
+     },
+     "inv_26": {
+      "index": 43,
+      "kind": "slot"
+     },
+     "hotbar_0": {
+      "index": 44,
+      "kind": "slot"
+     },
+     "hotbar_1": {
+      "index": 45,
+      "kind": "slot"
+     },
+     "hotbar_2": {
+      "index": 46,
+      "kind": "slot"
+     },
+     "hotbar_3": {
+      "index": 47,
+      "kind": "slot"
+     },
+     "hotbar_4": {
+      "index": 48,
+      "kind": "slot"
+     },
+     "hotbar_5": {
+      "index": 49,
+      "kind": "slot"
+     },
+     "hotbar_6": {
+      "index": 50,
+      "kind": "slot"
+     },
+     "hotbar_7": {
+      "index": 51,
+      "kind": "slot"
+     },
+     "hotbar_8": {
+      "index": 52,
+      "kind": "slot"
+     },
+     "select": {
+      "index": 53,
+      "kind": "text_button"
+     },
+     "option_0": {
+      "index": 54,
+      "kind": "text_button"
+     },
+     "option_1": {
+      "index": 55,
+      "kind": "text_button"
+     },
+     "option_2": {
+      "index": 56,
+      "kind": "text_button"
+     },
+     "option_3": {
+      "index": 57,
+      "kind": "text_button"
+     },
+     "option_4": {
+      "index": 58,
+      "kind": "text_button"
+     },
+     "option_5": {
+      "index": 59,
+      "kind": "text_button"
+     },
+     "option_6": {
+      "index": 60,
+      "kind": "text_button"
+     },
+     "option_7": {
+      "index": 61,
+      "kind": "text_button"
+     }
+    }
+   },
+   "regex_filter": {
+    "java_screen": "RegexFilterScreen",
+    "size": [
+     176,
+     186
+    ],
+    "extends": null,
+    "elements": {
+     "title": {
+      "index": 0,
+      "kind": "label"
+     },
+     "back": {
+      "index": 1,
+      "kind": "icon"
+     },
+     "regex": {
+      "index": 2,
+      "kind": "field"
+     },
+     "add": {
+      "index": 3,
+      "kind": "button"
+     },
+     "delete_0": {
+      "index": 4,
+      "kind": "button"
+     },
+     "delete_1": {
+      "index": 5,
+      "kind": "button"
+     },
+     "delete_2": {
+      "index": 6,
+      "kind": "button"
+     },
+     "delete_3": {
+      "index": 7,
+      "kind": "button"
+     },
+     "delete_4": {
+      "index": 8,
+      "kind": "button"
+     },
+     "delete_5": {
+      "index": 9,
+      "kind": "button"
+     },
+     "entry_0": {
+      "index": 10,
+      "kind": "label"
+     },
+     "entry_1": {
+      "index": 11,
+      "kind": "label"
+     },
+     "entry_2": {
+      "index": 12,
+      "kind": "label"
+     },
+     "entry_3": {
+      "index": 13,
+      "kind": "label"
+     },
+     "entry_4": {
+      "index": 14,
+      "kind": "label"
+     },
+     "entry_5": {
+      "index": 15,
+      "kind": "label"
+     },
+     "error": {
+      "index": 16,
+      "kind": "label"
+     }
+    }
+   },
+   "sync_upgrade": {
+    "java_screen": "SyncUpgradeScreen",
+    "size": [
+     176,
+     48
+    ],
+    "extends": null,
+    "elements": {
+     "title": {
+      "index": 0,
+      "kind": "label"
+     },
+     "tuning_icon": {
+      "index": 1,
+      "kind": "icon"
+     },
+     "tuning": {
+      "index": 2,
+      "kind": "field"
+     }
+    }
+   },
+   "select_module": {
+    "java_screen": null,
+    "size": [
+     176,
+     104
+    ],
+    "extends": null,
+    "elements": {
+     "title": {
+      "index": 0,
+      "kind": "label"
+     },
+     "label_buffer": {
+      "index": 1,
+      "kind": "label"
+     },
+     "label_upgrades": {
+      "index": 2,
+      "kind": "label"
+     },
+     "label_modules": {
+      "index": 3,
+      "kind": "label"
+     },
+     "buffer_0": {
+      "index": 4,
+      "kind": "slot"
+     },
+     "module_0": {
+      "index": 5,
+      "kind": "slot"
+     },
+     "module_1": {
+      "index": 6,
+      "kind": "slot"
+     },
+     "module_2": {
+      "index": 7,
+      "kind": "slot"
+     },
+     "module_3": {
+      "index": 8,
+      "kind": "slot"
+     },
+     "module_4": {
+      "index": 9,
+      "kind": "slot"
+     },
+     "module_5": {
+      "index": 10,
+      "kind": "slot"
+     },
+     "module_6": {
+      "index": 11,
+      "kind": "slot"
+     },
+     "module_7": {
+      "index": 12,
+      "kind": "slot"
+     },
+     "module_8": {
+      "index": 13,
+      "kind": "slot"
+     },
+     "upgrade_0": {
+      "index": 14,
+      "kind": "slot"
+     },
+     "upgrade_1": {
+      "index": 15,
+      "kind": "slot"
+     },
+     "upgrade_2": {
+      "index": 16,
+      "kind": "slot"
+     },
+     "upgrade_3": {
+      "index": 17,
+      "kind": "slot"
+     },
+     "upgrade_4": {
+      "index": 18,
+      "kind": "slot"
+     }
+    }
+   },
+   "book": {
+    "java_screen": "Patchouli",
+    "size": [
+     272,
+     200
+    ],
+    "extends": null,
+    "elements": {
+     "title": {
+      "index": 0,
+      "kind": "label"
+     },
+     "back": {
+      "index": 1,
+      "kind": "icon"
+     },
+     "prev": {
+      "index": 2,
+      "kind": "text_button"
+     },
+     "next": {
+      "index": 3,
+      "kind": "text_button"
+     },
+     "page": {
+      "index": 4,
+      "kind": "label"
+     },
+     "picture": {
+      "index": 5,
+      "kind": "image"
+     },
+     "recipe_0": {
+      "index": 6,
+      "kind": "slot"
+     },
+     "recipe_1": {
+      "index": 7,
+      "kind": "slot"
+     },
+     "recipe_2": {
+      "index": 8,
+      "kind": "slot"
+     },
+     "recipe_3": {
+      "index": 9,
+      "kind": "slot"
+     },
+     "recipe_4": {
+      "index": 10,
+      "kind": "slot"
+     },
+     "recipe_5": {
+      "index": 11,
+      "kind": "slot"
+     },
+     "recipe_6": {
+      "index": 12,
+      "kind": "slot"
+     },
+     "recipe_7": {
+      "index": 13,
+      "kind": "slot"
+     },
+     "recipe_8": {
+      "index": 14,
+      "kind": "slot"
+     },
+     "result": {
+      "index": 15,
+      "kind": "slot"
+     },
+     "entry_0": {
+      "index": 16,
+      "kind": "text_button"
+     },
+     "entry_1": {
+      "index": 17,
+      "kind": "text_button"
+     },
+     "entry_2": {
+      "index": 18,
+      "kind": "text_button"
+     },
+     "entry_3": {
+      "index": 19,
+      "kind": "text_button"
+     },
+     "entry_4": {
+      "index": 20,
+      "kind": "text_button"
+     },
+     "entry_5": {
+      "index": 21,
+      "kind": "text_button"
+     },
+     "entry_6": {
+      "index": 22,
+      "kind": "text_button"
+     },
+     "entry_7": {
+      "index": 23,
+      "kind": "text_button"
+     },
+     "entry_8": {
+      "index": 24,
+      "kind": "text_button"
+     },
+     "entry_9": {
+      "index": 25,
+      "kind": "text_button"
+     },
+     "entry_10": {
+      "index": 26,
+      "kind": "text_button"
+     },
+     "entry_11": {
+      "index": 27,
+      "kind": "text_button"
+     },
+     "entry_12": {
+      "index": 28,
+      "kind": "text_button"
+     },
+     "entry_13": {
+      "index": 29,
+      "kind": "text_button"
+     },
+     "entry_14": {
+      "index": 30,
+      "kind": "text_button"
+     },
+     "entry_15": {
+      "index": 31,
+      "kind": "text_button"
+     },
+     "entry_16": {
+      "index": 32,
+      "kind": "text_button"
+     },
+     "entry_17": {
+      "index": 33,
+      "kind": "text_button"
+     },
+     "entry_18": {
+      "index": 34,
+      "kind": "text_button"
+     },
+     "entry_19": {
+      "index": 35,
+      "kind": "text_button"
+     },
+     "entry_20": {
+      "index": 36,
+      "kind": "text_button"
+     },
+     "entry_21": {
+      "index": 37,
+      "kind": "text_button"
+     },
+     "entry_22": {
+      "index": 38,
+      "kind": "text_button"
+     },
+     "entry_23": {
+      "index": 39,
+      "kind": "text_button"
+     }
+    }
+   }
+  }
+ }
+}

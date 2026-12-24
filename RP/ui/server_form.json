@@ -1,0 +1,21 @@
+{
+ "namespace": "server_form",
+ "main_screen_content": {
+  "type": "panel",
+  "controls": [
+   {
+    "server_form_factory": {
+     "type": "factory",
+     "control_ids": {
+      "long_form": "@modularrouters_forms.long_form",
+      "custom_form": "@modularrouters_forms.custom_form"
+     }
+    }
+   }
+  ],
+  "size": [
+   "100%",
+   "100%"
+  ]
+ }
+}

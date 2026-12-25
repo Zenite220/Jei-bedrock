@@ -438,7 +438,8 @@ EXTRA = {"entity.modern_industrialization:industrialist.name": "Industrialist", 
 # strings the Java screens show as icons or tooltips; translations in data/texts, else English
 EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "Working": "Working",
-    "ReactorRows": "Rows %s-%s of 9 >>",
+    "ReactorDown": "Rows 1 to 4 of 9. Click for the rows below",
+    "ReactorUp": "Rows 5 to 9 of 9. Click for the rows above",
     "LockHint": "Lock editing: click to lock or unlock this slot",
     "Idle": "Idle",
     "Making": "Making: %s",

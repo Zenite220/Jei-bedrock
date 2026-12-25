@@ -74,7 +74,7 @@ function plan(player, block, item, face, at) {
         if ((fluidInBucket(id) || id === "minecraft:bucket") && bucketFits(inst, id)) return act((i) => machineBucket(player, i));
       }
       if (inst.d.k === "creative_eu") return undefined;
-      if (sneak || !block.getComponent("minecraft:inventory")) return act((i) => machineForm(player, i));
+      if (sneak || (inst.d.k === "large_tank_hatch" && !inst.ctrl)) return act((i) => machineForm(player, i));
       return undefined;                                                // the engine opens the container, RP/ui draws the screen
     }
   }

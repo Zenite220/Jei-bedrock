@@ -20,6 +20,8 @@ DEFS = {k.split("@")[0]: (k.partition("@")[2], v) for k, v in UIF.items() if k !
 ICON = {k: v["textures"] for k, v in load(f"{RP}/textures/item_texture.json")["texture_data"].items()}
 LANG = dict(l.split("=", 1) for l in open(f"{RP}/texts/en_US.lang", encoding="utf-8").read().splitlines() if "=" in l)
 VANILLA = {"container.inventory": "Inventory", "tile.water.name": "Water"}
+SAMPLES = os.environ.get("SAMPLES", "/home/user/mojang/bedrock-samples") + "/resource_pack"          # only for the pictures of vanilla items
+VANILLA_ICON = {f"minecraft:{k}": "textures/" + v for k, v in {"cobblestone": "blocks/cobblestone", "gravel": "blocks/gravel", "dirt": "blocks/dirt", "stone": "blocks/stone", "coal": "items/coal", "raw_iron": "items/raw_iron", "diamond": "items/diamond"}.items()}
 FONT = Image.open(sys.argv[1]).convert("RGBA") if len(sys.argv) > 1 else None
 CODES = {"c": (255, 85, 85), "7": (170, 170, 170), "e": (255, 255, 85), "f": (255, 255, 255), "j": (64, 64, 64)}
 tex = lambda p: Image.open(f"{RP}/{p}.png").convert("RGBA")
@@ -74,8 +76,8 @@ def draw(machine, slots, shapes=False):
         if i < len(slots) and slots[i]:
             t = slots[i][0]
             key = "mi.ui." + t[len(MI) + 4:] if t.startswith(MI + ":ui_") else None
-            f = ICON.get(key) or f"textures/mi/item/{short(t)}"
-            im = tex(f) if os.path.exists(f"{RP}/{f}.png") else Image.new("RGBA", (16, 16), (120, 120, 120, 255))
+            f = ICON.get(key) or VANILLA_ICON.get(t) or f"textures/mi/item/{short(t)}"
+            im = Image.open(f"{SAMPLES}/{f}.png").convert("RGBA") if t in VANILLA_ICON and os.path.exists(f"{SAMPLES}/{f}.png") else tex(f) if os.path.exists(f"{RP}/{f}.png") else Image.new("RGBA", (16, 16), (120, 120, 120, 255))
             im = im.crop((0, 0, im.width, min(im.width, im.height))).resize((s, s), 0)
             jobs.append((layer, len(jobs), [(im, im.getchannel("A"), x, y)]))
 
@@ -93,7 +95,7 @@ def draw(machine, slots, shapes=False):
             px, py = (o.get("offset") or [0, 0])
             px, py, l, base = px + x, py + y, layer + o.get("layer", 0), base.split(".")[-1]
             i = o.get("$i", 0)
-            if base == "slot":
+            if base in ("slot", "slot_ghost", "slot_hint"):
                 item(i, 16, px + 1, py + 1, l + 1)
                 if slots[i] and slots[i][1] > 1:
                     t = []
@@ -105,6 +107,9 @@ def draw(machine, slots, shapes=False):
                 t = []
                 text(t, name(i), px, py, o["$s"][0], tuple(int(v * 255) for v in o["$color"]), o["$align"], o["$shadow"], o["$pad"])
                 jobs.append((l, len(jobs), t))
+            elif base == "zeros":
+                im = tex(f"textures/ui/mi/zeros/z{slots[i][1] if slots[i] and slots[i][1] > 1 else ''}")
+                jobs.append((l, len(jobs), [(im, im.getchannel("A"), px, py)]))
             elif base == "heat":
                 im = tex(f"textures/ui/mi/heat/h{slots[i][1] if slots[i] and slots[i][1] > 1 else ''}")
                 jobs.append((l, len(jobs), [(im, im.getchannel("A"), px, py)]))

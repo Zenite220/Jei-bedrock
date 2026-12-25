@@ -131,7 +131,7 @@
       "minecraft:loot": "loot_tables/blocks/steel_cutting_machine.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 15,
+          "slot_count": 16,
           "title": "mi:steel_cutting_machine",
           "show_ui_on_interaction": true
         },

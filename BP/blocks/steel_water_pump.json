@@ -131,7 +131,7 @@
       "minecraft:loot": "loot_tables/blocks/steel_water_pump.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 6,
+          "slot_count": 7,
           "title": "mi:steel_water_pump",
           "show_ui_on_interaction": true
         },

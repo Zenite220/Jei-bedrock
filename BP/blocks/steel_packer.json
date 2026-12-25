@@ -131,7 +131,7 @@
       "minecraft:loot": "loot_tables/blocks/steel_packer.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 19,
+          "slot_count": 20,
           "title": "mi:steel_packer",
           "show_ui_on_interaction": true
         },

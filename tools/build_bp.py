@@ -12,11 +12,11 @@ from PIL import Image
 from common import *
 import geometry as geo
 from build_world import build_world
-from ui_layout import layouts, display_items, screen_texts
+from ui_layout import SCRIPT_TEXTS, layouts, display_items, screen_texts
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 2, 0]
+VERSION = [1, 3, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -592,7 +592,7 @@ for b in sorted({"minecraft:glass"} | {w for l in SHAPES.values() for x in l for
 for k, name in display_items().items():                      # what the machine screens are drawn with; never seen outside of them
     dump_pretty(f"{BP}/items/{k}.json", {"format_version": FV, "minecraft:item": {"description": {"identifier": f"{MI}:{k}", "menu_category": {"category": "none", "is_hidden_in_commands": True}}, "components": {
         "minecraft:icon": f"mi.ui.{k[3:]}", "minecraft:max_stack_size": 64, "minecraft:display_name": {"value": name or "\u00a7r"}}}})
-module("screens", SCREENS={s: {"n": l["n"], "mod": l["modules"], "spec": l["spec"]} for s, l in LAYOUTS.items()}, SCREEN_TEXT=screen_texts())
+module("screens", SCREENS={s: {"n": l["n"], "mod": l["modules"], "spec": l["spec"]} for s, l in LAYOUTS.items()}, SCREEN_TEXT={l: {k: t[k] for k in SCRIPT_TEXTS} for l, t in screen_texts().items()})
 module("shapes", SHAPES=SHAPES, GLASS=sorted(set(GLASS)), GHOSTS=GHOSTS)
 NUC = load(f"{DATA}/nuclear.json")
 SLOW = {"ULTRA_LIGHT": 0.95, "LIGHT": 0.8, "MEDIUM": 0.5, "HEAVY": 0.15}      # NuclearConstant.ScatteringType.slowFraction

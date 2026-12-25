@@ -131,7 +131,7 @@
       "minecraft:loot": "loot_tables/blocks/bronze_furnace.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 13,
+          "slot_count": 14,
           "title": "mi:bronze_furnace",
           "show_ui_on_interaction": true
         },

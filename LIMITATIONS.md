@@ -2,7 +2,7 @@
 
 What Bedrock can and cannot do for this port, and what is built instead. Target: Bedrock **1.26.70 or newer**, stable Script API only (`@minecraft/server` 2.12.0, `@minecraft/server-ui` 2.4.0), no experiments.
 
-Everything below describes version 1.2.0 as it works now.
+Everything below describes version 1.3.0 as it works now.
 
 ## Verification
 
@@ -41,10 +41,10 @@ The behaviour pack registers **24,136** block permutations, 37 % of the server's
 
 | Java | Bedrock alternative | Difference |
 |---|---|---|
-| One screen per machine with slots, gauges and buttons | The same screen for 107 machines, in JSON UI: the mod's backgrounds, slot positions, gauges, side panels, buttons and tooltips, taken from the Java screen classes. Opened by using the block; no helper entity is needed | See "Machine screens" below |
+| One screen per machine with slots, gauges and buttons | The same screen for 108 machines, in JSON UI: the mod's backgrounds, slot positions, gauges, side panels, buttons and tooltips, taken from the Java screen classes. Opened by using the block; no helper entity is needed | See "Machine screens" below |
 | (no counterpart) | A form with details, by sneaking and using the machine with an empty hand: capacity limits, output side, missing blocks | Kept from the earlier versions; it also works if a game update breaks the screens |
 | Capacity limits (mouse wheel on a slot), pipe filters | Forms | Sliders and buttons; scripts do not see the mouse wheel. Slot locking works on the screen itself |
-| Nuclear reactor map with six views | The same map, colours, buttons and tooltips | The Extreme reactor has 69 cells, more than a container has room for: it shows four rows at a time, a click on the line under the title scrolls |
+| Nuclear reactor map with six views | The same map, colours, buttons and tooltips | The Extreme reactor has 69 cells, more than a container has room for: it is shown in two halves, rows 1 to 4 and rows 5 to 9, with an arrow button between them. The other three sizes are shown whole |
 | JEI/REI recipe pages | Recipe viewer in the guidebook: recipes and uses of every item and fluid, search by name | Finds items of the mod by their name in all 13 languages, with or without accents. Items of the base game are found by English id only, because scripts cannot read translated names. "The item in your hand" works for everything |
 | Forge hammer screen with a slot for the material and one for the hammer | Form: choose the material, how often, and the result | Uses the hammer in your hand or the first one you carry; without a hammer only the plain recipes are listed, as in Java |
 | GuideME guidebook | Forms with the original text, pictures and recipes | The 21 interactive 3D scenes become a block list with a plan of each layer. Some pages still name JEI; the viewer in the book does that job. A translated page whose sections differ from the English one can have a paragraph above the recipe instead of below it |
@@ -115,17 +115,14 @@ Differences from Java that are known without a client:
 
 | Java | Here |
 |---|---|
-| Bars change by one pixel per frame | The same steps, updated every second tick |
-| First line of a tooltip in each player's language | In the language of the player who opened the machine first; the other lines follow each player |
-| Locked empty slots show the item half transparent | The item is opaque, with the count 0 |
-| Configurable chest shows the locked item in every locked slot | Frames always, the items only while the lock button is on: no slots left |
-| The lock button is per player | It counts for everybody at that machine, and pipes and hoppers wait while it is on |
-| Clicking a tank with a container of any size | Buckets and the trash can |
-| Moving into a machine with shift fills the matching slots | The game picks the slot; what does not belong there comes back |
-| Hint on empty upgrade, hull and module slots | No hint |
+| Texts in each player's language | The same, except short lines with a number in them, such as "8 EU/t" or "Temperature: 640": these use the language of the player who opened the machine first |
+| The reactor map of the size Extreme in one piece | Two halves: a container has at most 54 slots, and the map needs one for each of its 69 cells |
+| The lock button is per player | It counts for everybody at that machine |
+| Shift click: tank, matching slots, free slots, upgrade panel | The same order, but the game first drops the item somewhere and the script sorts it in the next tick. With touch the game does not tell a tap on a slot from a quick move, so there an item stays in the slot it was put in if it belongs there |
+| Clicking a tank with an item from another mod that holds fluid | Items of this mod and buckets only |
+| The mouse wheel over a slot changes its limit | The tooltip shows the limit; it is changed on the form |
 | Two buttons of the reactor use the game's own button picture | Drawn to look like it |
 | Closed with the keyboard | The same; with touch there is a close button |
-| Hatch of the large tank opens the tank's screen | Opens the tank's form |
 
 If the screens look wrong after a game update, the machines still work: details, tanks and settings are on the form.
 
@@ -165,7 +162,7 @@ No game client could run here, and the free client library for tests cannot use 
 3. Armour on the player (8 attachables).
 4. Five vanilla sound names that could not be confirmed on the server (marked in the checklist).
 5. Animation speed of the 111 animated block textures.
-6. **Machine screens (new in 1.2.0), the first thing to look at.** The contents of all 107 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, whether a clicked button leaves its picture on the pointer for a moment, tooltips, touch and controller are unconfirmed. Pipe screens and other forms: opened and driven on the server, not seen.
+6. **Machine screens, the first thing to look at.** The contents of all 108 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, whether a clicked button leaves its picture on the pointer for a moment, tooltips, touch and controller are unconfirmed. The same goes for the hints on empty slots and for telling a shift click from an item put down with the pointer. Pipe screens and other forms: opened and driven on the server, not seen.
 7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.
 8. The industrialist: it uses the model, animations and clothes of the game's own villager by name, and those names are only in the client's files.
 9. How flying with the jetpack, gravichestplate and quantum chestplate feels, and the fuel bar on tools.

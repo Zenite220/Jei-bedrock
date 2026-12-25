@@ -11,18 +11,26 @@ the block, so gauges, tanks, buttons and texts are items in extra slots behind t
 from common import *
 
 MAX_SLOTS = 54                                                 # limit of minecraft:block_entity
+HINT = {"redstone": "AcceptsRedstoneControlModule", "upgrade": "AcceptsUpgrades", "casing": "AcceptsMachineHull", "overdrive": "AcceptsOverdriveModule"}     # SlotPanel.SlotType
 MODULE = {"REDSTONE_MODULE": "redstone", "UPGRADES": "upgrade", "CASINGS": "casing", "OVERDRIVE_MODULE": "overdrive"}
 SEGMENT, SEGMENTS = 25, 4                                      # the 100 px bars are drawn in four pieces
 CHEST = "configurable_chest"
-TANK_SIZES = [3, 5, 5]
+TANK = "large_tank"
+TANK_HATCH = "large_tank_hatch"                                # opens the screen of its tank
+TANK_SIZES = [[3, 5, 7], [3, 4, 5, 6, 7], [3, 4, 5, 6, 7]]
 
 # Java's default font, advance in pixels
 WIDTH = {**{c: 2 for c in "!.,:;|i'"}, **{c: 3 for c in "l`"}, **{c: 4 for c in "tI[] "}, **{c: 5 for c in "fk<>(){}*\""}, "@": 7, "~": 7}
 text_width = lambda s: sum(WIDTH.get(c, 6 if ord(c) < 0x2000 else 9) for c in s)
 
-# reactor cells: columns and rows 1..9 of the largest grid. Small to Large fit completely; Extreme scrolls in rows 3 to 6.
+# Reactor cells: columns and rows 1..9 of the largest grid. Small to Large fit completely. Extreme has 69 cells, more than
+# there are slots, so it is shown in two halves: its rows 1-4 in rows 3-6 and its rows 5-9 in rows 4-8. Both halves need
+# 47 cells together, which include the 37 of Large. PAGE holds the free cells that become the buttons between the halves.
 LARGE = [(c, r) for r in range(1, 10) for c in range(1, 10) if abs(c - 5) <= 3 and abs(r - 5) <= {0: 3, 1: 3, 2: 2, 3: 1}[abs(c - 5)]]
-CELLS = LARGE + [(c, r) for r in range(3, 7) for c in range(1, 10) if (c, r) not in LARGE]
+ROW = {1: 2, 2: 3, 3: 4, 4: 4, 5: 4, 6: 4, 7: 4, 8: 3, 9: 2}   # Extreme: cells left and right of the middle
+CELLS = LARGE + sorted({(c, r + d) for r, k in ROW.items() for d in [2 if r <= 4 else -1] for c in range(5 - k, 6 + k)} - set(LARGE))
+PAGE = [(5, 2), (5, 8)]
+assert len(CELLS) == 47 and set(PAGE) <= set(LARGE)
 
 
 def shape_texts(m, texts):
@@ -41,7 +49,7 @@ def layout(s, m, texts):
     g, ui = m["gui"], m.get("ui") or {}
     w, h = g["width"], g["height"]
     items, fluids = m.get("items") or [], m.get("fluids") or []
-    els, spec = [], []
+    els, spec, ghosts = [], [], {}
     n = len(items)
     modules = [MODULE[k] for k in ui.get("slot_panel", [])]
     first = n + len(modules)
@@ -62,22 +70,23 @@ def layout(s, m, texts):
     if s == CHEST:
         assert n == 27
         for k in range(9):                                     # three slots per item, there is no room for one each
-            show(["frames", k * 3], pic(items[k * 3]["x"] - 1, items[k * 3]["y"] - 1, 64, 3))
+            x, y = items[k * 3]["x"] - 1, items[k * 3]["y"] - 1
+            show(["frames", k * 3], pic(x, y, 64, 3), {"t": "zeros", "x": x, "y": y})
     else:
         for i, x in enumerate(items):
             show(["frame", i], pic(x["x"] - 1, x["y"] - 1, layer=3), label(x["x"] - 1, x["y"] + 9, 18, "white", "right", shadow=True))
-            show(["ghost", i], pic(x["x"], x["y"], 16, 5))
+            ghosts[i] = show(["ghost", i], pic(x["x"], x["y"], 16, 5))
     for i, x in enumerate(fluids):
         show(["fluidframe", i], pic(x["x"] - 1, x["y"] - 1, layer=3))
         show(["fluid", i], pic(x["x"], x["y"], 16, 5), press(x["x"], x["y"], 16, "slot"))
     for i, x in enumerate(items):
-        els.append({"t": "slot", "i": i, "x": x["x"] - 1, "y": x["y"] - 1})
+        els.append({"t": "slot", "i": i, "x": x["x"] - 1, "y": x["y"] - 1, **({"ghost": ghosts[i]} if i in ghosts else {"hint": f"text.{MI}.Empty"})})
     if modules:
         els.append({"t": "image", "x": w, "y": 10, "w": 31, "h": 14 + 20 * len(modules), "tex": f"panel_right_{len(modules)}", "l": 1})
         for j, k in enumerate(modules):
             y = 19 + 20 * j
             els += [{"t": "image", "x": w + 5, "y": y - 1, "w": 18, "h": 18, "tex": "slot/" + {"redstone": "redstone_module", "upgrade": "upgrades", "casing": "casings", "overdrive": "overdrive_module"}[k], "l": 2},
-                    {"t": "slot", "i": n + j, "x": w + 5, "y": y - 1}]
+                    {"t": "slot", "i": n + j, "x": w + 5, "y": y - 1, "hint": f"text.{MI}." + HINT[k]}]
     if "energy_bar" in ui:
         e = ui["energy_bar"]
         show(["energy"], pic(e["renderX"], e["renderY"]), hint(e["renderX"], e["renderY"], 13, 18))
@@ -114,7 +123,7 @@ def layout(s, m, texts):
             for step, x, a in ((-1, -pw + 8, "previous"), (1, -17, "next")):
                 i = show(["shape", k, step, int(line["useArrows"])])
                 inner += [{**pic(x, y), "i": i}, {**press(x, y, 12, "hover_small", False), "i": i}]
-            i = show(["shapename", k, line["translations"]])
+            i = show(["shapename", k])
             inner.append({**label(-pw + 25, y + 2, tw, "dark", "center"), "i": i})
         if "large_tank_fluid_display" in ui:
             i = show(["volume"])
@@ -128,10 +137,12 @@ def layout(s, m, texts):
     if "nuclear_reactor_gui" in ui:
         for c, r in CELLS:
             x, y = 7 + 18 * (c - 1), 7 + 18 * (r - 1)
-            show(["cell", c, r], pic(x, y), {"t": "heat", "x": x, "y": y}, hint(x, y, 18, 18))
+            show(["cell", c, r], pic(x, y), {"t": "heat", "x": x, "y": y}, press(x, y, 18, "none") if (c, r) in PAGE else hint(x, y, 18, 18))
         show(["mode"], pic(152, 4), press(152, 4, 20, "hover", kind="shift"))
         show(["neutrons"], pic(152, 150), press(152, 150, 20, "hover", kind="shift"))
-        show(["reactortext"], label(8, 16, 140, "white"), {**press(8, 15, 140, "none", False), "h": 10})
+        show(["reactortext"], label(8, 16, 140, "white"))
+    if (items or fluids or modules) and first + len(spec) < MAX_SLOTS:
+        show(["inbox"])                                        # stays empty: shift clicks always find a place, the script sorts them
     slots = first + len(spec)
     assert slots <= MAX_SLOTS, (s, slots)
     return {"width": w, "height": h, "invY": g["inventoryY"], "slots": slots, "n": n, "modules": modules, "spec": spec, "els": els, "titleWidth": bx + 22 - 8}
@@ -150,21 +161,43 @@ def display_items():
     data, ui = load(f"{DATA}/items.json"), load(f"{DATA}/ui.json")
     T = f"text.{MI}."
     fluid_key = lambda f: f"tile.{f}.name" if f in ("water", "lava") else f"tile.{MI}:{f}.name"
-    out = {"none": None, "slot": T + "Empty", "text": None, "problem": None, "gunpowder": None, "item_player": None, "item_machine": None, "fluid_player": None, "fluid_machine": None, "fluid_none": T + "Empty"}
+    out = {"none": None, "slot": T + "Empty", "empty": T + "Empty", "text": None, "text_valid": T + "MultiblockShapeValid", "text_invalid": "mi.ui.invalid", "text_broken": "mi.ui.broken", "text_alone": T + "NoLargeTank", "bar_none": T + "EfficiencyDefaultMessage",
+           "page_up": T + "be.ReactorUp", "page_down": T + "be.ReactorDown", "problem": None, "gunpowder": None, "item_player": None, "item_machine": None, "fluid_player": None, "fluid_machine": None, "fluid_none": T + "Empty"}
     out |= {f"frames_{k}": None for k in range(1, 8)}
     out |= {f"energy_{k}": None for k in range(19)}
     for p, v in ui["progress"].items():
         for part in range(0, v["width"], 20):
             out |= {f"{p}{part // 20 or ''}_{k}": None for k in range((v["height"] if v["vertical"] else 20) + 1)}
     out |= {f"bar_{k}": None for k in range(SEGMENT + 1)}
-    out |= {f"{b}_{a}": None for b in ("lock", "item_auto", "fluid_auto", "previous", "next", "minus", "plus") for a in ("on", "off")}
+    out |= {f"{b}_{a}": None for b in ("previous", "next", "minus", "plus") for a in ("on", "off")}
+    out |= {f"lock_{a.lower()}": T + "LockingMode" + a for a in ("On", "Off")}
+    for k in ("Item", "Fluid"):                                # the first line of a button that takes in, and of one that only gives out
+        out |= {f"{k.lower()}_auto{x}_{a.lower()}": f"{T}{k}Auto{way}{a}" for x, way in (("", "Insert"), ("x", "Extract")) for a in ("On", "Off")}
+    out |= {k: v[0] if v[1] is None else "mi.ui." + k for k, v in shape_names().items()}
     out |= {"fluid_" + f: fluid_key(f) for f in fluid_items()}
     out |= {f"empty_{k}": None for k in range(1, 17)}
     out |= {"cell_item": T + "Empty", "cell_fluid": T + "Empty"}
     out |= {"cell_" + short(k): f"item.{k}.name" for k, v in nuclear_items().items()}
     out |= {"cell_" + f: fluid_key(f) for f in NUCLEAR_FLUIDS}
-    out |= {f"mode_{k}": None for k in range(6)} | {f"neutrons_{k}": None for k in range(3)}
+    out |= {f"mode_{k}": T + n for k, n in enumerate(("NuclearFuelMode", "TemperatureMode", "NeutronAbsorptionMode", "NeutronFluxMode", "NeutronGenerationMode", "EuGenerationMode"))}
+    out |= {f"neutrons_{k}": T + n for k, n in enumerate(("FastNeutron", "ThermalNeutron", "Both"))}
     return {"ui_" + k: v for k, v in out.items()}
+
+
+def shape_names():
+    """text_<machine>_<line>_<value> -> (translation key, number in it or None): what the shape panels say."""
+    out = {}
+    for s, m in load(f"{DATA}/machines.json").items():
+        for k, line in enumerate((m.get("ui") or {}).get("shape_selection", [])):
+            for v, key in enumerate(line["translations"]):
+                out[f"text_{s}_{k}_{v}"] = (key, TANK_SIZES[k][v] if s == TANK else v + 1 if key.endswith("ShapeTextHeight") else None)
+    return out
+
+
+def lang_lines(t):
+    """Extra texts of one language, made from its other texts: item names cannot have colours or numbers added later."""
+    bad = t[f"text.{MI}.MultiblockShapeInvalid"]
+    return {"mi.ui.invalid": "\u00a7c" + bad, "mi.ui.broken": "\u00a7c\u00a7l" + bad} | {"mi.ui." + k: t[key].replace("%s", str(n)) for k, (key, n) in shape_names().items() if n is not None}
 
 
 def nuclear_items():
@@ -176,7 +209,9 @@ TEXTS = """Empty Progress BaseEuRecipe CurrentEuRecipe EfficiencyTicks Efficienc
 MachineMultipleRecipes1 MachineMultipleRecipes2 MultiblockShapeValid MultiblockShapeInvalid MultiblockStatusActive GeneratorCurrentEu GeneratorMaxEu EuT EuMaxed
 ItemAutoInsertOn ItemAutoInsertOff ItemAutoExtractOn ItemAutoExtractOff FluidAutoInsertOn FluidAutoInsertOff FluidAutoExtractOn FluidAutoExtractOff LockingModeOn LockingModeOff
 ShapeTextWidth ShapeTextHeight ShapeTextDepth ShapeTextSmall ShapeTextMedium ShapeTextLarge ShapeTextExtreme NuclearFuelMode TemperatureMode NeutronAbsorptionMode NeutronFluxMode
-NeutronGenerationMode EuGenerationMode FastNeutron ThermalNeutron Both NeutronsRate EfficiencyNuclear be.ReactorRows""".split()
+NeutronGenerationMode EuGenerationMode FastNeutron ThermalNeutron Both NeutronsRate EfficiencyNuclear""".split()
+# what the script itself puts into names; the client translates everything else
+SCRIPT_TEXTS = ["EuMaxed", "EuT", "EfficiencyTicks", "Temperature", "GunpowderTime", "NeutronsRate", "EfficiencyNuclear"]
 
 
 def screen_texts():
@@ -192,4 +227,6 @@ def screen_texts():
 
 def layouts():
     texts = {k: {(a if a.startswith("ebf") else f"text.{MI}.{a}"): b for a, b in v.items()} for k, v in screen_texts().items()}
-    return {s: layout(s, m, texts) for s, m in load(f"{DATA}/machines.json").items() if s != "large_tank_hatch"}
+    out = {s: layout(s, m, texts) for s, m in load(f"{DATA}/machines.json").items() if s != TANK_HATCH}
+    out[TANK_HATCH] = out[TANK]
+    return out

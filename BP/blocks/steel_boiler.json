@@ -131,7 +131,7 @@
       "minecraft:loot": "loot_tables/blocks/steel_boiler.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 14,
+          "slot_count": 15,
           "title": "mi:steel_boiler",
           "show_ui_on_interaction": true
         },

@@ -13,7 +13,7 @@ On a dedicated server, unpack the file (it is a zip archive), put `MI_BP` into `
 
 ## Status
 
-Version 1.2.0. All four phases are done: assets, core systems, machines and progression, final tests and release. Version 1.2.0 gives the machines the screens of the Java mod, in one window with slots, gauges, tanks and buttons. Version 1.1.0 added comparators, disguised pipes, items with data in barrels and filters, search in every language, marks on pipes and pictures of missing multiblock blocks. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
+Version 1.3.0. All four phases are done: assets, core systems, machines and progression, final tests and release. Version 1.3.0 brings those screens closer to Java: locked items in the configurable chest, tanks that take every fluid container, shift clicks, hints, the screen of the large tank hatch. Version 1.2.0 gave the machines the screens of the Java mod, in one window with slots, gauges, tanks and buttons. Version 1.1.0 added comparators, disguised pipes, items with data in barrels and filters, search in every language, marks on pipes and pictures of missing multiblock blocks. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
 
 Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated players. It has **not been seen in a game client yet**: how things look, sound and feel is unconfirmed. [LIMITATIONS.md](LIMITATIONS.md) has a short list of what to look at first.
 
@@ -22,7 +22,8 @@ Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated play
 | Action | Result |
 |---|---|
 | Use a machine | Opens its screen: slots, energy, tanks, progress, automatic output, locks, upgrades, shapes of multiblocks. Point at something for its values |
-| Click a tank on the screen with a bucket | Fills or empties it; the trash can empties the tank |
+| Click a tank on the screen with a bucket, a filled tank, a diesel tool or a jetpack | Empties the item into the tank, or fills it from there; the trash can empties the tank |
+| Shift-click an item in your inventory | Goes where Java puts it: fluid into a tank, items into matching slots, then free slots, then the upgrade panel |
 | Click the lock on the screen, then a slot | Locks the slot to its content or to the item on the pointer, or unlocks it. Shift-click on the lock: all slots |
 | Sneak and use a machine with an empty hand | Details as a form: the same values, and output side, capacity limits, missing blocks of a multiblock |
 | Use a machine with a bucket, upgrade, machine hull, redstone module or overdrive module | Inserts it |

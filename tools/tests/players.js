@@ -92,6 +92,7 @@ test("container rules while open: outputs, locks, capacity", async (t) => {
   p.interactWithBlock(t.at(3, 0, 3), "South");
   await wait(3);
   t.eq(m.viewers.size, 1, "container opened");
+  for (const id of ["dirt", "stone", "cobblestone"]) m.screen.held.set("minecraft:" + id, 1e12);       // put down with the pointer, not by a shift click
   t.box(3, 0, 3).setItem(2, stack("minecraft:dirt", 5));
   await wait(4);
   t.eq([m.counts[2], count(p, "minecraft:dirt")], [0, 5], "nothing goes into an output slot");

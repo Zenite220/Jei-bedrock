@@ -11,7 +11,7 @@ import sys
 from PIL import Image
 
 from common import *
-from ui_layout import TEXTS, display_items, layouts, screen_texts
+from ui_layout import TANK, TANK_HATCH, TEXTS, display_items, layouts, screen_texts
 
 fails, passed = [], []
 
@@ -262,7 +262,7 @@ for f in glob.glob(RP + "/entity/*.json"):
 check("helper entities exist on both sides and resolve", [k for k, v in ents.items() if v or not os.path.exists(f"{BP}/entities/{short(k)}.json")], len(ents))
 used = set(re.findall(r'\btr\("([\w.]+)"', code)) | {"be." + k for k in re.findall(r'\bbe\("(\w+)"[,)]', code)}
 check("text keys used by scripts exist", [k for k in used if "text." + MI + "." + k not in en and k not in ("be.", "be.Side", "be.Dir")], len(used))
-strings = set(re.findall(r'["`](\w+|be\.\w+)["`]', code))
+strings = set(re.findall(r'["`](\w+|be\.\w+)["`]', code)) | {k.partition(f"text.{MI}.")[2] for k in display_items().values() if k}
 prefixes = tuple(re.findall(r"`(\w+)\$\{", code))
 check("no unused port-specific text", [k for k in en if (n := k.partition(f"text.{MI}.be.")[2]) and not {n, "be." + n, re.sub(r"\d$", "", n)} & strings and not n.startswith(prefixes)], len(en))
 check("scripts parse", [k for k in js if subprocess.run(["node", "--check", f"{BP}/scripts/{k}"], capture_output=True).returncode], len(js))
@@ -323,7 +323,8 @@ LAY, uif = layouts(), load(RP + "/ui/mi/machine_screens.json")
 own = {k.partition("@")[0]: k.partition("@")[2] for k in uif if k != "namespace"}
 # controls of the game's ui_common.json these screens build on
 COMMON = {"container_item", "item_renderer", "hover_text", "empty_panel", "toggle", "container_gamepad_helpers", "selected_item_details_factory", "item_lock_notification_factory", "root_panel", "close_button",
-          "inventory_take_progress_icon_button", "flying_item_renderer", "inventory_selected_icon_button", "gamepad_cursor_button", "screen_background"}
+          "inventory_take_progress_icon_button", "flying_item_renderer", "inventory_selected_icon_button", "gamepad_cursor_button", "screen_background", "highlight_slot_panel"}
+VANILLA_PICTURES = {"textures/ui/purpleBorder"}
 bad, total = [], 0
 
 
@@ -338,7 +339,7 @@ def ui_walk(o, where, vars_):
             refs = [k.partition("@")[2]] if "@" in k else []
             if isinstance(x, str):
                 refs += [x] if re.fullmatch(r"(common|mi_machine)\.\w+", x) else []
-                if x.startswith("textures/") and not exists(x):
+                if x.startswith("textures/") and x not in VANILLA_PICTURES and not exists(x):
                     bad.append((where, x))
             for r in refs:
                 total += 1
@@ -361,8 +362,8 @@ if os.path.exists(vanilla_ui):
 hook = load(RP + "/ui/data_driven_container_screen.json")["screen"]["modifications"][0]["value"]
 titles = {re.search(r"'mi:(\w+)'", v["requires"])[1]: v["$screen_content"] for v in hook}
 box = lambda s: bfiles[s]["components"].get("minecraft:block_entity", {}).get("container") or bfiles[s]["components"].get("minecraft:container") or next((c["container"] for c in bfiles[s]["components"].values() if isinstance(c, dict) and "container" in c), {})
-check("every machine's container has the title and the slots of its screen", [s for s, l in LAY.items() if titles.get(s) != "mi_machine." + s or box(s).get("title") != "mi:" + s or box(s).get("slot_count") != l["slots"] or s + "_content" not in own]
-      + [s for s in D["machines"] if s != "large_tank_hatch" and s not in LAY], len(LAY))
+check("every machine's container has the title and the slots of its screen", [s for s, l in LAY.items() if titles.get(s) != "mi_machine." + s.replace(TANK_HATCH, TANK) or box(s).get("title") != "mi:" + s or box(s).get("slot_count") != l["slots"] or s.replace(TANK_HATCH, TANK) + "_content" not in own]
+      + [s for s in D["machines"] if s not in LAY], len(LAY))
 shown = display_items()
 check("display items exist and are hidden", [k for k in shown if k not in ifiles or not ifiles[k]["description"]["menu_category"].get("is_hidden_in_commands")] + [k for k in ifiles if k.startswith("ui_") and k not in shown], len(shown))
 check("screen texts exist in every language", [(l, k) for l, t in screen_texts().items() for k in TEXTS if not t.get(k)], len(TEXTS))

@@ -142,7 +142,7 @@
       "minecraft:loot": "loot_tables/blocks/centrifuge.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 39,
+          "slot_count": 40,
           "title": "mi:centrifuge",
           "show_ui_on_interaction": true
         },

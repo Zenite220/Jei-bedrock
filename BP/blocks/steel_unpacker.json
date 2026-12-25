@@ -131,7 +131,7 @@
       "minecraft:loot": "loot_tables/blocks/steel_unpacker.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 16,
+          "slot_count": 17,
           "title": "mi:steel_unpacker",
           "show_ui_on_interaction": true
         },

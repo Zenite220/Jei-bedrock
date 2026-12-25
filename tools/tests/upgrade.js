@@ -2,7 +2,7 @@
 import { system, world } from "@minecraft/server";
 import { test, wait, stack } from "./kit.js";
 const NS = "modern_industrialization:";
-const IDS = ["electric_macerator", "bronze_boiler", "lv_storage_unit", "large_tank", "nuclear_reactor", "configurable_chest", "advanced_item_input_hatch", "chemical_reactor", "steel_fluid_input_hatch"];
+const IDS = ["electric_macerator", "bronze_boiler", "lv_storage_unit", "large_tank", "nuclear_reactor", "configurable_chest", "advanced_item_input_hatch", "chemical_reactor", "steel_fluid_input_hatch", "large_tank_hatch"];
 const at = (i) => [1 + (i % 5) * 2, 0, 1 + Math.floor(i / 5) * 3];
 test("machines of an older version get their screens and keep their contents", async (t) => {
   const box = (i) => t.block(...at(i)).getComponent("minecraft:inventory")?.container;

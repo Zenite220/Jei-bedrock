@@ -5,7 +5,7 @@ import shutil
 from PIL import Image, ImageDraw
 
 from common import *
-from ui_layout import SEGMENT, layouts, display_items, fluid_items, nuclear_items, NUCLEAR_FLUIDS
+from ui_layout import SEGMENT, TANK, TANK_HATCH, lang_lines, shape_names, layouts, display_items, fluid_items, nuclear_items, NUCLEAR_FLUIDS
 
 UI, NSP = "textures/ui/mi/", "mi_machine"
 TEX = f"{ASSETS}/textures/gui"
@@ -22,6 +22,7 @@ def save(im, path):
 shutil.rmtree(f"{RP}/ui", ignore_errors=True)
 shutil.rmtree(f"{RP}/{UI}display", ignore_errors=True)
 shutil.rmtree(f"{RP}/{UI}heat", ignore_errors=True)
+shutil.rmtree(f"{RP}/{UI}zeros", ignore_errors=True)
 L = layouts()
 
 # ------------------------------------------------------------------ static pictures
@@ -48,6 +49,18 @@ save(clear, UI + "heat/h1")
 for k in range(31):
     for first, v in ((2, 30), (33, 0)):
         save(Image.new("RGBA", (18, 18), bar.getpixel((299 * k // 30, v))[:3] + (160,)), f"{UI}heat/h{first + k}")
+# The "0" on locked empty slots of the chest: the stack size tells which of three neighbouring slots have one.
+ZERO = ["01110", "10001", "10011", "10101", "11001", "10001", "01110"]
+save(Image.new("RGBA", (54, 18)), UI + "zeros/z")
+for k in range(8):
+    im = Image.new("RGBA", (54, 18))
+    for b in range(3):
+        for d, colour in ((1, (63, 63, 63, 255)), (0, (255, 255, 255, 255))):
+            for y, row in enumerate(ZERO):
+                for x, bit in enumerate(row):
+                    if k >> b & 1 and bit == "1":
+                        im.putpixel((18 * b + 12 + x + d, 10 + y + d), colour)
+    save(im, f"{UI}zeros/z{k + 1}")
 hot = Image.new("RGBA", (18, 18), bar.getpixel((299, 30))[:3] + (160,))
 hot.alpha_composite(art("icon/problem"), (1, 1))
 save(hot, UI + "heat/h64")
@@ -63,7 +76,7 @@ def canvas(im, size=32, at=(0, 0)):
 
 
 empty = Image.new("RGBA", (16, 16))
-icons = {k: empty for k in ("none", "slot", "text", "fluid_none")}
+icons = {k: empty for k in ("none", "slot", "empty", "text", "text_valid", "text_invalid", "text_broken", "text_alone", "bar_none", "fluid_none", *shape_names())}
 problem = art("slot/problem")
 ImageDraw.Draw(problem).rectangle((1, 1, 18, 18), fill=(0, 0, 0, 0))
 icons["problem"] = canvas(problem)
@@ -96,6 +109,10 @@ for k in range(SEGMENT + 1):
 for b in ("lock", "item_auto", "fluid_auto"):
     for a in ("on", "off"):
         icons[f"{b}_{a}"] = canvas(art(f"button/{b}_{a}"))
+        if b != "lock":
+            icons[f"{b}x_{a}"] = icons[f"{b}_{a}"]
+for b, turn in (("page_up", Image.Transpose.ROTATE_90), ("page_down", Image.Transpose.ROTATE_270)):      # between the halves of the Extreme reactor
+    icons[b] = canvas(art("button/next").transpose(turn), at=(3, 3))
 for b in ("previous", "next", "minus", "plus"):
     icons[f"{b}_on"], icons[f"{b}_off"] = canvas(art(f"button/{b}")), canvas(art(f"button/{b}_disabled"))
 for f in fluid_items():
@@ -165,6 +182,10 @@ def mappings(click, shift):
     return [to(k, click) for k in SELECT] + [to("controller_back", click, ignored="(not $is_ps4)")] + [to(k, shift) for k in SHIFT] + DROP + [HOVERED]
 
 
+# shown only while the slot itself is empty
+if_empty = [details, {**bound("#hover_text"), "binding_name_override": "#own_text"}, {"binding_type": "view", "source_property_name": "(#own_text = '')", "target_property_name": "#visible"}]
+
+
 def at_slot(child, **extra):
     """A control for slot $i. Its parent names the collection, the way the game's own screens place single slots."""
     return {"type": "stack_panel", "$i|default": 0, "$s|default": [18, 18], "size": "$s", **TL, "collection_name": COLLECTION, "$item_collection_name": COLLECTION, **extra, "controls": [child]}
@@ -183,6 +204,19 @@ controls = {
     "namespace": NSP,
     # an item slot; the background is part of the screen's picture
     "slot": at_slot({"item@common.container_item": {"$background_images": "common.empty_panel", "collection_index": "$i"}}),
+    # the same with a tooltip while it is empty: the name in display slot $ghost ("Empty" or what the slot is locked to), or a fixed text
+    "slot_ghost": at_slot({"item@common.container_item": {"$background_images": "common.empty_panel", "$highlight_control": NSP + ".hover_ghost", "collection_index": "$i"}}),
+    "slot_hint": at_slot({"item@common.container_item": {"$background_images": "common.empty_panel", "$highlight_control": NSP + ".hover_hint", "collection_index": "$i"}}),
+    "hover_ghost": {"type": "panel", "controls": [{"usual@common.highlight_slot_panel": {"layer": 2}}, {"if_empty": {"type": "panel", "layer": 1, "bindings": if_empty, "controls": [
+        {"at": {"type": "stack_panel", "size": ["100%", "100%"], "collection_name": COLLECTION, "controls": [{"cell": {"type": "panel", "size": ["100%", "100%"], "collection_index": "$ghost", "controls": [
+            {"tip@common.hover_text": {"layer": 28, "bindings": [details, {**bound("#hover_text"), "binding_name_override": "#hover_text"}]}}]}}]}}]}}]},
+    "hover_hint": {"type": "panel", "controls": [{"usual@common.highlight_slot_panel": {"layer": 2}}, {"if_empty": {"type": "panel", "layer": 1, "bindings": if_empty, "controls": [
+        {"box": {"type": "image", "texture": "textures/ui/purpleBorder", "size": ["100%c + 10px", "100%c + 10px"], "anchor_from": "top_left", "anchor_to": "top_right", "offset": [-4, 0], "layer": 28,
+                 "controls": [{"text": {"type": "label", "text": "$hint", "localize": True, "size": [150, "default"], "color": [0.66, 0.66, 0.66], "layer": 1}}]}}]}}]},
+    # the "0" on locked empty slots of the chest, three slots at a time
+    "zeros": at_slot({"cell": {"type": "panel", "size": "$s", "collection_index": "$i", "controls": [{"digits": {
+        "type": "image", "texture": "#texture", "size": "$s", "layer": 1, "bindings": [details, bound("#inventory_stack_count"),
+                                                                                        {"binding_type": "view", "source_property_name": f"('{UI}zeros/z' + #inventory_stack_count)", "target_property_name": "#texture"}]}}]}}),
     # a display item without anything to click
     "pic": at_slot({"item": {"type": "panel", "size": "$s", "collection_index": "$i", "controls": [{"picture@common.item_renderer": {"size": "$s", "layer": 1}}]}}),
     # its name and lore as text on the screen
@@ -241,7 +275,8 @@ def element(e):
     t, name = e["t"], f"{e['t']}_{e.get('i', '')}_{e['x']}_{e['y']}".replace("-", "m") if "x" in e else e["t"]
     o = {"offset": [e["x"], e["y"]]} if "x" in e else {}
     if t == "slot":
-        return [{f"{name}@{NSP}.slot": {**o, "$i": e["i"], "layer": 10}}]
+        kind = {"hint": e["hint"]} if "hint" in e else {"ghost": e["ghost"]} if e.get("ghost") is not None else {}
+        return [{f"{name}@{NSP}.slot{''.join('_' + k for k in kind)}": {**o, "$i": e["i"], **{"$" + k: v for k, v in kind.items()}, "layer": 10}}]
     if t == "pic":
         return [{f"{name}@{NSP}.pic": {**o, "$i": e["i"], "$s": [e["s"], e["s"]], "layer": e["l"]}}]
     if t == "label":
@@ -252,6 +287,8 @@ def element(e):
         return [{f"{name}@{NSP}.hint": {**o, "$i": e["i"], "$s": [e["w"], e["h"]], "layer": 12}}]
     if t in ("press", "shift"):
         return [{f"{name}@{NSP}.{t}": {**o, "$i": e["i"], "$s": [e["w"], e.get("h", e["w"])], "$hover": e["name"], "$tip": e["tip"], "layer": 12}}]
+    if t == "zeros":
+        return [{f"{name}@{NSP}.zeros": {**o, "$i": e["i"], "$s": [54, 18], "layer": 22}}]
     if t == "heat":
         return [{f"{name}@{NSP}.heat": {**o, "$i": e["i"], "layer": 8}}]
     if t == "shapes":
@@ -264,15 +301,21 @@ def element(e):
 
 
 for s, l in L.items():
+    if s == TANK_HATCH:
+        continue
     inv = l["invY"]
     controls[s + "_content"] = {"type": "panel", "size": [l["width"], l["height"]], **TL, "controls": [c for e in l["els"] for c in element(e)]}
     controls[f"{s}@{NSP}.window"] = {"$size": [l["width"], l["height"]], "$background": f"{UI}machine/{s}", "$title": f"tile.{MI}:{s}.name", "$title_size": [l["titleWidth"], 10], "$content": f"{NSP}.{s}_content",
                                      "$label_at": [8, l["height"] - 94], "$inventory_at": [7, inv - 1], "$hotbar_at": [7, inv + 57]}
 dump_lines(f"{RP}/ui/mi/machine_screens.json", controls)
+for f in glob.glob(f"{RP}/texts/*.lang"):
+    old = [l for l in open(f, encoding="utf-8").read().splitlines() if not l.startswith("mi.ui.")]
+    extra = lang_lines(dict(l.split("=", 1) for l in old if "=" in l and not l.startswith("#")))
+    write(f, "\n".join(old + [f"{k}={v}" for k, v in extra.items()]) + "\n")
 dump_pretty(f"{RP}/ui/_ui_defs.json", {"ui_defs": ["ui/mi/machine_screens.json"]})
 # The game's own file for block containers, extended: only containers of this add-on (told by their title) get another screen.
 dump_lines(f"{RP}/ui/data_driven_container_screen.json", {
     "namespace": "data_driven_container",
     "screen": {"$mi_title|default": "$container_title", "modifications": [{"array_name": "variables", "operation": "insert_back", "value": [
-        {"requires": f"($mi_title = 'mi:{s}')", "$screen_content": f"{NSP}.{s}", "$screen_bg_content": "common.screen_background", "$screen_background_alpha": 0.4} for s in L]}]}})
+        {"requires": f"($mi_title = 'mi:{s}')", "$screen_content": f"{NSP}.{TANK if s == TANK_HATCH else s}", "$screen_bg_content": "common.screen_background", "$screen_background_alpha": 0.4} for s in L]}]}})
 print(f"{len(L)} machine screens, {len(display_items())} display items in {len(seen)} pictures, most slots: {max((l['slots'], s) for s, l in L.items())}")

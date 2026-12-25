@@ -119,7 +119,7 @@
       "minecraft:loot": "loot_tables/blocks/heat_exchanger.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 4,
+          "slot_count": 5,
           "title": "mi:heat_exchanger",
           "show_ui_on_interaction": true
         },

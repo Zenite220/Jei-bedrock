@@ -131,7 +131,7 @@
       "minecraft:loot": "loot_tables/blocks/bronze_compressor.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 13,
+          "slot_count": 14,
           "title": "mi:bronze_compressor",
           "show_ui_on_interaction": true
         },

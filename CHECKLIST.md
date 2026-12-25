@@ -1190,7 +1190,7 @@ P1 = artwork and layout data ready. P2 = working screen. P4 = opened and operate
 | [x] | [x] | [ ] | Sprite | `tank/frame` | 46x62 |
 | [x] | [x] | [ ] | Machine screens | `machine/<machine id>` | 108 backgrounds with slots drawn at the original positions |
 | [x] | [x] | [ ] | Fluid icons | `fluid/<fluid id>` | 72 |
-| [x] | [x] | [x] | Screen | `machine_screen` | 107 screens in JSON UI: slots, gauges, tanks, buttons, tooltips |
+| [x] | [x] | [x] | Screen | `machine_screen` | 108 screens in JSON UI: slots, gauges, tanks, buttons, tooltips |
 | [x] | [x] | [x] | Screen | `side_config` | output side, item and fluid auto-extract |
 | [x] | [x] | [x] | Screen | `slot_locking` | lock slots to an item or fluid |
 | [x] | [x] | [x] | Screen | `adjustable_capacity` | limit how much a slot accepts |

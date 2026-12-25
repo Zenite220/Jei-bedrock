@@ -138,7 +138,7 @@
       "minecraft:loot": "loot_tables/blocks/assembler.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 53,
+          "slot_count": 54,
           "title": "mi:assembler",
           "show_ui_on_interaction": true
         },

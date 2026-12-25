@@ -118,6 +118,11 @@
       },
       "minecraft:loot": "loot_tables/blocks/large_tank_hatch.json",
       "minecraft:block_entity": {
+        "container": {
+          "slot_count": 14,
+          "title": "mi:large_tank_hatch",
+          "show_ui_on_interaction": true
+        },
         "dynamic_properties": true
       },
       "minecraft:tick": {
@@ -131,7 +136,6 @@
         "movement_type": "immovable"
       },
       "modern_industrialization:machine": {},
-      "modern_industrialization:screen": {},
       "minecraft:redstone_producer": {
         "power": 0,
         "connected_faces": [

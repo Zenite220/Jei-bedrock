@@ -131,7 +131,7 @@
       "minecraft:loot": "loot_tables/blocks/replicator.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 12,
+          "slot_count": 13,
           "title": "mi:replicator",
           "show_ui_on_interaction": true
         },

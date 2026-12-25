@@ -12,7 +12,7 @@
       "minecraft:icon": "mi.ui.mode_1",
       "minecraft:max_stack_size": 64,
       "minecraft:display_name": {
-        "value": "§r"
+        "value": "text.modern_industrialization.TemperatureMode"
       }
     }
   }

@@ -129,7 +129,7 @@
       "minecraft:loot": "loot_tables/blocks/advanced_fluid_input_hatch.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 4,
+          "slot_count": 5,
           "title": "mi:advanced_fluid_input_hatch",
           "show_ui_on_interaction": true
         },

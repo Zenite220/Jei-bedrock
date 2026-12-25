@@ -6,21 +6,19 @@ import { SCREENS, SCREEN_TEXT } from "../data/screens.js";
 import { TIERS } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
 import { NUCLEAR, NUCLEAR_ITEMS } from "../data/nuclear.js";
-import { NS, short, tr, join, give, itemName, inventoryOf } from "../core/util.js";
+import { NS, short, tr, join, give, itemName, inventoryOf, isShown, SHOWN as MARK, UI } from "../core/util.js";
 import { flush } from "../core/world.js";
 import { EU } from "../machines/crafter.js";
 import { P_IN, P_OUT, P_LOCK } from "../machines/machine.js";
 import { TANK_SIZES, shapeCount } from "../machines/multiblock.js";
 import { efficiencyFactor, FAST_IN, FAST_FLUX, SLOW_IN, SLOW_FLUX, MADE, HEAT } from "../machines/nuclear.js";
 import { moduleStack, wantsLow, REDSTONE_MODULE as REDSTONE } from "../player/modules.js";
-import { fluidInBucket, bucketOf } from "./forms.js";
+import { containerOf } from "../player/containers.js";
 
-const UI = NS + "ui_", NONE = UI + "none", FREE = UI + "slot";
+const LAVA = "minecraft:lava", NONE = UI + "none", FREE = UI + "slot", CHEST = NS + "configurable_chest", TANK_HATCH = NS + "large_tank_hatch";
 const OVERDRIVE = NS + "overdrive_module";
-const MARK = "§m§i§r";                                  // last lore line of real items that are only shown
 export const screens = new Set();
 export const hasScreen = (id) => !!SCREENS[short(id)];
-export const isShown = (stack) => stack.typeId.startsWith(UI) || stack.getLore().includes(MARK);
 
 // ------------------------------------------------------------------ texts and numbers, formatted as in TextHelper
 const NUMS = [1e3, 1e6, 1e9, 1e12, 1e15, 1e18], UNITS = ["k", "M", "G", "T", "P", "E"];
@@ -74,7 +72,7 @@ const SHOW = {
   gunpowder: (m, s) => m.boost > 0 && { id: "gunpowder", name: s.say("GunpowderTime", clockText(m.boost)) },
   efficiency: (m, s, part) => {
     const c = m.crafter, max = tr("EfficiencyMaxOverclock", m.maxRecipeEu());
-    if (!c.recipe) return { id: "bar_0", name: s.say("EfficiencyDefaultMessage"), lore: [max] };
+    if (!c.recipe) return { id: "bar_none", lore: [max] };
     return { id: segment(part, Math.floor((c.eff / (c.maxEff || 1)) * 100)).slice(UI.length), name: s.say("EfficiencyTicks", c.eff, c.maxEff),
       lore: [tr("EfficiencyFactor", String(Math.round((c.lastEu / c.recipe[EU]) * 10) / 10)), tr("EfficiencyEu", c.lastEu), max] };
   },
@@ -84,19 +82,24 @@ const SHOW = {
     const who = m.locks[i] !== undefined ? "player" : m.recipeLocks[i] !== undefined ? "machine" : undefined;
     return who ? { id: "item_" + who, name: !m.counts[i] && m.lockOf(i) ? "0" : "§r" } : !m.counts[i] && m.lockOf(i) && { id: "none", name: "0" };
   },
-  ghost: (m, _s, i) => { const l = m.lockOf(i); return l && !m.counts[i] && { real: l }; },
-  frames: (m, _s, i) => { let k = 0; for (let b = 0; b < 3; b++) if (m.locks[i + b] !== undefined) k |= 1 << b; return k && { id: `frames_${k}` }; },
+  ghost: (m, _s, i) => { const l = m.lockOf(i), lore = capacity(m, i); return l && !m.counts[i] ? { real: l, lore } : { id: "empty", lore }; },
+  /** The stack size says where a "0" is drawn: on locked slots that show their item. */
+  frames: (m, _s, i) => {
+    let k = 0, zeros = 0;
+    for (let b = 0; b < 3; b++) if (m.locks[i + b] !== undefined) { k |= 1 << b; if (m.locks[i + b] && !m.counts[i + b]) zeros |= 1 << b; }
+    return k && { id: `frames_${k}`, n: 1 + zeros };
+  },
   fluidframe: (m, _s, i) => (m.fluidLocks[i] !== undefined ? { id: "fluid_player" } : m.fluidRecipeLocks[i] !== undefined && { id: "fluid_machine" }),
   fluid: (m, _s, i) => {
     const t = m.fluids[i], f = m.fluidLockOf(i) || t.f, g = m.fluidFlags(i);
     return { id: "fluid_" + (f ? f.split(":")[1] : "none"), lore: [`${t.a} / ${m.tankCap(i)} mB`, ...(g & P_IN ? [gray(g & P_OUT ? "FluidSlotIO" : "FluidSlotInput")] : g & P_OUT ? [gray("FluidSlotOutput")] : [])] };
   },
 
-  lock: (m, s) => ({ id: s.lock ? "lock_on" : "lock_off", name: s.say(s.lock ? "LockingModeOn" : "LockingModeOff"), lore: [gray(s.lock ? "ClickToDisable" : "ClickToEnable"), gray(anyUnlocked(m) ? "ShiftClickToLockAll" : "ShiftClickToUnlockAll")] }),
-  item_auto: (m, s, way) => auto(s, "Item", m.autoItems, way),
-  fluid_auto: (m, s, way) => auto(s, "Fluid", m.autoFluids, way),
+  lock: (m, s) => ({ id: s.lock ? "lock_on" : "lock_off", lore: [gray(s.lock ? "ClickToDisable" : "ClickToEnable"), gray(anyUnlocked(m) ? "ShiftClickToLockAll" : "ShiftClickToUnlockAll")] }),
+  item_auto: (m, s, way) => auto("Item", m.autoItems, way),
+  fluid_auto: (m, s, way) => auto("Fluid", m.autoFluids, way),
 
-  info: (m, s) => {
+  info: (m) => {
     const valid = m.matched, c = m.crafter, l = [];
     if (valid) l.push(tr("MultiblockStatusActive"));
     if (!c && valid) l.push(" ", tr("GeneratorCurrentEu", tr("EuT", ...amount(m.produced))), tr("GeneratorMaxEu", tr("EuT", ...amount(m.d.prod))));
@@ -107,14 +110,11 @@ const SHOW = {
       l.push(tr("BaseEuRecipe", tr("EuT", ...amount(c.recipe[EU]))), tr("CurrentEuRecipe", tr("EuT", ...amount(c.lastEu))));
     }
     if (m.boost > 0) l.push(tr("GunpowderTime", clockText(m.boost)));
-    return { id: "text", name: (valid ? "" : "§c") + s.say(valid ? "MultiblockShapeValid" : "MultiblockShapeInvalid"), lore: l };
+    return { id: valid ? "text_valid" : "text_invalid", lore: l };
   },
   shape: (m, _s, k, step, arrows) => { const [v, n] = shapePart(m, k); return { id: `${step < 0 ? (arrows ? "previous" : "minus") : arrows ? "next" : "plus"}_${v + step < 0 || v + step >= n ? "off" : "on"}` }; },
-  shapename: (m, s, k, keys) => {
-    const [v] = shapePart(m, k), key = keys[v].replace("text.modern_industrialization.", "");
-    return { id: "text", name: "§j" + s.say(key, m.kind === "large_tank" ? TANK_SIZES[k][v] : v + 1) };
-  },
-  volume: (m) => { const [x, y, z] = [0, 1, 2].map((k) => TANK_SIZES[k][shapePart(m, k)[0]]); return { id: "text", name: "§j" + buckets(x * y * z * 64000) }; },
+  shapename: (m, _s, k) => ({ id: `text_${m.kind}_${k}_${shapePart(m, k)[0]}` }),
+  volume: (m) => { const [x, y, z] = [0, 1, 2].map((k) => TANK_SIZES[k][shapePart(m, k)[0]]); return { id: "text", name: buckets(x * y * z * 64000) }; },
   tank: (m) => { const t = m.fluids[0]; return { id: "fluid_" + (t.f ? t.f.split(":")[1] : "none"), lore: [t.a > 100000 ? `${buckets(t.a)} / ${buckets(m.volume)}` : `${t.a} / ${m.volume} mB`] }; },
   tankempty: (m, _s, row) => {
     const t = m.fluids[0], f = Math.min(1, Math.max(0, (3 * t.a) / (m.volume || 1) - (2 - row))), k = Math.round(16 * (1 - f));
@@ -122,26 +122,27 @@ const SHOW = {
   },
 
   cell: (m, s, c, r) => cell(m, s, c, r),
-  mode: (m, s) => m.matched && { id: `mode_${s.mode}`, name: s.say(MODES[s.mode]), lore: [gray("ClickToSwitch", tr(MODES[(s.mode + 1) % 6])), gray("ShiftClickToSwitch", tr(MODES[(s.mode + 5) % 6]))] },
-  neutrons: (m, s) => m.matched && (s.mode === 2 || s.mode === 3) && { id: `neutrons_${s.kind}`, name: s.say(KINDS[s.kind]), lore: [gray("ClickToSwitch", tr(KINDS[(s.kind + 1) % 3])), gray("ShiftClickToSwitch", tr(KINDS[(s.kind + 2) % 3]))] },
+  mode: (m, s) => m.matched && { id: `mode_${s.mode}`, lore: [gray("ClickToSwitch", tr(MODES[(s.mode + 1) % 6])), gray("ShiftClickToSwitch", tr(MODES[(s.mode + 5) % 6]))] },
+  neutrons: (m, s) => m.matched && (s.mode === 2 || s.mode === 3) && { id: `neutrons_${s.kind}`, lore: [gray("ClickToSwitch", tr(KINDS[(s.kind + 1) % 3])), gray("ShiftClickToSwitch", tr(KINDS[(s.kind + 2) % 3]))] },
   reactortext: (m, s) => {
-    if (!m.matched) return { id: "text", name: "§c§l" + s.say("MultiblockShapeInvalid") };
-    const l = [], [made, used] = m.efficiency.avg;
-    if (m.size > 9) l.push("§j" + s.say("be.ReactorRows", s.row + 1, s.row + 4));
-    if (s.mode === 5 && used > 0) l.push("§c" + s.say("EfficiencyNuclear", one((100 * made) / used)));
-    return l.length && { id: "text", name: l.join("\n") };
+    if (!m.matched) return { id: "text_broken" };
+    const [made, used] = m.efficiency.avg;
+    return s.mode === 5 && used > 0 && { id: "text", name: "§c" + s.say("EfficiencyNuclear", one((100 * made) / used)) };
   },
 };
-const auto = (s, what, on, way) => {
-  const [a, ...l] = [...(way === "extract" ? [] : ["Insert"]), ...(way === "insert" ? [] : ["Extract"])].map((w) => `${what}Auto${w}${on ? "On" : "Off"}`);
-  return { id: `${what.toLowerCase()}_auto_${on ? "on" : "off"}`, name: s.say(a), lore: [...l.map((k) => tr(k)), gray(on ? "ClickToDisable" : "ClickToEnable")] };
+const auto = (what, on, way) => {
+  const [, ...l] = [...(way === "extract" ? [] : ["Insert"]), ...(way === "insert" ? [] : ["Extract"])].map((w) => `${what}Auto${w}${on ? "On" : "Off"}`);
+  return { id: `${what.toLowerCase()}_auto${way === "extract" ? "x" : ""}_${on ? "on" : "off"}`, lore: [...l.map((k) => tr(k)), gray(on ? "ClickToDisable" : "ClickToEnable")] };
 };
 
+/** Extreme has more cells than the container has slots: its rows 1-4 are shown in rows 3-6, or its rows 5-9 in rows 4-8 (tools/ui_layout.py). */
+const pageKey = (s, c, r) => (c !== 5 ? undefined : s.low ? (r === 2 ? "page_up" : undefined) : r === 8 ? "page_down" : undefined);
 /** NuclearReactorGuiClient: the hatch of a cell of the 9x9 area, its colour (stack size) and its tooltip. */
 function cell(m, s, c, r) {
   if (!m.matched) return undefined;
-  const size = m.size, off = (11 - size) / 2, i = c - off, j = size > 9 ? r - 3 + s.row + 1 : r - off;
-  if (size > 9 && (r < 3 || r > 6)) return undefined;
+  const size = m.size, off = (11 - size) / 2, i = c - off, big = size > 9, j = !big ? r - off : s.low ? r + 1 : r - 2;
+  if (big && pageKey(s, c, r)) return { id: pageKey(s, c, r) };
+  if (big && (s.low ? r < 4 || r > 8 : r < 3 || r > 6)) return undefined;
   const h = i >= 0 && j >= 0 && i < size && j < size && m.grid[(size - 1 - i) * size + (size - 1 - j)];
   if (!h) return undefined;
   const fluid = !h.n, t = fluid ? h.fluids[0] : undefined, what = fluid ? (t.a ? t.f : "") : h.counts[0] ? h.types[0] : "", part = NUCLEAR_ITEMS[what], a = h.history.avg;
@@ -188,29 +189,40 @@ const PRESS = {
   shape: (m, _s, _c, k, by) => { const [v, n] = shapePart(m, k); if (v + by < 0 || v + by >= n) return false; setPart(m, k, v + by); return true; },
   mode: (m, s, c) => { if (!m.matched) return false; s.mode = step(s.mode, 6, c.shift); return true; },
   neutrons: (m, s, c) => { if (!m.matched || (s.mode !== 2 && s.mode !== 3)) return false; s.kind = step(s.kind, 3, c.shift); return true; },
-  reactortext: (m, s) => { if (!m.matched || m.size <= 9) return false; s.row = s.row === 0 ? 3 : s.row === 3 ? 5 : 0; return true; },
-  /** ConfigurableFluidSlot.playerInteract: the container on the pointer is filled or emptied; in lock mode the tank is locked. */
+  cell: (m, s, _c, x, y) => { if (!m.matched || m.size <= 9 || !pageKey(s, x, y)) return false; s.low = !s.low; return true; },
+  /** ConfigurableFluidSlot.playerInteract: the container on the pointer is emptied or filled; in lock mode the tank is locked. */
   fluid: (m, s, c, i) => {
-    const t = m.fluids[i], g = m.fluidFlags(i);
-    if (s.lock) return m.lockFluid(i, m.fluidLocks[i] === undefined ? t.f : undefined);
-    if (!c.stack) return false;
-    const id = c.stack.typeId, f = fluidInBucket(id);
-    let got;
-    if (id === NS + "trash_can") { t.a = 0; t.f = ""; m.fluidChanged(); return true; }
-    if (f) { if (!(g & P_IN) || m.fillTanks(f, 1000, true, [i]) < 1000) return false; m.fillTanks(f, 1000, false, [i]); got = "minecraft:bucket"; }
-    else if (id === "minecraft:bucket") {
-      const b = bucketOf(t.f), was = t.f;
-      if (!(g & P_OUT) || !b || t.a < 1000) return false;
-      m.drainTanks(was, 1000, false, [i]);
-      got = b;
-    } else return false;
-    m.dirty = true;
-    if (c.stack.amount > 1) c.stack.amount--; else c.stack = undefined;
-    c.player.playSound(f ? (f === "minecraft:lava" ? "bucket.empty_lava" : "bucket.empty_water") : got.includes("lava") ? "bucket.fill_lava" : "bucket.fill_water");
-    give(c.player, new ItemStack(got, 1));
+    if (s.lock) return m.lockFluid(i, m.fluidLocks[i] === undefined ? m.fluids[i].f : undefined);
+    if (c.stack) c.stack = pour(m, i, c.stack, c.player, true);
     return undefined;
   },
 };
+
+/** Empties one container of the stack into tank i, or else fills it from there. Returns what is left of the stack. */
+function pour(m, i, stack, player, both) {
+  const t = m.fluids[i], g = m.fluidFlags(i), box = containerOf(stack);
+  if (!box) return stack;
+  let n = 0, item, into = true, lava = box.fluid === LAVA;
+  if (g & P_IN && box.amount) {
+    const room = Math.min(box.amount, m.fillTanks(box.fluid, Math.min(box.amount, 1e9), true, [i]));
+    if (room > 0) [n, item] = box.drain(room);
+    if (n) m.fillTanks(box.fluid, n, false, [i]);
+  }
+  if (!n && both && g & P_OUT && t.a) {
+    into = false;
+    const f = t.f;
+    lava = f === LAVA;
+    [n, item] = box.fill(f, t.a);
+    if (n) m.drainTanks(f, n, false, [i]);
+  }
+  if (!n) return stack;
+  m.fluidChanged();
+  try { player.playSound(`bucket.${into ? "empty" : "fill"}_${lava ? "lava" : "water"}`); } catch { /* left */ }
+  if (stack.amount === 1) return item;
+  stack.amount--;
+  give(player, item);
+  return stack;
+}
 
 // ------------------------------------------------------------------ module slots
 const MODULE = {
@@ -232,13 +244,25 @@ function sweep(player) {
   return pointer ? "pointer" : bag ? "bag" : undefined;
 }
 
+/** A real item that is only a picture; its last line of lore says so. */
+function shownItem(id, lore = []) {
+  const s = new ItemStack(id, 1);
+  s.setLore([...lore.map((l) => join("§r§f", l)), MARK]);
+  return s;
+}
+/** ConfigurableItemStack: the limit of a slot, yellow if somebody has lowered it. */
+const capacity = (m, i) => [join(m.caps[i] === undefined ? "§7" : "§7§e", tr("be.Capacity"), `: ${m.caps[i] ?? 64}`)];
+
 const watching = (id) => { for (const s of screens) if (s.m.viewers.has(id)) return true; return false; };
 
 class Screen {
   constructor(m, box) {
     const d = SCREENS[short(m.id)];
     this.m = m;
+    this.src = m.id === TANK_HATCH ? m.ctrl : m;       // the hatch of a large tank opens the screen of the tank
     this.box = box;
+    this.chest = m.id === CHEST;
+    this.held = new Map();                             // item -> last tick somebody had it on the pointer
     this.mod = d.mod;
     this.spec = d.spec;
     this.first = d.n + d.mod.length;
@@ -246,8 +270,7 @@ class Screen {
     this.now = [];
     this.modKeys = [];
     this.lock = false;                                 // lock editing
-    this.mode = 0; this.kind = 2; this.row = 3;        // reactor: view, neutrons, first row
-    this.t = 0;
+    this.mode = 0; this.kind = 2; this.low = false;    // reactor: view, neutrons, lower half of Extreme
     this.guests = new Map();                           // everybody who had it open, to search them once more after closing
     this.slots = Array.from({ length: Math.max(0, Math.min(box.size, this.first + d.spec.length) - d.n) }, (_, i) => box.getSlot(d.n + i));
   }
@@ -256,18 +279,21 @@ class Screen {
 
   draw() {
     const { m, spec, mod } = this;
+    if (m.id === TANK_HATCH && (!this.src || this.src.gone)) this.src = m.ctrl;
+    const { src } = this;
     for (const [id, p] of m.viewers) this.guests.set(id, p);
     try { this.locale = this.viewers[0]?.clientSystemInfo.locale; } catch { this.locale = undefined; }
     for (let j = 0; j < spec.length; j++) {
       const [kind, ...args] = spec[j], at = mod.length + j;
       if (!this.slots[at]) return;
-      const d = SHOW[kind](m, this, ...args) || { id: "none" }, key = d.real ?? `${d.id}|${d.n ?? 1}|${d.name ?? ""}|${d.lore?.length ? JSON.stringify(d.lore) : ""}`;
+      if (kind === "inbox") continue;
+      const d = (src && !src.gone ? SHOW[kind](src, this, ...args) : kind === "volume" && { id: "text_alone" }) || { id: "none" }, key = `${d.real ?? d.id}|${d.n ?? 1}|${d.name ?? ""}|${d.lore?.length ? JSON.stringify(d.lore) : ""}`;
       if (key === this.keys[j]) continue;
       let s;
-      if (d.real) { try { s = new ItemStack(d.real, 1); s.setLore([MARK]); } catch { s = undefined; } }
+      if (d.real) { try { s = shownItem(d.real, d.lore); } catch { s = undefined; } }
       s ??= new ItemStack(d.real ? NONE : UI + d.id, d.n ?? 1);
       if (d.name) s.nameTag = ("§r" + d.name).slice(0, 250);
-      if (d.lore?.length) s.setLore(d.lore.map((l) => join("§r§f", l)));
+      if (d.lore?.length && !d.real) s.setLore(d.lore.map((l) => join("§r§f", l)));
       this.slots[at].setItem(s);
       this.keys[j] = key;
       this.now[j] = [s.typeId, s.amount];
@@ -276,10 +302,12 @@ class Screen {
 
   /** Every tick: what did the viewers take or put? */
   poll() {
-    const { mod, spec, slots } = this;
+    const { m, mod, spec, slots } = this, now = system.currentTick;
+    for (const p of m.viewers.values()) { try { const c = p.getComponent("minecraft:cursor_inventory")?.item; if (c) this.held.set(c.typeId, now); } catch { /* left */ } }
     let hits;
     for (let j = 0; j < spec.length; j++) {
       const s = slots[mod.length + j], want = this.now[j];
+      if (spec[j][0] === "inbox") { if (s?.hasItem()) { const got = s.getItem(); s.setItem(undefined); if (!isShown(got)) this.sort(got); } continue; }
       if (!s || !want) break;
       if (s.hasItem() && s.typeId === want[0] && s.amount === want[1]) continue;
       (hits ??= []).push(j);
@@ -287,10 +315,11 @@ class Screen {
     if (hits) this.clicked(hits);
     for (let j = 0; j < mod.length; j++) this.syncModule(j);
     if (this.lock) this.lockEditing();
-    if (hits || ++this.t % 2 === 0) this.draw();
+    else if (this.chest) this.tendGhosts();
+    this.draw();
   }
   clicked(hits) {
-    const { m, mod, spec, slots } = this, viewers = this.viewers, clicks = hits.length < 4;       // more at once: something else emptied the container
+    const { m, mod, spec, slots, src } = this, viewers = this.viewers, clicks = hits.length < 4;       // more at once: something else emptied the container
     const found = viewers.map((p) => [p, sweep(p)]), by = found.find((x) => x[1]) ?? [viewers[viewers.length - 1]];
     for (const j of hits) {
       const s = slots[mod.length + j], stack = s.hasItem() ? s.getItem() : undefined, c = { player: by[0], shift: by[1] === "bag", stack: stack && !isShown(stack) ? stack : undefined };
@@ -298,7 +327,7 @@ class Screen {
       this.keys[j] = undefined;
       const [kind, ...args] = spec[j], act = PRESS[kind];
       let done = false;
-      try { done = c.player && act && clicks ? act(m, this, c, ...args) : false; } catch (e) { console.error(`[MI] screen ${m.id} ${kind}: ${e}\n${e?.stack}`); }
+      try { done = c.player && act && clicks && src && !src.gone ? act(src, this, c, ...args) : false; } catch (e) { console.error(`[MI] screen ${m.id} ${kind}: ${e}\n${e?.stack}`); }
       if (c.stack && c.player) give(c.player, c.stack);
       if (act && done !== false && kind !== "fluid") try { c.player.playSound("random.click"); } catch { /* left */ }
     }
@@ -313,7 +342,8 @@ class Screen {
     if (this.modKeys[j] !== key) { write(); return; }           // installed by hand, taken out on the form
     const stack = s.hasItem() ? s : undefined;
     if (stack ? have && stack.typeId === have[0] && stack.amount === have[1] : !have) return;
-    const by = this.viewers[0], item = stack && s.getItem();
+    const by = this.viewers[0], item = stack && s.getItem(), added = item ? (!have ? item.amount : item.typeId === have[0] ? item.amount - have[1] : 0) : 0;
+    if (added > 0 && !isShown(item) && this.shifted(item.typeId, o.ok(item.typeId))) { write(); item.amount = added; this.sort(item); return; }
     if (item && !o.ok(item.typeId)) {
       s.setItem(undefined);
       if (!isShown(item) && by) give(by, item);
@@ -340,7 +370,7 @@ class Screen {
         if (got?.typeId === FREE || (got && isShown(got))) { if (this.ghosts[i] !== (m.lockOf(i) ?? "-")) this.putGhost(i); continue; }
         if (this.ghosts[i] === undefined) { this.putGhost(i); if (got) for (const p of this.viewers.slice(0, 1)) give(p, got); continue; }
         this.viewers.forEach(sweep);
-        m.lockItem(i, m.locks[i] === undefined ? got?.typeId ?? "" : undefined);
+        m.lockItem(i, m.locks[i] === undefined || (m.locks[i] === "" && got) ? got?.typeId ?? "" : undefined);      // togglePlayerLock
         if (got && this.viewers[0]) give(this.viewers[0], got);
         this.putGhost(i);
         continue;
@@ -366,11 +396,93 @@ class Screen {
   putGhost(i) {
     const { m } = this, l = m.lockOf(i);
     let s;
-    if (l) try { s = new ItemStack(l, 1); s.setLore([MARK]); } catch { s = undefined; }
+    if (l) try { s = shownItem(l, capacity(m, i)); } catch { s = undefined; }
     if (!s) { s = new ItemStack(FREE, 1); s.setLore([join("§r§7", tr("be.LockHint"))]); }
     m.cont.setItem(i, s);
     this.ghosts[i] = l ?? "-";
   }
+  /** The chest has no spare slots to show what its empty slots are locked to, so those items lie in the slots themselves. */
+  tendGhosts() {
+    const { m } = this, ghosts = (this.ghosts ??= {});
+    for (const i of lockable(m)) {
+      const want = m.counts[i] ? "" : m.lockOf(i) || "", have = ghosts[i], s = m.slots[i], id = s.hasItem() ? s.typeId : "";
+      if (!want && have === undefined) continue;
+      if (id && !this.isGhost(i)) { if (have !== undefined) { delete ghosts[i]; this.viewers.forEach(sweep); } continue; }    // somebody put something in
+      if (!want) { if (id) m.cont.setItem(i, undefined); delete ghosts[i]; continue; }
+      if (id && have === want) continue;
+      if (!id && have !== undefined) this.viewers.forEach(sweep);
+      this.putGhost(i);
+    }
+  }
+  /** Does slot i hold an item that is only shown? */
+  isGhost(i) {
+    const g = this.ghosts?.[i], s = this.m.slots[i];
+    if (g === undefined || !s.hasItem()) return false;
+    return s.typeId.startsWith(UI) || (s.typeId === g && isShown(s.getItem()));
+  }
+  /** The container for pipes and hoppers: ghosts are empty slots. */
+  get transport() {
+    const c = this.m.cont, no = { hasItem: () => false };
+    return (this.seen ??= { getSlot: (i) => (this.isGhost(i) ? no : c.getSlot(i)), getItem: (i) => (this.isGhost(i) ? undefined : c.getItem(i)), setItem: (i, s) => { c.setItem(i, s); if (this.ghosts) delete this.ghosts[i]; } });
+  }
+
+  /** Did this item come straight from the inventory, not from the pointer? Touch puts items straight into the slot that was tapped, so there only misfits are sorted. */
+  shifted(id, fits) {
+    if (system.currentTick - (this.held.get(id) ?? -100) <= 4) return false;
+    if (!fits) return true;
+    try { return this.viewers[0].inputInfo.lastInputModeUsed !== "Touch"; } catch { return false; }
+  }
+  /** Items a shift click has put into the machine's own slots: taken out and sorted in by Java's rules. */
+  arrivals() {
+    const { m } = this;
+    for (let i = 0; i < m.n; i++) {
+      const s = m.slots[i];
+      if (!s.hasItem() || this.isGhost(i) || (this.lock && m.flagsOf(i) & P_LOCK)) continue;
+      const id = s.typeId, n = s.amount, had = m.types[i] === id ? m.counts[i] : 0;
+      if (n <= had || (m.counts[i] && !had) || !this.shifted(id, !!(m.flagsOf(i) & P_IN) && m.allows(i, id) && m.acceptsItem(i, id))) continue;
+      const got = s.getItem();
+      got.amount = n - had;
+      if (had) s.amount = had; else m.cont.setItem(i, undefined);
+      this.sort(got);
+    }
+  }
+  /** ConfigurableScreenHandler.handleShiftClick: into a tank, or into the machine (equal stacks first), or into one slot of the side panel. The rest goes back. */
+  sort(stack) {
+    const { m } = this, by = this.viewers[0], id = stack.typeId, max = stack.maxAmount;
+    if (!by) { m.dim.spawnItem(stack, m.pos); return; }
+    for (const i of m.tanksWith(P_IN)) {
+      const was = m.fluids[i].a;
+      const rest = pour(m, i, stack, by, false);
+      if (m.fluids[i].a !== was) { m.dirty = true; if (rest) give(by, rest); return; }
+    }
+    let left = stack.amount;
+    for (const free of [false, true]) {
+      for (let i = 0; i < m.n && left; i++) {
+        if (!(m.flagsOf(i) & P_IN) || !m.allows(i, id) || !m.acceptsItem(i, id)) continue;
+        const have = m.counts[i], k = Math.min(left, m.capOf(i, max) - have);
+        if (k <= 0 || (free ? have : !have || m.types[i] !== id || !m.slots[i].isStackableWith(stack))) continue;
+        if (have) m.slots[i].amount = have + k;
+        else { const part = stack.clone(); part.amount = k; m.cont.setItem(i, part); if (this.ghosts) delete this.ghosts[i]; }
+        m.types[i] = id; m.counts[i] = have + k; m.changes++;
+        left -= k;
+      }
+    }
+    for (const kind of ["upgrade", "casing", "redstone", "overdrive"]) {
+      const j = this.mod.indexOf(kind), o = MODULE[kind], have = j >= 0 && (o.get(m) || undefined);
+      if (left < stack.amount || j < 0 || !o.ok(id) || (have && have[0] !== id)) continue;
+      const k = Math.min(left, o.max - (have ? have[1] : 0));
+      if (k <= 0) continue;
+      const part = stack.clone();
+      part.amount = (have ? have[1] : 0) + k;
+      o.set(m, part);
+      left -= k;
+      m.dirty = true;
+      flush(m);
+      this.syncModule(j);
+    }
+    if (left) { stack.amount = left; give(by, stack); }
+  }
+
   dropGhosts() {
     if (!this.ghosts) return;
     const { m } = this;
@@ -418,7 +530,7 @@ export function startScreens() {
       for (const [id, p] of m.viewers) if (!p.isValid || p.dimension.id !== m.dim.id) m.viewers.delete(id);
       if (!m.viewers.size) { s.close(); continue; }
       if (!s.box.isValid) { s.close(); if (!m.spilled && m.block.isValid) openScreen(m); continue; }
-      try { s.poll(); if (!s.lock) s.dropGhosts(); } catch (e) { console.error(`[MI] screen of ${m.id}: ${e}\n${e?.stack}`); }
+      try { s.poll(); if (!s.lock && !s.chest) s.dropGhosts(); } catch (e) { console.error(`[MI] screen of ${m.id}: ${e}\n${e?.stack}`); }
     }
   }, 1);
   // Nothing of a screen may end up in the world or in an inventory, whatever happened to the block.

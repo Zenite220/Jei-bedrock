@@ -131,7 +131,7 @@
       "minecraft:loot": "loot_tables/blocks/steel_wiremill.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 13,
+          "slot_count": 14,
           "title": "mi:steel_wiremill",
           "show_ui_on_interaction": true
         },

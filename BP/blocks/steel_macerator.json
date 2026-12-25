@@ -131,7 +131,7 @@
       "minecraft:loot": "loot_tables/blocks/steel_macerator.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 22,
+          "slot_count": 23,
           "title": "mi:steel_macerator",
           "show_ui_on_interaction": true
         },

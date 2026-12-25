@@ -137,3 +137,7 @@ export function bar(value, max, width = 20) {
   return "§a" + "|".repeat(n) + "§8" + "|".repeat(width - n) + "§r";
 }
 export const actionBar = (player, message) => { try { player.onScreenDisplay.setActionBar(message); } catch { /* player left */ } };
+
+// Items that only draw the machine screens (ui/screen.js): hidden ones, and real ones with this last lore line.
+export const UI = NS + "ui_", SHOWN = "§m§i§r";
+export const isShown = (stack) => stack.typeId.startsWith(UI) || stack.getLore().includes(SHOWN);

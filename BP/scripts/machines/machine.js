@@ -5,7 +5,7 @@ import { MACHINES } from "../data/machines.js";
 import { FLUIDS } from "../data/fluids.js";
 import { TIERS } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
-import { NS, short, full, relToAbs, absToRel, OPP, maxStack, drop, give, spawn } from "../core/util.js";
+import { NS, short, full, relToAbs, absToRel, OPP, maxStack, drop, give, spawn, isShown } from "../core/util.js";
 import { Inst, flush } from "../core/world.js";
 import { powerAround } from "../core/comparator.js";
 import { neighbour, itemHandler, fluidHandler, energyHandler } from "../core/neighbours.js";
@@ -57,7 +57,10 @@ export class Machine extends Inst {
       this.cont = this.block.getComponent("minecraft:inventory")?.container;
       if (!this.cont) return;
       // display items a crash or a server stop left behind; the slots behind the machine's own only live while the screen is open
-      if (this.cont.emptySlotsCount !== this.cont.size) for (let i = this.n; i < this.cont.size; i++) if (this.cont.getSlot(i).hasItem()) this.cont.setItem(i, undefined);
+      if (this.cont.emptySlotsCount !== this.cont.size) for (let i = 0; i < this.cont.size; i++) {
+        const s = this.cont.getItem(i);
+        if (s && (i >= this.n || isShown(s))) this.cont.setItem(i, undefined);
+      }
       this.slots = Array.from({ length: this.n }, (_, i) => this.cont.getSlot(i));
       this.handlers = undefined;
     }
@@ -139,12 +142,13 @@ export class Machine extends Inst {
   scan() {
     let changed = false;
     const guard = this.viewers.size > 0;
-    const editing = this.screen?.lock;           // ui/screen.js watches these slots then
+    const editing = guard && this.screen?.lock;  // ui/screen.js watches these slots then
+    if (guard && this.screen) this.screen.arrivals();
     for (let i = 0; i < this.n; i++) {
       if (editing && this.flagsOf(i) & P_LOCK) continue;
       const s = this.slots[i];
       let id = "", n = 0;
-      if (s.hasItem()) { id = s.typeId; n = s.amount; }
+      if (s.hasItem() && !(this.screen && this.screen.isGhost(i))) { id = s.typeId; n = s.amount; }
       if (id === this.types[i] && n === this.counts[i]) continue;
       if (guard && id) n = this.enforce(i, id, n);
       if (!n) id = "";
@@ -195,14 +199,15 @@ export class Machine extends Inst {
   }
 
   itemHandler() {
-    if (!this.n || !this.cont?.isValid || this.screen?.lock) return null;      // no transport while a player edits the locks
-    return (this.handlers ??= {
+    if (!this.n || !this.cont?.isValid) return null;
+    const h = (this.handlers ??= {
       c: this.cont,
       ins: (id) => { const l = []; for (let i = 0; i < this.n; i++) if (this.flagsOf(i) & PIPE_IN && this.allows(i, id) && this.acceptsItem(i, id)) l.push(i); return l; },
       ext: () => { const l = []; for (let i = 0; i < this.n; i++) if (this.flagsOf(i) & PIPE_OUT) l.push(i); return l; },
       cap: (i, max) => this.capOf(i, max),
       done: () => this.contentsChanged(),
     });
+    return this.screen?.ghosts ? { ...h, c: this.screen.transport } : h;      // items the screen only shows are not there for pipes
   }
   /** Pipes or hoppers changed the container: take it as the new truth. */
   contentsChanged() {

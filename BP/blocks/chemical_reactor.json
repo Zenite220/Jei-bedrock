@@ -142,7 +142,7 @@
       "minecraft:loot": "loot_tables/blocks/chemical_reactor.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 44,
+          "slot_count": 45,
           "title": "mi:chemical_reactor",
           "show_ui_on_interaction": true
         },

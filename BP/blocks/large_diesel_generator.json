@@ -119,7 +119,7 @@
       "minecraft:loot": "loot_tables/blocks/large_diesel_generator.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 2,
+          "slot_count": 3,
           "title": "mi:large_diesel_generator",
           "show_ui_on_interaction": true
         },

@@ -1667,10 +1667,112 @@
   "mi.ui.slot": {
    "textures": "textures/ui/mi/display/none"
   },
+  "mi.ui.empty": {
+   "textures": "textures/ui/mi/display/none"
+  },
   "mi.ui.text": {
    "textures": "textures/ui/mi/display/none"
   },
+  "mi.ui.text_valid": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_invalid": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_broken": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_alone": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.bar_none": {
+   "textures": "textures/ui/mi/display/none"
+  },
   "mi.ui.fluid_none": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_electric_blast_furnace_0_0": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_electric_blast_furnace_0_1": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_distillation_tower_0_0": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_distillation_tower_0_1": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_distillation_tower_0_2": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_distillation_tower_0_3": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_distillation_tower_0_4": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_distillation_tower_0_5": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_distillation_tower_0_6": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_distillation_tower_0_7": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_distillation_tower_0_8": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_nuclear_reactor_0_0": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_nuclear_reactor_0_1": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_nuclear_reactor_0_2": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_nuclear_reactor_0_3": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_large_tank_0_0": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_large_tank_0_1": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_large_tank_0_2": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_large_tank_1_0": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_large_tank_1_1": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_large_tank_1_2": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_large_tank_1_3": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_large_tank_1_4": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_large_tank_2_0": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_large_tank_2_1": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_large_tank_2_2": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_large_tank_2_3": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text_large_tank_2_4": {
    "textures": "textures/ui/mi/display/none"
   },
   "mi.ui.problem": {
@@ -2657,14 +2759,32 @@
   "mi.ui.item_auto_on": {
    "textures": "textures/ui/mi/display/item_auto_on"
   },
+  "mi.ui.item_autox_on": {
+   "textures": "textures/ui/mi/display/item_auto_on"
+  },
   "mi.ui.item_auto_off": {
+   "textures": "textures/ui/mi/display/item_auto_off"
+  },
+  "mi.ui.item_autox_off": {
    "textures": "textures/ui/mi/display/item_auto_off"
   },
   "mi.ui.fluid_auto_on": {
    "textures": "textures/ui/mi/display/fluid_auto_on"
   },
+  "mi.ui.fluid_autox_on": {
+   "textures": "textures/ui/mi/display/fluid_auto_on"
+  },
   "mi.ui.fluid_auto_off": {
    "textures": "textures/ui/mi/display/fluid_auto_off"
+  },
+  "mi.ui.fluid_autox_off": {
+   "textures": "textures/ui/mi/display/fluid_auto_off"
+  },
+  "mi.ui.page_up": {
+   "textures": "textures/ui/mi/display/page_up"
+  },
+  "mi.ui.page_down": {
+   "textures": "textures/ui/mi/display/page_down"
   },
   "mi.ui.previous_on": {
    "textures": "textures/ui/mi/display/previous_on"

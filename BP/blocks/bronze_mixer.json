@@ -135,7 +135,7 @@
       "minecraft:loot": "loot_tables/blocks/bronze_mixer.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 34,
+          "slot_count": 35,
           "title": "mi:bronze_mixer",
           "show_ui_on_interaction": true
         },

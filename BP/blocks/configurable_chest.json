@@ -127,7 +127,7 @@
       "minecraft:loot": "loot_tables/blocks/configurable_chest.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 38,
+          "slot_count": 39,
           "title": "mi:configurable_chest",
           "show_ui_on_interaction": true
         },

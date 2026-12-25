@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.2.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.3.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -28,6 +28,22 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 **Assets:** all block, item, fluid and interface textures of the mod, 111 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Forms cover machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook and the recipe viewer.
+
+## New in 1.3.0
+
+The machine screens behave more like the ones of Java:
+
+| Function | Before |
+|---|---|
+| The hatch of a large tank opens the tank's screen | opened a form |
+| The Extreme reactor is shown in two halves with an arrow button | three steps of four rows |
+| The configurable chest always shows what its slots are locked to, with a 0 | only while editing locks |
+| Pipes and hoppers go on while somebody edits locks | they waited |
+| Tanks take every item that holds fluid: filled tanks, diesel tools, jetpack, creative tank | buckets and trash can |
+| Shift clicks are sorted in by the rules of Java | the game picked the slot |
+| Empty slots have their tooltip: "Empty" with the limit, or what the upgrade panel accepts | no tooltip |
+| Fixed texts follow each player's language | language of the first player |
+| Bars move every tick | every second tick |
 
 ## New in 1.2.0
 
@@ -62,7 +78,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `factory` | One line from cold coal, water and raw iron over boiler, turbine, cable, pipes and three machines to plates in a chest | passed |
 | `machines`, `pipes`, `players`, `gear`, `world`, `terrain` | Energy costs, filters, wrench, screens, tools, flight, trades, ores in fresh chunks | passed |
 | `screens` | Every machine screen is opened; gauges, clicks, buckets, modules, lock editing, reactor views, two viewers; nothing of a screen stays behind when it is closed, broken or blown up | passed |
-| `upgrade` | A world made with 1.1.0 opened with 1.2.0 (run by `upgrade_bds.py`) | passed |
+| `upgrade` | Worlds made with 1.1.0 and 1.2.0 opened with 1.3.0 (run by `upgrade_bds.py`) | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
 | `perf` | 200 running machines and 600 pipes: 4.5 ms per tick on average, 10 ms at worst, of 50 available. The same with 200 of the pipes disguised | passed |

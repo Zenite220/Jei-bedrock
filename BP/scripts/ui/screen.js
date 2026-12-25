@@ -82,7 +82,7 @@ const SHOW = {
     const who = m.locks[i] !== undefined ? "player" : m.recipeLocks[i] !== undefined ? "machine" : undefined;
     return who ? { id: "item_" + who, name: !m.counts[i] && m.lockOf(i) ? "0" : "§r" } : !m.counts[i] && m.lockOf(i) && { id: "none", name: "0" };
   },
-  ghost: (m, _s, i) => { const l = m.lockOf(i), lore = capacity(m, i); return l && !m.counts[i] ? { real: l, lore } : { id: "empty", lore }; },
+  ghost: (m, _s, i) => { const l = m.lockOf(i), lore = capacity(m, i); return m.counts[i] ? undefined : l ? { real: l, lore } : { id: "empty", lore }; },
   /** The stack size says where a "0" is drawn: on locked slots that show their item. */
   frames: (m, _s, i) => {
     let k = 0, zeros = 0;
@@ -232,7 +232,7 @@ const MODULE = {
   casing: { get: (m) => m.casing && [TIERS[m.casing].hull, 1], ok: (id) => TIERS.findIndex((t) => t.hull === id) > 0, max: 1, set: (m, s) => m.setCasing(s ? TIERS.findIndex((t) => t.hull === s.typeId) : 0) },
 };
 
-/** Takes shown items off the pointer and out of the inventory. True: one lay in the inventory (a shift click puts it there). */
+/** Takes shown items off the pointer and out of the inventory, and says where they were: a click sends a button to the inventory, a shift or right click to the pointer. */
 function sweep(player) {
   let pointer = false, bag = false;
   try {
@@ -253,6 +253,22 @@ function shownItem(id, lore = []) {
 /** ConfigurableItemStack: the limit of a slot, yellow if somebody has lowered it. */
 const capacity = (m, i) => [join(m.caps[i] === undefined ? "§7" : "§7§e", tr("be.Capacity"), `: ${m.caps[i] ?? 64}`)];
 
+const touching = (p) => { try { return p.inputInfo.lastInputModeUsed === "Touch"; } catch { return false; } };
+const holds = (p, id) => { const c = inventoryOf(p); for (let i = 0; i < c.size; i++) if (c.getItem(i)?.typeId === id) return true; return false; };
+/** n items of a kind out of the inventory, if one stack there has enough. */
+function takeBack(p, id, n) {
+  const c = inventoryOf(p);
+  for (let i = 0; i < c.size; i++) {
+    const s = c.getItem(i);
+    if (s?.typeId !== id || s.amount < n) continue;
+    const rest = s.amount - n;
+    if (rest) c.getSlot(i).amount = rest; else c.setItem(i, undefined);
+    s.amount = n;
+    return s;
+  }
+  return undefined;
+}
+
 const watching = (id) => { for (const s of screens) if (s.m.viewers.has(id)) return true; return false; };
 
 class Screen {
@@ -266,6 +282,7 @@ class Screen {
     this.mod = d.mod;
     this.spec = d.spec;
     this.first = d.n + d.mod.length;
+    this.told = new Set();
     this.keys = [];                                    // what lies in the display slots
     this.now = [];
     this.modKeys = [];
@@ -304,6 +321,7 @@ class Screen {
   poll() {
     const { m, mod, spec, slots } = this, now = system.currentTick;
     for (const p of m.viewers.values()) { try { const c = p.getComponent("minecraft:cursor_inventory")?.item; if (c) this.held.set(c.typeId, now); } catch { /* left */ } }
+    if (now % 10 === 0) for (const p of m.viewers.values()) this.tellFull(p);
     let hits;
     for (let j = 0; j < spec.length; j++) {
       const s = slots[mod.length + j], want = this.now[j];
@@ -318,11 +336,20 @@ class Screen {
     else if (this.chest) this.tendGhosts();
     this.draw();
   }
+  /** A click sends the button's item to the inventory for a moment. In a full one there is no room, and the game does nothing. */
+  tellFull(p) {
+    try {
+      if (inventoryOf(p).emptySlotsCount) { this.told.delete(p.id); return; }
+      if (this.told.has(p.id)) return;
+      this.told.add(p.id);
+      p.sendMessage(join("§e", tr("be.BagFull")));
+    } catch { /* left */ }
+  }
   clicked(hits) {
     const { m, mod, spec, slots, src } = this, viewers = this.viewers, clicks = hits.length < 4;       // more at once: something else emptied the container
     const found = viewers.map((p) => [p, sweep(p)]), by = found.find((x) => x[1]) ?? [viewers[viewers.length - 1]];
     for (const j of hits) {
-      const s = slots[mod.length + j], stack = s.hasItem() ? s.getItem() : undefined, c = { player: by[0], shift: by[1] === "bag", stack: stack && !isShown(stack) ? stack : undefined };
+      const s = slots[mod.length + j], stack = s.hasItem() ? s.getItem() : undefined, c = { player: by[0], shift: by[1] === "pointer", stack: stack && !isShown(stack) ? stack : undefined };
       if (c.stack) s.setItem(undefined);
       this.keys[j] = undefined;
       const [kind, ...args] = spec[j], act = PRESS[kind];
@@ -388,6 +415,13 @@ class Screen {
           if (other) give(p, other);
           break;
         }
+        // Touch has no pointer: two taps move the items to the inventory, so they are fetched from there. With a shift click they stay, and the slot is kept empty.
+        if (!s.hasItem()) {
+          const p = this.viewers.find(touching);
+          const back = p && takeBack(p, id, n);
+          if (back) m.cont.setItem(i, back);
+          else if (!p && this.viewers.some((v) => holds(v, id))) { m.types[i] = ""; m.counts[i] = 0; m.lockItem(i, ""); }
+        }
       }
       const s2 = s.hasItem();                                   // what could not be put back was really taken
       if (s2 ? s.typeId !== id || s.amount !== n : n) { m.types[i] = s2 ? s.typeId : ""; m.counts[i] = s2 ? s.amount : 0; m.changes++; }
@@ -430,7 +464,7 @@ class Screen {
   shifted(id, fits) {
     if (system.currentTick - (this.held.get(id) ?? -100) <= 4) return false;
     if (!fits) return true;
-    try { return this.viewers[0].inputInfo.lastInputModeUsed !== "Touch"; } catch { return false; }
+    return !touching(this.viewers[0]);
   }
   /** Items a shift click has put into the machine's own slots: taken out and sorted in by Java's rules. */
   arrivals() {

@@ -78,9 +78,9 @@ def layout(s, m, texts):
             ghosts[i] = show(["ghost", i], pic(x["x"], x["y"], 16, 5))
     for i, x in enumerate(fluids):
         show(["fluidframe", i], pic(x["x"] - 1, x["y"] - 1, layer=3))
-        show(["fluid", i], pic(x["x"], x["y"], 16, 5), press(x["x"], x["y"], 16, "slot"))
+        show(["fluid", i], pic(x["x"], x["y"], 16, 5), press(x["x"], x["y"], 16, "slot", kind="tank"))
     for i, x in enumerate(items):
-        els.append({"t": "slot", "i": i, "x": x["x"] - 1, "y": x["y"] - 1, **({"ghost": ghosts[i]} if i in ghosts else {"hint": f"text.{MI}.Empty"})})
+        els.append({"t": "slot", "i": i, "x": x["x"] - 1, "y": x["y"] - 1, **({"ghost": ghosts[i]} if i in ghosts else {})})
     if modules:
         els.append({"t": "image", "x": w, "y": 10, "w": 31, "h": 14 + 20 * len(modules), "tex": f"panel_right_{len(modules)}", "l": 1})
         for j, k in enumerate(modules):
@@ -104,7 +104,7 @@ def layout(s, m, texts):
                 show([name, part, *([ui[k]["temperatureMax"]] if k == "temperature_bar" else [])], pic(x, y), hint(x, y, SEGMENT, 2))
     bx = 152
     if g["lockButton"]:
-        show(["lock"], pic(bx, 4), press(bx, 4, 20, "hover", kind="shift"))
+        show(["lock"], pic(bx, 4), press(bx, 4, 20, "hover"))
         bx -= 22
     if "auto_extract" in ui:
         for k, name in (("hasExtractFluids", "fluid_auto"), ("hasExtractItems", "item_auto")):
@@ -138,8 +138,8 @@ def layout(s, m, texts):
         for c, r in CELLS:
             x, y = 7 + 18 * (c - 1), 7 + 18 * (r - 1)
             show(["cell", c, r], pic(x, y), {"t": "heat", "x": x, "y": y}, press(x, y, 18, "none") if (c, r) in PAGE else hint(x, y, 18, 18))
-        show(["mode"], pic(152, 4), press(152, 4, 20, "hover", kind="shift"))
-        show(["neutrons"], pic(152, 150), press(152, 150, 20, "hover", kind="shift"))
+        show(["mode"], pic(152, 4), press(152, 4, 20, "hover"))
+        show(["neutrons"], pic(152, 150), press(152, 150, 20, "hover"))
         show(["reactortext"], label(8, 16, 140, "white"))
     if (items or fluids or modules) and first + len(spec) < MAX_SLOTS:
         show(["inbox"])                                        # stays empty: shift clicks always find a place, the script sorts them

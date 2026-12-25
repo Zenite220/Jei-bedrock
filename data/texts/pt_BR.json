@@ -2,7 +2,7 @@
 "_note": "Translations of the strings this port adds (EXTRA in tools/convert_assets.py). Files for other languages can be added the same way.",
 "entity": "Industrialista",
 "pack.description": "Port não oficial para Bedrock por Daniel. Mod original de Azercoco e Technici4n (MIT).",
-"Working": "Funcionando", "ReactorDown": "Linhas 1 a 4 de 9. Clique para ver as de baixo", "ReactorUp": "Linhas 5 a 9 de 9. Clique para ver as de cima", "LockHint": "Editando travas: clique para travar ou destravar este slot", "Idle": "Parada", "Making": "Fazendo: %s", "Fuel": "Combustível: %s %%", "UseBucket": "Usar o recipiente da mão",
+"Working": "Funcionando", "ReactorDown": "Linhas 1 a 4 de 9. Clique para ver as de baixo", "ReactorUp": "Linhas 5 a 9 de 9. Clique para ver as de cima", "BagFull": "Seu inventário está cheio. Os botões das máquinas precisam de um espaço livre.", "LockHint": "Editando travas: clique para travar ou destravar este slot", "Idle": "Parada", "Making": "Fazendo: %s", "Fuel": "Combustível: %s %%", "UseBucket": "Usar o recipiente da mão",
 "EmptyTank": "Esvaziar este tanque (apaga o fluido)", "LockContents": "Travar no conteúdo", "LockHeld": "Travar no item da mão", "LockHeldFluid": "Travar no fluido da mão",
 "KeepEmpty": "Manter vazio", "Unlock": "Remover trava", "Slots": "Espaços de itens", "SlotIn": "Entrada %s", "SlotOut": "Saída %s", "SlotAny": "Espaço %s",
 "LockedTo": "Travado: %s", "Capacity": "Capacidade", "OutputSide": "Lado de saída", "InputSide": "Lado de entrada",

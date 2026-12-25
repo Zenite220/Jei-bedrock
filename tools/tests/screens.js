@@ -1,5 +1,5 @@
 // The machine screens: what the display slots hold, clicks, modules, lock editing, and that nothing of them gets out.
-// A simulated player has no pointer: a click is a display item that is gone (or replaced), a shift click one that lies in the inventory.
+// A click sends a display item to the inventory, a shift or right click to the pointer. A simulated player has no pointer, so the tests lend it one.
 import { test, wait, stack, count, layout } from "./kit.js";
 import { MACHINES } from "../data/machines.js";
 import { SCREENS } from "../data/screens.js";
@@ -23,12 +23,25 @@ async function open(t, p, x, y, z) {
 const where = (m, kind, ...args) => { const d = SCREENS[m.id.slice(NS.length)], j = d.spec.findIndex((s) => s[0] === kind && args.every((a, i) => s[i + 1] === a)); if (j < 0) throw new Error(`${m.id} has no ${kind}`); return d.n + d.mod.length + j; };
 const seen = (t, m, kind, ...args) => m.screen.box.getItem(where(m, kind, ...args))?.typeId.replace(NS + "ui_", "");
 const tip = (m, kind, ...args) => { const s = m.screen.box.getItem(where(m, kind, ...args)); return `${s.nameTag ?? ""}|${JSON.stringify(s.getRawLore())}`; };
-/** Clicks a display item; `put` lies on the pointer, `shift` moves the item into the inventory. */
+/** A viewer with a pointer that holds `item`, and optionally an input mode. */
+function lend(m, item, mode) {
+  const [id, p] = [...m.viewers][0], pointer = { item, clear() { pointer.item = undefined; } };
+  m.viewers.set(id, new Proxy(p, { get(o, k) {
+    if (k === "getComponent") return (n) => (n === "minecraft:cursor_inventory" ? pointer : o.getComponent(n));
+    if (k === "inputInfo" && mode) return { lastInputModeUsed: mode };
+    const v = o[k];
+    return typeof v === "function" ? v.bind(o) : v;
+  } }));
+  return () => { if (m.viewers.has(id)) m.viewers.set(id, p); return pointer; };
+}
+/** Clicks a display item; `put` lies on the pointer, `shift` takes the item with the pointer. */
 async function press(m, kind, args = [], { put, shift } = {}) {
   const i = where(m, kind, ...args), box = m.screen.box;
-  if (shift) [...m.viewers.values()][0].getComponent("minecraft:inventory").container.addItem(box.getItem(i));
+  const done = shift ? lend(m, box.getItem(i)) : undefined;
+  if (!shift && !put) [...m.viewers.values()][0].getComponent("minecraft:inventory").container.addItem(box.getItem(i));
   box.setItem(i, put);
   await wait(3);
+  if (done?.().item) throw new Error("the button's item stays on the pointer");
 }
 /** From now on for some ticks the item counts as coming from the pointer, not from a shift click. */
 const pointer = (m, id) => m.screen.held.set(id.includes(":") ? id : NS + id, 1e12);
@@ -214,7 +227,22 @@ test("lock editing", async (t) => {
   await press(m, "lock");
   m.viewers.clear(); await wait(3);
   t.eq([c.getItem(1), display(m)], [undefined, 0], "closing ends the edit mode");
-  void discard;
+
+  // touch: two taps on a filled slot send its items to the inventory; they come back and the slot is locked
+  const n = t.put(5, 0, 1, "electric_macerator"), r = t.player(5, 0, 3), nc = t.box(5, 0, 1), rc = r.getComponent("minecraft:inventory").container;
+  nc.setItem(0, stack("minecraft:andesite", 20));
+  await open(t, r, 5, 0, 1);
+  t.eq(n.counts[0] > 10, true, "filled");
+  await press(n, "lock");
+  let done = lend(n, undefined, "Touch"), had = n.counts[0];
+  nc.setItem(0, undefined); rc.addItem(stack("minecraft:andesite", had)); await wait(3); done();
+  t.eq([n.locks[0], n.counts[0], count(r, "minecraft:andesite")], ["minecraft:andesite", had, 0], "touch: locked, nothing moved");
+  done = lend(n, undefined, "KeyboardAndMouse");
+  nc.setItem(0, undefined); rc.addItem(stack("minecraft:andesite", had)); await wait(3); done();
+  t.eq([n.locks[0], n.counts[0], count(r, "minecraft:andesite")], ["", 0, had], "shift click: moved out, slot kept empty");
+  for (let i = 0; i < rc.size; i++) if (!rc.getItem(i)) rc.setItem(i, stack("minecraft:dirt"));
+  await wait(12);
+  t.ok(n.screen.told.has(r.id), "a full inventory is announced");
 
   const h = t.put(12, 0, 5, "configurable_chest"), q = t.player(12, 0, 7);
   await open(t, q, 12, 0, 5);

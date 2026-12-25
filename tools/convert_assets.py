@@ -440,6 +440,7 @@ EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "Working": "Working",
     "ReactorDown": "Rows 1 to 4 of 9. Click for the rows below",
     "ReactorUp": "Rows 5 to 9 of 9. Click for the rows above",
+    "BagFull": "Your inventory is full. The buttons of the machines need one free slot.",
     "LockHint": "Lock editing: click to lock or unlock this slot",
     "Idle": "Idle",
     "Making": "Making: %s",

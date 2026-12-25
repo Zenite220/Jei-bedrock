@@ -2,7 +2,7 @@
 
 What Bedrock can and cannot do for this port, and what is built instead. Target: Bedrock **1.26.70 or newer**, stable Script API only (`@minecraft/server` 2.12.0, `@minecraft/server-ui` 2.4.0), no experiments.
 
-Everything below describes version 1.3.0 as it works now.
+Everything below describes version 1.3.1 as it works now.
 
 ## Verification
 
@@ -117,6 +117,10 @@ Differences from Java that are known without a client:
 |---|---|
 | Texts in each player's language | The same, except short lines with a number in them, such as "8 EU/t" or "Temperature: 640": these use the language of the player who opened the machine first |
 | The reactor map of the size Extreme in one piece | Two halves: a container has at most 54 slots, and the map needs one for each of its 69 cells |
+| Real buttons | One tap or click, but under each button lies a hidden item, which the click sends to the inventory for a moment: a container screen cannot tell the server about a click in any other way. So the buttons need one free slot in the inventory (a message says so when it is full; the other mouse button works without). Forms have real buttons, but no item slots |
+| Lock mode: one click on a slot | The same with a mouse. With touch the slots behave like all slots of the game: two taps |
+| Hint on an empty upgrade, hull or module slot | Shown above the slot, also when something is in it |
+| Shift click on a button: all slots, or the previous view | Shift click or the other mouse button; not with touch |
 | The lock button is per player | It counts for everybody at that machine |
 | Shift click: tank, matching slots, free slots, upgrade panel | The same order, but the game first drops the item somewhere and the script sorts it in the next tick. With touch the game does not tell a tap on a slot from a quick move, so there an item stays in the slot it was put in if it belongs there |
 | Clicking a tank with an item from another mod that holds fluid | Items of this mod and buckets only |
@@ -162,7 +166,7 @@ No game client could run here, and the free client library for tests cannot use 
 3. Armour on the player (8 attachables).
 4. Five vanilla sound names that could not be confirmed on the server (marked in the checklist).
 5. Animation speed of the 111 animated block textures.
-6. **Machine screens, the first thing to look at.** The contents of all 108 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, whether a clicked button leaves its picture on the pointer for a moment, tooltips, touch and controller are unconfirmed. The same goes for the hints on empty slots and for telling a shift click from an item put down with the pointer. Pipe screens and other forms: opened and driven on the server, not seen.
+6. **Machine screens, the first thing to look at.** The contents of all 108 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, whether a clicked button leaves its picture on the pointer for a moment, tooltips, touch and controller are unconfirmed, except that the screens open and the buttons react (reported by a player; before 1.3.1 a tap was not enough). The same goes for the hints on empty slots and for telling a shift click from an item put down with the pointer. Pipe screens and other forms: opened and driven on the server, not seen.
 7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.
 8. The industrialist: it uses the model, animations and clothes of the game's own villager by name, and those names are only in the client's files.
 9. How flying with the jetpack, gravichestplate and quantum chestplate feels, and the fuel bar on tools.

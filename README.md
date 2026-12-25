@@ -13,7 +13,7 @@ On a dedicated server, unpack the file (it is a zip archive), put `MI_BP` into `
 
 ## Status
 
-Version 1.3.1. All four phases are done: assets, core systems, machines and progression, final tests and release. Version 1.3.0 brings those screens closer to Java: locked items in the configurable chest, tanks that take every fluid container, shift clicks, hints, the screen of the large tank hatch. Version 1.2.0 gave the machines the screens of the Java mod, in one window with slots, gauges, tanks and buttons. Version 1.1.0 added comparators, disguised pipes, items with data in barrels and filters, search in every language, marks on pipes and pictures of missing multiblock blocks. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
+Version 1.3.2. All four phases are done: assets, core systems, machines and progression, final tests and release. Version 1.3.0 brings those screens closer to Java: locked items in the configurable chest, tanks that take every fluid container, shift clicks, hints, the screen of the large tank hatch. Version 1.2.0 gave the machines the screens of the Java mod, in one window with slots, gauges, tanks and buttons. Version 1.1.0 added comparators, disguised pipes, items with data in barrels and filters, search in every language, marks on pipes and pictures of missing multiblock blocks. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
 
 Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated players. It has **not been seen in a game client yet**: how things look, sound and feel is unconfirmed. [LIMITATIONS.md](LIMITATIONS.md) has a short list of what to look at first.
 

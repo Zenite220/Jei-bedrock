@@ -74,10 +74,10 @@ def layout(s, m, texts):
             show(["frames", k * 3], pic(x, y, 64, 3), {"t": "zeros", "x": x, "y": y})
     else:
         for i, x in enumerate(items):
-            show(["frame", i], pic(x["x"] - 1, x["y"] - 1, layer=3), label(x["x"] - 1, x["y"] + 9, 18, "white", "right", shadow=True))
+            show(["frame", i], pic(x["x"] - 1, x["y"] - 1, layer=3), label(x["x"] - 1, x["y"] + 9, 18, "white", "right", shadow=True), *([press(x["x"], x["y"], 16, "slot", False, "locker")] if "playerLockable" in x["flags"] else []))
             ghosts[i] = show(["ghost", i], pic(x["x"], x["y"], 16, 5))
     for i, x in enumerate(fluids):
-        show(["fluidframe", i], pic(x["x"] - 1, x["y"] - 1, layer=3))
+        show(["fluidframe", i], pic(x["x"] - 1, x["y"] - 1, layer=3), *([press(x["x"], x["y"], 16, "slot", False, "locker")] if "playerLockable" in x["flags"] else []))
         show(["fluid", i], pic(x["x"], x["y"], 16, 5), press(x["x"], x["y"], 16, "slot", kind="tank"))
     for i, x in enumerate(items):
         els.append({"t": "slot", "i": i, "x": x["x"] - 1, "y": x["y"] - 1, **({"ghost": ghosts[i]} if i in ghosts else {})})

@@ -15,6 +15,7 @@ import { efficiencyFactor, FAST_IN, FAST_FLUX, SLOW_IN, SLOW_FLUX, MADE, HEAT } 
 import { moduleStack, wantsLow, REDSTONE_MODULE as REDSTONE } from "../player/modules.js";
 import { containerOf } from "../player/containers.js";
 
+const TOGGLE = "§8§8";                                // in the name of a frame: the screen lays a button over its slot (tools/build_ui.py, MARK)
 const LAVA = "minecraft:lava", NONE = UI + "none", FREE = UI + "slot", CHEST = NS + "configurable_chest", TANK_HATCH = NS + "large_tank_hatch";
 const OVERDRIVE = NS + "overdrive_module";
 export const screens = new Set();
@@ -78,9 +79,11 @@ const SHOW = {
   },
   temperature: (m, s, part, max) => ({ id: segment(part, Math.floor((m.temp / max) * 100)).slice(UI.length), name: s.say("Temperature", Math.floor(m.temp)) }),
 
-  frame: (m, _s, i) => {
+  frame: (m, s, i) => {
+    const name = !m.counts[i] && m.lockOf(i) ? "0" : "§r";
+    if (s.lock && m.flagsOf(i) & P_LOCK && (m.counts[i] || m.locks[i] !== undefined)) return { id: m.locks[i] !== undefined ? "item_player" : "none", name: name + TOGGLE };
     const who = m.locks[i] !== undefined ? "player" : m.recipeLocks[i] !== undefined ? "machine" : undefined;
-    return who ? { id: "item_" + who, name: !m.counts[i] && m.lockOf(i) ? "0" : "§r" } : !m.counts[i] && m.lockOf(i) && { id: "none", name: "0" };
+    return who ? { id: "item_" + who, name } : !m.counts[i] && m.lockOf(i) && { id: "none", name: "0" };
   },
   ghost: (m, _s, i) => { const l = m.lockOf(i), lore = capacity(m, i); return m.counts[i] ? undefined : l ? { real: l, lore } : { id: "empty", lore }; },
   /** The stack size says where a "0" is drawn: on locked slots that show their item. */
@@ -89,7 +92,8 @@ const SHOW = {
     for (let b = 0; b < 3; b++) if (m.locks[i + b] !== undefined) { k |= 1 << b; if (m.locks[i + b] && !m.counts[i + b]) zeros |= 1 << b; }
     return k && { id: `frames_${k}`, n: 1 + zeros };
   },
-  fluidframe: (m, _s, i) => (m.fluidLocks[i] !== undefined ? { id: "fluid_player" } : m.fluidRecipeLocks[i] !== undefined && { id: "fluid_machine" }),
+  fluidframe: (m, s, i) => (s.lock && m.fluidFlags(i) & P_LOCK ? { id: m.fluidLocks[i] !== undefined ? "fluid_player" : "none", name: "§r" + TOGGLE }
+    : m.fluidLocks[i] !== undefined ? { id: "fluid_player" } : m.fluidRecipeLocks[i] !== undefined && { id: "fluid_machine" }),
   fluid: (m, _s, i) => {
     const t = m.fluids[i], f = m.fluidLockOf(i) || t.f, g = m.fluidFlags(i);
     return { id: "fluid_" + (f ? f.split(":")[1] : "none"), lore: [`${t.a} / ${m.tankCap(i)} mB`, ...(g & P_IN ? [gray(g & P_OUT ? "FluidSlotIO" : "FluidSlotInput")] : g & P_OUT ? [gray("FluidSlotOutput")] : [])] };
@@ -191,6 +195,12 @@ const PRESS = {
   neutrons: (m, s, c) => { if (!m.matched || (s.mode !== 2 && s.mode !== 3)) return false; s.kind = step(s.kind, 3, c.shift); return true; },
   cell: (m, s, _c, x, y) => { if (!m.matched || m.size <= 9 || !pageKey(s, x, y)) return false; s.low = !s.low; return true; },
   /** ConfigurableFluidSlot.playerInteract: the container on the pointer is emptied or filled; in lock mode the tank is locked. */
+  frame: (m, s, c, i) => {
+    if (!s.lock) return false;
+    const held = c.stack?.typeId ?? c.held, l = m.locks[i];                 // togglePlayerLock
+    return m.lockItem(i, l === undefined ? m.types[i] : l === "" && !m.counts[i] ? held : undefined);
+  },
+  fluidframe: (m, s, _c, i) => s.lock && m.lockFluid(i, m.fluidLocks[i] === undefined ? m.fluids[i].f : undefined),
   fluid: (m, s, c, i) => {
     if (s.lock) return m.lockFluid(i, m.fluidLocks[i] === undefined ? m.fluids[i].f : undefined);
     if (c.stack) c.stack = pour(m, i, c.stack, c.player, true);
@@ -232,7 +242,7 @@ const MODULE = {
   casing: { get: (m) => m.casing && [TIERS[m.casing].hull, 1], ok: (id) => TIERS.findIndex((t) => t.hull === id) > 0, max: 1, set: (m, s) => m.setCasing(s ? TIERS.findIndex((t) => t.hull === s.typeId) : 0) },
 };
 
-/** Takes shown items off the pointer and out of the inventory, and says where they were: a click sends a button to the inventory, a shift or right click to the pointer. */
+/** Takes shown items off the pointer and out of the inventory, and says where they were: a click drops a button, a shift or right click puts it on the pointer. */
 function sweep(player) {
   let pointer = false, bag = false;
   try {
@@ -255,6 +265,7 @@ const capacity = (m, i) => [join(m.caps[i] === undefined ? "§7" : "§7§e", tr(
 
 const touching = (p) => { try { return p.inputInfo.lastInputModeUsed === "Touch"; } catch { return false; } };
 const holds = (p, id) => { const c = inventoryOf(p); for (let i = 0; i < c.size; i++) if (c.getItem(i)?.typeId === id) return true; return false; };
+const pointerOf = (p) => { try { const s = p.getComponent("minecraft:cursor_inventory")?.item; return s && !isShown(s) ? s.typeId : undefined; } catch { return undefined; } };
 /** n items of a kind out of the inventory, if one stack there has enough. */
 function takeBack(p, id, n) {
   const c = inventoryOf(p);
@@ -269,6 +280,15 @@ function takeBack(p, id, n) {
   return undefined;
 }
 
+let dropped;                                             // {t, player}: who dropped a shown item last
+/** A click on a button drops its item in front of the player. */
+function noteDrop(at, dim) {
+  let near = 9, player;
+  for (const s of screens) for (const p of s.m.viewers.values()) {
+    try { const l = p.location, d = Math.hypot(l.x - at.x, l.y + 1.3 - at.y, l.z - at.z); if (p.dimension.id === dim.id && d < near) { near = d; player = p; } } catch { /* left */ }
+  }
+  if (player) dropped = { t: system.currentTick, player };
+}
 const watching = (id) => { for (const s of screens) if (s.m.viewers.has(id)) return true; return false; };
 
 class Screen {
@@ -282,7 +302,6 @@ class Screen {
     this.mod = d.mod;
     this.spec = d.spec;
     this.first = d.n + d.mod.length;
-    this.told = new Set();
     this.keys = [];                                    // what lies in the display slots
     this.now = [];
     this.modKeys = [];
@@ -321,7 +340,6 @@ class Screen {
   poll() {
     const { m, mod, spec, slots } = this, now = system.currentTick;
     for (const p of m.viewers.values()) { try { const c = p.getComponent("minecraft:cursor_inventory")?.item; if (c) this.held.set(c.typeId, now); } catch { /* left */ } }
-    if (now % 10 === 0) for (const p of m.viewers.values()) this.tellFull(p);
     let hits;
     for (let j = 0; j < spec.length; j++) {
       const s = slots[mod.length + j], want = this.now[j];
@@ -336,20 +354,11 @@ class Screen {
     else if (this.chest) this.tendGhosts();
     this.draw();
   }
-  /** A click sends the button's item to the inventory for a moment. In a full one there is no room, and the game does nothing. */
-  tellFull(p) {
-    try {
-      if (inventoryOf(p).emptySlotsCount) { this.told.delete(p.id); return; }
-      if (this.told.has(p.id)) return;
-      this.told.add(p.id);
-      p.sendMessage(join("§e", tr("be.BagFull")));
-    } catch { /* left */ }
-  }
   clicked(hits) {
     const { m, mod, spec, slots, src } = this, viewers = this.viewers, clicks = hits.length < 4;       // more at once: something else emptied the container
-    const found = viewers.map((p) => [p, sweep(p)]), by = found.find((x) => x[1]) ?? [viewers[viewers.length - 1]];
+    const found = viewers.map((p) => [p, sweep(p)]), by = found.find((x) => x[1]) ?? [dropped && system.currentTick - dropped.t <= 2 && viewers.includes(dropped.player) ? dropped.player : viewers[viewers.length - 1]];
     for (const j of hits) {
-      const s = slots[mod.length + j], stack = s.hasItem() ? s.getItem() : undefined, c = { player: by[0], shift: by[1] === "pointer", stack: stack && !isShown(stack) ? stack : undefined };
+      const s = slots[mod.length + j], stack = s.hasItem() ? s.getItem() : undefined, c = { player: by[0], shift: by[1] === "pointer", stack: stack && !isShown(stack) ? stack : undefined, held: pointerOf(by[0]) };
       if (c.stack) s.setItem(undefined);
       this.keys[j] = undefined;
       const [kind, ...args] = spec[j], act = PRESS[kind];
@@ -571,7 +580,7 @@ export function startScreens() {
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     if (!entity.isValid || entity.typeId !== "minecraft:item") return;
     const s = entity.getComponent("minecraft:item")?.itemStack;
-    if (s && isShown(s)) entity.remove();
+    if (s && isShown(s)) { noteDrop(entity.location, entity.dimension); entity.remove(); }
   });
   world.afterEvents.playerInventoryItemChange.subscribe((e) => {
     if (e.itemStack && isShown(e.itemStack) && !watching(e.player.id)) inventoryOf(e.player).setItem(e.slot, undefined);

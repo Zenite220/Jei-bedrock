@@ -109,7 +109,9 @@ test("every fuel rod reacts, every absorber wears, heat exchangers carry heat", 
   t.eq(h.map((q) => q.left), parts.map((id) => NUCLEAR_ITEMS[id].max), "all fresh");
   let hot = h.map(() => false);
   const least = parts.map((id) => NUCLEAR_ITEMS[id].max);
-  for (let k = 0; k < 60; k++) { await wait(5); h.forEach((q, i) => { if (q.counts[0]) least[i] = Math.min(least[i], q.left); hot[i] ||= q.temp > 0; if (q.temp > 1500) q.setTemp(1000); }); }
+  // neutrons are random and some plates absorb less than 1 % of them, so give those more time
+  const idle = () => parts.filter((id, i) => (NUCLEAR_ITEMS[id].max ? least[i] >= NUCLEAR_ITEMS[id].max : !hot[i]));
+  for (let k = 0; k < 60 || (k < 200 && idle().length); k++) { await wait(5); h.forEach((q, i) => { if (q.counts[0]) least[i] = Math.min(least[i], q.left); hot[i] ||= q.temp > 0; if (q.temp > 1500) q.setTemp(1000); }); }
   t.ok(c.active, "active");
-  t.eq(parts.filter((id, i) => (NUCLEAR_ITEMS[id].max ? least[i] >= NUCLEAR_ITEMS[id].max : !hot[i])), [], "parts without effect");
+  t.eq(idle(), [], "parts without effect");
 });

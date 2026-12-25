@@ -1,5 +1,5 @@
 // The machine screens: what the display slots hold, clicks, modules, lock editing, and that nothing of them gets out.
-// A click sends a display item to the inventory, a shift or right click to the pointer. A simulated player has no pointer, so the tests lend it one.
+// A click drops a display item, a shift or right click takes it to the pointer. A simulated player has no pointer, so the tests lend it one.
 import { test, wait, stack, count, layout } from "./kit.js";
 import { MACHINES } from "../data/machines.js";
 import { SCREENS } from "../data/screens.js";
@@ -38,8 +38,9 @@ function lend(m, item, mode) {
 async function press(m, kind, args = [], { put, shift } = {}) {
   const i = where(m, kind, ...args), box = m.screen.box;
   const done = shift ? lend(m, box.getItem(i)) : undefined;
-  if (!shift && !put) [...m.viewers.values()][0].getComponent("minecraft:inventory").container.addItem(box.getItem(i));
+  const p = [...m.viewers.values()][0], one = box.getItem(i);
   box.setItem(i, put);
+  if (!shift && !put) p.dimension.spawnItem(one, p.getHeadLocation());
   await wait(3);
   if (done?.().item) throw new Error("the button's item stays on the pointer");
 }
@@ -137,6 +138,16 @@ test("tanks: buckets, trash can, tooltips", async (t) => {
   m.heater.temp = 750;
   await wait(4);
   t.eq([seen(t, m, "temperature", 0), seen(t, m, "temperature", 1), seen(t, m, "temperature", 2)].map((x) => x.replace(/bar_2[45]/, "full")).join(), "full,full,bar_0", "temperature bar");
+});
+
+test("lock mode on tanks", async (t) => {
+  const m = t.put(5, 0, 5, "chemical_reactor"), p = t.player(5, 0, 7);
+  await open(t, p, 5, 0, 5);
+  m.fluids[0].f = "minecraft:water"; m.fluids[0].a = 500; m.fluidChanged();
+  await press(m, "lock"); await press(m, "fluidframe", [0]);
+  t.eq([m.fluidLocks[0], seen(t, m, "fluidframe", 0)], ["minecraft:water", "fluid_player"], "locked with one tap");
+  await press(m, "fluidframe", [0]);
+  t.eq(m.fluidLocks[0], undefined, "unlocked");
 });
 
 test("side panel: modules go in and out, no copies when the block breaks", async (t) => {
@@ -241,8 +252,22 @@ test("lock editing", async (t) => {
   nc.setItem(0, undefined); rc.addItem(stack("minecraft:andesite", had)); await wait(3); done();
   t.eq([n.locks[0], n.counts[0], count(r, "minecraft:andesite")], ["", 0, had], "shift click: moved out, slot kept empty");
   for (let i = 0; i < rc.size; i++) if (!rc.getItem(i)) rc.setItem(i, stack("minecraft:dirt"));
-  await wait(12);
-  t.ok(n.screen.told.has(r.id), "a full inventory is announced");
+  // one tap on what lies over the slots in edit mode
+  n.lockItem(0, undefined); nc.setItem(0, stack("minecraft:andesite", 9)); await wait(3);
+  await wait(30);
+  const marked = (...a) => (n.screen.box.getItem(where(n, ...a)).nameTag ?? "").includes("§8§8");
+  t.eq([marked("frame", 0), marked("frame", 2)], [n.counts[0] > 0 || n.locks[0] !== undefined, false], "buttons only over slots with something to toggle");
+  n.lockItem(2, ""); await wait(3);
+  t.ok(marked("frame", 2), "a locked one has it");
+  await press(n, "frame", [2]);
+  t.eq([n.locks[2], marked("frame", 2)], [undefined, false], "one tap unlocks, also with a full inventory");
+  n.setSlot(3, "minecraft:gravel", 4); await wait(3);
+  await press(n, "frame", [3]);
+  t.eq([n.locks[3], n.counts[3]], ["minecraft:gravel", 4], "one tap locks to the content");
+  await press(n, "lock"); await wait(2);
+  t.ok(!marked("frame", 3), "gone with the edit mode");
+  await press(n, "frame", [3]);
+  t.eq(n.locks[3], "minecraft:gravel", "and does nothing then");
 
   const h = t.put(12, 0, 5, "configurable_chest"), q = t.player(12, 0, 7);
   await open(t, q, 12, 0, 5);

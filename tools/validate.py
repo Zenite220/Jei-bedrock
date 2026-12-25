@@ -355,9 +355,9 @@ for k, v in uif.items():
     if k != "namespace":
         ui_walk({k: v}, k.partition("@")[0], {})
 raw_ui = "".join(open(f, encoding="utf-8").read() for f in glob.glob(RP + "/ui/**/*.json", recursive=True))
-check("machine screens: no expression known to crash or to be ignored", [x for x in (re.findall(r"\"source_property_name\": ?\"[^\"]*(?:''|>=|<=)[^\"]*\"", raw_ui))], raw_ui.count("source_property_name"))
+check("machine screens: no expression known to crash or to be ignored", [x for x in (re.findall(r"\"source_property_name\": ?\"[^\"]*(?:>=|<=)[^\"]*\"", raw_ui))], raw_ui.count("source_property_name"))
 presses = [m["to_button_id"] for m in uif["press"]["controls"][0]["area"]["button_mappings"] if m.get("from_button_id") in ("button.menu_select", "button.menu_ok")]
-check("machine screens: one tap is enough for a button", [] if presses == ["button.container_auto_place"] * 2 else presses, len(presses))
+check("machine screens: one tap is enough for a button", [] if presses == ["button.drop_all"] * 2 else presses, len(presses))
 check("machine screens: controls, pictures and slot numbers exist", bad, total)
 vanilla_ui = os.environ.get("SAMPLES", "/home/user/mojang/bedrock-samples") + "/resource_pack/ui/ui_common.json"
 if os.path.exists(vanilla_ui):

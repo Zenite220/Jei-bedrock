@@ -172,7 +172,7 @@ details = {"binding_type": "collection_details", "binding_collection_name": COLL
 bound = lambda name: {"binding_type": "collection", "binding_name": name, "binding_collection_name": COLLECTION}
 to = lambda a, b, kind="pressed", **k: {"from_button_id": "button." + a, "to_button_id": "button." + b, "mapping_type": kind, **k}
 HOVERED = {"to_button_id": "button.container_slot_hovered", "mapping_type": "pressed"}
-TAKE, AUTO, NOTHING = "container_take_all_place_all", "container_auto_place", "container_slot_hovered"
+TAKE, DROPPED, NOTHING = "container_take_all_place_all", "drop_all", "container_slot_hovered"
 DROP = [to(k, NOTHING) for k in ("menu_inventory_drop", "menu_inventory_drop_all")]
 TWICE = [to(k, NOTHING, "double_pressed") for k in ("menu_select", "menu_ok")]
 
@@ -180,8 +180,14 @@ TWICE = [to(k, NOTHING, "double_pressed") for k in ("menu_select", "menu_ok")]
 def mappings(click, other, tail=()):
     """click: mouse button, tap, A on a controller. other: right mouse button, shift click, X, Y."""
     return ([to(k, click) for k in ("menu_select", "menu_ok")] + [to("controller_back", click, ignored="(not $is_ps4)")] + [to(k, other) for k in ("controller_select", "menu_secondary_select", "controller_secondary_select")]
-            # the game sends menu_auto_place for a shift click, and for the second of two quick taps on a touch screen
-            + ([to("menu_auto_place", click)] if click == other else [to("menu_auto_place", click, ignored="(not $touch)"), to("menu_auto_place", other, ignored="$touch")]) + DROP + list(tail) + [HOVERED])
+            # the game sends menu_auto_place for a shift click, and also for the second of two quick taps on a touch screen
+            + [to("menu_auto_place", other, **({} if click == other else {"ignored": "$touch"}))] + DROP + list(tail) + [HOVERED])
+
+
+# what is shown only while slot $i is empty, or only while the name of the item in it contains MARK
+MARK = "\u00a78\u00a78"
+when = lambda test: [details, bound("#hover_text"), {"binding_type": "view", "source_property_name": test, "target_property_name": "#visible"}]
+if_empty, if_marked = when("(#hover_text = '')"), when(f"(not ((#hover_text - '{MARK}') = #hover_text))")
 
 
 def at_slot(child, **extra):
@@ -205,14 +211,13 @@ controls = {
     # the same with a tooltip while it is empty: the name in display slot $ghost ("Empty" or what the slot is locked to), or a fixed text
     "slot_ghost": at_slot({"item@common.container_item": {"$background_images": "common.empty_panel", "$highlight_control": NSP + ".hover_ghost", "collection_index": "$i"}}),
     "slot_hint": at_slot({"item@common.container_item": {"$background_images": "common.empty_panel", "$highlight_control": NSP + ".hover_hint", "collection_index": "$i"}}),
-    # The script names the ghost only while the slot is empty. Nothing here compares texts: comparing with an empty text is said to crash some versions of the game.
+    # the script names the ghost only while the slot is empty
     "hover_ghost": {"type": "panel", "controls": [{"usual@common.highlight_slot_panel": {"layer": 2}}, {
         "at": {"type": "stack_panel", "size": ["100%", "100%"], "collection_name": COLLECTION, "controls": [{"cell": {"type": "panel", "size": ["100%", "100%"], "collection_index": "$ghost", "controls": [
             {"tip@common.hover_text": {"layer": 28, "bindings": [details, {**bound("#hover_text"), "binding_name_override": "#hover_text"}]}}]}}]}}]},
-    # above the slot, so that it does not cover the tooltip of an item in it
-    "hover_hint": {"type": "panel", "controls": [{"usual@common.highlight_slot_panel": {"layer": 2}}, {
-        "box": {"type": "image", "texture": "textures/ui/purpleBorder", "size": ["100%c + 10px", "100%c + 10px"], "anchor_from": "top_left", "anchor_to": "bottom_right", "offset": [4, -4], "layer": 28,
-                "controls": [{"text": {"type": "label", "text": "$hint", "localize": True, "size": [120, "default"], "color": [0.66, 0.66, 0.66], "layer": 1}}]}}]},
+    "hover_hint": {"type": "panel", "controls": [{"usual@common.highlight_slot_panel": {"layer": 2}}, {"if_empty": {"type": "panel", "layer": 1, "bindings": if_empty, "controls": [{
+        "box": {"type": "image", "texture": "textures/ui/purpleBorder", "size": ["100%c + 10px", "100%c + 10px"], "anchor_from": "top_left", "anchor_to": "top_right", "offset": [-4, 0], "layer": 28,
+                "controls": [{"text": {"type": "label", "text": "$hint", "localize": True, "size": [150, "default"], "color": [0.66, 0.66, 0.66], "layer": 1}}]}}]}}]},
     # the "0" on locked empty slots of the chest, three slots at a time
     "zeros": at_slot({"cell": {"type": "panel", "size": "$s", "collection_index": "$i", "controls": [{"digits": {
         "type": "image", "texture": "#texture", "size": "$s", "layer": 1, "bindings": [details, bound("#inventory_stack_count"),
@@ -225,9 +230,12 @@ controls = {
     # the area that shows the tooltip of a display item
     "hint": at_slot({"area": button(mappings(NOTHING, NOTHING, TWICE))}),
     # Buttons. A container screen has no way to tell the server about a click except by moving an item, so every button lies on one.
-    # A click sends it to the inventory at once (on touch, taking it would only select it and need a second tap); the script
-    # notices, puts it back and acts. The other mouse button or a shift click puts it on the pointer, which means "backwards" or "all".
-    "press": at_slot({"area": button(mappings(AUTO, TAKE))}),
+    # A click drops it (on touch, taking it would only select it and need a second tap); the script removes the dropped item,
+    # puts a new one on the button and acts. The other mouse button or a shift click puts it on the pointer, which means "backwards" or "all".
+    "press": at_slot({"area": button(mappings(DROPPED, TAKE))}),
+    # the same over a slot or tank while its locks are edited and there is something to toggle; the script marks the frame item then
+    "locker": at_slot({"cell": {"type": "panel", "size": "$s", "collection_index": "$i", "bindings": if_marked, "controls": [
+        {"at": {"type": "stack_panel", "size": ["100%", "100%"], "collection_name": COLLECTION, "controls": [{"area": button(mappings(DROPPED, DROPPED))}]}}]}}),
     # tanks: here the item on the pointer counts, so they behave like slots
     "tank": at_slot({"area": button(mappings(TAKE, TAKE, TWICE))}),
     # colour of a reactor cell
@@ -261,8 +269,8 @@ controls = {
                                         "collection_name": "inventory_items", "$item_collection_name": "inventory_items"}},
                     {"hotbar_grid": {"type": "grid", "size": [162, 18], **TL, "offset": "$hotbar_at", "grid_dimensions": [9, 1], "grid_item_template": f"{NSP}.player_item",
                                      "collection_name": "hotbar_items", "$item_collection_name": "hotbar_items"}},
-                    # no common.flying_item_renderer: Java has no such animation, and the pictures of the buttons would fly about
-                    {"inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {}}]}},
+{"inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {}},
+                    {"flying_item_renderer@common.flying_item_renderer": {"layer": 15}}]}},
                 {"inventory_selected_icon_button@common.inventory_selected_icon_button": {}},
                 {"gamepad_cursor@common.gamepad_cursor_button": {}}]}}]},
 }
@@ -288,8 +296,8 @@ def element(e):
         return [{f"{name}": {"type": "image", **TL, **o, "size": [e["w"], e["h"]], "texture": UI + e["tex"], "layer": e["l"]}}]
     if t == "hint":
         return [{f"{name}@{NSP}.hint": {**o, "$i": e["i"], "$s": [e["w"], e["h"]], "layer": 12}}]
-    if t in ("press", "tank"):
-        return [{f"{name}@{NSP}.{t}": {**o, "$i": e["i"], "$s": [e["w"], e.get("h", e["w"])], "$hover": e["name"], "$tip": e["tip"], "layer": 12}}]
+    if t in ("press", "tank", "locker"):
+        return [{f"{name}@{NSP}.{t}": {**o, "$i": e["i"], "$s": [e["w"], e.get("h", e["w"])], "$hover": e["name"], "$tip": e["tip"], "layer": 14 if t == "locker" else 12}}]
     if t == "zeros":
         return [{f"{name}@{NSP}.zeros": {**o, "$i": e["i"], "$s": [54, 18], "layer": 22}}]
     if t == "heat":

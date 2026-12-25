@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.3.1 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.3.2 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -28,6 +28,12 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 **Assets:** all block, item, fluid and interface textures of the mod, 111 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Forms cover machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook and the recipe viewer.
+
+## New in 1.3.2
+
+- The buttons of the machine screens drop their hidden item instead of sending it to the inventory. One tap or click is enough, and no free slot is needed.
+- Lock mode takes one tap per slot or tank, also on touch.
+- The hint on an empty upgrade, hull or module slot disappears when something is in it.
 
 ## New in 1.3.1
 
@@ -70,7 +76,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 
 ## Gameplay tests
 
-137 tests with about 7,400 checks in 17 suites (including `multiplayer`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
+141 tests with about 7,600 checks in 17 suites (including `multiplayer`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
 
 | Suite | What it does | Result |
 |---|---|---|
@@ -82,10 +88,10 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `factory` | One line from cold coal, water and raw iron over boiler, turbine, cable, pipes and three machines to plates in a chest | passed |
 | `machines`, `pipes`, `players`, `gear`, `world`, `terrain` | Energy costs, filters, wrench, screens, tools, flight, trades, ores in fresh chunks | passed |
 | `screens` | Every machine screen is opened; gauges, clicks, buckets, modules, lock editing, reactor views, two viewers; nothing of a screen stays behind when it is closed, broken or blown up | passed |
-| `upgrade` | Worlds made with 1.1.0 and 1.2.0 opened with 1.3.1 (run by `upgrade_bds.py`) | passed |
+| `upgrade` | Worlds made with 1.3.1 opened with 1.3.2; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
-| `perf` | 200 running machines and 600 pipes: 4.5 ms per tick on average, 10 ms at worst, of 50 available. The same with 200 of the pipes disguised | passed |
+| `perf` | 200 running machines and 600 pipes: 4.4 ms per tick on average, 9 ms at worst, of 50 available. The same with 200 of the pipes disguised | passed |
 
 A separate check (`tools/validate.py`, 63 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
 

@@ -4,7 +4,6 @@ pack.description=Port não oficial para Bedrock por Daniel. Mod original de Azer
 text.modern_industrialization.be.Working=Funcionando
 text.modern_industrialization.be.ReactorDown=Linhas 1 a 4 de 9. Clique para ver as de baixo
 text.modern_industrialization.be.ReactorUp=Linhas 5 a 9 de 9. Clique para ver as de cima
-text.modern_industrialization.be.BagFull=Seu inventário está cheio. Os botões das máquinas precisam de um espaço livre.
 text.modern_industrialization.be.LockHint=Editando travas: clique para travar ou destravar este slot
 text.modern_industrialization.be.Idle=Parada
 text.modern_industrialization.be.Making=Fazendo: %s

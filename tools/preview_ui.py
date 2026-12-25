@@ -123,7 +123,7 @@ def draw(machine, slots, shapes=False):
                 im = tex(o["texture"])
                 assert list(im.size) == o["size"] or "button" in o["texture"], (o["texture"], im.size, o["size"])
                 jobs.append((l, len(jobs), [(im, im.getchannel("A"), px, py)]))
-            elif base not in ("hint", "press", "tank"):
+            elif base not in ("hint", "press", "tank", "locker"):
                 raise KeyError(k + base)
     im = tex(W["$background"])
     jobs.append((0, 0, [(im, im.getchannel("A"), 0, 0)]))

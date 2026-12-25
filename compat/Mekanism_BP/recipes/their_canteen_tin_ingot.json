@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shaped":{"description":{"identifier":"modern_industrialization:mekanism_their_canteen_tin_ingot"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"pattern":[" I ","I#I"," I "],"key":{"#":{"item":"minecraft:bowl"},"I":{"item":"modern_industrialization:tin_ingot"}},"result":{"item":"mekanism:canteen","count":1}}}

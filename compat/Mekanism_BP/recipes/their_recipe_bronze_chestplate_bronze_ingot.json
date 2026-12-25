@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shaped":{"description":{"identifier":"modern_industrialization:mekanism_their_recipe_bronze_chestplate_bronze_ingot"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"pattern":["M M","MMM","MMM"],"key":{"M":{"item":"modern_industrialization:bronze_ingot"}},"result":{"item":"mekanismtools:bronze_chestplate","count":1}}}

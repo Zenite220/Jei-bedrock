@@ -35,7 +35,7 @@ for t in sorted(read(f"{ROOT}/data/tags.json")) + ["c:ingots/osmium", "c:ores/os
         tags[t] = l
 
 # ---- its own crafting recipes made of such items only: tools/build_compat.py must not add a second result to them
-common, taken = {i for l in tags.values() for i in l}, set()
+common, taken, uses = {i for l in tags.values() for i in l}, set(), []
 for f in glob.glob(f"{ADDON}/Mekanism_BP/recipes/**/*.json", recursive=True):
     for kind, r in read(f).items():
         if "crafting_table" not in (r.get("tags", []) if isinstance(r, dict) else []):
@@ -45,8 +45,13 @@ for f in glob.glob(f"{ADDON}/Mekanism_BP/recipes/**/*.json", recursive=True):
             g = "/".join(",".join(item(r["key"][c]) if c != " " else "" for c in row) for row in r["pattern"])
         else:
             g = "+".join(sorted(item(x) for x in r["ingredients"] for _ in range(x.get("count", 1) if isinstance(x, dict) else 1)))
-        if set(re.split("[,/+]", g)) - {""} <= common:
+        parts = set(re.split("[,/+]", g)) - {""}
+        if parts <= common:
             taken.add(g)
+        # what it makes from such items, for tools/build_compat.py; blocks from ingots and the like exist in both mods anyway
+        if parts & common and item(r["result"]) not in common:
+            uses.append([r["description"]["identifier"], r["pattern"] if "shaped" in kind else None, r["key"] if "shaped" in kind else [x if isinstance(x, dict) else {"item": x} for x in r["ingredients"]],
+                         item(r["result"]), r["result"].get("count", 1) if isinstance(r["result"], dict) else 1])
 
 # ---- the recipes for Mekanism in the jar; the add-on names a few items the other way round
 def bedrock(i):
@@ -105,5 +110,5 @@ assert len(machines) > 15 and len(factories) == 16, log[-3000:]
 for m in machines.values():
     m["in"] = {k: ours(l) for k, l in m.get("in", {}).items() if ours(l)}
 version = ".".join(map(str, read(f"{ADDON}/Mekanism_BP/manifest.json")["header"]["version"]))
-json.dump({"version": version, "tags": tags, "taken": sorted(taken), "recipes": recipes, "machines": machines, "factories": factories}, open(f"{ROOT}/data/mekanism.json", "w"), indent=1)
-print(version, len(tags), "tags,", sum(map(len, recipes.values())), "recipes,", len(machines), "machines,", len(factories), "factories")
+json.dump({"version": version, "tags": tags, "taken": sorted(taken), "uses": sorted(uses), "recipes": recipes, "machines": machines, "factories": factories}, open(f"{ROOT}/data/mekanism.json", "w"), indent=1)
+print(version, len(tags), "tags,", sum(map(len, recipes.values())), "recipes,", len(machines), "machines,", len(factories), "factories,", len(uses), "crafting recipes with shared items")

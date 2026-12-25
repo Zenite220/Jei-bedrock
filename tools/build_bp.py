@@ -16,7 +16,7 @@ from ui_layout import SCRIPT_TEXTS, layouts, display_items, screen_texts
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 4, 0]
+VERSION = [1, 5, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -361,7 +361,7 @@ FLUID_IDS, PIPE_IDS = list(fluids), list(P["pipes"])
 def helper(name, props):
     dump_pretty(f"{BP}/entities/{name}.json", {"format_version": "1.26.70", "minecraft:entity": {
         "description": {"identifier": f"{MI}:{name}", "is_spawnable": False, "is_summonable": True,
-                        "properties": {k: {"type": "int", "range": [0, n], "default": 0, "client_sync": True} for k, n in props.items()}},
+                        **({"properties": {k: {"type": "int", "range": [0, n], "default": 0, "client_sync": True} for k, n in props.items()}} if props else {})},
         "components": {"minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:collision_box": {"width": 0, "height": 0},
                        "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:health": {"value": 1, "max": 1},
                        "minecraft:fire_immune": {}, "minecraft:breathable": {"breathes_water": True, "breathes_air": True, "suffocate_time": 0},
@@ -371,6 +371,7 @@ def helper(name, props):
 STEPS = 32
 helper("tank_fluid", {"mi:fluid": len(FLUID_IDS) - 1, "mi:level": STEPS})
 helper("large_tank_fluid", {"mi:fluid": len(FLUID_IDS) - 1, "mi:level": STEPS, "mi:x": 5, "mi:y": 5, "mi:z": 5})
+helper("energy_link", {})                               # invisible: hands energy to the cables of other add-ons, see scripts/compat/mekanism.js
 helper("pipe_bundle", {**{f"mi:t{i}": len(PIPE_IDS) for i in range(3)}, **{f"mi:a{i}": 5 ** 6 - 1 for i in range(3)}})
 
 
@@ -385,6 +386,7 @@ for i, f in enumerate(FLUID_IDS):
     path = f"textures/ui/mi/fluid/{f.split(':')[-1]}"
     assert os.path.exists(f"{RP}/{path}.png"), f
     tex[f"f{i}"] = path
+client("energy_link", "entity_alphatest", {"default": "textures/mi/block/pipes/copper_cable/pipe"}, "geometry.mi.empty", ["controller.render.mi.energy_link"])
 client("tank_fluid", "entity_alphablend", tex, "geometry.mi.tank_fluid", ["controller.render.mi.tank_fluid"],
        {"animations": {"level": "animation.mi.tank_fluid.level"}, "scripts": {"animate": ["level"]}})
 client("large_tank_fluid", "entity_alphablend", tex, "geometry.mi.large_tank_fluid", ["controller.render.mi.tank_fluid"],
@@ -392,7 +394,7 @@ client("large_tank_fluid", "entity_alphablend", tex, "geometry.mi.large_tank_flu
 dump_pretty(f"{RP}/animations/mi_tank_fluid.animation.json", {"format_version": "1.8.0", "animations": {"animation.mi.tank_fluid.level": {
     "loop": True, "bones": {"fluid": {"scale": [1, f"query.property('mi:level') / {STEPS}", 1]}}}, "animation.mi.large_tank_fluid.level": {
     "loop": True, "bones": {"fluid": {"scale": ["query.property('mi:x')", f"query.property('mi:y') * query.property('mi:level') / {STEPS}", "query.property('mi:z')"]}}}}})
-rc = {"controller.render.mi.tank_fluid": {"arrays": {"textures": {"Array.fluid": [f"Texture.f{i}" for i in range(len(FLUID_IDS))]}}, "geometry": "Geometry.default",
+rc = {"controller.render.mi.energy_link": {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]}, "controller.render.mi.tank_fluid": {"arrays": {"textures": {"Array.fluid": [f"Texture.f{i}" for i in range(len(FLUID_IDS))]}}, "geometry": "Geometry.default",
                                           "materials": [{"*": "Material.default"}], "textures": ["Array.fluid[query.property('mi:fluid')]"]}}
 terrain = load(f"{RP}/textures/terrain_texture.json")["texture_data"]
 tex = {}
@@ -689,7 +691,11 @@ def mek_slots():
 mek_rows = lambda f, key: [[r["id"], n, MEK_TAGS.index(x["tag"])] for r in load(f"{DATA}/recipes/{f}.json") for n, x in key(r) if x.get("tag") in MEK["tags"]]
 by_cell = lambda r: list(enumerate(r["key"][k] for k in sorted(r["key"], key="".join(r["pattern"]).index)))
 unique = lambda r: list(enumerate(x for n, x in enumerate(r["ingredients"]) if x not in r["ingredients"][:n]))
-module("mekanism", ALIKE=[MEK["tags"][t] for t in MEK_TAGS], INPUTS={k: v for k, v in mek_inputs.items() if v},
+twins = {}                                               # an item of this mod -> the same item of Mekanism
+for t, l in MEK["tags"].items():
+    mine = [i for i in (x["id"] if isinstance(x, dict) else x for x in TAGS.get(t, [])) if i.startswith(MI + ":") and ok(i)]
+    twins.update({i: l[min(n, len(l) - 1)] for n, i in enumerate(mine)})
+module("mekanism", TWINS=twins, ALIKE=[MEK["tags"][t] for t in MEK_TAGS], INPUTS={k: v for k, v in mek_inputs.items() if v},
        HAMMER=[[i, t] for i, _, t in mek_rows("forge_hammer", lambda r: [(0, r["ingredient"])])],
        CRAFT_INPUTS={"crafting": mek_rows("crafting_shaped", by_cell) + mek_rows("crafting_shapeless", unique)}, EXTRA=MEK["recipes"], SLOTS=mek_slots())
 

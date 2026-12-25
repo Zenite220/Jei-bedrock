@@ -1,6 +1,17 @@
 {
   "format_version": "1.10.0",
   "render_controllers": {
+    "controller.render.mi.energy_link": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
+    },
     "controller.render.mi.tank_fluid": {
       "arrays": {
         "textures": {

@@ -1,5 +1,5 @@
 // Item access shared by machines, pipes and hoppers. A "handler" describes one side of an inventory:
-//   { c: Container, ins(id): slot[] , ext(): slot[], cap(slot, max): number, done() }
+//   { c: Container, ins(id): slot[] , ext(): slot[], cap(slot, max): number, done(), as(stack)?: what it becomes there }
 // Barrels have no container and provide put(stack, amount), get(slot) and take(slot, n) instead of `c`.
 import { FUELS } from "../data/misc.js";
 
@@ -36,6 +36,7 @@ export function vanillaHandler(typeId, container, side) {
 export function insert(h, stack, amount) {
   if (h.sink) return amount;
   if (h.put) return h.put(stack, amount);
+  if (h.as) stack = h.as(stack);
   const slots = h.ins(stack.typeId), max = stack.maxAmount, c = h.c;
   let left = amount;
   if (!slots.length || left <= 0) return 0;

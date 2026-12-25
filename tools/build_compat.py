@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the small behaviour pack for worlds with this port and the Mekanism add-on: crafting recipes that take Mekanism's
-ingots, dusts... too, and a stonecutter swap between the twins of both mods. It is a pack of its own because a recipe that
+ingots, dusts... too, Mekanism's own recipes with the items of this port, and a stonecutter swap between the twins of both mods. It is a pack of its own because a recipe that
 names an item the world does not have is an error. Run after tools/build_bp.py."""
 import json
 import os
@@ -58,6 +58,36 @@ for r in load(f"{DATA}/recipes/crafting_shapeless.json"):
         if r["result"]["item"] in known and all(i.startswith(("minecraft:", "mekanism:")) or i in known for i in l):
             put(f"{r['id']}_{n}", "recipe_shapeless", {"ingredients": [{"item": i, "count": l.count(i)} for i in dict.fromkeys(l)], "result": {"item": r["result"]["item"], "count": r["result"]["count"]}}, "crafting_table")
             seen.add((r["id"], *l))
+
+# ---- the other way round: what Mekanism makes from ingots, dusts... also takes those of this port
+grid = lambda pattern, key: "/".join(",".join(key[c]["item"] if c != " " else "" for c in row) for row in pattern)
+bag = lambda l: "+".join(sorted(x["item"] for x in l for _ in range(x.get("count", 1))))
+mine, others = {}, 0
+for f in os.listdir(f"{ROOT}/BP/recipes"):
+    for kind, r in load(f"{ROOT}/BP/recipes/{f}").items():
+        if kind == "minecraft:recipe_shaped":
+            mine[grid(r["pattern"], r["key"])] = f
+        elif kind == "minecraft:recipe_shapeless" and "crafting_table" in r["tags"]:
+            mine[bag(r["ingredients"])] = f
+twin = {}
+for t, l in MEK["tags"].items():
+    a = [i for i in own(t) if i in known] if t in TAGS else []
+    if a:
+        twin.update({m: a[min(n, len(a) - 1)] for n, m in enumerate(l)})
+both = []
+for rid, pattern, key, out, count in MEK["uses"]:
+    items = list(key.values()) if pattern else key
+    swap = sorted({x["item"] for x in items if x.get("item") in twin})
+    for n in range(1, len(swap) + 1):
+        for some in combinations(swap, n):
+            new = lambda x: {**x, "item": twin[x["item"]]} if x.get("item") in some else x
+            body = {"pattern": pattern, "key": {k: new(x) for k, x in key.items()}} if pattern else {"ingredients": [new(x) for x in key]}
+            plain = all("item" in x for x in items)
+            if plain and (grid(pattern, body["key"]) if pattern else bag(body["ingredients"])) in mine:
+                both.append(rid)
+                continue
+            put("their_" + rid.split(":")[-1] + "".join("_" + i.split(":")[1] for i in some), "recipe_shaped" if pattern else "recipe_shapeless", {**body, "result": {"item": out, "count": count}}, "crafting_table")
+            others += 1
 swaps = 0
 for t, theirs in MEK["tags"].items():
     if t in TAGS:
@@ -74,4 +104,4 @@ json.dump({"format_version": 2,
            "modules": [{"type": "data", "uuid": "e0a5b9d2-6c33-4a8e-9f4e-5d1a7c9b26f8", "version": V}],
            "dependencies": [{"uuid": main["header"]["uuid"], "version": V}], "metadata": main["metadata"]}, open(OUT + "/manifest.json", "w"), indent=2)
 shutil.copyfile(f"{ROOT}/BP/pack_icon.png", OUT + "/pack_icon.png")
-print(len(names) - swaps, "crafting recipes,", swaps, "swaps in the stonecutter; left to Mekanism:", sorted(set(clashes)))
+print(len(names) - swaps - others, "crafting recipes of this port,", others, "of Mekanism (not:", ", ".join(sorted(set(both))) or "none", "- this port makes something else that way),", swaps, "swaps in the stonecutter; left to Mekanism:", sorted(set(clashes)))

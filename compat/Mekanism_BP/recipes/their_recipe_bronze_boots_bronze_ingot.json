@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shaped":{"description":{"identifier":"modern_industrialization:mekanism_their_recipe_bronze_boots_bronze_ingot"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"pattern":["M M","M M"],"key":{"M":{"item":"modern_industrialization:bronze_ingot"}},"result":{"item":"mekanismtools:bronze_boots","count":1}}}

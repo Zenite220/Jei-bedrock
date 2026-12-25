@@ -2,7 +2,7 @@
 
 What Bedrock can and cannot do for this port, and what is built instead. Target: Bedrock **1.26.70 or newer**, stable Script API only (`@minecraft/server` 2.12.0, `@minecraft/server-ui` 2.4.0), no experiments.
 
-Everything below describes version 1.4.0 as it works now.
+Everything below describes version 1.5.0 as it works now.
 
 ## Verification
 
@@ -143,17 +143,17 @@ All state lives on the server, so every player sees the same machine. Bedrock-sp
 
 ## Together with the Mekanism add-on
 
-Works with Mekanism for Bedrock 3.0.0 by NYX77BR in the same world, in any order. Without it nothing changes. Two add-ons cannot call each other's scripts, so the port uses what both can reach: items, containers, entities and scoreboards.
+Works with Mekanism for Bedrock 3.0.0 by NYX77BR in the same world, in any order; no file of Mekanism is changed. Without it nothing changes. Two add-ons cannot call each other's scripts, so the port uses what both can reach: items, containers, entities and scoreboards.
 
 | Java | Here |
 |---|---|
 | 4 recipes for osmium and the digital miner | The same |
 | Common tags: ingots, dusts, nuggets, raw ores, ores and blocks of both mods are equal | The same in all machines of this port, on the forge hammer and in the recipe viewer. For the crafting table, install `Modern_Industrialization_Mekanism.mcaddon` as well. It is separate because recipes that name missing items are errors in a world without Mekanism |
-| Mekanism's machines take this mod's ingots | Its item lists are fixed inside that add-on. Its energized smelter takes many of them; for the rest, the extra pack swaps equal items one to one in the stonecutter |
+| Mekanism's machines take this mod's ingots, dusts, ores... | The same, though its item lists are fixed inside that add-on: the item becomes Mekanism's equal one when a pipe or machine of this port hands it over, or up to half a second after a player puts it in. Its 103 crafting recipes with such items take this port's too, with the extra pack. The extra pack also swaps equal items one to one in the stonecutter |
 | Cables, generators and storage units push energy into Mekanism's machines, 1 EU = 10 FE, never the other way | The same, 1 EU = 10 of its energy units: machines, factories, energy cubes, induction ports and other devices that keep their energy in an entity |
-| Cables connect to universal cables | Not possible: their energy exists only inside that add-on. Put an energy cube between them |
+| Cables, generators and storage units connect to universal cables | The same. An invisible entity in the block of this port holds the energy the cable is about to take, at most some seconds' worth. A universal cable at any other side of that block draws from it as well |
 | Pipes and automatic output serve its machines | The same for the machines and factories: into the slot meant for the item, out of the output slot |
-| Its transporters respect slot rules | They treat a machine of this port as a chest and fill any slot. The machine moves such items to its inputs or keeps them waiting in hidden slots, where the player who opens it gets them. A transporter set to pull can also take inputs out; use an item pipe of this port for that, or pull from a chest |
+| Its transporters respect slot rules | They treat a machine of this port as a chest and fill any slot. The machine moves such items to its inputs or keeps them waiting in hidden slots, where the player who opens it gets them. It also carries items of this port only to chests and to machines that know them by name, and one set to pull can take inputs out; use an item pipe of this port for that, or pull from a chest |
 | Fluids | Stay separate: that add-on keeps them where other add-ons cannot read them |
 
 ## Not portable

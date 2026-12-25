@@ -15,7 +15,7 @@ export const TRASH = {
 export function neighbour(inst, d) {
   if (clock.t < inst.nbT[d]) {
     const n = inst.nb[d];
-    if (!n || (n.inst ? n.inst.live && !n.inst.gone : n.block.isValid && !(n.machine && !n.machine.entity.isValid))) return n;
+    if (!n || (n.inst ? n.inst.live && !n.inst.gone : n.block.isValid && n.machine?.entity?.isValid !== false)) return n;
   }
   let b;
   try { b = inst.dim.getBlock({ x: inst.x + DX[d], y: inst.y + DY[d], z: inst.z + DZ[d] }); } catch { b = undefined; }
@@ -28,10 +28,9 @@ export function neighbour(inst, d) {
       if (other?.live) n = { inst: other, block: b };
     }
     else if (!b.isAir) {
-      const container = b.getComponent("minecraft:inventory")?.container, machine = container ? undefined : machineAt(b);
+      const container = b.getComponent("minecraft:inventory")?.container, machine = container ? undefined : machineAt(b, inst);
       if (container) n = { container, typeId: id, block: b };
-      else if (machine) n = { machine, block: b };
-      else if (machine === null) again = 10;
+      else if (machine) { n = { machine, block: b }; if (machine.wait) again = 10; }
     }
   }
   inst.nb[d] = n;

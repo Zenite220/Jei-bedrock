@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.4.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.5.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -28,6 +28,15 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 **Assets:** all block, item, fluid and interface textures of the mod, 111 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Forms cover machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook and the recipe viewer.
+
+## New in 1.5.0
+
+Closer to how the two mods work together in Java, without changing Mekanism:
+
+- Cables, generators and storage units feed Mekanism's universal cables directly.
+- Mekanism's machines take this mod's ingots, dusts, nuggets, ores and blocks, from pipes and by hand.
+- 103 crafting recipes of Mekanism take this mod's items (extra pack).
+- After loading a world, a cable no longer loses its connection to a machine of another add-on whose entity loads later.
 
 ## New in 1.4.0
 
@@ -82,7 +91,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 
 ## Gameplay tests
 
-152 tests with about 8,600 checks in 18 suites (including `multiplayer` and `mekanism`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
+155 tests with about 8,750 checks in 19 suites (including `multiplayer` and `mekanism`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
 
 | Suite | What it does | Result |
 |---|---|---|
@@ -94,8 +103,8 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `factory` | One line from cold coal, water and raw iron over boiler, turbine, cable, pipes and three machines to plates in a chest | passed |
 | `machines`, `pipes`, `players`, `gear`, `world`, `terrain` | Energy costs, filters, wrench, screens, tools, flight, trades, ores in fresh chunks | passed |
 | `screens` | Every machine screen is opened; gauges, clicks, buckets, modules, lock editing, reactor views, two viewers; nothing of a screen stays behind when it is closed, broken or blown up | passed |
-| `mekanism` | Together with the Mekanism add-on, in a copy with its script error corrected: shared recipes, energy, pipes and transporters both ways, all 32 crafting recipes of the extra pack | passed |
-| `upgrade` | Worlds made with 1.3.2 opened with 1.4.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `mekanism` | Together with the Mekanism add-on, in a copy with its script error corrected: shared recipes, energy, cables, pipes and transporters both ways, all 135 crafting recipes of the extra pack | passed |
+| `upgrade` | Worlds made with 1.3.2 and 1.4.0 opened with 1.5.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
 | `perf` | 200 running machines and 600 pipes: 5.7 to 6.1 ms per tick on average, 9 to 12 ms at worst, of 50 available; 1.3.2 took 5.9 ms on the same computer. The same with 200 of the pipes disguised | passed |
@@ -138,4 +147,4 @@ The first existed only while 1.2.0 was being made. The second was in 1.0.0 and 1
 - Creative flight is moved by the server and less smooth on a slow connection.
 - The recipe search finds items of the base game by English id only.
 - Recipes for AE2 and Create are left out: no add-on for them is known to this port yet.
-- Energy reaches Mekanism's cables only through an energy cube, and its machines take this mod's ingots only after a swap in the stonecutter.
+- Fluids and gases cannot pass between this port and Mekanism, and its transporters do not know which slots of a machine are inputs.

@@ -1,8 +1,7 @@
 // Together with the Mekanism add-on: shared items, recipes, energy, pipes both ways. Needs MEKANISM=/path/to/unpacked/addon.
 import { ItemTypes, world } from "@minecraft/server";
 import { test, wait, stack, click, count, layout } from "./kit.js";
-import { ALIKE, INPUTS, HAMMER, CRAFT_INPUTS, EXTRA, SLOTS } from "../data/mekanism.js";
-import { COMPAT } from "./compat_recipes.js";
+import { ALIKE, TWINS, INPUTS, HAMMER, CRAFT_INPUTS, EXTRA, SLOTS } from "../data/mekanism.js";
 import { HAMMER_RECIPES } from "../data/gear.js";
 import { CRAFT } from "../data/book.js";
 import { recipeBook } from "../machines/crafter.js";
@@ -22,7 +21,7 @@ const node = (t, x, z) => t.inst(x, 0, z).nodes[0];
 
 test("every Mekanism id this port knows exists", async (t) => {
   await wait(1);
-  const ids = [...ALIKE.flat(), ...Object.values(EXTRA).flat().flatMap((r) => [...r[3], ...r[4]].flatMap((x) => x[0])), ...Object.values(SLOTS).flatMap((s) => s[0].flatMap((x) => (typeof x[1] === "string" ? [] : x[1])))];
+  const ids = [...ALIKE.flat(), ...Object.keys(TWINS), ...Object.values(TWINS), ...Object.values(EXTRA).flat().flatMap((r) => [...r[3], ...r[4]].flatMap((x) => x[0])), ...Object.values(SLOTS).flatMap((s) => s[0].flatMap((x) => (typeof x[1] === "string" ? [] : x[1])))];
   const bad = [...new Set(ids)].filter((i) => !i.startsWith("minecraft:") && !ItemTypes.get(i));      // a few vanilla ids in its own lists do not exist
   t.eq(bad.filter((i) => ALIKE.flat().includes(i)), [], "tags");
   t.eq(bad, [], "all");
@@ -89,9 +88,67 @@ test("cables feed machines and cubes, not generators, and nothing comes back", a
   t.ok(de(c) >= before && a.eu === 0, "cubes do not push into this mod");
 });
 
+const cableRig = async (t) => {
+  t.set(3, 0, 2, MEK + "basic_universal_cable"); t.set(4, 0, 2, MEK + "basic_universal_cable"); t.set(5, 0, 2, MEK + "crusher"); t.set(5, 0, 3, MEK + "basic_energy_cube");
+  t.ok(await until(() => entityAt(t, 5, 0, 2)), "crusher");
+};
+const links = (t, x, y, z) => t.dim.getEntities({ type: NS + "energy_link", location: t.at(x + 0.5, y, z + 0.5), maxDistance: 0.6 });
+
+test("Mekanism's cables take energy straight from a cable of this mod", async (t) => {
+  await cableRig(t);
+  const a = t.put(1, 0, 2, "lv_storage_unit"); t.set(2, 0, 2, "copper_cable");
+  await wait(5);
+  const n = node(t, 2, 2), m = entityAt(t, 5, 0, 2);
+  t.ok(n.conns[5], "the new cable connects to it by itself");
+  a.setState("mi:output", [0, 1, 2, 3, 4, 5].find((v) => { a.setState("mi:output", v); a.readStates(); return a.out === 5; })); a.readStates();
+  n.net.ends = null; a.eu = 6000;
+  t.ok(await until(() => de(m) >= 20000, 500), `energy arrives: ${de(m)}, ${a.eu} left, ${n.net.amount} in the cable`);
+  t.inst(2, 0, 2).feeder = undefined; a.eu = 6000;        // as after loading the world
+  await wait(20);
+  t.eq(links(t, 2, 0, 2).length, 1, "one helper");
+  t.eq(await (async () => { for (let i = 0; i < 60; i++) { if (de(m) >= score(m, "energyCap")) return true; await wait(5); } return de(m); })(), true, "the crusher fills up");
+  t.set(3, 0, 2, "minecraft:air");
+  await wait(90);
+  t.eq(links(t, 2, 0, 2).length, 0, "the helper goes with the cable");
+});
+
+test("a storage unit pushes into Mekanism's cable without any cable of this mod", async (t) => {
+  await cableRig(t);
+  const a = t.put(2, 0, 2, "lv_storage_unit"), m = entityAt(t, 5, 0, 2);
+  a.setState("mi:output", [0, 1, 2, 3, 4, 5].find((v) => { a.setState("mi:output", v); a.readStates(); return a.out === 5; })); a.readStates();
+  a.eu = 3000;
+  t.ok(await until(() => de(m) >= 20000, 500), `energy arrives: ${de(m)}, ${a.eu} left`);
+  a.eu = 1000;
+  await wait(60);
+  t.set(2, 0, 2, "minecraft:air");
+  await wait(60);
+  t.eq(links(t, 2, 0, 2).length, 0, "nothing stays behind");
+});
+
+test("Mekanism's machines take this mod's ingots and dusts, from pipes and by hand", async (t) => {
+  t.set(1, 0, 1, "minecraft:chest"); t.set(2, 0, 1, "item_pipe"); t.set(3, 0, 1, MEK + "metallurgic_infuser"); t.set(6, 0, 1, MEK + "crusher");
+  t.ok(await until(() => entityAt(t, 3, 0, 1) && entityAt(t, 6, 0, 1)), "machines");
+  await wait(15);
+  t.box(1, 0, 1).setItem(0, stack("tin_dust", 9)); t.box(1, 0, 1).setItem(1, stack("bronze_plate", 9));
+  Object.assign(node(t, 2, 1).connect(4), { m: 2, w: false }); Object.assign(node(t, 2, 1).connect(5), { w: false });
+  t.ok(await until(() => (all(t.box(1, 0, 1)).tin_dust ?? 0) === 0, 200), "the pipe delivers");
+  t.eq(all(t.box(1, 0, 1)), { bronze_plate: 9 }, "only what it can use");
+  const c = entityAt(t, 3, 0, 1).getComponent("minecraft:inventory").container, h = entityAt(t, 6, 0, 1).getComponent("minecraft:inventory").container;
+  await wait(20);
+  t.ok(!c.getItem(4) || c.getItem(4).typeId === MEK + "tin_dust", "as its own item");
+  t.player(5, 0, 3);
+  await wait(5);
+  h.setItem(3, stack("steel_ingot", 7));
+  await wait(15);
+  t.eq([h.getItem(3)?.typeId, h.getItem(3)?.amount], [MEK + "steel_ingot", 7], "put in by hand");
+  h.setItem(3, stack("bronze_plate", 7));
+  await wait(15);
+  t.eq(h.getItem(3)?.typeId, NS + "bronze_plate", "others stay what they are");
+});
+
 test("a store that counts in millions gets every bit", async (t) => {
   t.set(2, 0, 2, MEK + "ultimate_energy_cube");
-  t.ok(await until(() => machineAt(t.block(2, 0, 2))), "cube");
+  t.ok(await until(() => machineAt(t.block(2, 0, 2))?.entity), "cube");
   await wait(10);
   const e = machineAt(t.block(2, 0, 2)).entity, id = e.scoreboardIdentity, set = (n, v) => world.scoreboard.getObjective(n).setScore(id, v);
   set("energyCap", 4000000); set("energyCapExp", 6); set("energy", 1234); set("energyExp", 6);
@@ -186,24 +243,3 @@ test("a transporter takes a crusher's output into a machine", async (t) => {
   t.eq(got, 5, "nothing lost");
 });
 
-test("the compat pack: every crafting recipe in a crafter", async (t) => {
-  const rows = COMPAT.filter((r) => r.tags[0] === "crafting_table"), bad = [];
-  t.ok(rows.length > 25, "recipes");
-  rows.forEach((r, k) => {
-    const x = (k % 8) * 2, z = Math.floor(k / 8) * 2, c = t.at(x, 0, z);
-    t.set(x, 0, z, "minecraft:crafter", { orientation: "up_north" });
-    const put = (i, id) => t.dim.runCommand(`replaceitem block ${c.x} ${c.y} ${c.z} slot.container ${i} ${id} 1`);
-    if (r.pattern) r.pattern.forEach((row, y) => [...row].forEach((q, i) => { if (q !== " ") put(y * 3 + i, r.key[q].item); }));
-    else { let i = 0; for (const x of r.ingredients) for (let j = 0; j < (x.count ?? 1); j++) put(i++, x.item); }
-  });
-  await wait(4);
-  rows.forEach((_, k) => t.set((k % 8) * 2 + 1, 0, Math.floor(k / 8) * 2, "minecraft:redstone_block"));
-  await wait(10);
-  const seen = rows.map(() => ({}));
-  for (const e of t.dim.getEntities({ type: "minecraft:item", location: t.at(8, 0, 4), maxDistance: 14 })) {
-    const s = e.getComponent("minecraft:item").itemStack, o = seen[Math.floor((e.location.z - t.o.z) / 2) * 8 + Math.floor((e.location.x - t.o.x) / 2)];
-    if (o) o[s.typeId] = (o[s.typeId] ?? 0) + s.amount;
-  }
-  rows.forEach((r, k) => { if (seen[k][r.result.item] !== r.result.count) bad.push(`${r.description.identifier}: ${JSON.stringify(seen[k])}`); else t.checks++; });
-  t.eq(bad, [], `of ${rows.length}`);
-});

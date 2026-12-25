@@ -177,6 +177,2262 @@
   "mekanism:uranium_ingot",
   "mekanism:uranium_ingot,mekanism:uranium_ingot,mekanism:uranium_ingot/mekanism:uranium_ingot,mekanism:uranium_ingot,mekanism:uranium_ingot/mekanism:uranium_ingot,mekanism:uranium_ingot,mekanism:uranium_ingot"
  ],
+ "uses": [
+  [
+   "mek_boiler_casing",
+   [
+    " S ",
+    "SIS",
+    " S "
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "I": {
+     "item": "minecraft:iron_ingot"
+    }
+   },
+   "mekanism:boiler_casing",
+   4
+  ],
+  [
+   "mekanism:advanced_crushing_factory_recipe",
+   [
+    "ACA",
+    "IPI",
+    "ACA"
+   ],
+   {
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "C": {
+     "item": "mekanism:advanced_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "P": {
+     "item": "mekanism:basic_crushing_factory"
+    }
+   },
+   "mekanism:advanced_crushing_factory",
+   1
+  ],
+  [
+   "mekanism:advanced_enriching_factory_recipe",
+   [
+    "ACA",
+    "IPI",
+    "ACA"
+   ],
+   {
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "C": {
+     "item": "mekanism:advanced_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "P": {
+     "item": "mekanism:basic_enriching_factory"
+    }
+   },
+   "mekanism:advanced_enriching_factory",
+   1
+  ],
+  [
+   "mekanism:advanced_infusing_factory_recipe",
+   [
+    "ACA",
+    "IPI",
+    "ACA"
+   ],
+   {
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "C": {
+     "item": "mekanism:advanced_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "P": {
+     "item": "mekanism:basic_infusing_factory"
+    }
+   },
+   "mekanism:advanced_infusing_factory",
+   1
+  ],
+  [
+   "mekanism:advanced_smelting_factory_recipe",
+   [
+    "ACA",
+    "IPI",
+    "ACA"
+   ],
+   {
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "C": {
+     "item": "mekanism:advanced_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "P": {
+     "item": "mekanism:basic_smelting_factory"
+    }
+   },
+   "mekanism:advanced_smelting_factory",
+   1
+  ],
+  [
+   "mekanism:bow_riser_recipe",
+   [
+    "csc",
+    "oao"
+   ],
+   {
+    "o": {
+     "item": "mekanism:refined_obsidian_ingot"
+    },
+    "s": {
+     "item": "mekanism:steel_ingot"
+    },
+    "a": {
+     "item": "mekanism:atomic_alloy"
+    },
+    "c": {
+     "item": "mekanism:ultimate_control_circuit"
+    }
+   },
+   "mekanism:bow_riser",
+   1
+  ],
+  [
+   "mekanism:canteen",
+   [
+    " I ",
+    "I#I",
+    " I "
+   ],
+   {
+    "#": {
+     "item": "minecraft:bowl"
+    },
+    "I": {
+     "item": "mekanism:tin_ingot"
+    }
+   },
+   "mekanism:canteen",
+   1
+  ],
+  [
+   "mekanism:chargepad_recipe",
+   [
+    "###",
+    "SES"
+   ],
+   {
+    "#": {
+     "item": "minecraft:polished_blackstone_pressure_plate"
+    },
+    "E": {
+     "item": "mekanism:energy_tablet"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:chargepad",
+   1
+  ],
+  [
+   "mekanism:configurator",
+   [
+    "II",
+    " A",
+    " S"
+   ],
+   {
+    "A": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "I": {
+     "item": "minecraft:iron_ingot"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:configurator",
+   1
+  ],
+  [
+   "mekanism:dosimeter",
+   [
+    " I ",
+    "IRI",
+    " I "
+   ],
+   {
+    "I": {
+     "item": "mekanism:lead_ingot"
+    },
+    "R": {
+     "item": "minecraft:redstone"
+    }
+   },
+   "mekanism:dosimeter",
+   1
+  ],
+  [
+   "mekanism:electric_pump_recipe",
+   [
+    " B ",
+    "AXA",
+    "OOO"
+   ],
+   {
+    "B": {
+     "item": "minecraft:bucket"
+    },
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "X": {
+     "item": "mekanism:steel_casing"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanism:electric_pump",
+   1
+  ],
+  [
+   "mekanism:energy_cube_advanced",
+   [
+    "AEA",
+    "IPI",
+    "AEA"
+   ],
+   {
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "E": {
+     "item": "mekanism:energy_tablet"
+    },
+    "I": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "P": {
+     "item": "mekanism:basic_energy_cube"
+    }
+   },
+   "mekanism:advanced_energy_cube",
+   1
+  ],
+  [
+   "mekanism:flamethrower",
+   [
+    "III",
+    "ITS",
+    "#C#"
+   ],
+   {
+    "#": {
+     "item": "mekanism:bronze_ingot"
+    },
+    "C": {
+     "item": "mekanism:advanced_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:tin_ingot"
+    },
+    "S": {
+     "item": "minecraft:flint_and_steel"
+    },
+    "T": {
+     "item": "mekanism:chemical_tank"
+    }
+   },
+   "mekanism:flamethrower",
+   1
+  ],
+  [
+   "mekanism:free_runners_armored",
+   [
+    " S ",
+    "#P#",
+    "I I"
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_block"
+    },
+    "#": {
+     "item": "mekanism:diamond_dust"
+    },
+    "P": {
+     "item": "mekanism:free_runners"
+    },
+    "I": {
+     "item": "mekanism:bronze_ingot"
+    }
+   },
+   "mekanism:free_runners_armored",
+   1
+  ],
+  [
+   "mekanism:gauge_dropper",
+   [
+    " O ",
+    "G G",
+    "GGG"
+   ],
+   {
+    "G": {
+     "item": "minecraft:glass_pane"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanism:gauge_dropper",
+   1
+  ],
+  [
+   "mekanism:geiger_counter",
+   [
+    " I ",
+    "ICI",
+    " I "
+   ],
+   {
+    "C": {
+     "item": "mekanism:basic_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:lead_ingot"
+    }
+   },
+   "mekanism:geiger_counter",
+   1
+  ],
+  [
+   "mekanism:hazmat_boots",
+   [
+    "I I",
+    "IDI"
+   ],
+   {
+    "D": {
+     "item": "minecraft:black_dye"
+    },
+    "I": {
+     "item": "mekanism:lead_ingot"
+    }
+   },
+   "mekanism:hazmat_boots",
+   1
+  ],
+  [
+   "mekanism:hazmat_gown",
+   [
+    "IDI",
+    "III",
+    "III"
+   ],
+   {
+    "D": {
+     "item": "minecraft:orange_dye"
+    },
+    "I": {
+     "item": "mekanism:lead_ingot"
+    }
+   },
+   "mekanism:hazmat_gown",
+   1
+  ],
+  [
+   "mekanism:hazmat_mask",
+   [
+    "III",
+    "IDI"
+   ],
+   {
+    "D": {
+     "item": "minecraft:orange_dye"
+    },
+    "I": {
+     "item": "mekanism:lead_ingot"
+    }
+   },
+   "mekanism:hazmat_mask",
+   1
+  ],
+  [
+   "mekanism:hazmat_pants",
+   [
+    "III",
+    "IDI",
+    "I I"
+   ],
+   {
+    "D": {
+     "item": "minecraft:orange_dye"
+    },
+    "I": {
+     "item": "mekanism:lead_ingot"
+    }
+   },
+   "mekanism:hazmat_pants",
+   1
+  ],
+  [
+   "mekanism:isotopic_centrifuge",
+   [
+    "III",
+    "CTC",
+    "III"
+   ],
+   {
+    "C": {
+     "item": "mekanism:ultimate_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:lead_ingot"
+    },
+    "T": {
+     "item": "mekanism:chemical_tank"
+    }
+   },
+   "mekanism:isotopic_centrifuge",
+   1
+  ],
+  [
+   "mekanism:jetpack",
+   [
+    "SCS",
+    "ITI",
+    " I "
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "C": {
+     "item": "mekanism:basic_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:tin_ingot"
+    },
+    "T": {
+     "item": "mekanism:chemical_tank"
+    }
+   },
+   "mekanism:jetpack",
+   1
+  ],
+  [
+   "mekanism:katana_blade_recipe",
+   [
+    "  o",
+    " ao",
+    "sa "
+   ],
+   {
+    "o": {
+     "item": "mekanism:refined_obsidian_ingot"
+    },
+    "a": {
+     "item": "mekanism:atomic_alloy"
+    },
+    "s": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:katana_blade",
+   1
+  ],
+  [
+   "mekanism:mekab_port_fluidic_plenisher",
+   [
+    "III",
+    "CPC",
+    "III"
+   ],
+   {
+    "C": {
+     "item": "mekanism:basic_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:tin_ingot"
+    },
+    "P": {
+     "item": "mekanism:electric_pump"
+    }
+   },
+   "mekanism:fluidic_plenisher",
+   1
+  ],
+  [
+   "mekanism:mekab_port_formulaic_assemblicator",
+   [
+    "SPS",
+    "CXC",
+    "S#S"
+   ],
+   {
+    "#": {
+     "item": "minecraft:chest"
+    },
+    "C": {
+     "item": "mekanism:basic_control_circuit"
+    },
+    "P": {
+     "item": "minecraft:crafter"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "X": {
+     "item": "mekanism:steel_casing"
+    }
+   },
+   "mekanism:formulaic_assemblicator",
+   1
+  ],
+  [
+   "mekanism:mekab_port_fuelwood_heater",
+   [
+    "SCS",
+    "#X#",
+    "SSS"
+   ],
+   {
+    "#": {
+     "item": "minecraft:furnace"
+    },
+    "C": {
+     "item": "mekanism:basic_control_circuit"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "X": {
+     "item": "mekanism:steel_casing"
+    }
+   },
+   "mekanism:fuelwood_heater",
+   1
+  ],
+  [
+   "mekanism:mekab_port_induction_casing",
+   [
+    " S ",
+    "SES",
+    " S "
+   ],
+   {
+    "E": {
+     "item": "mekanism:energy_tablet"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:induction_casing",
+   4
+  ],
+  [
+   "mekanism:mekab_port_industrial_alarm",
+   [
+    "III",
+    "C#C",
+    "III"
+   ],
+   {
+    "#": {
+     "item": "minecraft:redstone_lamp"
+    },
+    "C": {
+     "item": "mekanism:basic_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:lead_ingot"
+    }
+   },
+   "mekanism:industrial_alarm",
+   1
+  ],
+  [
+   "mekanism:mekab_port_security_desk",
+   [
+    "SGS",
+    "CXC",
+    "S#S"
+   ],
+   {
+    "#": {
+     "item": "mekanism:network_reader"
+    },
+    "C": {
+     "item": "mekanism:elite_control_circuit"
+    },
+    "G": {
+     "item": "minecraft:glass"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "X": {
+     "item": "mekanism:steel_casing"
+    }
+   },
+   "mekanism:security_desk",
+   1
+  ],
+  [
+   "mekanism:mekab_port_seismic_vibrator",
+   [
+    "I#I",
+    "CXC",
+    "III"
+   ],
+   {
+    "#": {
+     "item": "minecraft:lapis_lazuli"
+    },
+    "C": {
+     "item": "mekanism:basic_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:tin_ingot"
+    },
+    "X": {
+     "item": "mekanism:steel_casing"
+    }
+   },
+   "mekanism:seismic_vibrator",
+   1
+  ],
+  [
+   "mekanism:metallurgic_infuser_recipe",
+   [
+    "I#I",
+    "ROR",
+    "I#I"
+   ],
+   {
+    "I": {
+     "item": "minecraft:iron_ingot"
+    },
+    "#": {
+     "item": "minecraft:furnace"
+    },
+    "R": {
+     "item": "minecraft:redstone"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanism:metallurgic_infuser",
+   1
+  ],
+  [
+   "mekanism:module_base",
+   [
+    "NIN",
+    "I#I",
+    "NIN"
+   ],
+   {
+    "#": {
+     "item": "mekanism:hdpe_sheet"
+    },
+    "I": {
+     "item": "mekanism:tin_ingot"
+    },
+    "N": {
+     "item": "mekanism:bronze_nugget"
+    }
+   },
+   "mekanism:module_base",
+   2
+  ],
+  [
+   "mekanism:module_radiation_shielding_unit",
+   [
+    "A#A",
+    "APA",
+    "HHH"
+   ],
+   {
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "#": {
+     "item": "mekanism:lead_block"
+    },
+    "P": {
+     "item": "mekanism:module_base"
+    },
+    "H": {
+     "item": "mekanism:hdpe_sheet"
+    }
+   },
+   "mekanism:module_radiation_shielding_unit",
+   1
+  ],
+  [
+   "mekanism:network_reader",
+   [
+    " G ",
+    "AEA",
+    " S "
+   ],
+   {
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "E": {
+     "item": "mekanism:energy_tablet"
+    },
+    "G": {
+     "item": "minecraft:glass"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:network_reader",
+   1
+  ],
+  [
+   "mekanism:personal_barrel_recipe",
+   [
+    "SGS",
+    "PCP",
+    "SSS"
+   ],
+   {
+    "C": {
+     "item": "mekanism:basic_control_circuit"
+    },
+    "G": {
+     "item": "minecraft:glass"
+    },
+    "P": {
+     "item": "minecraft:barrel"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:personal_barrel",
+   1
+  ],
+  [
+   "mekanism:personal_chest_recipe",
+   [
+    "SGS",
+    "PCP",
+    "SSS"
+   ],
+   {
+    "C": {
+     "item": "mekanism:basic_control_circuit"
+    },
+    "G": {
+     "item": "minecraft:glass"
+    },
+    "P": {
+     "item": "minecraft:chest"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:personal_chest",
+   1
+  ],
+  [
+   "mekanism:pressure_disperser",
+   [
+    "S#S",
+    "#A#",
+    "S#S"
+   ],
+   {
+    "#": {
+     "item": "minecraft:iron_bars"
+    },
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:pressure_disperser",
+   1
+  ],
+  [
+   "mekanism:pressurized_reaction_chamber",
+   [
+    "SAS",
+    "CPC",
+    "T#T"
+   ],
+   {
+    "#": {
+     "item": "mekanism:steel_casing"
+    },
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "C": {
+     "item": "mekanism:basic_control_circuit"
+    },
+    "P": {
+     "item": "mekanism:enrichment_chamber"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "T": {
+     "item": "mekanism:chemical_tank"
+    }
+   },
+   "mekanism:pressurized_reaction_chamber",
+   1
+  ],
+  [
+   "mekanism:processing_osmium_nugget_from_ingot",
+   null,
+   [
+    {
+     "item": "mekanism:osmium_ingot"
+    }
+   ],
+   "mekanism:osmium_nugget",
+   9
+  ],
+  [
+   "mekanism:processing_osmium_raw_storage_blocks_from_raw",
+   [
+    "###",
+    "#P#",
+    "###"
+   ],
+   {
+    "#": {
+     "item": "mekanism:raw_osmium"
+    },
+    "P": {
+     "item": "mekanism:raw_osmium"
+    }
+   },
+   "mekanism:raw_osmium_block",
+   1
+  ],
+  [
+   "mekanism:processing_osmium_storage_blocks_from_ingots",
+   [
+    "###",
+    "#P#",
+    "###"
+   ],
+   {
+    "#": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "P": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanism:osmium_block",
+   1
+  ],
+  [
+   "mekanism:purification_chamber_recipe",
+   [
+    "ACA",
+    "OPO",
+    "ACA"
+   ],
+   {
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "C": {
+     "item": "mekanism:advanced_control_circuit"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "P": {
+     "item": "mekanism:enrichment_chamber"
+    }
+   },
+   "mekanism:purification_chamber",
+   1
+  ],
+  [
+   "mekanism:qio_drive_base",
+   [
+    "ICI",
+    "C#C",
+    "ICI"
+   ],
+   {
+    "#": {
+     "item": "minecraft:ender_pearl"
+    },
+    "C": {
+     "item": "mekanism:ultimate_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:lead_ingot"
+    }
+   },
+   "mekanism:qio_drive_base",
+   1
+  ],
+  [
+   "mekanism:resistive_heater_recipe",
+   [
+    "IRI",
+    "RXR",
+    "IEI"
+   ],
+   {
+    "E": {
+     "item": "mekanism:energy_tablet"
+    },
+    "I": {
+     "item": "mekanism:tin_ingot"
+    },
+    "R": {
+     "item": "minecraft:redstone"
+    },
+    "X": {
+     "item": "mekanism:steel_casing"
+    }
+   },
+   "mekanism:resistive_heater",
+   1
+  ],
+  [
+   "mekanism:robit_barrel_recipe",
+   [
+    " S ",
+    "EAE",
+    "IPI"
+   ],
+   {
+    "A": {
+     "item": "mekanism:atomic_alloy"
+    },
+    "E": {
+     "item": "mekanism:energy_tablet"
+    },
+    "I": {
+     "item": "mekanism:refined_obsidian_ingot"
+    },
+    "P": {
+     "item": "mekanism:personal_barrel"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:robit",
+   1
+  ],
+  [
+   "mekanism:robit_recipe",
+   [
+    " S ",
+    "EAE",
+    "IPI"
+   ],
+   {
+    "A": {
+     "item": "mekanism:atomic_alloy"
+    },
+    "E": {
+     "item": "mekanism:energy_tablet"
+    },
+    "I": {
+     "item": "mekanism:refined_obsidian_ingot"
+    },
+    "P": {
+     "item": "mekanism:personal_chest"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:robit",
+   1
+  ],
+  [
+   "mekanism:scuba_mask",
+   [
+    " S ",
+    "GCG",
+    "S S"
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "G": {
+     "item": "minecraft:glass"
+    },
+    "C": {
+     "item": "mekanism:basic_control_circuit"
+    }
+   },
+   "mekanism:scuba_mask",
+   1
+  ],
+  [
+   "mekanism:scuba_tank",
+   [
+    " C ",
+    "ATA",
+    "SSS"
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "C": {
+     "item": "mekanism:basic_control_circuit"
+    },
+    "T": {
+     "item": "mekanism:chemical_tank"
+    }
+   },
+   "mekanism:scuba_tank",
+   1
+  ],
+  [
+   "mekanism:seismic_reader",
+   [
+    "S#S",
+    "SES",
+    "SSS"
+   ],
+   {
+    "#": {
+     "item": "minecraft:lapis_lazuli"
+    },
+    "E": {
+     "item": "mekanism:energy_tablet"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:seismic_reader",
+   1
+  ],
+  [
+   "mekanism:solar_neutron_activator",
+   [
+    "A#A",
+    "CXC",
+    "III"
+   ],
+   {
+    "#": {
+     "item": "mekanism:hdpe_sheet"
+    },
+    "A": {
+     "item": "mekanism:reinforced_alloy"
+    },
+    "C": {
+     "item": "mekanism:elite_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:bronze_ingot"
+    },
+    "X": {
+     "item": "mekanism:steel_casing"
+    }
+   },
+   "mekanism:solar_neutron_activator",
+   1
+  ],
+  [
+   "mekanism:structural_glass",
+   [
+    " S ",
+    "SGS",
+    " S "
+   ],
+   {
+    "G": {
+     "item": "minecraft:glass"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:structural_glass",
+   4
+  ],
+  [
+   "mekanism:tier_installer_advanced",
+   [
+    "ACA",
+    "IPI",
+    "ACA"
+   ],
+   {
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "C": {
+     "item": "mekanism:advanced_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "P": {
+     "tag": "minecraft:planks"
+    }
+   },
+   "mekanism:advanced_tier_installer",
+   1
+  ],
+  [
+   "mekanism:transmitter_logistical_transporter_basic",
+   [
+    "S#S"
+   ],
+   {
+    "#": {
+     "item": "mekanism:basic_control_circuit"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:basic_logistical_transporter",
+   8
+  ],
+  [
+   "mekanism:transmitter_mechanical_pipe_basic",
+   [
+    "S#S"
+   ],
+   {
+    "#": {
+     "item": "minecraft:bucket"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:basic_mechanical_pipe",
+   8
+  ],
+  [
+   "mekanism:transmitter_pressurized_tube_basic",
+   [
+    "S#S"
+   ],
+   {
+    "#": {
+     "item": "minecraft:glass"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:basic_pressurized_tube",
+   8
+  ],
+  [
+   "mekanism:transmitter_thermodynamic_conductor_basic",
+   [
+    "S#S"
+   ],
+   {
+    "#": {
+     "item": "minecraft:copper_ingot"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:basic_thermodynamic_conductor",
+   8
+  ],
+  [
+   "mekanism:transmitter_universal_cable_basic",
+   [
+    "S#S"
+   ],
+   {
+    "#": {
+     "item": "minecraft:redstone"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:basic_universal_cable",
+   8
+  ],
+  [
+   "mekanism:upgrade_anchor",
+   [
+    " G ",
+    "A#A",
+    " G "
+   ],
+   {
+    "#": {
+     "item": "mekanism:diamond_dust"
+    },
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "G": {
+     "item": "minecraft:glass"
+    }
+   },
+   "mekanism:upgrade_anchor",
+   1
+  ],
+  [
+   "mekanism:upgrade_chemical",
+   [
+    " G ",
+    "A#A",
+    " G "
+   ],
+   {
+    "#": {
+     "item": "mekanism:iron_dust"
+    },
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "G": {
+     "item": "minecraft:glass"
+    }
+   },
+   "mekanism:upgrade_chemical",
+   1
+  ],
+  [
+   "mekanism:upgrade_energy",
+   [
+    " G ",
+    "A#A",
+    " G "
+   ],
+   {
+    "#": {
+     "item": "mekanism:gold_dust"
+    },
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "G": {
+     "item": "minecraft:glass"
+    }
+   },
+   "mekanism:upgrade_energy",
+   1
+  ],
+  [
+   "mekanism:upgrade_filter",
+   [
+    " G ",
+    "A#A",
+    " G "
+   ],
+   {
+    "#": {
+     "item": "mekanism:tin_dust"
+    },
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "G": {
+     "item": "minecraft:glass"
+    }
+   },
+   "mekanism:upgrade_filter",
+   1
+  ],
+  [
+   "mekanism_chemical_tank_recipe",
+   [
+    "AOA",
+    "O O",
+    "AOA"
+   ],
+   {
+    "A": {
+     "item": "minecraft:redstone"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanism:chemical_tank",
+   1
+  ],
+  [
+   "mekanism_electrolytic_core_recipe",
+   [
+    "AOA",
+    "IA#",
+    "AOA"
+   ],
+   {
+    "#": {
+     "item": "mekanism:gold_dust"
+    },
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "I": {
+     "item": "mekanism:iron_dust"
+    },
+    "O": {
+     "item": "mekanism:osmium_dust"
+    }
+   },
+   "mekanism:electrolytic_core",
+   1
+  ],
+  [
+   "mekanism_gen_control_rod_assembly_recipe",
+   [
+    "ICI",
+    "SIS",
+    "SIS"
+   ],
+   {
+    "C": {
+     "item": "mekanism:elite_control_circuit"
+    },
+    "I": {
+     "item": "mekanism:lead_ingot"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanismgenerators:control_rod_assembly",
+   1
+  ],
+  [
+   "mekanism_gen_electromagnetic_coil_recipe",
+   [
+    "SGS",
+    "GXG",
+    "SGS"
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "G": {
+     "item": "minecraft:gold_ingot"
+    },
+    "X": {
+     "item": "mekanism:steel_casing"
+    }
+   },
+   "mekanismgenerators:electromagnetic_coil",
+   1
+  ],
+  [
+   "mekanism_gen_fission_fuel_assembly_recipe",
+   [
+    "ISI",
+    "ITI",
+    "ISI"
+   ],
+   {
+    "I": {
+     "item": "mekanism:lead_ingot"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "T": {
+     "item": "mekanism:chemical_tank"
+    }
+   },
+   "mekanismgenerators:fission_fuel_assembly",
+   1
+  ],
+  [
+   "mekanism_gen_fission_reactor_casing_recipe",
+   [
+    " I ",
+    "IXI",
+    " I "
+   ],
+   {
+    "I": {
+     "item": "mekanism:lead_ingot"
+    },
+    "X": {
+     "item": "mekanism:steel_casing"
+    }
+   },
+   "mekanismgenerators:fission_reactor_casing",
+   4
+  ],
+  [
+   "mekanism_gen_fusion_reactor_glass_recipe",
+   [
+    "SIS",
+    "IGI",
+    "SIS"
+   ],
+   {
+    "S": {
+     "item": "mekanism:enriched_iron"
+    },
+    "I": {
+     "item": "mekanism:lead_ingot"
+    },
+    "G": {
+     "item": "minecraft:glass"
+    }
+   },
+   "mekanismgenerators:reactor_glass",
+   4
+  ],
+  [
+   "mekanism_gen_rotational_complex_recipe",
+   [
+    "SCS",
+    "OXO",
+    "SCS"
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "C": {
+     "item": "mekanism:advanced_control_circuit"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "X": {
+     "item": "mekanism:steel_casing"
+    }
+   },
+   "mekanismgenerators:rotational_complex",
+   1
+  ],
+  [
+   "mekanism_gen_saturating_condenser_recipe",
+   [
+    "SIS",
+    "IXI",
+    "SIS"
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "I": {
+     "item": "minecraft:packed_ice"
+    },
+    "X": {
+     "item": "mekanism:steel_casing"
+    }
+   },
+   "mekanismgenerators:saturating_condenser",
+   1
+  ],
+  [
+   "mekanism_gen_turbine_blade_recipe",
+   [
+    "SOS"
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanismgenerators:turbine_blade",
+   2
+  ],
+  [
+   "mekanism_gen_turbine_casing_recipe",
+   [
+    "SOS",
+    "OXO",
+    "SOS"
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "X": {
+     "item": "mekanism:steel_casing"
+    }
+   },
+   "mekanismgenerators:turbine_casing",
+   4
+  ],
+  [
+   "mekanism_gen_turbine_rotor_recipe",
+   [
+    " S ",
+    "SOS",
+    " S "
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanismgenerators:turbine_rotor",
+   2
+  ],
+  [
+   "mekanism_laser_amplifier_recipe",
+   [
+    "SSS",
+    "SE#",
+    "SSS"
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "E": {
+     "item": "mekanism:basic_energy_cube"
+    },
+    "#": {
+     "item": "minecraft:diamond"
+    }
+   },
+   "mekanism:laser_amplifier",
+   1
+  ],
+  [
+   "mekanism_radioactive_waste_barrel_recipe",
+   [
+    "SIS",
+    "I I",
+    "SIS"
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "I": {
+     "item": "mekanism:lead_ingot"
+    }
+   },
+   "mekanism:radioactive_waste_barrel",
+   1
+  ],
+  [
+   "mekanism_steel_casing_recipe",
+   [
+    "SGS",
+    "GOG",
+    "SGS"
+   ],
+   {
+    "G": {
+     "item": "minecraft:glass"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "S": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanism:steel_casing",
+   1
+  ],
+  [
+   "mekanism_thermal_evaporation_block_recipe",
+   [
+    " S ",
+    "SIS",
+    " S "
+   ],
+   {
+    "S": {
+     "item": "mekanism:steel_ingot"
+    },
+    "I": {
+     "item": "minecraft:copper_ingot"
+    }
+   },
+   "mekanism:thermal_evaporation_block",
+   4
+  ],
+  [
+   "mekanism_upgrade_muffling_lead_ingot_recipe",
+   [
+    " # ",
+    "#I#",
+    " # "
+   ],
+   {
+    "#": {
+     "tag": "minecraft:wool"
+    },
+    "I": {
+     "item": "mekanism:lead_ingot"
+    }
+   },
+   "mekanism:upgrade_muffling",
+   1
+  ],
+  [
+   "mekanism_upgrade_muffling_osmium_ingot_recipe",
+   [
+    " # ",
+    "#I#",
+    " # "
+   ],
+   {
+    "#": {
+     "tag": "minecraft:wool"
+    },
+    "I": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanism:upgrade_muffling",
+   1
+  ],
+  [
+   "mekanism_upgrade_muffling_tin_ingot_recipe",
+   [
+    " # ",
+    "#I#",
+    " # "
+   ],
+   {
+    "#": {
+     "tag": "minecraft:wool"
+    },
+    "I": {
+     "item": "mekanism:tin_ingot"
+    }
+   },
+   "mekanism:upgrade_muffling",
+   1
+  ],
+  [
+   "mekanismgenerators_gas_burning_generator_recipe",
+   [
+    "OAO",
+    "XCX",
+    "OAO"
+   ],
+   {
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "C": {
+     "item": "mekanism:electrolytic_core"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "X": {
+     "item": "mekanism:steel_casing"
+    }
+   },
+   "mekanismgenerators:gas_burning_generator",
+   1
+  ],
+  [
+   "mekanismgenerators_heat_generator_recipe",
+   [
+    "III",
+    "WOW",
+    "CFC"
+   ],
+   {
+    "C": {
+     "item": "minecraft:copper_ingot"
+    },
+    "F": {
+     "item": "minecraft:furnace"
+    },
+    "I": {
+     "item": "minecraft:iron_ingot"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "W": {
+     "tag": "minecraft:planks"
+    }
+   },
+   "mekanismgenerators:heat_generator",
+   1
+  ],
+  [
+   "mekanismgenerators_solar_generator_recipe",
+   [
+    "###",
+    "AIA",
+    "OEO"
+   ],
+   {
+    "#": {
+     "item": "mekanismgenerators:solar_panel"
+    },
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "E": {
+     "item": "mekanism:energy_tablet"
+    },
+    "I": {
+     "item": "minecraft:iron_ingot"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanismgenerators:solar_generator",
+   1
+  ],
+  [
+   "mekanismgenerators_solar_panel_recipe",
+   [
+    "GGG",
+    "RAR",
+    "OOO"
+   ],
+   {
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "G": {
+     "item": "minecraft:glass_pane"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "R": {
+     "item": "minecraft:redstone"
+    }
+   },
+   "mekanismgenerators:solar_panel",
+   1
+  ],
+  [
+   "mekanismgenerators_wind_generator_recipe",
+   [
+    " O ",
+    "OAO",
+    "ECE"
+   ],
+   {
+    "A": {
+     "item": "mekanism:infused_alloy"
+    },
+    "C": {
+     "item": "mekanism:basic_control_circuit"
+    },
+    "E": {
+     "item": "mekanism:energy_tablet"
+    },
+    "O": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanismgenerators:wind_generator",
+   1
+  ],
+  [
+   "mekanismtools:recipe_bronze_axe",
+   [
+    "MM",
+    "MS",
+    " S"
+   ],
+   {
+    "M": {
+     "item": "mekanism:bronze_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:bronze_axe",
+   1
+  ],
+  [
+   "mekanismtools:recipe_bronze_boots",
+   [
+    "M M",
+    "M M"
+   ],
+   {
+    "M": {
+     "item": "mekanism:bronze_ingot"
+    }
+   },
+   "mekanismtools:bronze_boots",
+   1
+  ],
+  [
+   "mekanismtools:recipe_bronze_chestplate",
+   [
+    "M M",
+    "MMM",
+    "MMM"
+   ],
+   {
+    "M": {
+     "item": "mekanism:bronze_ingot"
+    }
+   },
+   "mekanismtools:bronze_chestplate",
+   1
+  ],
+  [
+   "mekanismtools:recipe_bronze_helmet",
+   [
+    "MMM",
+    "M M"
+   ],
+   {
+    "M": {
+     "item": "mekanism:bronze_ingot"
+    }
+   },
+   "mekanismtools:bronze_helmet",
+   1
+  ],
+  [
+   "mekanismtools:recipe_bronze_hoe",
+   [
+    "MM",
+    " S",
+    " S"
+   ],
+   {
+    "M": {
+     "item": "mekanism:bronze_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:bronze_hoe",
+   1
+  ],
+  [
+   "mekanismtools:recipe_bronze_leggings",
+   [
+    "MMM",
+    "M M",
+    "M M"
+   ],
+   {
+    "M": {
+     "item": "mekanism:bronze_ingot"
+    }
+   },
+   "mekanismtools:bronze_leggings",
+   1
+  ],
+  [
+   "mekanismtools:recipe_bronze_pickaxe",
+   [
+    "MMM",
+    " S ",
+    " S "
+   ],
+   {
+    "M": {
+     "item": "mekanism:bronze_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:bronze_pickaxe",
+   1
+  ],
+  [
+   "mekanismtools:recipe_bronze_shovel",
+   [
+    "M",
+    "S",
+    "S"
+   ],
+   {
+    "M": {
+     "item": "mekanism:bronze_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:bronze_shovel",
+   1
+  ],
+  [
+   "mekanismtools:recipe_bronze_sword",
+   [
+    "M",
+    "M",
+    "S"
+   ],
+   {
+    "M": {
+     "item": "mekanism:bronze_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:bronze_sword",
+   1
+  ],
+  [
+   "mekanismtools:recipe_osmium_axe",
+   [
+    "MM",
+    "MS",
+    " S"
+   ],
+   {
+    "M": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:osmium_axe",
+   1
+  ],
+  [
+   "mekanismtools:recipe_osmium_boots",
+   [
+    "M M",
+    "M M"
+   ],
+   {
+    "M": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanismtools:osmium_boots",
+   1
+  ],
+  [
+   "mekanismtools:recipe_osmium_chestplate",
+   [
+    "M M",
+    "MMM",
+    "MMM"
+   ],
+   {
+    "M": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanismtools:osmium_chestplate",
+   1
+  ],
+  [
+   "mekanismtools:recipe_osmium_helmet",
+   [
+    "MMM",
+    "M M"
+   ],
+   {
+    "M": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanismtools:osmium_helmet",
+   1
+  ],
+  [
+   "mekanismtools:recipe_osmium_hoe",
+   [
+    "MM",
+    " S",
+    " S"
+   ],
+   {
+    "M": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:osmium_hoe",
+   1
+  ],
+  [
+   "mekanismtools:recipe_osmium_leggings",
+   [
+    "MMM",
+    "M M",
+    "M M"
+   ],
+   {
+    "M": {
+     "item": "mekanism:osmium_ingot"
+    }
+   },
+   "mekanismtools:osmium_leggings",
+   1
+  ],
+  [
+   "mekanismtools:recipe_osmium_pickaxe",
+   [
+    "MMM",
+    " S ",
+    " S "
+   ],
+   {
+    "M": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:osmium_pickaxe",
+   1
+  ],
+  [
+   "mekanismtools:recipe_osmium_shovel",
+   [
+    "M",
+    "S",
+    "S"
+   ],
+   {
+    "M": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:osmium_shovel",
+   1
+  ],
+  [
+   "mekanismtools:recipe_osmium_sword",
+   [
+    "M",
+    "M",
+    "S"
+   ],
+   {
+    "M": {
+     "item": "mekanism:osmium_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:osmium_sword",
+   1
+  ],
+  [
+   "mekanismtools:recipe_steel_axe",
+   [
+    "MM",
+    "MS",
+    " S"
+   ],
+   {
+    "M": {
+     "item": "mekanism:steel_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:steel_axe",
+   1
+  ],
+  [
+   "mekanismtools:recipe_steel_boots",
+   [
+    "M M",
+    "M M"
+   ],
+   {
+    "M": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanismtools:steel_boots",
+   1
+  ],
+  [
+   "mekanismtools:recipe_steel_chestplate",
+   [
+    "M M",
+    "MMM",
+    "MMM"
+   ],
+   {
+    "M": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanismtools:steel_chestplate",
+   1
+  ],
+  [
+   "mekanismtools:recipe_steel_helmet",
+   [
+    "MMM",
+    "M M"
+   ],
+   {
+    "M": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanismtools:steel_helmet",
+   1
+  ],
+  [
+   "mekanismtools:recipe_steel_hoe",
+   [
+    "MM",
+    " S",
+    " S"
+   ],
+   {
+    "M": {
+     "item": "mekanism:steel_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:steel_hoe",
+   1
+  ],
+  [
+   "mekanismtools:recipe_steel_leggings",
+   [
+    "MMM",
+    "M M",
+    "M M"
+   ],
+   {
+    "M": {
+     "item": "mekanism:steel_ingot"
+    }
+   },
+   "mekanismtools:steel_leggings",
+   1
+  ],
+  [
+   "mekanismtools:recipe_steel_pickaxe",
+   [
+    "MMM",
+    " S ",
+    " S "
+   ],
+   {
+    "M": {
+     "item": "mekanism:steel_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:steel_pickaxe",
+   1
+  ],
+  [
+   "mekanismtools:recipe_steel_shovel",
+   [
+    "M",
+    "S",
+    "S"
+   ],
+   {
+    "M": {
+     "item": "mekanism:steel_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:steel_shovel",
+   1
+  ],
+  [
+   "mekanismtools:recipe_steel_sword",
+   [
+    "M",
+    "M",
+    "S"
+   ],
+   {
+    "M": {
+     "item": "mekanism:steel_ingot"
+    },
+    "S": {
+     "item": "minecraft:stick"
+    }
+   },
+   "mekanismtools:steel_sword",
+   1
+  ]
+ ],
  "recipes": {
   "macerator": [
    [

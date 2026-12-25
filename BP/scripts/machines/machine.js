@@ -1,0 +1,442 @@
+// Common part of every machine: slots with the Java slot flags, locks and capacities, fluid tanks, energy,
+// orientation, casing tier, upgrades and modules, automatic output, hoppers.
+import { ItemStack } from "@minecraft/server";
+import { MACHINES, HATCH_CASINGS } from "../data/machines.js";
+import { FLUIDS } from "../data/fluids.js";
+import { TIERS } from "../data/pipes.js";
+import { UPGRADES } from "../data/misc.js";
+import { NS, short, full, relToAbs, absToRel, OPP, maxStack, drop, give, spawn } from "../core/util.js";
+import { Inst, flush } from "../core/world.js";
+import { neighbour, itemHandler, fluidHandler, energyHandler } from "../core/neighbours.js";
+import { insert, take, moveItems } from "../core/items.js";
+
+export const P_IN = 1, P_OUT = 2, P_LOCK = 4, PIPE_IN = 8, PIPE_OUT = 16;
+const FACING = ["down", "up", "north", "south", "west", "east"];
+const RECHECK = 4;
+
+export class Machine extends Inst {
+  constructor(block) {
+    super(block);
+    const d = (this.d = MACHINES[short(block.typeId)]);
+    this.n = d.it.length;
+    this.types = new Array(this.n).fill("");     // last known item per slot
+    this.counts = new Array(this.n).fill(0);
+    this.locks = {};                             // slot -> item id locked by a player ("" = kept empty)
+    this.caps = {};                              // slot -> reduced capacity
+    this.recipeLocks = {};                       // slot -> item id reserved by the running recipe
+    this.fluids = d.fl.map(() => ({ f: "", a: 0 }));
+    this.fluidLocks = {};
+    this.fluidRecipeLocks = {};
+    this.viewers = new Map();                    // players with the container open
+    this.changes = 0;
+    this.eu = 0;
+    this.active = false;
+    this.idleTicks = 0;
+    this.casing = 0;                             // cable tier of the hull, or the hatch casing index
+    this.upgrade = null;                         // [item id, count]
+    this.redstone = 0;                           // 0 no module, 1 runs on a high signal, 2 runs on a low signal
+    this.power = 0;
+    this.overdrive = 0;
+    this.cont = undefined;
+    this.slots = [];
+    this.facing = 2;
+    this.out = 2;
+    this.autoItems = false;
+    this.autoFluids = false;
+    this.buildEnergySides();
+  }
+
+  // -------------------------------------------------------------- life cycle
+  rebind() {
+    if (this.n && !this.cont?.isValid) {
+      this.cont = this.block.getComponent("minecraft:inventory").container;
+      this.slots = Array.from({ length: this.n }, (_, i) => this.cont.getSlot(i));
+      this.handlers = undefined;
+    }
+  }
+  activated() {
+    this.readStates();
+    if (this.d.rs) this.power = this.block.getRedstonePower() ?? 0;
+    if (this.n) this.scan();
+  }
+  readStates() {
+    const p = this.block.permutation, d = this.d;
+    if (d.face) this.facing = FACING.indexOf(p.getState("minecraft:cardinal_direction"));
+    if (d.out) this.out = relToAbs(p.getState("mi:output"), this.facing);
+    if (d.xi) this.autoItems = p.getState("mi:item_auto");
+    if (d.xf) this.autoFluids = p.getState("mi:fluid_auto");
+    if (d.act) this.active = p.getState("mi:active");
+    if (d.cas || d.in !== undefined) {
+      const c = p.getState("mi:casing");
+      if (c !== this.casing) this.setState("mi:casing", this.casing);
+    }
+  }
+  setState(name, value) {
+    const p = this.block.permutation;
+    if (p.getState(name) !== value) this.block.setPermutation(p.withState(name, value));
+  }
+  serialize() {
+    const o = {};
+    if (this.eu) o.e = this.eu;
+    if (this.fluids.some((x) => x.f)) o.f = this.fluids.map((x) => (x.f ? [short(x.f), x.a] : 0));
+    if (this.casing) o.c = this.casing;
+    if (this.upgrade) o.u = [short(this.upgrade[0]), this.upgrade[1]];
+    if (this.redstone) o.r = this.redstone;
+    if (this.overdrive) o.o = 1;
+    const map = (m, key) => { const e = Object.entries(m); if (e.length) o[key] = Object.fromEntries(e.map(([k, v]) => [k, typeof v === "string" ? short(v) : v])); };
+    map(this.locks, "l"); map(this.fluidLocks, "k"); map(this.caps, "m"); map(this.recipeLocks, "rl"); map(this.fluidRecipeLocks, "rk");
+    return o;
+  }
+  deserialize(o) {
+    this.eu = o.e ?? 0;
+    o.f?.forEach((x, i) => { if (x && this.fluids[i] && FLUIDS[full(x[0])]) this.fluids[i] = { f: full(x[0]), a: x[1] }; });
+    this.casing = o.c ?? 0;
+    this.upgrade = o.u ? [full(o.u[0]), o.u[1]] : null;
+    this.redstone = o.r ?? 0;
+    this.overdrive = o.o ?? 0;
+    const map = (m) => Object.fromEntries(Object.entries(m ?? {}).map(([k, v]) => [k, typeof v === "string" ? full(v) : v]));
+    this.locks = map(o.l); this.fluidLocks = map(o.k); this.caps = map(o.m); this.recipeLocks = map(o.rl); this.fluidRecipeLocks = map(o.rk);
+  }
+  removed() {
+    // the engine drops the container contents itself; modules and hulls live in script data (MachineBlockEntity.dropExtra)
+    for (const [id, n] of this.modules()) drop(this.dim, id, n, this.pos);
+  }
+  modules() {
+    const l = [];
+    if (this.d.cas && this.casing) l.push([TIERS[this.casing].hull, 1]);
+    if (this.upgrade) l.push(this.upgrade);
+    if (this.redstone) l.push([NS + "redstone_control_module", 1]);
+    if (this.overdrive) l.push([NS + "overdrive_module", 1]);
+    return l;
+  }
+
+  // -------------------------------------------------------------- items
+  flagsOf(i) { return this.d.it[i][0]; }
+  lockOf(i) { return this.recipeLocks[i] ?? this.locks[i] ?? this.d.it[i][2]; }
+  allows(i, id) { const l = this.lockOf(i); return l === undefined || l === id; }
+  capOf(i, max) { return Math.min(max, this.caps[i] ?? 64, this.d.it[i][1] || 64); }
+
+  /** Reads the container. While a player has it open, items that break the slot rules are handed back. */
+  scan() {
+    let changed = false;
+    const guard = this.viewers.size > 0;
+    for (let i = 0; i < this.n; i++) {
+      const s = this.slots[i];
+      let id = "", n = 0;
+      if (s.hasItem()) { id = s.typeId; n = s.amount; }
+      if (id === this.types[i] && n === this.counts[i]) continue;
+      if (guard && id) n = this.enforce(i, id, n);
+      if (!n) id = "";
+      if (id !== this.types[i] || n !== this.counts[i]) {
+        this.types[i] = id;
+        this.counts[i] = n;
+        changed = true;
+      }
+    }
+    if (changed) this.changes++;
+    return changed;
+  }
+  enforce(i, id, n) {
+    const before = this.types[i] === id ? this.counts[i] : 0;
+    let allowed = n;
+    if (!(this.flagsOf(i) & P_IN)) allowed = Math.min(n, before);
+    else if (!this.allows(i, id) || !this.acceptsItem(i, id)) allowed = 0;
+    else allowed = Math.min(n, Math.max(before, this.capOf(i, maxStack(id))));
+    if (allowed >= n) return n;
+    const back = this.cont.getItem(i);
+    back.amount = n - allowed;
+    if (allowed) this.slots[i].amount = allowed;
+    else this.cont.setItem(i, undefined);
+    const player = this.viewers.values().next().value;
+    try { give(player, back); } catch { spawn(this.dim, back, this.pos); }
+    return allowed;
+  }
+  acceptsItem(_slot, _id) { return true; }
+
+  setSlot(i, id, n) {
+    if (n <= 0) { if (this.counts[i]) this.cont.setItem(i, undefined); id = ""; n = 0; }
+    else if (this.types[i] === id && this.counts[i]) this.slots[i].amount = n;
+    else this.cont.setItem(i, new ItemStack(id, n));
+    this.types[i] = id;
+    this.counts[i] = n;
+    this.changes++;
+  }
+
+  /** Items that still use an aux value on Bedrock (coloured beds): the API cannot create them, the replaceitem command can. */
+  setSlotWithData(i, id, n, data) {
+    if (this.counts[i]) { this.setSlot(i, id, n); return; }
+    this.dim.runCommand(`replaceitem block ${this.x} ${this.y} ${this.z} slot.container ${i} ${id} ${n} ${data}`);
+    const s = this.slots[i];
+    if (!s.hasItem()) { this.setSlot(i, id, n); return; }
+    this.types[i] = s.typeId;
+    this.counts[i] = s.amount;
+    this.changes++;
+  }
+
+  itemHandler() {
+    if (!this.n || !this.cont?.isValid) return null;
+    return (this.handlers ??= {
+      c: this.cont,
+      ins: (id) => { const l = []; for (let i = 0; i < this.n; i++) if (this.flagsOf(i) & PIPE_IN && this.allows(i, id) && this.acceptsItem(i, id)) l.push(i); return l; },
+      ext: () => { const l = []; for (let i = 0; i < this.n; i++) if (this.flagsOf(i) & PIPE_OUT) l.push(i); return l; },
+      cap: (i, max) => this.capOf(i, max),
+      done: () => this.contentsChanged(),
+    });
+  }
+  /** Pipes or hoppers changed the container: take it as the new truth. */
+  contentsChanged() {
+    const v = this.viewers;
+    this.viewers = new Map();
+    this.scan();
+    this.viewers = v;
+  }
+
+  // -------------------------------------------------------------- fluids
+  fluidFlags(i) { return this.d.fl[i][0]; }
+  tankCap(i) { return this.d.fl[i][1]; }
+  fluidLockOf(i) { return this.fluidRecipeLocks[i] ?? this.fluidLocks[i] ?? this.d.fl[i][2]; }
+
+  /** MIStorage.insert with one slot per fluid. `slots` limits the tanks used. */
+  fillTanks(fluid, max, simulate, slots) {
+    let left = max, contains = false;
+    for (let iter = 0; iter < 2 && left > 0; iter++) {
+      for (const i of slots) {
+        const t = this.fluids[i], lock = this.fluidLockOf(i);
+        let can;
+        if (t.a === 0 && lock === undefined) can = iter === 1 && !contains;
+        else if (t.a === 0) can = lock === fluid;
+        else can = t.f === fluid;
+        if (can && (iter === 0 || t.a === 0 || !contains)) {
+          const k = Math.min(left, this.tankCap(i) - t.a);
+          if (k > 0) {
+            if (!simulate) { t.f = fluid; t.a += k; }
+            left -= k;
+            if (iter === 1) contains = true;
+          }
+        }
+        if (t.a > 0 && t.f === fluid) contains = true;
+      }
+    }
+    if (left !== max && !simulate) this.fluidChanged();
+    return max - left;
+  }
+  drainTanks(fluid, max, simulate, slots) {
+    let left = max;
+    for (const i of slots) {
+      const t = this.fluids[i];
+      if (t.a > 0 && t.f === fluid) {
+        const k = Math.min(left, t.a);
+        if (!simulate) { t.a -= k; if (!t.a) t.f = ""; }
+        left -= k;
+        if (!left) break;
+      }
+    }
+    if (left !== max && !simulate) this.fluidChanged();
+    return max - left;
+  }
+  fluidChanged() { this.dirty = true; this.changes++; }
+  tanksWith(flag) {
+    this.tankLists ??= {};
+    return (this.tankLists[flag] ??= this.d.fl.map((_, i) => i).filter((i) => this.fluidFlags(i) & flag));
+  }
+  fluidHandler() {
+    if (!this.fluids.length) return null;
+    return (this.fluidSide ??= {
+      fill: (f, max, sim) => this.fillTanks(f, max, sim, this.tanksWith(PIPE_IN)),
+      drain: (f, max, sim) => this.drainTanks(f, max, sim, this.tanksWith(PIPE_OUT)),
+      peek: () => { for (const i of this.tanksWith(PIPE_OUT)) if (this.fluids[i].a > 0) return this.fluids[i].f; return ""; },
+    });
+  }
+
+  // -------------------------------------------------------------- energy
+  capacity() { return this.d.cas ? TIERS[this.casing].eu * 100 : this.d.eu ?? 0; }
+  addEu(max, simulate) {
+    const k = Math.max(0, Math.min(max, this.capacity() - this.eu));
+    if (k && !simulate) { this.eu += k; this.dirty = true; }
+    return k;
+  }
+  useEu(max, simulate) {
+    const k = Math.min(max, this.eu);
+    if (k && !simulate) { this.eu -= k; this.dirty = true; }
+    return k;
+  }
+  running() { return this.redstone === 0 || (this.redstone === 2) !== this.power > 0; }
+  buildEnergySides() {
+    this.input = { can: (t) => this.acceptsTier(t), ins: true, ext: false, receive: (m, s) => this.addEu(m, s), extract: () => 0 };
+    this.output = { can: (t) => this.givesTier(t), ins: false, ext: true, receive: () => 0, extract: (m, s) => this.useEu(m, s) };
+  }
+  acceptsTier(t) { return this.d.cas ? t === this.casing : false; }
+  givesTier() { return false; }
+  energyHandler() { return this.d.cas ? this.input : null; }
+  /** EnergyHelper.autoOutput */
+  pushEnergy(side, tier) {
+    if (!this.eu || !this.givesTier(tier)) return;
+    const h = energyHandler(this, side);
+    if (!h || !h.ins || !h.can(tier)) return;
+    const moved = h.receive(this.eu, false);
+    if (moved) this.useEu(moved, false);
+  }
+
+  // -------------------------------------------------------------- automation
+  autoTransfer(t) {
+    if ((t + this.phase) % RECHECK) return;
+    if (this.autoItems) this.transferItems(this.d.in === 1);
+    if (this.autoFluids) this.transferFluids(this.d.in === 1);
+    if (this.n && (t + this.phase) % 8 === 0) this.hoppers();
+  }
+  transferItems(pull) {
+    const mine = this.itemHandler(), other = itemHandler(this, this.out);
+    if (!mine || !other) return;
+    if (pull) { if (!other.sink) moveItems(other, mine, Infinity); }
+    else if (this.counts.some((n, i) => n && this.flagsOf(i) & PIPE_OUT)) moveItems(mine, other, Infinity);
+  }
+  transferFluids(pull) {
+    const other = fluidHandler(this, this.out), mine = this.fluidHandler();
+    if (!other || !mine) return;
+    const [from, to] = pull ? [other, mine] : [mine, other];
+    // each different fluid once, as TransferHelper does per tank
+    if (from === mine) {
+      for (const i of this.tanksWith(PIPE_OUT)) {
+        const t = this.fluids[i];
+        if (!t.a) continue;
+        const f = t.f, n = to.fill(f, t.a, false);
+        if (n) from.drain(f, n, false);
+      }
+    } else {
+      const f = from.peek();
+      if (!f) return;
+      const n = to.fill(f, from.drain(f, Number.MAX_SAFE_INTEGER, true), false);
+      if (n) from.drain(f, n, false);
+    }
+  }
+  /** Vanilla hoppers ignore custom containers, so the machine does their work: one item every 8 ticks. */
+  hoppers() {
+    for (let d = 1; d < 6; d++) {
+      const n = neighbour(this, d);
+      if (n?.typeId !== "minecraft:hopper" || !n.container.isValid) continue;
+      const p = n.block.permutation;
+      if (p.getState("facing_direction") !== OPP[d] || p.getState("toggle_bit")) continue;
+      moveOne({ c: n.container, ext: () => [0, 1, 2, 3, 4], done() {} }, this.itemHandler());
+    }
+    const n = neighbour(this, 0);
+    if (n?.typeId === "minecraft:hopper" && n.container.isValid && !n.block.permutation.getState("toggle_bit")) moveOne(this.itemHandler(), itemHandler(this, 0) ?? undefined);
+  }
+
+  setActive(on) {
+    if (on) { this.idleTicks = 0; if (!this.active) { this.active = true; this.setState("mi:active", true); } }
+    else if (this.active && ++this.idleTicks >= 5) { this.active = false; this.setState("mi:active", false); }
+  }
+
+  tick(t) {
+    if (this.n && this.viewers.size && t % 2 === 0) this.scan();
+    this.work(t);
+    this.autoTransfer(t);
+  }
+  work() {}
+  progress() { return undefined; }
+
+  // -------------------------------------------------------------- orientation
+  setOutput(dir) {
+    if (!this.d.out) return false;
+    this.out = dir;
+    this.setState("mi:output", absToRel(dir, this.facing));
+    this.orientationChanged();
+    return true;
+  }
+  setFacing(dir) {
+    if (!this.d.face || dir < 2) return false;
+    this.facing = dir;
+    let p = this.block.permutation.withState("minecraft:cardinal_direction", FACING[dir]);
+    if (this.d.out) p = p.withState("mi:output", absToRel(this.out, dir));   // the output side stays where it is
+    this.block.setPermutation(p);
+    this.orientationChanged();
+    return true;
+  }
+  setAuto(items, on) {
+    if (items) { this.autoItems = on; this.setState("mi:item_auto", on); }
+    else { this.autoFluids = on; this.setState("mi:fluid_auto", on); }
+  }
+  orientationChanged() {
+    this.forgetNeighbours();
+    for (let d = 0; d < 6; d++) neighbour(this, d)?.inst?.neighbourChanged?.();
+  }
+  neighbourChanged() { this.forgetNeighbours(); }
+
+  // -------------------------------------------------------------- modules
+  /** What using this item on the machine would do, or undefined. Must not change anything. */
+  moduleFor(id) {
+    const d = this.d;
+    if (d.rs && id === NS + "redstone_control_module" && !this.redstone) return "redstone";
+    if (d.cas) { const t = id === NS + "basic_machine_hull" ? -1 : TIERS.findIndex((x) => x.hull === id); if (t > 0 && t !== this.casing) return "casing"; }
+    if (d.k === "electric") {
+      if (UPGRADES[id] && (!this.upgrade || (this.upgrade[0] === id && this.upgrade[1] < 64))) return "upgrade";
+      if (id === NS + "overdrive_module" && !this.overdrive) return "overdrive";
+    }
+    return undefined;
+  }
+  /** Installs a module. Returns how many items were used. */
+  install(kind, id, held) {
+    let used = 1;
+    if (kind === "redstone") this.redstone = 1;
+    else if (kind === "overdrive") this.overdrive = 1;
+    else if (kind === "upgrade") {
+      const have = this.upgrade?.[1] ?? 0;
+      used = Math.min(held, 64 - have);
+      this.upgrade = [id, have + used];
+    } else if (kind === "casing") {
+      if (this.casing) drop(this.dim, TIERS[this.casing].hull, 1, this.pos);
+      this.setCasing(TIERS.findIndex((x) => x.hull === id));
+    }
+    this.dirty = true;
+    flush(this);
+    return used;
+  }
+  setCasing(tier) {
+    this.casing = tier;
+    this.eu = Math.min(this.eu, this.capacity());
+    this.setState("mi:casing", tier);
+    this.orientationChanged();                   // cables of the old tier let go
+  }
+  /** Takes a module out and returns [item id, count]. */
+  uninstall(kind) {
+    let r;
+    if (kind === "redstone" && this.redstone) { r = [NS + "redstone_control_module", 1]; this.redstone = 0; }
+    else if (kind === "overdrive" && this.overdrive) { r = [NS + "overdrive_module", 1]; this.overdrive = 0; }
+    else if (kind === "upgrade" && this.upgrade) { r = this.upgrade; this.upgrade = null; }
+    else if (kind === "casing" && this.casing) { r = [TIERS[this.casing].hull, 1]; this.setCasing(0); }
+    if (r) { this.dirty = true; flush(this); }
+    return r;
+  }
+  hatchCasing() { return this.d.in === undefined || !this.casing ? undefined : HATCH_CASINGS[this.casing - 1]; }
+
+  // -------------------------------------------------------------- locks set by players
+  lockItem(i, id) {
+    if (!(this.flagsOf(i) & P_LOCK)) return false;
+    if (id === undefined) delete this.locks[i];
+    else if (this.counts[i] && this.types[i] !== id) return false;
+    else this.locks[i] = id;
+    this.changes++;
+    this.dirty = true;
+    return true;
+  }
+  lockFluid(i, id) {
+    if (!(this.fluidFlags(i) & P_LOCK)) return false;
+    if (id === undefined) delete this.fluidLocks[i];
+    else if (this.fluids[i].a && this.fluids[i].f !== id) return false;
+    else this.fluidLocks[i] = id;
+    this.changes++;
+    this.dirty = true;
+    return true;
+  }
+  setCap(i, n) {
+    if (n >= 64) delete this.caps[i];
+    else this.caps[i] = Math.max(0, n);
+    this.changes++;
+    this.dirty = true;
+  }
+}
+
+function moveOne(src, dst) {
+  if (!src || !dst || dst.sink) return;
+  moveItems(src, dst, 1);
+}

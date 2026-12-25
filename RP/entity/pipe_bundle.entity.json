@@ -1,0 +1,71 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "modern_industrialization:pipe_bundle",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "p0": "textures/mi/block/pipes/copper_cable/pipe",
+        "p1": "textures/mi/block/pipes/silver_cable/pipe",
+        "p2": "textures/mi/block/pipes/tin_cable/pipe",
+        "p3": "textures/mi/block/pipes/cupronickel_cable/pipe",
+        "p4": "textures/mi/block/pipes/electrum_cable/pipe",
+        "p5": "textures/mi/block/pipes/aluminum_cable/pipe",
+        "p6": "textures/mi/block/pipes/kanthal_cable/pipe",
+        "p7": "textures/mi/block/pipes/annealed_copper_cable/pipe",
+        "p8": "textures/mi/block/pipes/platinum_cable/pipe",
+        "p9": "textures/mi/block/pipes/superconductor_cable/pipe",
+        "p10": "textures/mi/block/pipes/fluid_pipe/pipe",
+        "p11": "textures/mi/block/pipes/item_pipe/pipe",
+        "p12": "textures/mi/block/pipes/white_fluid_pipe/pipe",
+        "p13": "textures/mi/block/pipes/white_item_pipe/pipe",
+        "p14": "textures/mi/block/pipes/light_gray_fluid_pipe/pipe",
+        "p15": "textures/mi/block/pipes/light_gray_item_pipe/pipe",
+        "p16": "textures/mi/block/pipes/gray_fluid_pipe/pipe",
+        "p17": "textures/mi/block/pipes/gray_item_pipe/pipe",
+        "p18": "textures/mi/block/pipes/black_fluid_pipe/pipe",
+        "p19": "textures/mi/block/pipes/black_item_pipe/pipe",
+        "p20": "textures/mi/block/pipes/brown_fluid_pipe/pipe",
+        "p21": "textures/mi/block/pipes/brown_item_pipe/pipe",
+        "p22": "textures/mi/block/pipes/red_fluid_pipe/pipe",
+        "p23": "textures/mi/block/pipes/red_item_pipe/pipe",
+        "p24": "textures/mi/block/pipes/orange_fluid_pipe/pipe",
+        "p25": "textures/mi/block/pipes/orange_item_pipe/pipe",
+        "p26": "textures/mi/block/pipes/yellow_fluid_pipe/pipe",
+        "p27": "textures/mi/block/pipes/yellow_item_pipe/pipe",
+        "p28": "textures/mi/block/pipes/lime_fluid_pipe/pipe",
+        "p29": "textures/mi/block/pipes/lime_item_pipe/pipe",
+        "p30": "textures/mi/block/pipes/green_fluid_pipe/pipe",
+        "p31": "textures/mi/block/pipes/green_item_pipe/pipe",
+        "p32": "textures/mi/block/pipes/cyan_fluid_pipe/pipe",
+        "p33": "textures/mi/block/pipes/cyan_item_pipe/pipe",
+        "p34": "textures/mi/block/pipes/light_blue_fluid_pipe/pipe",
+        "p35": "textures/mi/block/pipes/light_blue_item_pipe/pipe",
+        "p36": "textures/mi/block/pipes/blue_fluid_pipe/pipe",
+        "p37": "textures/mi/block/pipes/blue_item_pipe/pipe",
+        "p38": "textures/mi/block/pipes/purple_fluid_pipe/pipe",
+        "p39": "textures/mi/block/pipes/purple_item_pipe/pipe",
+        "p40": "textures/mi/block/pipes/magenta_fluid_pipe/pipe",
+        "p41": "textures/mi/block/pipes/magenta_item_pipe/pipe",
+        "p42": "textures/mi/block/pipes/pink_fluid_pipe/pipe",
+        "p43": "textures/mi/block/pipes/pink_item_pipe/pipe"
+      },
+      "geometry": {
+        "default": "geometry.mi.pipe_bundle"
+      },
+      "render_controllers": [
+        {
+          "controller.render.mi.pipe_bundle_0": "query.property('mi:t0') > 0"
+        },
+        {
+          "controller.render.mi.pipe_bundle_1": "query.property('mi:t1') > 0"
+        },
+        {
+          "controller.render.mi.pipe_bundle_2": "query.property('mi:t2') > 0"
+        }
+      ]
+    }
+  }
+}

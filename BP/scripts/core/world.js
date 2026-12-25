@@ -1,0 +1,203 @@
+// Registry of loaded MI blocks, the 20 Hz main loop and persistence.
+//
+// A block announces itself through its block tick (a heartbeat every 10 or 20 ticks). The main loop then runs it
+// every tick. When the heartbeat stops, its chunk no longer ticks: the instance is parked, keeping any state that
+// could not be written, and continues when the chunk returns. State lives in the block's own dynamic property,
+// so it is saved in the same chunk record as the block's inventory.
+import { system, world } from "@minecraft/server";
+
+const dims = new Map();
+const types = new Map();
+const live = new Set();
+const afterMachines = [];
+export const clock = { t: 0 };
+export const stats = { ticks: 0, ms: 0, worst: 0 };
+const MAX_BLOCK_DATA = 900; // measured limit is 1 KB per block and pack
+let seq = 0;
+
+export const keyOf = (x, y, z) => x + "," + y + "," + z;
+export const register = (id, make) => types.set(id, make);
+export const isManaged = (id) => types.has(id);
+export const onNetworkPhase = (fn) => afterMachines.push(fn);
+export const liveCount = () => live.size;
+
+function dimMap(id) {
+  let m = dims.get(id);
+  if (!m) dims.set(id, (m = new Map()));
+  return m;
+}
+export const lookup = (dimId, x, y, z) => dims.get(dimId)?.get(keyOf(x, y, z));
+
+export class Inst {
+  constructor(block) {
+    this.block = block;
+    this.id = block.typeId;
+    this.dim = block.dimension;
+    this.x = block.x;
+    this.y = block.y;
+    this.z = block.z;
+    this.key = keyOf(this.x, this.y, this.z);
+    this.phase = seq++;
+    this.beat = clock.t;
+    this.limit = 25;
+    this.live = false;
+    this.gone = false;
+    this.dirty = false;
+    this.saved = undefined;
+    this.overflow = false;
+    this.nb = [undefined, undefined, undefined, undefined, undefined, undefined];
+    this.nbT = [0, 0, 0, 0, 0, 0];
+  }
+  get pos() { return { x: this.x + 0.5, y: this.y + 0.5, z: this.z + 0.5 }; }
+  touch() { this.dirty = true; }
+  forgetNeighbours() { for (let i = 0; i < 6; i++) this.nbT[i] = 0; }
+  serialize() { return {}; }
+  deserialize(_data) {}
+  rebind() {}
+  activated() {}
+  parked() {}
+  tick() {}
+  /** Called once when the block is gone. `player` is set when a player broke it. */
+  removed(_player) {}
+}
+
+const overflowKey = (inst) => `mi:o:${inst.dim.id}:${inst.key}`;
+const storeOf = (inst) => inst.block.getComponent("minecraft:dynamic_properties");
+
+export function flush(inst) {
+  if (!inst.dirty) return;
+  const s = JSON.stringify(inst.serialize());
+  if (s !== inst.saved) {
+    if (s.length > MAX_BLOCK_DATA) {
+      world.setDynamicProperty(overflowKey(inst), s);
+      if (!inst.overflow) storeOf(inst).set("s", "@");
+      inst.overflow = true;
+    } else {
+      storeOf(inst).set("s", s);
+      if (inst.overflow) world.setDynamicProperty(overflowKey(inst), undefined);
+      inst.overflow = false;
+    }
+    inst.saved = s;
+  }
+  inst.dirty = false;
+}
+
+function load(inst) {
+  let s = storeOf(inst)?.get("s");
+  if (s === "@") {
+    inst.overflow = true;
+    s = world.getDynamicProperty(overflowKey(inst));
+  }
+  if (typeof s !== "string") return;
+  try { inst.deserialize(JSON.parse(s)); } catch (e) { console.error(`[MI] unreadable data in ${inst.id} at ${inst.key}: ${e}`); }
+  inst.saved = s;
+}
+
+/** The instance for a block, created on first contact. */
+export function instAt(block) {
+  if (!block) return undefined;
+  const id = block.typeId;
+  const make = types.get(id);
+  if (!make) return undefined;
+  const m = dimMap(block.dimension.id);
+  const key = keyOf(block.x, block.y, block.z);
+  let inst = m.get(key);
+  if (inst) {
+    if (inst.id === id) return inst;
+    discard(inst, undefined, false);
+  }
+  inst = make(block);
+  m.set(key, inst);
+  load(inst);
+  activate(inst, block);
+  return inst;
+}
+
+function activate(inst, block) {
+  inst.block = block;
+  inst.beat = clock.t;
+  inst.live = true;
+  live.add(inst);
+  inst.forgetNeighbours();
+  inst.rebind();
+  inst.activated();
+}
+
+export function heartbeat(block) {
+  const inst = instAt(block);
+  if (!inst) return;
+  inst.beat = clock.t;
+  inst.block = block;
+  if (!inst.live) activate(inst, block);
+  else inst.rebind();
+}
+
+function park(inst) {
+  // still readable when only the simulation distance moved away; otherwise the state waits in memory
+  inst.live = false;
+  live.delete(inst);
+  inst.parked();
+  try { if (inst.dirty && inst.block.isValid && inst.block.typeId === inst.id) flush(inst); } catch { /* kept dirty */ }
+}
+
+export function discard(inst, player, drops = true) {
+  if (inst.gone) return;
+  if (inst.live) park(inst);
+  inst.gone = true;
+  const m = dims.get(inst.dim.id);
+  if (m?.get(inst.key) === inst) m.delete(inst.key);
+  if (inst.overflow) world.setDynamicProperty(overflowKey(inst), undefined);
+  inst.removed(player, drops);
+}
+
+/** onBreak also fires (later) when a script swaps one MI block for another; then the instance already matches the new block. */
+export function blockBroken(block, player) {
+  const inst = lookup(block.dimension.id, block.x, block.y, block.z);
+  if (!inst) return;
+  let now;
+  try { now = block.typeId; } catch { now = undefined; }
+  if (now !== inst.id) discard(inst, player);
+}
+
+/** Changes the block type while keeping the instance and its data. */
+export function swapType(inst, id) {
+  inst.id = id;
+  inst.block.setType(id);
+  if (inst.overflow) world.setDynamicProperty(overflowKey(inst), undefined);
+  inst.overflow = false;
+  inst.saved = undefined;
+  inst.dirty = true;
+  flush(inst);
+}
+
+const failures = new Map();
+function report(inst, where, e) {
+  const n = (failures.get(inst.id) ?? 0) + 1;
+  failures.set(inst.id, n);
+  if (n <= 3) console.error(`[MI] ${inst.id} at ${inst.key} failed in ${where}: ${e}\n${e?.stack ?? ""}`);
+}
+
+const FLUSH = 20;
+function mainLoop() {
+  const t = (clock.t = system.currentTick);
+  const start = Date.now();
+  for (const inst of live) {
+    if (t - inst.beat > inst.limit || !inst.block.isValid) { park(inst); continue; }
+    try {
+      inst.tick(t);
+      if (inst.dirty && (t + inst.phase) % FLUSH === 0) flush(inst);
+    } catch (e) {
+      let id;
+      try { id = inst.block.typeId; } catch { /* unloaded this very tick */ }
+      if (id === inst.id) report(inst, "tick", e);          // otherwise the block was just replaced; onBreak follows
+    }
+  }
+  for (const fn of afterMachines) {
+    try { fn(t); } catch (e) { console.error(`[MI] network phase: ${e}\n${e?.stack ?? ""}`); }
+  }
+  const ms = Date.now() - start;
+  stats.ticks++;
+  stats.ms += ms;
+  if (ms > stats.worst) stats.worst = ms;
+}
+export function startLoop() { system.runInterval(mainLoop, 1); }

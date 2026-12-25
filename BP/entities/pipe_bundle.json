@@ -1,0 +1,95 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "modern_industrialization:pipe_bundle",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "mi:t0": {
+          "type": "int",
+          "range": [
+            0,
+            44
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "mi:t1": {
+          "type": "int",
+          "range": [
+            0,
+            44
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "mi:t2": {
+          "type": "int",
+          "range": [
+            0,
+            44
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "mi:a0": {
+          "type": "int",
+          "range": [
+            0,
+            15624
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "mi:a1": {
+          "type": "int",
+          "range": [
+            0,
+            15624
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "mi:a2": {
+          "type": "int",
+          "range": [
+            0,
+            15624
+          ],
+          "default": 0,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:collision_box": {
+        "width": 0,
+        "height": 0
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:health": {
+        "value": 1,
+        "max": 1
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:breathable": {
+        "breathes_water": true,
+        "breathes_air": true,
+        "suffocate_time": 0
+      },
+      "minecraft:persistent": {}
+    }
+  }
+}

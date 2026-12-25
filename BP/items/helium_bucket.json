@@ -1,0 +1,19 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modern_industrialization:helium_bucket",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "mi.helium_bucket",
+      "minecraft:max_stack_size": 1,
+      "minecraft:display_name": {
+        "value": "item.modern_industrialization:helium_bucket.name"
+      },
+      "modern_industrialization:tool": {}
+    }
+  }
+}

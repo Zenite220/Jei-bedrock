@@ -1,0 +1,57 @@
+// Modern Industrialization Complete, unofficial Bedrock port by Daniel.
+// Original mod (c) Azercoco & Technici4n, MIT License: see LICENSE and NOTICE.md.
+import { system } from "@minecraft/server";
+import { MACHINES, STORAGE } from "./data/machines.js";
+import { PIPES } from "./data/pipes.js";
+import { NS, FACE, short, absToRel, horizontalDirection, viewDirection, OPP, DIR_NAME } from "./core/util.js";
+import { register, instAt, heartbeat, blockBroken, startLoop, lookup } from "./core/world.js";
+import { KINDS } from "./machines/kinds.js";
+import { Tank, Barrel } from "./storage/storage.js";
+import { PipeHost, BUNDLE } from "./pipes/host.js";
+import { registerEvents, useEmptyHanded, clearCard, usedBlockJustNow } from "./player/interact.js";
+import { registerOres } from "./player/ores.js";
+import { toggleModule, REDSTONE_MODULE } from "./player/modules.js";
+import { startForms } from "./ui/forms.js";
+
+for (const [id, d] of Object.entries(MACHINES)) register(NS + id, (b) => new KINDS[d.k](b));
+for (const [id, d] of Object.entries(STORAGE)) register(NS + id, d.k === "tank" ? (b) => new Tank(b) : (b) => new Barrel(b));
+for (const id of Object.keys(PIPES)) register(NS + id, (b) => new PipeHost(b));
+register(BUNDLE, (b) => new PipeHost(b));
+
+const common = {
+  onTick: (e) => heartbeat(e.block),
+  onPlace: (e) => { instAt(e.block)?.neighbourChanged?.(); },
+  onBreak: (e) => blockBroken(e.block, e.entitySource?.typeId === "minecraft:player" ? e.entitySource : undefined),
+};
+const changed = (e) => { const i = lookup(e.block.dimension.id, e.block.x, e.block.y, e.block.z); if (i?.neighbourChanged) i.neighbourChanged(); else i?.forgetNeighbours(); };
+
+system.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRegistry }) => {
+  blockComponentRegistry.registerCustomComponent(NS + "machine", {
+    ...common,
+    onNeighborChanged: changed,
+    /** OrientationComponent.onPlaced: the front looks at the player, the output points away from them. */
+    beforeOnPlayerPlace: (e) => {
+      const d = MACHINES[short(e.permutationToPlace.type.id)];
+      if (!d) return;
+      const facing = d.face ? OPP[horizontalDirection(e.player)] : 2;
+      let p = e.permutationToPlace;
+      if (d.face) p = p.withState("minecraft:cardinal_direction", DIR_NAME[facing]);
+      if (d.out) p = p.withState("mi:output", absToRel(viewDirection(e.player), facing));
+      e.permutationToPlace = p;
+    },
+  });
+  blockComponentRegistry.registerCustomComponent(NS + "redstone", { onRedstoneUpdate: (e) => { const i = instAt(e.block); if (i) i.power = e.powerLevel; } });
+  blockComponentRegistry.registerCustomComponent(NS + "screen", { onPlayerInteract: (e) => { if (e.player) useEmptyHanded(e.player, e.block, FACE[e.face], e.faceLocation ?? { x: 0.5, y: 0.5, z: 0.5 }); } });
+  blockComponentRegistry.registerCustomComponent(NS + "pipe", { ...common, onNeighborChanged: changed });
+  itemComponentRegistry.registerCustomComponent(NS + "tool", {
+    onUse: ({ source, itemStack }) => {
+      if (itemStack?.typeId === REDSTONE_MODULE) { if (!usedBlockJustNow(source)) toggleModule(source); }
+      else if (itemStack?.typeId === NS + "config_card") clearCard(source);
+    },
+  });
+});
+
+registerEvents();
+registerOres();
+startForms();
+startLoop();

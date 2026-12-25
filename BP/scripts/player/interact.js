@@ -1,0 +1,362 @@
+// What players do to MI blocks: wrench, modules, buckets, screens, pipes, barrels, configuration card.
+// Decisions are made in the before-event (nothing may change there); the action runs right after it.
+import { EntityEquippableComponent, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
+import { PIPES, TIERS } from "../data/pipes.js";
+import { NS, short, FACE, DX, DY, DZ, OPP, spawn, tr, join, text, num, fluidName, isCreative, heldItem, inventoryOf, takeHeld, exchangeHeld, actionBar } from "../core/util.js";
+import { instAt, lookup, discard, isManaged, clock } from "../core/world.js";
+import { Machine } from "../machines/machine.js";
+import { SteamMachine, ElectricMachine } from "../machines/kinds.js";
+import { Tank, Barrel, isPlain } from "../storage/storage.js";
+import { PipeHost, FILTER_SLOTS } from "../pipes/host.js";
+import { IN, link, unlink } from "../pipes/network.js";
+import { machineForm, pipeForm, machineBucket, useBucket, fluidInBucket, fetchItems, giveMany } from "../ui/forms.js";
+import { wantsLow } from "./modules.js";
+
+const WRENCH = NS + "wrench", CARD = NS + "config_card", LUBRICANT = NS + "lubricant";
+const watched = new Set();                        // machines whose container is open
+const lastUse = new Map();                       // player id -> tick of the last block interaction we handled
+export const usedBlockJustNow = (player) => clock.t - (lastUse.get(player.id) ?? -10) <= 2;
+const lastClick = new Map();
+const sound = (inst, id, pitch = 1) => { try { inst.dim.playSound(id, inst.pos, { pitch, volume: 0.8 }); } catch { /* no listener */ } };
+
+/** MachineOverlay.findHitSide: middle of the face, an edge, or a corner (= the far side). */
+export function hitSide(face, at) {
+  const c = [at.x, at.y, at.z], ax = face >> 1 === 0 ? 1 : face >> 1 === 1 ? 2 : 0, touching = [];
+  for (let i = 0; i < 3; i++) {
+    if (i === ax) continue;
+    if (c[i] < 0.25) touching.push([4, 0, 2][i]);
+    else if (c[i] > 0.75) touching.push([5, 1, 3][i]);
+  }
+  return touching.length === 0 ? face : touching.length === 1 ? touching[0] : OPP[face];
+}
+
+function plan(player, block, item, face, at) {
+  const id = item?.typeId, sneak = player.isSneaking, managed = isManaged(block.typeId), pipe = id?.startsWith(NS) ? PIPES[short(id)] && short(id) : undefined;
+  const eye = player.getHeadLocation(), point = { x: block.x + at.x, y: block.y + at.y, z: block.z + at.z };
+  const act = (fn) => () => { const i = instAt(block); if (i) fn(i); };
+  if (managed) {
+    const inst = lookup(block.dimension.id, block.x, block.y, block.z);
+    if (!inst) return () => { instAt(block); };                       // not announced yet: load it, the next click works
+    if (id === WRENCH) return act((i) => wrench(player, i, face, at, i instanceof PipeHost ? i.hit(eye, point, face) : undefined, sneak, point));
+    if (inst instanceof PipeHost) {
+      const part = inst.hit(eye, point, face);
+      const conn = part.d === undefined ? undefined : part.n.conns[part.d];
+      const opens = conn && part.n.kind !== "electricity";
+      if (opens && id === CARD) return act((i) => useCard(player, i, part.n, part.d, sneak));
+      if (opens && !sneak) return act((i) => pipeForm(player, i, part.n, part.d));
+      if (pipe) return placePipe(player, block, face, pipe);
+      return id === undefined || id === CARD ? () => {} : undefined;
+    }
+    if (inst instanceof Barrel) return face > 1 ? barrelUse(player, inst, item, sneak) : undefined;
+    if (inst instanceof Tank) {
+      if (item && !sneak && (fluidInBucket(id) || id === "minecraft:bucket")) return act((i) => tankUse(player, i));
+    } else if (inst instanceof Machine && !(sneak && item)) {
+      if (item) {
+        const kind = inst.moduleFor(id);
+        if (kind) return act((i) => installModule(player, i, kind, id));
+        if (inst instanceof SteamMachine && id === "minecraft:gunpowder") return act((i) => { if (takeHeld(player, id)) { i.addGunpowder(); sound(i, "random.fizz"); } });
+        if (inst instanceof ElectricMachine && fluidInBucket(id) === LUBRICANT && inst.lubricantRoom() >= 1000) return act((i) => { if (exchangeHeld(player, id, "minecraft:bucket")) i.lubricate(1000); });
+        if ((fluidInBucket(id) || id === "minecraft:bucket") && bucketFits(inst, id)) return act((i) => machineBucket(player, i));
+      }
+      if (inst.d.k === "creative_eu") return undefined;
+      if (sneak || !inst.n) return act((i) => machineForm(player, i));
+      return undefined;                                                // the engine opens the container
+    }
+  }
+  if (pipe) {
+    const beside = { x: block.x + DX[face], y: block.y + DY[face], z: block.z + DZ[face] };
+    if (!sneak && !managed && block.getComponent("minecraft:inventory")) return undefined;       // chests and the like open first
+    if (lookup(block.dimension.id, beside.x, beside.y, beside.z) instanceof PipeHost) return placePipe(player, block, face, pipe);
+  }
+  return undefined;
+}
+
+function bucketFits(m, id) {
+  const f = fluidInBucket(id);
+  if (f) return m.fillTanks(f, 1000, true, m.tanksWith(1)) === 1000;
+  return m.tanksWith(2).some((i) => m.fluids[i].a >= 1000);
+}
+
+function installModule(player, m, kind, id) {
+  const held = heldItem(player);
+  if (held?.typeId !== id || m.moduleFor(id) !== kind) return;
+  const low = kind === "redstone" && wantsLow(held);
+  const used = m.install(kind, id, held.amount);
+  if (low) { m.redstone = 2; m.dirty = true; }
+  takeHeld(player, id, used);
+  sound(m, kind === "casing" ? "place.metal" : "random.click");
+}
+
+// ------------------------------------------------------------------ wrench
+function wrench(player, inst, face, at, part, sneak, point) {
+  if (inst instanceof PipeHost) {
+    if (sneak) {
+      const last = inst.nodes.length === 1, dim = inst.dim;
+      if (last) { discard(inst, undefined, false); part.n.net?.dissolve(); dropUpgrades(part.n); inst.block.setType("minecraft:air"); }
+      else inst.remove(part.n);
+      spawn(dim, new ItemStack(NS + part.n.type, 1), point);
+      dim.playSound("dig.metal", point);
+    } else if (part.d === undefined) {
+      addConnection(player, inst, part.n, face);
+      sound(inst, "use.metal");
+    } else {
+      part.n.cycle(part.d);
+      unlink(part.n, part.d);
+      inst.connectionsChanged();
+      sound(inst, "dig.metal");
+      showArm(player, part.n, part.d);
+    }
+  } else if (inst instanceof Machine) {
+    const side = hitSide(face, at);
+    if (sneak ? inst.setOutput(side) : inst.setFacing(side)) sound(inst, "use.metal");
+  } else if (sneak) {
+    const { dim } = inst, stack = inst.toStack();
+    discard(inst, undefined, false);
+    inst.block.setType("minecraft:air");
+    spawn(dim, stack, point);
+  } else if (inst instanceof Barrel) {
+    inst.locked = !inst.locked;
+    if (!inst.locked && !inst.amount) inst.res = "";
+    inst.changed();
+    actionBar(player, tr(inst.locked ? "Locked" : "Unlocked"));
+  }
+}
+function dropUpgrades(n) { for (let d = 0; d < 6; d++) n.disconnect(d); }
+function showArm(player, n, d) {
+  const c = n.conns[d];
+  if (c && n.kind !== "electricity") actionBar(player, tr(["PipeConnectionTooltipInsertOnly", "PipeConnectionTooltipInsertOrExtract", "PipeConnectionTooltipExtractOnly"][c.m]));
+}
+
+// ------------------------------------------------------------------ pipes
+/** PipeBlockEntity.addConnection */
+export function addConnection(player, host, node, d) {
+  const c = node.connect(d);
+  if (c && node.kind !== "electricity") {
+    const off = player?.getComponent(EntityEquippableComponent.componentId)?.getEquipment(EquipmentSlot.Offhand);
+    if (off?.typeId === CARD) applyConfig(player, host, node, c, readCard(off));
+    showArm(player, node, d);
+  }
+  link(node, d, true);
+  host.updateConnections();
+  host.connectionsChanged();
+}
+/** PipeItem.useOn, for the cases where a pipe block is already there. */
+function placePipe(player, block, face, type) {
+  const beside = { x: block.x + DX[face], y: block.y + DY[face], z: block.z + DZ[face] };
+  const here = lookup(block.dimension.id, block.x, block.y, block.z), next = lookup(block.dimension.id, beside.x, beside.y, beside.z);
+  const host = [here, next].find((h) => h instanceof PipeHost && h.canAdd(type));
+  if (host) return () => { if (host.canAdd(type) && takeHeld(player, NS + type)) { host.add(type); sound(host, "use.metal"); } };
+  if (next instanceof PipeHost) {
+    const n = next.nodeOf(type);
+    return () => { if (n && next.nodes.includes(n)) { addConnection(player, next, n, OPP[face]); sound(next, "use.metal"); } };
+  }
+  return undefined;                                                    // free space: the engine places a new pipe
+}
+
+const readCard = (stack) => { const s = stack?.getDynamicProperty("mi:config"); return typeof s === "string" ? JSON.parse(s) : undefined; };
+function useCard(player, host, node, d, sneak) {
+  const slot = player.selectedSlotIndex, card = heldItem(player), c = node.conns[d];
+  if (card?.typeId !== CARD || !c) return;
+  if (sneak) {
+    const o = node.kind === "item" ? { k: "item", m: c.m, w: c.w, ip: c.ip, ep: c.ep, f: c.f, u: c.u } : { k: "fluid", m: c.m, p: c.p, l: node.net?.fluid ?? "" };
+    card.setDynamicProperty("mi:config", JSON.stringify(o));
+    card.setLore([join("§r§7", o.k === "fluid" ? (o.l ? tr("ConfigCardConfiguredFluid", fluidName(o.l)) : tr("ConfigCardConfiguredNoFluid")) : o.f.length ? tr("ConfigCardConfiguredItems", o.f.length) : tr("ConfigCardConfiguredNoItems"))]);
+    inventoryOf(player).setItem(slot, card);
+    actionBar(player, tr("ConfigCardSet"));
+    return;
+  }
+  const o = readCard(card);
+  if (!o) return;
+  if (o.k !== node.kind) { actionBar(player, tr("ConfigCardWrongType")); return; }
+  applyConfig(player, host, node, c, o);
+  actionBar(player, tr("ConfigCardApplied"));
+}
+function applyConfig(player, host, node, c, o) {
+  if (!o || o.k !== node.kind) return;
+  c.m = o.m ?? IN;
+  if (o.k === "fluid") {
+    c.p = o.p;
+    if (node.net?.isEmpty(false)) node.net.setFluid(o.l);
+  } else {
+    Object.assign(c, { w: o.w, ip: o.ip, ep: o.ep, f: o.f.slice(0, FILTER_SLOTS) });
+    if (isCreative(player)) c.u = o.u ? [...o.u] : null;
+    else {
+      const have = c.u?.[0] === o.u?.[0] ? c.u?.[1] ?? 0 : 0, want = o.u?.[1] ?? 0;
+      if (c.u && !have) giveMany(player, ...c.u);
+      let n = have;
+      if (want > have) n += fetchItems(player, o.u[0], want - have);
+      else if (want < have) { giveMany(player, c.u[0], have - want); n = want; }
+      c.u = n ? [(o.u ?? c.u)[0], n] : null;
+    }
+  }
+  if (node.net) node.net.ends = null;
+  host.connectionsChanged();
+}
+export function clearCard(player) {
+  const card = heldItem(player);
+  if (card?.typeId !== CARD || !player.isSneaking || usedBlockJustNow(player)) return;
+  card.setDynamicProperty("mi:config", undefined);
+  card.setLore([]);
+  inventoryOf(player).setItem(player.selectedSlotIndex, card);
+  actionBar(player, tr("ConfigCardCleared"));
+}
+
+// ------------------------------------------------------------------ tanks and barrels
+function tankUse(player, tank) {
+  if (tank.d.cr) {
+    const f = fluidInBucket(heldItem(player)?.typeId);
+    if (f && !tank.res) { tank.res = f; tank.changed(); return; }
+  }
+  useBucket(player, (f, n, s) => tank.put(f, n, s), (f, n, s) => tank.pull(f, n, s), () => (tank.res ? [tank.res] : []));
+}
+/** A barrel item in the hand exchanges its contents with the barrel block. */
+function heldBarrel(player) {
+  const s = heldItem(player), c = s?.amount === 1 && s.getComponent("minecraft:block_dynamic_properties");
+  if (!c || !/_barrel$/.test(s.typeId) || !s.typeId.startsWith(NS) || s.typeId === NS + "creative_barrel") return undefined;
+  const b = new Barrel({ typeId: s.typeId, dimension: undefined, x: 0, y: 0, z: 0 }), raw = c.get("s");
+  if (typeof raw === "string") b.deserialize(JSON.parse(raw));
+  return { b, store: () => {
+    const o = b.serialize(), n = new ItemStack(s.typeId, 1);
+    if (Object.keys(o).length) { n.getComponent("minecraft:block_dynamic_properties").set("s", JSON.stringify(o)); n.setLore(b.lore()); }
+    inventoryOf(player).setItem(player.selectedSlotIndex, n);
+  } };
+}
+function pour(from, to) {
+  if (!from.res || from.isEmpty()) return 0;
+  const n = to.put(from.res, Math.min(from.amount || Number.MAX_SAFE_INTEGER, to.capacity(from.res)), false);
+  if (n) from.pull(from.res, n, false);
+  return n;
+}
+function barrelUse(player, barrel, item, sneak) {
+  if (!item) return undefined;
+  const id = item.typeId;
+  if (barrel.d.cr) return barrel.res ? undefined : () => { if (isPlain(item)) { barrel.res = id; barrel.changed(); } else actionBar(player, tr("be.NoPlain")); };
+  if (barrel.res ? barrel.res !== id && !/_barrel$/.test(id) : false) return undefined;
+  return () => {
+    const own = sneak ? undefined : heldBarrel(player);
+    if (own?.b.res) { if (pour(own.b, barrel)) own.store(); return; }
+    const c = inventoryOf(player);
+    let moved = 0;
+    for (let i = 0; i < c.size; i++) {
+      if (!sneak && i !== player.selectedSlotIndex) continue;
+      const s = c.getItem(i);
+      if (!s || s.typeId !== id) continue;
+      if (!isPlain(s)) { if (i === player.selectedSlotIndex) actionBar(player, tr("be.NoPlain")); continue; }
+      const n = barrel.put(id, s.amount, false, true);
+      if (!n) break;
+      moved += n;
+      if (n === s.amount) c.setItem(i, undefined);
+      else { s.amount -= n; c.setItem(i, s); }
+    }
+    if (moved) player.playSound("random.pop");
+  };
+}
+function barrelTake(player, barrel) {
+  if (barrel.isEmpty()) return;
+  const own = heldBarrel(player);
+  if (own && pour(barrel, own.b)) { own.store(); return; }
+  const one = barrel.itemHandler().get().maxAmount, res = barrel.res;
+  const n = barrel.pull(res, player.isSneaking ? 1 : one, false);
+  if (n) { giveMany(player, res, n); player.playSound("random.pop"); }
+}
+
+function wearTool(player) {
+  const s = heldItem(player), d = s?.getComponent("minecraft:durability");
+  if (!d || isCreative(player) || Math.random() * 100 >= d.getDamageChance(s.getComponent("minecraft:enchantable")?.getEnchantment("unbreaking")?.level ?? 0)) return;
+  if (d.damage >= d.maxDurability) { inventoryOf(player).setItem(player.selectedSlotIndex, undefined); player.playSound("random.break"); return; }
+  d.damage++;
+  inventoryOf(player).setItem(player.selectedSlotIndex, s);
+}
+
+// ------------------------------------------------------------------ events
+/** onPlayerInteract of blocks that open a screen: makes them clickable with an empty hand on every platform. */
+export let useEmptyHanded = () => {};
+export function registerEvents() {
+  world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
+    let action;
+    try { action = plan(e.player, e.block, e.itemStack, FACE[e.blockFace], e.faceLocation); } catch (err) { console.error(`[MI] interaction: ${err}\n${err?.stack}`); }
+    if (!action) return;
+    e.cancel = true;
+    const { player } = e, held = clock.t - (lastClick.get(player.id) ?? -100) < 7;    // a held button repeats every few ticks
+    lastClick.set(player.id, clock.t);
+    if (!e.isFirstEvent && held) return;
+    lastUse.set(player.id, clock.t);
+    system.run(() => { if (player.isValid) action(); });
+  });
+
+  useEmptyHanded = (player, block, face, at) => {
+    if (heldItem(player) || clock.t - (lastClick.get(player.id) ?? -100) < 7) return;
+    lastClick.set(player.id, clock.t);
+    plan(player, block, undefined, face, at)?.();
+  };
+  const lastTake = new Map(), justTook = (player) => clock.t - (lastTake.get(player.id) ?? -100) < 8;
+  const barrelAhead = (player, block) => {
+    const inst = lookup(block.dimension.id, block.x, block.y, block.z);
+    if (!(inst instanceof Barrel) || (inst.isEmpty() && !justTook(player))) return undefined;
+    const hit = player.getBlockFromViewDirection({ maxDistance: 8 });
+    return hit && FACE[hit.face] > 1 ? inst : undefined;
+  };
+  world.afterEvents.playerStartBreakingBlock.subscribe((e) => {
+    const inst = instAt(e.block);                                      // loaded now, so the drops are complete
+    if (inst instanceof Barrel && FACE[e.face] > 1 && !isCreative(e.player)) barrelTake(e.player, inst);
+  });
+  // Java never lets a player mine a filled barrel from the side: use the top, the bottom or a wrench
+  world.beforeEvents.playerBreakBlock.subscribe((e) => {
+    const barrel = barrelAhead(e.player, e.block);
+    if (!barrel) {
+      // silk touch makes the engine drop a second, empty block next to the scripted drop, so such blocks are taken down by script
+      const inst = lookup(e.block.dimension.id, e.block.x, e.block.y, e.block.z);
+      if (!inst || inst instanceof Machine || !e.itemStack?.getComponent("minecraft:enchantable")?.getEnchantment("silk_touch")) return;
+      e.cancel = true;
+      const { player } = e;
+      system.run(() => { if (inst.gone) return; discard(inst, player); inst.block.setType("minecraft:air"); wearTool(player); });
+      return;
+    }
+    e.cancel = true;
+    if (!isCreative(e.player) || justTook(e.player)) return;
+    const { player } = e;
+    lastTake.set(player.id, clock.t);
+    system.run(() => barrelTake(player, barrel));
+  });
+  world.beforeEvents.explosion.subscribe((e) => {
+    const blocks = e.getImpactedBlocks().filter((b) => isManaged(b.typeId) && !lookup(b.dimension.id, b.x, b.y, b.z));
+    if (blocks.length) console.warn(`[MI] ${blocks.length} machines exploded before they were loaded`);
+  });
+
+  world.afterEvents.blockContainerOpened.subscribe((e) => {
+    const inst = instAt(e.block), player = e.openSource.entity;
+    if (!(inst instanceof Machine) || !player) return;
+    inst.scan();
+    inst.viewers.set(player.id, player);
+    watched.add(inst);
+  });
+  world.afterEvents.blockContainerClosed.subscribe((e) => {
+    const inst = lookup(e.block.dimension.id, e.block.x, e.block.y, e.block.z), player = e.closeSource.entity;
+    if (!(inst instanceof Machine) || !player) return;
+    if (!inst.gone) inst.scan();
+    inst.viewers.delete(player.id);
+    if (!inst.viewers.size) watched.delete(inst);
+  });
+  world.beforeEvents.playerLeave.subscribe(({ player }) => { lastUse.delete(player.id); lastClick.delete(player.id); const { id } = player; system.run(() => { for (const m of watched) m.viewers.delete(id); }); });
+
+  // Java draws the contents on tanks and barrels, and shows pipe data to players looking at them with a wrench
+  system.runInterval(() => {
+    for (const player of world.getAllPlayers()) {
+      const hit = player.getBlockFromViewDirection({ maxDistance: 6 });
+      if (!hit || !isManaged(hit.block.typeId)) continue;
+      const inst = lookup(hit.block.dimension.id, hit.block.x, hit.block.y, hit.block.z);
+      if (inst instanceof Tank || inst instanceof Barrel) actionBar(player, join(inst.res ? inst.resName() : tr("Empty"), inst.d.cr || !inst.res ? "" : `: ${inst.amountText()}`, inst.locked ? join(" - ", tr("Locked")) : ""));
+      else if (inst instanceof PipeHost && heldItem(player)?.typeId === WRENCH) actionBar(player, netInfo(inst));
+    }
+  }, 10);
+}
+function netInfo(host) {
+  return join(...host.nodes.flatMap((n, i) => {
+    const net = n.net, l = [i ? "\n" : "", { translate: `tile.${NS}${n.type}.name` }, ": "];
+    if (!net) return l;
+    if (n.kind === "electricity") l.push(`${num(net.amount)} / ${num(net.capacity())} EU, ${num(net.rate)} EU/t (`, text(TIERS[net.tier].name), ")");
+    else if (n.kind === "fluid") l.push(fluidName(net.fluid), ` ${num(net.amount)} / ${num(net.capacity())} mB, ${num(net.rate)} mB/t`);
+    else l.push(tr("NetworkMovedItems"), ` ${net.moved}`);
+    return l;
+  }));
+}

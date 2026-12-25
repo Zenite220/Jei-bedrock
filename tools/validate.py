@@ -2,8 +2,10 @@
 """Consistency checks for data/ and RP/. Exits non-zero when anything fails."""
 import collections
 import glob
+import json
 import os
 import re
+import subprocess
 import sys
 
 from PIL import Image
@@ -137,7 +139,7 @@ for f in glob.glob(RP + "/models/**/*.json", recursive=True):
             gb.append(i)
         geos[i] = names
         for b in g["bones"]:
-            for c in b["cubes"]:
+            for c in b.get("cubes", []):
                 for fc, u in c["uv"].items():
                     us = [u["uv"][k] + d for k in (0, 1) for d in (0, u["uv_size"][k])]
                     if min(us) < 0 or max(us) > 16 or 0 in u["uv_size"]:
@@ -185,6 +187,62 @@ for f in glob.glob(DATA + "/guidebook/*.json"):
             if "img" in b and not exists(f"textures/ui/mi/guidebook/{b['img'][:-4]}"):
                 gbad.append((p, b["img"]))
 check("guidebook recipe, item and image references", gbad, len(gbk))
+
+# ---- behaviour pack (Phase 2)
+BP = ROOT + "/BP"
+bfiles = {os.path.basename(f)[:-5]: load(f)["minecraft:block"] for f in glob.glob(BP + "/blocks/*.json")}
+ifiles = {os.path.basename(f)[:-5]: load(f)["minecraft:item"] for f in glob.glob(BP + "/items/*.json")}
+check("BP file names match identifiers", [k for d in (bfiles, ifiles) for k, v in d.items() if v["description"]["identifier"] != f"{MI}:{k}"], len(bfiles) + len(ifiles))
+js = {os.path.relpath(f, BP + "/scripts"): open(f, encoding="utf-8").read() for f in glob.glob(BP + "/scripts/**/*.js", recursive=True)}
+code = "\n".join(v for k, v in js.items() if not k.startswith("data/"))
+registered = {MI + ":" + x for x in re.findall(r'registerCustomComponent\(NS \+ "(\w+)"', code)}
+bad, total, geo_ids = [], 0, set(geos) | {"minecraft:geometry.full_block"}
+for k, v in bfiles.items():
+    count = 1
+    for s in v["description"].get("states", {}).values():
+        count *= len(s) if isinstance(s, list) else s["values"]["max"] - s["values"]["min"] + 1
+        if (len(s) if isinstance(s, list) else 0) > 16:
+            bad.append((k, "state values"))
+    for tr in v["description"].get("traits", {}).values():
+        count *= 4 if any("direction" in x for x in tr["enabled_states"]) else 1
+    total += count
+    for c in [v["components"]] + [x["components"] for x in v.get("permutations", [])]:
+        bad += [(k, x) for x in c if x.startswith(MI) and x not in registered]
+        g = c.get("minecraft:geometry")
+        g = g["identifier"] if isinstance(g, dict) else g
+        if g and g not in geo_ids:
+            bad.append((k, g))
+        bad += [(k, m["texture"]) for m in c.get("minecraft:material_instances", {}).values() if isinstance(m, dict) and "texture" in m and m["texture"] not in terrain]
+        if "minecraft:loot" in c and not os.path.exists(f"{BP}/{c['minecraft:loot']}"):
+            bad.append((k, c["minecraft:loot"]))
+check("block components, geometry, textures, loot tables", bad, len(bfiles))
+check(f"permutations ({total:,}) stay under a third of the 65,536 limit", [total] if total > 65536 / 3 or total != D["bp_report"]["total"] else [], total)
+check("item icons and components", [(k, c) for k, v in ifiles.items() for c, x in v["components"].items() if (c == "minecraft:icon" and x not in itemt) or (c.startswith(MI) and c not in registered)], len(ifiles))
+later = set(D["bp_report"]["laterBlocks"]) | set(D["bp_report"]["laterItems"])
+virtual = {k for k, v in D["blocks"].items() if v["class"] in ("MIFluidBlock", "PipeBlock")}
+have = set(bfiles) | set(ifiles)
+check("every block and item is in the pack or listed for Phase 3", [k for k in (set(D["items"]) | set(D["blocks"])) - virtual if (k in have) == (k in later)], len(D["items"]))
+ents = {}
+for f in glob.glob(RP + "/entity/*.json"):
+    e = load(f)["minecraft:client_entity"]["description"]
+    ents[e["identifier"]] = [g for g in e["geometry"].values() if g not in geos] + [x for x in e["textures"].values() if not exists(x)]
+check("helper entities exist on both sides and resolve", [k for k, v in ents.items() if v or not os.path.exists(f"{BP}/entities/{short(k)}.json")], len(ents))
+used = set(re.findall(r'\btr\("([\w.]+)"', code)) | {"be." + k for k in re.findall(r'\bbe\("(\w+)"[,)]', code)}
+check("text keys used by scripts exist", [k for k in used if "text." + MI + "." + k not in en and k not in ("be.", "be.Side", "be.Dir")], len(used))
+strings = set(re.findall(r'["`](\w+|be\.\w+)["`]', code))
+check("no unused port-specific text", [k for k in en if (n := k.partition(f"text.{MI}.be.")[2]) and not {n, "be." + n, re.sub(r"\d$", "", n)} & strings], len(en))
+check("scripts parse", [k for k in js if subprocess.run(["node", "--check", f"{BP}/scripts/{k}"], capture_output=True).returncode], len(js))
+bad, total = [], 0
+for t, rs in json.loads(re.search(r"export const RECIPES = (\{.*?\});?\n", js["data/recipes.js"] + "\n")[1]).items():
+    for r in rs:
+        total += 1
+        ids = [i for x in r[3] + r[4] for i in (x[0] if isinstance(x[0], list) else [x[0]])]
+        bad += [(r[0], i) for i in ids if not (short(i) in have or short(i) in D["pipes"]["pipes"] if i.startswith(MI) else i in b_items)]
+        bad += [(r[0], x[0]) for x in r[5] + r[6] if not is_fluid(x[0])]
+check("machine recipes only use items that are in the pack", bad, total)
+man = {p: load(f"{p}/manifest.json") for p in (BP, RP)}
+check("manifests agree", [] if man[BP]["header"]["version"] == man[RP]["header"]["version"] and man[RP]["header"]["uuid"] in [d.get("uuid") for d in man[BP]["dependencies"]]
+      and not any("beta" in d.get("version", "") for d in man[BP]["dependencies"] if isinstance(d.get("version"), str)) else ["version, uuid or beta module"], 2)
 
 # ---- official JSON schemas
 # Only the geometry schema is usable: the RP schemas of 1.26.70 reject formats the game itself ships (they want pack

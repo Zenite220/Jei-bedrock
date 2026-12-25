@@ -1,0 +1,4607 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "modern_industrialization:light_gray_item_pipe",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "mi:down": [
+          false,
+          true
+        ],
+        "mi:up": [
+          false,
+          true
+        ],
+        "mi:north": [
+          false,
+          true
+        ],
+        "mi:south": [
+          false,
+          true
+        ],
+        "mi:west": [
+          false,
+          true
+        ],
+        "mi:east": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 2.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.0
+      },
+      "minecraft:map_color": "#a7a7a7",
+      "minecraft:light_dampening": 0,
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "liquid_type": "water",
+            "can_contain_liquid": true,
+            "on_liquid_touches": "no_reaction"
+          }
+        ]
+      },
+      "minecraft:block_entity": {
+        "dynamic_properties": true
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          20,
+          20
+        ],
+        "looping": true
+      },
+      "modern_industrialization:pipe": {},
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible"
+      ],
+      "minecraft:loot": "loot_tables/blocks/scripted.json",
+      "modern_industrialization:screen": {},
+      "minecraft:geometry": {
+        "identifier": "geometry.mi.pipe.m0"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "mi.block.pipes.light_gray_item_pipe.pipe",
+          "render_method": "alpha_test"
+        },
+        "center": {
+          "texture": "mi.block.pipes.light_gray_item_pipe.pipe",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "min": [
+            7,
+            7,
+            7
+          ],
+          "max": [
+            9,
+            9,
+            9
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -2,
+          6,
+          -2
+        ],
+        "size": [
+          4,
+          4,
+          4
+        ]
+      },
+      "minecraft:item_visual": {
+        "geometry": {
+          "identifier": "geometry.mi.pipe_item"
+        },
+        "material_instances": {
+          "*": {
+            "texture": "mi.block.pipes.light_gray_item_pipe.pipe",
+            "render_method": "alpha_test"
+          }
+        }
+      }
+    },
+    "permutations": [
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m0"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -2
+            ],
+            "size": [
+              4,
+              4,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m1"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -2
+            ],
+            "size": [
+              4,
+              10,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m2"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -2
+            ],
+            "size": [
+              4,
+              10,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m3"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -2
+            ],
+            "size": [
+              4,
+              16,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m4"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -8
+            ],
+            "size": [
+              4,
+              4,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m5"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -8
+            ],
+            "size": [
+              4,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m6"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -8
+            ],
+            "size": [
+              4,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m7"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -8
+            ],
+            "size": [
+              4,
+              16,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m8"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -2
+            ],
+            "size": [
+              4,
+              4,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m9"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -2
+            ],
+            "size": [
+              4,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m10"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -2
+            ],
+            "size": [
+              4,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m11"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -2
+            ],
+            "size": [
+              4,
+              16,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m12"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -8
+            ],
+            "size": [
+              4,
+              4,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m13"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -8
+            ],
+            "size": [
+              4,
+              10,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m14"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -8
+            ],
+            "size": [
+              4,
+              10,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m15"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -8
+            ],
+            "size": [
+              4,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m16"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -2
+            ],
+            "size": [
+              10,
+              4,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m17"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -2
+            ],
+            "size": [
+              10,
+              10,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m18"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -2
+            ],
+            "size": [
+              10,
+              10,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m19"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -2
+            ],
+            "size": [
+              10,
+              16,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m20"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -8
+            ],
+            "size": [
+              10,
+              4,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m21"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              10,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m22"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -8
+            ],
+            "size": [
+              10,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m23"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              10,
+              16,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m24"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -2
+            ],
+            "size": [
+              10,
+              4,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m25"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -2
+            ],
+            "size": [
+              10,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m26"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -2
+            ],
+            "size": [
+              10,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m27"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -2
+            ],
+            "size": [
+              10,
+              16,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m28"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -8
+            ],
+            "size": [
+              10,
+              4,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m29"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              10,
+              10,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m30"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -8
+            ],
+            "size": [
+              10,
+              10,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && !query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m31"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              10,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m32"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -2
+            ],
+            "size": [
+              10,
+              4,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m33"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -2
+            ],
+            "size": [
+              10,
+              10,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m34"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -2
+            ],
+            "size": [
+              10,
+              10,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m35"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -2
+            ],
+            "size": [
+              10,
+              16,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m36"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -8
+            ],
+            "size": [
+              10,
+              4,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m37"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -8
+            ],
+            "size": [
+              10,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m38"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -8
+            ],
+            "size": [
+              10,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m39"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -8
+            ],
+            "size": [
+              10,
+              16,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m40"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -2
+            ],
+            "size": [
+              10,
+              4,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m41"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -2
+            ],
+            "size": [
+              10,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m42"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -2
+            ],
+            "size": [
+              10,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m43"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -2
+            ],
+            "size": [
+              10,
+              16,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m44"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -8
+            ],
+            "size": [
+              10,
+              4,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m45"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -8
+            ],
+            "size": [
+              10,
+              10,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m46"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              6,
+              -8
+            ],
+            "size": [
+              10,
+              10,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && !query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m47"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -8
+            ],
+            "size": [
+              10,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m48"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -2
+            ],
+            "size": [
+              16,
+              4,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m49"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -2
+            ],
+            "size": [
+              16,
+              10,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m50"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -2
+            ],
+            "size": [
+              16,
+              10,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m51"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -2
+            ],
+            "size": [
+              16,
+              16,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m52"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -8
+            ],
+            "size": [
+              16,
+              4,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m53"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m54"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -8
+            ],
+            "size": [
+              16,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && !query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m55"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m56"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -2
+            ],
+            "size": [
+              16,
+              4,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m57"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -2
+            ],
+            "size": [
+              16,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m58"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -2
+            ],
+            "size": [
+              16,
+              10,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && !query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m59"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -2
+            ],
+            "size": [
+              16,
+              16,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m60"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -8
+            ],
+            "size": [
+              16,
+              4,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && !query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m61"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              10,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m62"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -8
+            ],
+            "size": [
+              16,
+              10,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:down') && query.block_state('mi:up') && query.block_state('mi:north') && query.block_state('mi:south') && query.block_state('mi:west') && query.block_state('mi:east')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.pipe.m63"
+          },
+          "minecraft:collision_box": [
+            {
+              "min": [
+                7,
+                7,
+                7
+              ],
+              "max": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                0,
+                7
+              ],
+              "max": [
+                9,
+                7,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                9,
+                7
+              ],
+              "max": [
+                9,
+                16,
+                9
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                0
+              ],
+              "max": [
+                9,
+                9,
+                7
+              ]
+            },
+            {
+              "min": [
+                7,
+                7,
+                9
+              ],
+              "max": [
+                9,
+                9,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                7,
+                7
+              ],
+              "max": [
+                7,
+                9,
+                9
+              ]
+            },
+            {
+              "min": [
+                9,
+                7,
+                7
+              ],
+              "max": [
+                16,
+                9,
+                9
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

@@ -338,6 +338,11 @@ for f in fluids:
         continue
     save(rgba(f"{TEX}/fluid/{f}_still.png").crop((0, 0, 16, 16)), f"{UI}fluid/{f}")
     report["fluid icons"] += 1
+# water and lava are vanilla fluids, so the mod has no texture for them; draw them from its own templates
+for f, (template, color) in {"water": ("water_like", (0x3F, 0x76, 0xE4, 230)), "lava": ("lava_like", (0xE8, 0x6A, 0x14, 255))}.items():
+    im = rgba(f"{TEX}/fluid/template/{template}.png").crop((0, 0, 16, 16))
+    save(Image.merge("RGBA", [b.point(lambda v, c=c: min(255, v * c // 200)) for b, c in zip(im.split()[:3], color)] + [Image.new("L", im.size, color[3])]), f"{UI}fluid/{f}")
+    report["fluid icons"] += 1
 
 # complete machine backgrounds, composed like MachineScreen.renderBg
 slot_img = {k: atlas.crop((u, v, u + w, v + h)) for k, (u, v, w, h) in SPRITES.items()}
@@ -409,6 +414,55 @@ def bedrock_text(v):
 
 
 EXTRA = {"pack.name": "Modern Industrialization Complete", "pack.description": "Unofficial Bedrock port by Daniel. Original mod by Azercoco & Technici4n (MIT)."}
+# strings the Java screens show as icons or tooltips; English in every language
+EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
+    "Working": "Working",
+    "Idle": "Idle",
+    "Making": "Making: %s",
+    "Fuel": "Fuel: %s %%",
+    "UseBucket": "Use held container",
+    "EmptyTank": "Empty this tank (deletes the fluid)",
+    "LockContents": "Lock to contents",
+    "LockHeld": "Lock to held item",
+    "LockHeldFluid": "Lock to held fluid",
+    "KeepEmpty": "Keep empty",
+    "Unlock": "Remove lock",
+    "Slots": "Item slots",
+    "SlotIn": "Input slot %s",
+    "SlotOut": "Output slot %s",
+    "SlotAny": "Slot %s",
+    "LockedTo": "Locked: %s",
+    "Capacity": "Capacity",
+    "OutputSide": "Output side",
+    "InputSide": "Input side",
+    "Side0": "Front",
+    "Side1": "Back",
+    "Side2": "Left",
+    "Side3": "Right",
+    "Side4": "Top",
+    "Side5": "Bottom",
+    "Dir0": "Down",
+    "Dir1": "Up",
+    "Dir2": "North",
+    "Dir3": "South",
+    "Dir4": "West",
+    "Dir5": "East",
+    "TakeOut": "Take out: %s",
+    "Modules": "Upgrades and modules",
+    "Back": "Back",
+    "WaterSources": "Water source blocks: %s",
+    "ConnectionType": "Connection",
+    "Filter": "Filter (%s / %s)",
+    "FilterAdd": "Add held item",
+    "FilterRemove": "Remove %s",
+    "SetFluidHeld": "Set to the fluid in the held bucket",
+    "ClearFluid": "Clear the network fluid",
+    "InsertUpgrade": "Insert held motors",
+    "LocksItems": "Click a slot to lock it or to change its capacity.",
+    "CasingOf": "Hatch casing",
+    "CasingOwn": "Own casing",
+    "NoPlain": "Barrels only take items without their own data.",
+}.items()})
 base = {bedrock_key(k): bedrock_text(v) for k, v in lang().items() if not k.startswith(DROP)}
 coverage = {}
 for j, b in LOCALES.items():

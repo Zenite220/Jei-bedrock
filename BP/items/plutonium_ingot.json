@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modern_industrialization:plutonium_ingot",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "mi.plutonium_ingot",
+      "minecraft:max_stack_size": 64,
+      "minecraft:display_name": {
+        "value": "item.modern_industrialization:plutonium_ingot.name"
+      }
+    }
+  }
+}

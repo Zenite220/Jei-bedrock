@@ -1,0 +1,469 @@
+#!/usr/bin/env python3
+"""Generates the behaviour pack definitions (BP/) and script data (BP/scripts/data) from data/*.json and RP/.
+
+Hand-written files (BP/scripts/** outside data/, BP/pack_icon.png) are left alone.   usage: build_bp.py
+"""
+import collections
+import re
+import shutil
+
+from common import *
+import geometry as geo
+
+BP = os.path.join(ROOT, "BP")
+FV = "1.26.70"
+VERSION = [0, 2, 0]
+PHASE = 2
+R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
+SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
+DIRS = ("down", "up", "north", "south", "west", "east")
+
+# What waits for Phase 3 because its behaviour does not exist yet. Nothing here is registered as an empty shell.
+LATER_BLOCKS = {k for k, m in M.items() if m["multiblock"] or m["class"] in ("NuclearHatch", "LargeTankHatch")} | {"forge_hammer"}
+LATER_ITEM_CLASSES = {"GuideBookItem", "ForgeTool", "SteelUpgradeItem", "SteamDrillItem", "DieselToolItem", "PortableStorageUnit", "ArmorItem", "JetpackItem",
+                      "GraviChestPlateItem", "QuantumSword", "QuantumArmorItem", "WaxItem", "NuclearFuel", "NuclearComponentItem", "NuclearAbsorbable"}
+later_items = {k for k, v in I.items() if v["class"] in LATER_ITEM_CLASSES} | LATER_BLOCKS
+
+for d in ("blocks", "items", "entities", "loot_tables", "scripts/data"):
+    shutil.rmtree(f"{BP}/{d}", ignore_errors=True)
+for d in ("entity", "render_controllers"):
+    shutil.rmtree(f"{RP}/{d}", ignore_errors=True)
+
+perms = collections.Counter()
+ORES = {}
+TIERS = ("stone", "copper", "iron", "diamond", "netherite")
+
+
+def mats(d, extra=None):
+    return {k: {"texture": t, "render_method": "alpha_test", **(extra or {})} for k, t in d.items()}
+
+
+def cond(state, value):
+    v = f"'{value}'" if isinstance(value, str) else str(value)
+    if isinstance(value, bool):
+        return ("" if value else "!") + f"query.block_state('{state}')"
+    return f"query.block_state('{state}') == {v}"
+
+
+def mining(s, b):
+    c = {"minecraft:destructible_by_mining": {"base_time_to_destroy": b["hardness"]}, "minecraft:destructible_by_explosion": {"explosion_resistance": b["resistance"]},
+         "minecraft:map_color": b["mapColor"]}
+    tags = []
+    if "mineable/pickaxe" in b.get("tools", []):
+        tags.append("minecraft:is_pickaxe_item_destructible")
+        if "needs_stone_tool" in b["tools"]:
+            tags.append("minecraft:stone_tier_destructible")
+    if tags:
+        c["minecraft:tags"] = tags
+    return c
+
+
+def item_entry(item):
+    return {"type": "item", "name": item}
+
+
+def loot(s, b):
+    """Java loot: needs a pickaxe of stone tier or better when requiresTool is set."""
+    drop = b.get("drop")
+    if drop == "self" and not b.get("requiresTool"):
+        return None                                   # engine default
+    path = f"loot_tables/blocks/{s}.json"
+    if drop == "self_with_contents" or drop is None:
+        table = {"pools": []}                         # dropped by script, contents included
+    else:
+        tool = []
+        if b.get("requiresTool"):
+            tool = [{"condition": "match_tool", "minecraft:match_tool_filter_all": ["minecraft:is_pickaxe"]}]
+            if "needs_stone_tool" in b["tools"]:
+                tool.append({"condition": "match_tool", "minecraft:match_tool_filter_any": [f"minecraft:{t}_tier" for t in TIERS]})
+        if drop != "self":
+            ORES[s] = [f"{MI}:{s}" if drop["silkTouch"] == f"{MI}:{s}" else drop["silkTouch"], drop["else"], b["ore"].get("xp", [0, 0]) if isinstance(b.get("ore"), dict) else [0, 0],
+                       int(bool(b.get("requiresTool"))) + int("needs_stone_tool" in b["tools"])]
+            table = {"pools": []}                     # silk touch and fortune need a script: loot conditions cannot be negated
+            dump_pretty(f"{BP}/{path}", table)
+            return path
+        pools = [{"rolls": 1, "conditions": tool, "entries": [item_entry(f"{MI}:{s}")]}]
+        table = {"pools": pools}
+    dump_pretty(f"{BP}/{path}", table)
+    return path
+
+
+def block(s, desc, comp, ps=None, count=1, kind="cube"):
+    if not re.fullmatch(r"[a-z0-9_]+", s):
+        raise ValueError(s)
+    perms[kind] += count
+    comp = {k: v for k, v in comp.items() if v is not None}
+    dump_pretty(f"{BP}/blocks/{s}.json", {"format_version": FV, "minecraft:block": {
+        "description": {"identifier": f"{MI}:{s}", **desc}, "components": comp, **({"permutations": ps} if ps else {})}})
+
+
+# ---------------------------------------------------------------- plain blocks, tanks, barrels
+CATEGORY = {"category": "construction"}
+STATEFUL = {"TankBlock": "storage", "BarrelBlock": "storage", "CreativeStorageUnitBlock": "machine"}
+storage = {}
+for s, b in B.items():
+    r = R.get("block:" + s)
+    if not r or r["kind"] in ("pipe", "machine") or s in LATER_BLOCKS:
+        continue
+    comp = {**mining(s, b), "minecraft:geometry": {"identifier": r["geometry"]}, "minecraft:material_instances": mats(r["materials"]), "minecraft:loot": loot(s, b)}
+    if b["class"] in STATEFUL:
+        comp["minecraft:block_entity"] = {"dynamic_properties": True}
+        comp["minecraft:tick"] = {"interval_range": [10, 10], "looping": True}
+        comp["minecraft:movable"] = {"movement_type": "immovable"}
+        comp[f"{MI}:machine"] = {}
+        if b["class"] != "CreativeStorageUnitBlock":
+            cap = b.get("capacityMb", b.get("capacityStacks"))
+            storage[s] = {"k": "tank" if "capacityMb" in b else "barrel", "cap": 0 if cap == "creative" else cap, "cr": int(cap == "creative")}
+        if b["class"] == "TankBlock":
+            comp["minecraft:light_dampening"] = 0
+    block(s, {"menu_category": CATEGORY}, comp)
+
+# ---------------------------------------------------------------- machines
+FLAG = {"playerInsert": 1, "playerExtract": 2, "playerLockable": 4, "pipesInsert": 8, "pipesExtract": 16}
+KIND = {"SteamCraftingMachineBlockEntity": "steam", "ElectricCraftingMachineBlockEntity": "electric", "BoilerMachineBlockEntity": "boiler", "GeneratorMachineBlockEntity": "generator",
+        "SteamWaterPumpBlockEntity": "steam_pump", "ElectricWaterPumpBlockEntity": "electric_pump", "StorageMachineBlockEntity": "storage_unit", "TransformerMachineBlockEntity": "transformer",
+        "ConfigurableChestMachineBlockEntity": "chest", "ConfigurableTankMachineBlockEntity": "fluid_chest", "ReplicatorMachineBlockEntity": "replicator",
+        "ItemHatch": "item_hatch", "FluidHatch": "fluid_hatch", "EnergyHatch": "energy_hatch"}
+CABLE = list(P["cableTiers"])
+# Hatches take the casing of the multiblock they belong to; only casings that occur there are offered (see LIMITATIONS.md)
+HATCH_CASINGS = sorted({m["hatchCasing"] for m in MB})
+machines = {}
+DYES = "white light_gray gray black brown red orange yellow lime green cyan light_blue blue purple magenta pink".split()
+
+
+def machine_block(s):
+    b, m, r = B[s], M[s], R["block:" + s]
+    o, own = r["overlays"], R["casings"][short(r["casing"])]
+    # Java: OrientationComponent.Params.noFacing for storage units, transformers and hatches
+    facing = KIND[m["class"]] not in ("storage_unit", "transformer", "item_hatch", "fluid_hatch", "energy_hatch")
+    orient, hatch = m["orientation"], "hatchInput" in m
+    states, desc, ps = {}, {"menu_category": CATEGORY}, []
+    if facing:
+        desc["traits"] = {"minecraft:placement_direction": {"enabled_states": ["minecraft:cardinal_direction"], "y_rotation_offset": 180}}
+        for d, rot in (("north", 0), ("west", 90), ("south", 180), ("east", 270)):
+            ps.append({"condition": cond("minecraft:cardinal_direction", d), "components": {"minecraft:transformation": {"rotation": [0, rot, 0]}}})
+    casings = [own]
+    if m.get("casingUpgrades"):
+        casings = [R["casings"][P["cableTiers"][t]["casing"]] for t in CABLE]
+        states["mi:casing"] = list(range(len(casings)))
+    elif hatch:
+        casings += [R["casings"][short(c)] for c in HATCH_CASINGS]
+        states["mi:casing"] = list(range(len(casings)))
+    if m.get("hasActiveState"):
+        states["mi:active"] = [False, True]
+
+    def materials(c, active):
+        d = {"*": c["side"], "casing_side": c["side"], "casing_top": c["top"], "casing_bottom": c["bottom"], **o["idle"], **(o["active"] if active else {}),
+             **{k: o[k] for k in ("output", "item_auto", "fluid_auto") if k in o}}
+        for f in SIDES:
+            d.setdefault(f, c["side"])
+        return mats(d)
+
+    vis = {}
+    for f in SIDES:
+        vis["overlay_" + f] = f in o["idle"] or f in o["active"]
+        for k in ("output", "item_auto", "fluid_auto"):
+            vis[f"{k}_{f}"] = False
+    if orient["hasOutput"]:
+        states["mi:output"] = list(range(6))
+        for i, f in enumerate(SIDES):
+            vis["output_" + f] = f"query.block_state('mi:output') == {i}"
+            for k, h in (("item_auto", "hasExtractItems"), ("fluid_auto", "hasExtractFluids")):
+                if orient[h]:
+                    vis[f"{k}_{f}"] = f"query.block_state('mi:output') == {i} && query.block_state('mi:{k}')"
+    for k, h in (("item_auto", "hasExtractItems"), ("fluid_auto", "hasExtractFluids")):
+        if orient[h]:
+            states["mi:" + k] = [False, True]
+    for i, c in enumerate(casings):
+        for active in states.get("mi:active", [False]):
+            cs = ([cond("mi:casing", i)] if len(casings) > 1 else []) + ([cond("mi:active", active)] if "mi:active" in states else [])
+            if i or active:
+                ps.append({"condition": " && ".join(cs), "components": {"minecraft:material_instances": materials(c, active)}})
+    count = 4 if facing else 1
+    for v in states.values():
+        count *= len(v)
+    if states:
+        desc["states"] = states
+    items = m.get("items", [])
+    title = f"tile.{MI}:{s}.name"
+    comp = {**mining(s, b), "minecraft:geometry": {"identifier": r["geometry"], "bone_visibility": vis}, "minecraft:material_instances": materials(own, False), "minecraft:loot": loot(s, b),
+            "minecraft:block_entity": {**({"container": {"slot_count": len(items), "title": title, "show_ui_on_interaction": True}} if items else {}), "dynamic_properties": True},
+            "minecraft:tick": {"interval_range": [10, 10], "looping": True}, "minecraft:movable": {"movement_type": "immovable"}, f"{MI}:machine": {}}
+    if not items:
+        comp[f"{MI}:screen"] = {}                     # no container to open, so a click opens the script screen
+    if m.get("redstoneControl"):
+        comp["minecraft:redstone_consumer"] = {"min_power": 0, "propagates_power": False}
+        comp[f"{MI}:redstone"] = {}
+    block(s, desc, comp, ps, count, "hatch" if hatch else "machine")
+
+    def slot(x):
+        f = sum(FLAG[k] for k in x["flags"])
+        return [f] + ([x.get("capacity", 0)] if "capacity" in x or "locked" in x else []) + ([x["locked"]] if "locked" in x else [])
+    kind = KIND[m["class"]]
+    e = {"k": kind, "it": [slot(x) for x in items], "fl": [slot(x) for x in m.get("fluids", [])], "face": int(facing), "out": int(orient["hasOutput"]),
+         "xi": int(orient["hasExtractItems"]), "xf": int(orient["hasExtractFluids"]), "act": int(bool(m.get("hasActiveState"))), "rs": int(bool(m.get("redstoneControl")))}
+    if kind in ("steam", "electric"):
+        n = m["slotCounts"]
+        t = MISC["machineTiers"][m["tier"].lower()]
+        e.update(type=m["type"], ni=n[0], nf=n[2], base=t["baseEu"], max=t["maxEu"])
+        assert n[0] + n[1] == len(items) and n[2] + n[3] == len(e["fl"]), s
+    if kind == "replicator":
+        e.update(ni=1, nf=1)
+    if m.get("casingUpgrades"):
+        e["cas"] = 1
+    if kind == "boiler":
+        h, q = m["steamHeater"], m["fuelBurning"]
+        e["heat"] = {"max": h["maxEuProduction"], "deg": h["euPerDegree"], "tmax": h["temperatureMax"], "mul": q["burningItemEuMultiplier"]}
+        assert h["acceptLowPressure"] and not h["acceptHighPressure"] and not h["requiresContinuousOperation"]
+    if kind == "generator":
+        e.update(eu=m["energyCapacity"], prod=m["maxEuProduction"], tier=CABLE.index(m["outputTier"]), fuel=m["fluidFuels"].get("accepted") or 0)
+        assert not m["itemFuels"]["standardFuels"] and not m["itemFuels"]["accepted"]
+    if kind in ("storage_unit", "transformer"):
+        a, z = CABLE.index(m["from"]), CABLE.index(m["to"])
+        e.update(eu=m["energyCapacity"], frm=a, to=z, rev=int(kind == "transformer" and a > z))
+    if kind == "energy_hatch":
+        e.update(eu=m["energyCapacity"], tier=CABLE.index(m["tier"]))
+    if hatch:
+        e["in"] = int(m["hatchInput"])
+    if kind in ("steam_pump", "electric_pump"):
+        e["mul"] = 16 if kind == "electric_pump" else 1 if m["bronze"] else 2
+    machines[s] = e
+
+
+for s in M:
+    if s not in LATER_BLOCKS:
+        machine_block(s)
+machines["creative_storage_unit"] = {"k": "creative_eu", "it": [], "fl": [], "face": 0, "out": 0, "xi": 0, "xf": 0, "act": 0, "rs": 0}
+
+# ---------------------------------------------------------------- pipes
+PIPE_BLOCK = next(b for b in B.values() if b["class"] == "PipeBlock")
+
+
+def pipe_boxes(mask):
+    """Collision boxes of the default pipe slot (PipeShapeBuilder), Bedrock min/max in 0..16."""
+    boxes = [{"min": [7, 7, 7], "max": [9, 9, 9]}]
+    for i, d in enumerate(DIRS):
+        if mask >> i & 1:
+            neg = i % 2 == 0
+            ax = {"y": 1, "z": 2, "x": 0}["yyzzxx"[i]]
+            lo, hi = [7, 7, 7], [9, 9, 9]
+            lo[ax], hi[ax] = (0, 7) if neg else (9, 16)
+            boxes.append({"min": lo, "max": hi})
+    return boxes
+
+
+def union(boxes, pad=0):
+    lo = [max(0, min(b["min"][i] for b in boxes) - pad) for i in range(3)]
+    hi = [min(16, max(b["max"][i] for b in boxes) + pad) for i in range(3)]
+    # Bedrock block space: x is mirrored and centred for selection boxes given as origin/size
+    return {"origin": [lo[0] - 8, lo[1], lo[2] - 8], "size": [hi[i] - lo[i] for i in range(3)]}
+
+
+pipe_common = {"minecraft:destructible_by_mining": {"base_time_to_destroy": PIPE_BLOCK["hardness"]}, "minecraft:destructible_by_explosion": {"explosion_resistance": PIPE_BLOCK["resistance"]},
+               "minecraft:map_color": PIPE_BLOCK["mapColor"], "minecraft:light_dampening": 0, "minecraft:movable": {"movement_type": "immovable"},
+               "minecraft:liquid_detection": {"detection_rules": [{"liquid_type": "water", "can_contain_liquid": True, "on_liquid_touches": "no_reaction"}]},
+               "minecraft:block_entity": {"dynamic_properties": True}, "minecraft:tick": {"interval_range": [20, 20], "looping": True}, f"{MI}:pipe": {}}
+if "mineable/pickaxe" in PIPE_BLOCK.get("tools", []):
+    pipe_common["minecraft:tags"] = ["minecraft:is_pickaxe_item_destructible"]
+dump_pretty(f"{BP}/loot_tables/blocks/scripted.json", {"pools": []})
+pipe_common["minecraft:loot"] = "loot_tables/blocks/scripted.json"
+pipe_item = load(f"{RP}/models/blocks/pipe_item.geo.json")["minecraft:geometry"][0]["description"]["identifier"]
+MASKS = [(" && ".join(("" if m >> i & 1 else "!") + f"query.block_state('mi:{d}')" for i, d in enumerate(DIRS)), pipe_boxes(m)) for m in range(64)]
+for p, t in R["pipes"].items():
+    material = mats({"*": t["pipe"], "center": t["pipe"]})
+    ps = [{"condition": c, "components": {"minecraft:geometry": {"identifier": f"geometry.mi.pipe.m{m}"}, "minecraft:collision_box": bx, "minecraft:selection_box": union(bx, 1)}}
+          for m, (c, bx) in enumerate(MASKS)]
+    block(p, {"menu_category": {"category": "items"}, "states": {f"mi:{d}": [False, True] for d in DIRS}},
+          {**pipe_common, **({f"{MI}:screen": {}} if P["pipes"][p]["opensGui"] else {}), "minecraft:geometry": {"identifier": "geometry.mi.pipe.m0"}, "minecraft:material_instances": material, "minecraft:collision_box": pipe_boxes(0),
+           "minecraft:selection_box": union(pipe_boxes(0), 1),
+           "minecraft:item_visual": {"geometry": {"identifier": pipe_item}, "material_instances": mats({"*": t["pipe"]})}}, ps, 64, "pipe")
+# up to three pipes in one block: drawn by the entity pipe_bundle, the block itself is invisible
+block("pipe_bundle", {"menu_category": {"category": "none"}},
+      {**pipe_common, f"{MI}:screen": {}, "minecraft:geometry": {"identifier": "geometry.mi.empty"}, "minecraft:material_instances": mats({"*": R["pipes"]["item_pipe"]["pipe"]}),
+       "minecraft:collision_box": [{"min": [4, 4, 4], "max": [12, 12, 12]}], "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 16]}}, kind="pipe")
+dump_pretty(f"{RP}/models/blocks/empty.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
+    "identifier": "geometry.mi.empty", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 1, "visible_bounds_height": 1, "visible_bounds_offset": [0, 0.5, 0]},
+    "bones": [{"name": "root", "pivot": [0, 0, 0]}]}]})
+
+# ---------------------------------------------------------------- helper entities
+fluids = {rid(f, MI): {"b": f"{MI}:{v['bucket']}" if ":" not in v["bucket"] else v["bucket"], **({"eu": v["euPerMb"]} if "euPerMb" in v else {}), **({"g": 1} if v.get("isGas") else {})}
+          for f, v in F.items() if v.get("bucket") and ":" not in f}
+fluids = {"minecraft:water": {"b": "minecraft:water_bucket"}, "minecraft:lava": {"b": "minecraft:lava_bucket"}, **fluids}
+FLUID_IDS, PIPE_IDS = list(fluids), list(P["pipes"])
+
+
+def helper(name, props):
+    dump_pretty(f"{BP}/entities/{name}.json", {"format_version": "1.26.70", "minecraft:entity": {
+        "description": {"identifier": f"{MI}:{name}", "is_spawnable": False, "is_summonable": True,
+                        "properties": {k: {"type": "int", "range": [0, n], "default": 0, "client_sync": True} for k, n in props.items()}},
+        "components": {"minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:collision_box": {"width": 0, "height": 0},
+                       "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:health": {"value": 1, "max": 1},
+                       "minecraft:fire_immune": {}, "minecraft:breathable": {"breathes_water": True, "breathes_air": True, "suffocate_time": 0},
+                       "minecraft:persistent": {}}}})
+
+
+STEPS = 32
+helper("tank_fluid", {"mi:fluid": len(FLUID_IDS) - 1, "mi:level": STEPS})
+helper("pipe_bundle", {**{f"mi:t{i}": len(PIPE_IDS) for i in range(3)}, **{f"mi:a{i}": 5 ** 6 - 1 for i in range(3)}})
+
+
+def client(name, material, textures, geometry, controllers, animations=None):
+    dump_pretty(f"{RP}/entity/{name}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+        "identifier": f"{MI}:{name}", "materials": {"default": material}, "textures": textures, "geometry": {"default": geometry}, "render_controllers": controllers,
+        **(animations or {})}}})
+
+
+tex = {}
+for i, f in enumerate(FLUID_IDS):
+    path = f"textures/ui/mi/fluid/{f.split(':')[-1]}"
+    assert os.path.exists(f"{RP}/{path}.png"), f
+    tex[f"f{i}"] = path
+client("tank_fluid", "entity_alphablend", tex, "geometry.mi.tank_fluid", ["controller.render.mi.tank_fluid"],
+       {"animations": {"level": "animation.mi.tank_fluid.level"}, "scripts": {"animate": ["level"]}})
+dump_pretty(f"{RP}/animations/mi_tank_fluid.animation.json", {"format_version": "1.8.0", "animations": {"animation.mi.tank_fluid.level": {
+    "loop": True, "bones": {"fluid": {"scale": [1, f"query.property('mi:level') / {STEPS}", 1]}}}}})
+rc = {"controller.render.mi.tank_fluid": {"arrays": {"textures": {"Array.fluid": [f"Texture.f{i}" for i in range(len(FLUID_IDS))]}}, "geometry": "Geometry.default",
+                                          "materials": [{"*": "Material.default"}], "textures": ["Array.fluid[query.property('mi:fluid')]"]}}
+terrain = load(f"{RP}/textures/terrain_texture.json")["texture_data"]
+tex = {}
+for i, p in enumerate(PIPE_IDS):
+    t = terrain[R["pipes"][p]["pipe"]]["textures"]
+    tex[f"p{i}"] = t if isinstance(t, str) else t["path"] if isinstance(t, dict) else t[0]
+client("pipe_bundle", "entity_alphatest", tex, "geometry.mi.pipe_bundle", [{f"controller.render.mi.pipe_bundle_{i}": f"query.property('mi:t{i}') > 0"} for i in range(3)])
+bones = [b["name"] for b in load(f"{RP}/models/entity/pipe_bundle.geo.json")["minecraft:geometry"][0]["bones"]]
+for i in range(3):
+    vis = [{"*": False}]
+    for b in bones:
+        m = re.fullmatch(rf"s{i}_(c_)?(\w+?)(?:_r(\d))?", b)
+        if m:
+            digit = f"math.mod(math.floor(query.property('mi:a{i}') / {5 ** DIRS.index(m[2])}), 5)"
+            vis.append({b: f"{digit} == {0 if m[1] else m[3]}"})
+    rc[f"controller.render.mi.pipe_bundle_{i}"] = {"arrays": {"textures": {"Array.pipe": [f"Texture.p{j}" for j in range(len(PIPE_IDS))]}}, "geometry": "Geometry.default",
+                                                   "materials": [{"*": "Material.default"}], "textures": [f"Array.pipe[query.property('mi:t{i}') - 1]"], "part_visibility": vis}
+dump_pretty(f"{RP}/render_controllers/mi.render_controllers.json", {"format_version": "1.10.0", "render_controllers": rc})
+
+# ---------------------------------------------------------------- items
+registered = {s[:-5] for s in os.listdir(f"{BP}/blocks")}
+for i, v in I.items():
+    if i in registered or i in later_items or i not in R["icons"]:
+        continue
+    comp = {"minecraft:icon": R["icons"][i], "minecraft:max_stack_size": v.get("maxStack", 64), "minecraft:display_name": {"value": f"item.{MI}:{i}.name"}}
+    if v["class"] in ("WrenchItem", "ConfigCardItem"):
+        comp["minecraft:hand_equipped"] = v["class"] == "WrenchItem"
+    if v["class"] in ("WrenchItem", "ConfigCardItem", "RedstoneControlModuleItem", "MIBucketItem"):
+        comp[f"{MI}:tool"] = {}
+    if "component:minecraft:food" in v:
+        n, sat = re.search(r"nutrition=(\d+), saturation=([\d.]+)", v["component:minecraft:food"]).groups()
+        comp["minecraft:food"] = {"nutrition": int(n), "saturation_modifier": float(sat) / int(n) / 2, "can_always_eat": False}
+        comp["minecraft:use_modifiers"] = {"use_duration": 1.6, "movement_modifier": 0.35}
+        comp["minecraft:use_animation"] = "eat"
+    fuel = MISC["furnaceFuels"].get(f"{MI}:{i}")
+    if fuel:
+        comp["minecraft:fuel"] = {"duration": fuel / 20}
+    dump_pretty(f"{BP}/items/{i}.json", {"format_version": FV, "minecraft:item": {"description": {"identifier": f"{MI}:{i}", "menu_category": {"category": "items"}}, "components": comp}})
+    registered.add(i)
+missing = {i for i in I if i not in registered and i not in later_items and R["icons"].get(i)}
+assert not missing, missing
+
+# ---------------------------------------------------------------- script data
+known = {f"{MI}:{i}" for i in registered}
+
+
+def ok(item): return item.startswith("minecraft:") or item in known
+
+
+HEADER = "// Generated by tools/build_bp.py from data/*.json. Do not edit.\n"
+js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+
+
+def module(name, **exports):
+    write(f"{BP}/scripts/data/{name}.js", HEADER + "".join(f"export const {k} = {v if isinstance(v, str) and v.startswith('[') else js(v)};\n" for k, v in exports.items()))
+
+
+recipes, skipped = {}, 0
+for t in sorted({m["type"] for m in M.values() if m.get("type")}):
+    if t not in {e.get("type") for e in machines.values()}:
+        continue
+    rows = load(f"{DATA}/recipes/{t}.json") if os.path.exists(f"{DATA}/recipes/{t}.json") else []
+    if os.path.exists(f"{DATA}/recipes/generated/{t}.json"):
+        rows = rows + load(f"{DATA}/recipes/generated/{t}.json")
+    out = []
+    for r in rows:
+        def ing(x):
+            ids = [x["item"]] if "item" in x else [y["item"] for y in x["any"]] if "any" in x else TAGS[x["tag"]]
+            ids = sorted({i for i in (i["id"] if isinstance(i, dict) else i for i in ids) if ok(i)})
+            e = [ids[0] if len(ids) == 1 else ids, x["amount"]]
+            return ids and e + ([x["probability"]] if x.get("probability", 1) != 1 else [])
+        ii = [ing(x) for x in r.get("item_inputs", [])]
+        oo = [[x["item"], x["amount"], x.get("probability", 1)] + ([x["data"]] if "data" in x else []) for x in r.get("item_outputs", [])]
+        fl = lambda k: [[x["fluid"], x["amount"]] + ([x["probability"]] if x.get("probability", 1) != 1 else []) for x in r.get(k, [])]
+        if not all(ii) or not all(ok(x[0]) for x in oo):
+            skipped += 1
+            continue
+        for x in oo:
+            if len(x) == 3 and x[2] == 1:
+                x.pop()
+        out.append([r["id"], r["eu"], r["duration"], ii, oo, fl("fluid_inputs"), fl("fluid_outputs")])
+        assert all(x[0] in fluids for x in out[-1][5] + out[-1][6]), r
+    recipes[t] = out
+module("recipes", RECIPES=recipes)
+module("machines", MACHINES=machines, STORAGE=storage, HATCH_CASINGS=[short(c) for c in HATCH_CASINGS])
+module("fluids", FLUIDS=fluids)
+module("pack", RP_UUID=load(f"{RP}/manifest.json")["header"]["uuid"])
+module("pipes", PIPES={p: {"k": v["kind"], **({"tier": CABLE.index(v["tier"])} if "tier" in v else {})} for p, v in P["pipes"].items()},
+       TIERS=[{"id": k, "name": v["name"], "short": v["short"], "eu": v["eu"], "max": v["maxTransfer"], "hull": f"{MI}:{v['hull']}" if v["hull"] else None} for k, v in P["cableTiers"].items()],
+       PIPE_UPGRADES={f"{MI}:{k}": v for k, v in P["itemPipeUpgrades"].items()}, FLUID_NODE_MB=1000, ITEM_BASE=MISC["code"]["MIServerConfig"]["baseItemPipeTransfer"],
+       ITEM_INTERVAL=MISC["code"]["MIServerConfig"]["itemPipeIntervalTicks"])
+# tags/item and tags/fluid replicator_blacklist.json; Bedrock has one bundle per colour, barrels are the tag modern_industrialization:barrels
+
+
+class ShapeBuilder(geo.PipeBuilder):
+    """PipeShapeBuilder: the boxes a click is tested against."""
+    boxes = None
+
+    def draw(self, length, cols, end=True):
+        up, r = geo.mul(self.up(), 0.0625), geo.mul(self.right, 0.0625)
+        a = geo.add(geo.add(self.pos, up), r)
+        b = geo.add(geo.sub(geo.sub(self.pos, up), r), geo.mul(self.facing, length))
+        self.boxes = (self.boxes or []) + [[round(f(a[i], b[i]) * 16, 3) for f in (min, max) for i in range(3)]]
+
+
+def shapes(slot):
+    """[centre box, {dir: {render type: boxes}}]"""
+    c = ShapeBuilder(geo.SLOT_POS[slot], "north", None)
+    c.forward(-0.125)
+    c.draw(0.125, None)
+    arms = []
+    for d in DIRS:
+        types = {0: [1], 1: [1, 2], 2: [1, 4, 3 if d in ("down", "north", "west") else 2]}[slot]
+        a = {}
+        for rt in types:
+            b = ShapeBuilder(geo.SLOT_POS[slot], geo.initial_direction(slot, d, rt), None)
+            b.arm(rt)
+            a[rt] = b.boxes
+        arms.append(a)
+    return [c.boxes, arms]
+
+
+module("pipe_shapes", SHAPES={i: shapes(i) for i in range(3)})
+bl = ["minecraft:bundle", *(f"minecraft:{c}_bundle" for c in DYES), f"{MI}:portable_storage_unit", f"{MI}:uu_matter_bucket", *(f"{MI}:{s}" for s, v in storage.items() if v["k"] == "barrel")]
+module("misc", ORES={f"{MI}:{k}": v for k, v in ORES.items()}, FUELS={**MISC["vanillaFurnaceFuels"], **{k: v for k, v in MISC["furnaceFuels"].items() if ok(k)}}, UPGRADES={f"{MI}:{k}": v for k, v in MISC["machineUpgrades"].items()},
+       STEAM_PER_WATER=MISC["code"]["MIServerConfig"]["steamPerWater"], LUBRICANT_MB=MISC["lubricantMbPerTick"], REPLICATOR_BLACKLIST=bl)
+
+rp = load(f"{RP}/manifest.json")
+rp["header"]["version"] = rp["modules"][0]["version"] = VERSION
+dump_pretty(f"{RP}/manifest.json", rp)
+dump_pretty(f"{BP}/manifest.json", {"format_version": 2, "header": {**rp["header"], "uuid": "c84a1a5e-3b0b-4d5e-9d0e-51b2a7f6e0b1", "version": VERSION},
+    "modules": [{"type": "data", "uuid": "5f0e7c1a-7a65-4b38-9a43-1b9e0c7d2f64", "version": VERSION},
+                {"type": "script", "language": "javascript", "entry": "scripts/main.js", "uuid": "e2b6d9f4-0c7f-4c0a-8d8a-6a3f5b1c9e27", "version": VERSION}],
+    "dependencies": [{"uuid": rp["header"]["uuid"], "version": VERSION}, {"module_name": "@minecraft/server", "version": "2.12.0"}, {"module_name": "@minecraft/server-ui", "version": "2.4.0"}],
+    "metadata": rp["metadata"]})
+shutil.copyfile(f"{RP}/pack_icon.png", f"{BP}/pack_icon.png")
+os.makedirs(f"{BP}/texts", exist_ok=True)
+write(f"{BP}/texts/en_US.lang", "".join(l for l in open(f"{RP}/texts/en_US.lang", encoding="utf-8") if l.startswith("pack.")))
+write(f"{BP}/texts/languages.json", '["en_US"]\n')
+summary = {"permutations": dict(perms), "total": sum(perms.values()), "blocks": len(os.listdir(f"{BP}/blocks")), "items": len(os.listdir(f"{BP}/items")),
+           "machineTypes": len(machines), "recipes": {k: len(v) for k, v in recipes.items()}, "recipesWaitingForPhase3Items": skipped,
+           "laterBlocks": sorted(LATER_BLOCKS), "laterItems": sorted(later_items - LATER_BLOCKS)}
+dump_pretty(f"{DATA}/bp_report.json", summary)
+print({k: v for k, v in summary.items() if not k.startswith("later")})

@@ -1,0 +1,42 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "modern_industrialization:superconductor_coil",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 5.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6.0
+      },
+      "minecraft:map_color": "#a7a7a7",
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible",
+        "minecraft:stone_tier_destructible"
+      ],
+      "minecraft:geometry": {
+        "identifier": "minecraft:geometry.full_block"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "mi.block.superconductor_coil_side",
+          "render_method": "alpha_test"
+        },
+        "up": {
+          "texture": "mi.block.superconductor_coil_top",
+          "render_method": "alpha_test"
+        },
+        "down": {
+          "texture": "mi.block.superconductor_coil_top",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:loot": "loot_tables/blocks/superconductor_coil.json"
+    }
+  }
+}

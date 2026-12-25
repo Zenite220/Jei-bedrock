@@ -1,0 +1,101 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "modern_industrialization:tank_fluid",
+      "materials": {
+        "default": "entity_alphablend"
+      },
+      "textures": {
+        "f0": "textures/ui/mi/fluid/water",
+        "f1": "textures/ui/mi/fluid/lava",
+        "f2": "textures/ui/mi/fluid/acetylene",
+        "f3": "textures/ui/mi/fluid/acrylic_acid",
+        "f4": "textures/ui/mi/fluid/acrylic_glue",
+        "f5": "textures/ui/mi/fluid/argon",
+        "f6": "textures/ui/mi/fluid/benzene",
+        "f7": "textures/ui/mi/fluid/biodiesel",
+        "f8": "textures/ui/mi/fluid/boosted_diesel",
+        "f9": "textures/ui/mi/fluid/butadiene",
+        "f10": "textures/ui/mi/fluid/caprolactam",
+        "f11": "textures/ui/mi/fluid/chlorine",
+        "f12": "textures/ui/mi/fluid/chromium_hydrochloric_solution",
+        "f13": "textures/ui/mi/fluid/creosote",
+        "f14": "textures/ui/mi/fluid/crude_oil",
+        "f15": "textures/ui/mi/fluid/cryofluid",
+        "f16": "textures/ui/mi/fluid/deuterium",
+        "f17": "textures/ui/mi/fluid/diesel",
+        "f18": "textures/ui/mi/fluid/diethyl_ether",
+        "f19": "textures/ui/mi/fluid/ethanol",
+        "f20": "textures/ui/mi/fluid/ethylbenzene",
+        "f21": "textures/ui/mi/fluid/ethylene",
+        "f22": "textures/ui/mi/fluid/heavy_fuel",
+        "f23": "textures/ui/mi/fluid/heavy_water",
+        "f24": "textures/ui/mi/fluid/heavy_water_steam",
+        "f25": "textures/ui/mi/fluid/helium",
+        "f26": "textures/ui/mi/fluid/helium_3",
+        "f27": "textures/ui/mi/fluid/helium_plasma",
+        "f28": "textures/ui/mi/fluid/high_pressure_heavy_water",
+        "f29": "textures/ui/mi/fluid/high_pressure_heavy_water_steam",
+        "f30": "textures/ui/mi/fluid/high_pressure_steam",
+        "f31": "textures/ui/mi/fluid/high_pressure_water",
+        "f32": "textures/ui/mi/fluid/hydrochloric_acid",
+        "f33": "textures/ui/mi/fluid/hydrogen",
+        "f34": "textures/ui/mi/fluid/light_fuel",
+        "f35": "textures/ui/mi/fluid/liquid_air",
+        "f36": "textures/ui/mi/fluid/lubricant",
+        "f37": "textures/ui/mi/fluid/manganese_sulfuric_solution",
+        "f38": "textures/ui/mi/fluid/methane",
+        "f39": "textures/ui/mi/fluid/molten_redstone",
+        "f40": "textures/ui/mi/fluid/naphtha",
+        "f41": "textures/ui/mi/fluid/nitrogen",
+        "f42": "textures/ui/mi/fluid/nylon",
+        "f43": "textures/ui/mi/fluid/oxygen",
+        "f44": "textures/ui/mi/fluid/plant_oil",
+        "f45": "textures/ui/mi/fluid/platinum_sulfuric_solution",
+        "f46": "textures/ui/mi/fluid/polyethylene",
+        "f47": "textures/ui/mi/fluid/polyvinyl_chloride",
+        "f48": "textures/ui/mi/fluid/propene",
+        "f49": "textures/ui/mi/fluid/purified_platinum_sulfuric_solution",
+        "f50": "textures/ui/mi/fluid/raw_biodiesel",
+        "f51": "textures/ui/mi/fluid/raw_synthetic_oil",
+        "f52": "textures/ui/mi/fluid/shale_oil",
+        "f53": "textures/ui/mi/fluid/sodium_hydroxide",
+        "f54": "textures/ui/mi/fluid/soldering_alloy",
+        "f55": "textures/ui/mi/fluid/steam",
+        "f56": "textures/ui/mi/fluid/steam_cracked_heavy_fuel",
+        "f57": "textures/ui/mi/fluid/steam_cracked_light_fuel",
+        "f58": "textures/ui/mi/fluid/steam_cracked_naphtha",
+        "f59": "textures/ui/mi/fluid/styrene",
+        "f60": "textures/ui/mi/fluid/styrene_butadiene",
+        "f61": "textures/ui/mi/fluid/styrene_butadiene_rubber",
+        "f62": "textures/ui/mi/fluid/sugar_solution",
+        "f63": "textures/ui/mi/fluid/sulfuric_acid",
+        "f64": "textures/ui/mi/fluid/sulfuric_crude_oil",
+        "f65": "textures/ui/mi/fluid/sulfuric_heavy_fuel",
+        "f66": "textures/ui/mi/fluid/sulfuric_light_fuel",
+        "f67": "textures/ui/mi/fluid/sulfuric_naphtha",
+        "f68": "textures/ui/mi/fluid/synthetic_oil",
+        "f69": "textures/ui/mi/fluid/synthetic_rubber",
+        "f70": "textures/ui/mi/fluid/toluene",
+        "f71": "textures/ui/mi/fluid/tritium",
+        "f72": "textures/ui/mi/fluid/uu_matter",
+        "f73": "textures/ui/mi/fluid/vinyl_chloride"
+      },
+      "geometry": {
+        "default": "geometry.mi.tank_fluid"
+      },
+      "render_controllers": [
+        "controller.render.mi.tank_fluid"
+      ],
+      "animations": {
+        "level": "animation.mi.tank_fluid.level"
+      },
+      "scripts": {
+        "animate": [
+          "level"
+        ]
+      }
+    }
+  }
+}

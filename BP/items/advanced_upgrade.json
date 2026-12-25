@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modern_industrialization:advanced_upgrade",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "mi.advanced_upgrade",
+      "minecraft:max_stack_size": 64,
+      "minecraft:display_name": {
+        "value": "item.modern_industrialization:advanced_upgrade.name"
+      }
+    }
+  }
+}

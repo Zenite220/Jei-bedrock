@@ -1,0 +1,237 @@
+// A block with one to three pipes (PipeBlockEntity). One pipe is an ordinary block with a state per side;
+// two or three pipes share the invisible block pipe_bundle and are drawn by an entity.
+import { PIPES } from "../data/pipes.js";
+import { SHAPES } from "../data/pipe_shapes.js";
+import { NS, short, full, DX, DY, DZ, OPP, drop, isCreative } from "../core/util.js";
+import { Inst, clock, swapType, instAt, isManaged } from "../core/world.js";
+import { neighbour, energyHandler, fluidHandler, itemHandler } from "../core/neighbours.js";
+import { showEntity, hideEntity } from "../core/visual.js";
+import { IN, OUT, queue, link, unlink, resolve } from "./network.js";
+
+const ORDER = new Map(Object.keys(PIPES).map((k, i) => [k, i]));
+const STATES = ["mi:down", "mi:up", "mi:north", "mi:south", "mi:west", "mi:east"];
+export const BUNDLE = NS + "pipe_bundle";
+export const FILTER_SLOTS = 21;
+
+export class Node {
+  constructor(host, type) {
+    this.host = host;
+    this.type = type;
+    this.kind = PIPES[type].k;
+    this.tier = PIPES[type].tier;
+    this.links = 0;
+    this.conns = {};       // direction -> connection
+    this.amount = 0;
+    this.fluid = "";
+    this.net = null;
+  }
+  canConnect(d) {
+    const h = this.kind === "electricity" ? energyHandler(this.host, d) : this.kind === "fluid" ? fluidHandler(this.host, d) : itemHandler(this.host, d);
+    return !!h && (this.kind !== "electricity" || h.can(this.tier));
+  }
+  connect(d) {
+    if (this.conns[d] || !this.canConnect(d)) return undefined;
+    const c = this.kind === "electricity" ? {} : this.kind === "fluid" ? { m: IN, p: 0 } : { m: IN, w: true, ip: 0, ep: -10, f: [], u: null };
+    this.conns[d] = c;
+    if (this.net) this.net.ends = null;
+    return c;
+  }
+  disconnect(d) {
+    const c = this.conns[d];
+    if (!c) return;
+    delete this.conns[d];
+    if (this.net) this.net.ends = null;
+    if (c.u) drop(this.host.dim, c.u[0], c.u[1], this.host.pos);
+  }
+  /** What a wrench does to an arm: in, in and out, out, gone. */
+  cycle(d) {
+    const c = this.conns[d];
+    if (!c) return;
+    if (this.kind !== "electricity" && c.m < OUT) c.m++;
+    else this.disconnect(d);
+  }
+  save() {
+    const c = {};
+    for (const [d, x] of Object.entries(this.conns)) {
+      c[d] = this.kind === "electricity" ? 1 : this.kind === "fluid" ? [x.m, x.p] : [x.m, x.w ? 1 : 0, x.ip, x.ep, x.f.map((i) => (i ? short(i) : 0)), ...(x.u ? [short(x.u[0]), x.u[1]] : [])];
+    }
+    return [this.type, this.links, c, this.amount, short(this.fluid)];
+  }
+  load([, links, conns, amount, fluid]) {
+    this.links = links;
+    this.amount = amount;
+    this.fluid = full(fluid);
+    for (const [d, x] of Object.entries(conns)) {
+      this.conns[d] = this.kind === "electricity" ? {} : this.kind === "fluid" ? { m: x[0], p: x[1] } : { m: x[0], w: !!x[1], ip: x[2], ep: x[3], f: x[4].map((i) => (i ? full(i) : "")), u: x[5] ? [full(x[5]), x[6]] : null };
+    }
+  }
+}
+
+export class PipeHost extends Inst {
+  constructor(block) {
+    super(block);
+    this.limit = 45;
+    const t = short(block.typeId);
+    this.nodes = PIPES[t] ? [new Node(this, t)] : [];
+    this.fresh = true;
+    this.shown = undefined;
+    this.nextLook = 0;
+  }
+  nodeOf(type) { return this.nodes.find((n) => n.type === type); }
+  serialize() { return { p: this.nodes.map((n) => n.save()) }; }
+  deserialize(o) {
+    this.fresh = false;
+    this.nodes = o.p.filter((x) => PIPES[x[0]]).map((x) => { const n = new Node(this, x[0]); n.load(x); return n; });
+  }
+  activated() {
+    for (const n of this.nodes) queue(n);
+    if (this.fresh) {
+      this.fresh = false;
+      this.dirty = true;
+      for (const n of this.nodes) this.initNode(n);
+      this.updateConnections();
+    } else {
+      for (const n of this.nodes) for (let d = 0; d < 6; d++) {
+        if (!(n.links & (1 << d))) continue;
+        const b = this.blockAt(d);
+        if (b && !(isManaged(b.typeId) && (PIPES[short(b.typeId)] || b.typeId === BUNDLE))) { n.links &= ~(1 << d); this.dirty = true; }
+      }
+    }
+    this.nextLook = clock.t + 10;
+    this.shown = undefined;
+    this.refresh();
+  }
+  parked() { for (const n of this.nodes) n.net?.dissolve(); }
+  blockAt(d) { try { return this.dim.getBlock({ x: this.x + DX[d], y: this.y + DY[d], z: this.z + DZ[d] }); } catch { return undefined; } }
+  initNode(n) {
+    for (let d = 0; d < 6; d++) {
+      const b = this.blockAt(d);
+      if (b && isManaged(b.typeId)) instAt(b);           // a pipe placed in the same tick may not have announced itself yet
+      link(n, d, false);
+      if (n.kind === "electricity") n.connect(d);
+    }
+  }
+
+  // ------------------------------------------------------------ changes
+  canAdd(type) { return this.nodes.length < 3 && !this.nodeOf(type); }
+  add(type) {
+    const n = new Node(this, type);
+    this.nodes.push(n);
+    this.nodes.sort((a, b) => ORDER.get(a.type) - ORDER.get(b.type));
+    if (this.nodes.length === 2) swapType(this, BUNDLE);
+    queue(n);
+    this.initNode(n);
+    this.updateConnections();
+    this.connectionsChanged();
+  }
+  /** Removes one pipe with its upgrades; the caller hands out the pipe item. */
+  remove(n) {
+    for (let d = 0; d < 6; d++) { unlink(n, d); n.disconnect(d); }
+    n.net?.dissolve();
+    this.nodes.splice(this.nodes.indexOf(n), 1);
+    if (this.nodes.length === 1) {
+      hideEntity(this, "pipe_bundle");
+      swapType(this, NS + this.nodes[0].type);
+    }
+    if (this.nodes.length) this.connectionsChanged();
+    resolve();
+  }
+  /** updateConnections of the three node classes. */
+  updateConnections() {
+    let linked = 0;
+    for (const n of this.nodes) linked |= n.links;
+    let changed = false;
+    for (const n of this.nodes) for (const k of Object.keys(n.conns)) {
+      const d = +k;
+      if (n.kind === "electricity") {
+        const b = this.blockAt(d);
+        if (!b || n.canConnect(d) || (isManaged(b.typeId) && !instAt(b).live)) continue;
+      } else if (!(linked & (1 << d))) continue;
+      n.disconnect(d);
+      changed = true;
+    }
+    if (changed) this.connectionsChanged();
+  }
+  connectionsChanged() { this.dirty = true; if (this.live) this.refresh(); }
+  neighbourChanged() { this.forgetNeighbours(); this.updateConnections(); }
+  removed(player, drops = true) {
+    hideEntity(this, "pipe_bundle");
+    for (const n of this.nodes) {
+      for (let d = 0; d < 6; d++) {
+        const o = n.links & (1 << d) ? neighbourNode(this, n.type, d) : undefined;
+        if (o) { o.links &= ~(1 << OPP[d]); o.net?.dissolve(); o.host.connectionsChanged(); }
+        if (drops) n.disconnect(d);
+      }
+      if (drops && !(player && isCreative(player))) drop(this.dim, NS + n.type, 1, this.pos);
+    }
+  }
+
+  // ------------------------------------------------------------ appearance
+  mask(n) { let m = n.links; for (const d in n.conns) m |= 1 << d; return m; }
+  /** PipePartBuilder.getRenderType */
+  renderType(slot, d) {
+    const n = this.nodes[slot];
+    if (n.conns[d]) return 1;
+    if (!(n.links & (1 << d))) return 0;
+    let before = 0;
+    for (let i = 0; i < slot; i++) if (this.mask(this.nodes[i]) & (1 << d)) before++;
+    if (slot === 1 && before === 0) return 2;
+    if (slot === 2 && before === 0) return d % 2 === 0 ? 3 : 2;
+    if (slot === 2 && before === 1) return 4;
+    return 1;
+  }
+  refresh() {
+    if (this.nodes.length === 1) {
+      const m = this.mask(this.nodes[0]);
+      if (m === this.shown) return;
+      let p = this.block.permutation;
+      for (let d = 0; d < 6; d++) p = p.withState(STATES[d], (m & (1 << d)) !== 0);
+      this.block.setPermutation(p);
+      this.shown = m;
+    } else this.nextLook = Math.min(this.nextLook, clock.t + 1);
+  }
+  tick(t) {
+    if (this.nodes.length < 2 || t < this.nextLook) return;
+    this.nextLook = t + 100;
+    const p = {};
+    for (let i = 0; i < 3; i++) {
+      const n = this.nodes[i];
+      let a = 0;
+      for (let d = 5; n && d >= 0; d--) a = a * 5 + this.renderType(i, d);
+      p["mi:t" + i] = n ? ORDER.get(n.type) + 1 : 0;
+      p["mi:a" + i] = a;
+    }
+    showEntity(this, "pipe_bundle", p);
+  }
+
+  // ------------------------------------------------------------ which part was clicked
+  parts() {
+    const l = [];
+    this.nodes.forEach((n, slot) => {
+      const [centre, arms] = SHAPES[slot];
+      l.push({ n, d: undefined, boxes: centre });
+      for (let d = 0; d < 6; d++) { const r = this.renderType(slot, d); if (r) l.push({ n, d, boxes: arms[d][r] }); }
+    });
+    return l;
+  }
+  /** The first pipe part on the line from the player's eyes through the clicked point. */
+  hit(eye, point, face) {
+    const o = [(eye.x - this.x) * 16, (eye.y - this.y) * 16, (eye.z - this.z) * 16];
+    const v = [(point.x - this.x) * 16 - o[0], (point.y - this.y) * 16 - o[1], (point.z - this.z) * 16 - o[2]];
+    let best, near = Infinity;
+    const parts = this.parts();
+    for (const p of parts) for (const b of p.boxes) {
+      let lo = 0, hi = Infinity;
+      for (let i = 0; i < 3; i++) {
+        if (Math.abs(v[i]) < 1e-9) { if (o[i] < b[i] || o[i] > b[i + 3]) hi = -1; continue; }
+        const a = (b[i] - o[i]) / v[i], c = (b[i + 3] - o[i]) / v[i];
+        lo = Math.max(lo, Math.min(a, c));
+        hi = Math.min(hi, Math.max(a, c));
+      }
+      if (lo <= hi && lo < near) { near = lo; best = p; }
+    }
+    // the outline is a little wider than the pipe: a near miss counts for the arm on the clicked side, else for the centre
+    return best ?? parts.find((p) => p.d === face) ?? parts[0];
+  }
+}
+const neighbourNode = (host, type, d) => { const n = neighbour(host, d)?.inst; return n?.nodes ? n.nodeOf(type) : undefined; };

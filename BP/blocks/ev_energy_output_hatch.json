@@ -1,0 +1,702 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "modern_industrialization:ev_energy_output_hatch",
+      "menu_category": {
+        "category": "construction"
+      },
+      "states": {
+        "mi:casing": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "mi:output": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 4.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.0
+      },
+      "minecraft:map_color": "#a7a7a7",
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible",
+        "minecraft:stone_tier_destructible"
+      ],
+      "minecraft:geometry": {
+        "identifier": "geometry.mi.machine",
+        "bone_visibility": {
+          "overlay_front": true,
+          "output_front": "query.block_state('mi:output') == 0",
+          "item_auto_front": false,
+          "fluid_auto_front": false,
+          "overlay_back": true,
+          "output_back": "query.block_state('mi:output') == 1",
+          "item_auto_back": false,
+          "fluid_auto_back": false,
+          "overlay_left": true,
+          "output_left": "query.block_state('mi:output') == 2",
+          "item_auto_left": false,
+          "fluid_auto_left": false,
+          "overlay_right": true,
+          "output_right": "query.block_state('mi:output') == 3",
+          "item_auto_right": false,
+          "fluid_auto_right": false,
+          "overlay_top": false,
+          "output_top": "query.block_state('mi:output') == 4",
+          "item_auto_top": false,
+          "fluid_auto_top": false,
+          "overlay_bottom": false,
+          "output_bottom": "query.block_state('mi:output') == 5",
+          "item_auto_bottom": false,
+          "fluid_auto_bottom": false
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "mi.block.highly_advanced_machine_hull",
+          "render_method": "alpha_test"
+        },
+        "casing_side": {
+          "texture": "mi.block.highly_advanced_machine_hull",
+          "render_method": "alpha_test"
+        },
+        "casing_top": {
+          "texture": "mi.block.highly_advanced_machine_hull",
+          "render_method": "alpha_test"
+        },
+        "casing_bottom": {
+          "texture": "mi.block.highly_advanced_machine_hull",
+          "render_method": "alpha_test"
+        },
+        "front": {
+          "texture": "mi.block.machines.hatch_energy.overlay_side",
+          "render_method": "alpha_test"
+        },
+        "left": {
+          "texture": "mi.block.machines.hatch_energy.overlay_side",
+          "render_method": "alpha_test"
+        },
+        "back": {
+          "texture": "mi.block.machines.hatch_energy.overlay_side",
+          "render_method": "alpha_test"
+        },
+        "right": {
+          "texture": "mi.block.machines.hatch_energy.overlay_side",
+          "render_method": "alpha_test"
+        },
+        "output": {
+          "texture": "mi.block.overlays.output_energy",
+          "render_method": "alpha_test"
+        },
+        "top": {
+          "texture": "mi.block.highly_advanced_machine_hull",
+          "render_method": "alpha_test"
+        },
+        "bottom": {
+          "texture": "mi.block.highly_advanced_machine_hull",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:loot": "loot_tables/blocks/ev_energy_output_hatch.json",
+      "minecraft:block_entity": {
+        "dynamic_properties": true
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          10,
+          10
+        ],
+        "looping": true
+      },
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "modern_industrialization:machine": {},
+      "modern_industrialization:screen": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('mi:casing') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mi.vanilla.bricks",
+              "render_method": "alpha_test"
+            },
+            "casing_side": {
+              "texture": "mi.vanilla.bricks",
+              "render_method": "alpha_test"
+            },
+            "casing_top": {
+              "texture": "mi.vanilla.bricks",
+              "render_method": "alpha_test"
+            },
+            "casing_bottom": {
+              "texture": "mi.vanilla.bricks",
+              "render_method": "alpha_test"
+            },
+            "front": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "left": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "back": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "right": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "output": {
+              "texture": "mi.block.overlays.output_energy",
+              "render_method": "alpha_test"
+            },
+            "top": {
+              "texture": "mi.vanilla.bricks",
+              "render_method": "alpha_test"
+            },
+            "bottom": {
+              "texture": "mi.vanilla.bricks",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:casing') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mi.block.clean_stainless_steel_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_side": {
+              "texture": "mi.block.clean_stainless_steel_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_top": {
+              "texture": "mi.block.clean_stainless_steel_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_bottom": {
+              "texture": "mi.block.clean_stainless_steel_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "front": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "left": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "back": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "right": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "output": {
+              "texture": "mi.block.overlays.output_energy",
+              "render_method": "alpha_test"
+            },
+            "top": {
+              "texture": "mi.block.clean_stainless_steel_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "bottom": {
+              "texture": "mi.block.clean_stainless_steel_machine_casing",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:casing') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mi.block.highly_advanced_machine_hull",
+              "render_method": "alpha_test"
+            },
+            "casing_side": {
+              "texture": "mi.block.highly_advanced_machine_hull",
+              "render_method": "alpha_test"
+            },
+            "casing_top": {
+              "texture": "mi.block.highly_advanced_machine_hull",
+              "render_method": "alpha_test"
+            },
+            "casing_bottom": {
+              "texture": "mi.block.highly_advanced_machine_hull",
+              "render_method": "alpha_test"
+            },
+            "front": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "left": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "back": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "right": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "output": {
+              "texture": "mi.block.overlays.output_energy",
+              "render_method": "alpha_test"
+            },
+            "top": {
+              "texture": "mi.block.highly_advanced_machine_hull",
+              "render_method": "alpha_test"
+            },
+            "bottom": {
+              "texture": "mi.block.highly_advanced_machine_hull",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:casing') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mi.block.fire_clay_bricks",
+              "render_method": "alpha_test"
+            },
+            "casing_side": {
+              "texture": "mi.block.fire_clay_bricks",
+              "render_method": "alpha_test"
+            },
+            "casing_top": {
+              "texture": "mi.block.fire_clay_bricks",
+              "render_method": "alpha_test"
+            },
+            "casing_bottom": {
+              "texture": "mi.block.fire_clay_bricks",
+              "render_method": "alpha_test"
+            },
+            "front": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "left": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "back": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "right": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "output": {
+              "texture": "mi.block.overlays.output_energy",
+              "render_method": "alpha_test"
+            },
+            "top": {
+              "texture": "mi.block.fire_clay_bricks",
+              "render_method": "alpha_test"
+            },
+            "bottom": {
+              "texture": "mi.block.fire_clay_bricks",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:casing') == 5",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mi.block.frostproof_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_side": {
+              "texture": "mi.block.frostproof_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_top": {
+              "texture": "mi.block.frostproof_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_bottom": {
+              "texture": "mi.block.frostproof_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "front": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "left": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "back": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "right": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "output": {
+              "texture": "mi.block.overlays.output_energy",
+              "render_method": "alpha_test"
+            },
+            "top": {
+              "texture": "mi.block.frostproof_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "bottom": {
+              "texture": "mi.block.frostproof_machine_casing",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:casing') == 6",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mi.block.heatproof_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_side": {
+              "texture": "mi.block.heatproof_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_top": {
+              "texture": "mi.block.heatproof_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_bottom": {
+              "texture": "mi.block.heatproof_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "front": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "left": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "back": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "right": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "output": {
+              "texture": "mi.block.overlays.output_energy",
+              "render_method": "alpha_test"
+            },
+            "top": {
+              "texture": "mi.block.heatproof_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "bottom": {
+              "texture": "mi.block.heatproof_machine_casing",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:casing') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mi.block.nuclear_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_side": {
+              "texture": "mi.block.nuclear_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_top": {
+              "texture": "mi.block.nuclear_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_bottom": {
+              "texture": "mi.block.nuclear_casing",
+              "render_method": "alpha_test"
+            },
+            "front": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "left": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "back": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "right": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "output": {
+              "texture": "mi.block.overlays.output_energy",
+              "render_method": "alpha_test"
+            },
+            "top": {
+              "texture": "mi.block.nuclear_casing",
+              "render_method": "alpha_test"
+            },
+            "bottom": {
+              "texture": "mi.block.nuclear_casing",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:casing') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mi.block.plasma_handling_iridium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_side": {
+              "texture": "mi.block.plasma_handling_iridium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_top": {
+              "texture": "mi.block.plasma_handling_iridium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_bottom": {
+              "texture": "mi.block.plasma_handling_iridium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "front": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "left": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "back": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "right": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "output": {
+              "texture": "mi.block.overlays.output_energy",
+              "render_method": "alpha_test"
+            },
+            "top": {
+              "texture": "mi.block.plasma_handling_iridium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "bottom": {
+              "texture": "mi.block.plasma_handling_iridium_machine_casing",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:casing') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_side": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_top": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_bottom": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "front": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "left": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "back": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "right": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "output": {
+              "texture": "mi.block.overlays.output_energy",
+              "render_method": "alpha_test"
+            },
+            "top": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "bottom": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:casing') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mi.block.stainless_steel_machine_casing_pipe",
+              "render_method": "alpha_test"
+            },
+            "casing_side": {
+              "texture": "mi.block.stainless_steel_machine_casing_pipe",
+              "render_method": "alpha_test"
+            },
+            "casing_top": {
+              "texture": "mi.block.stainless_steel_machine_casing_pipe",
+              "render_method": "alpha_test"
+            },
+            "casing_bottom": {
+              "texture": "mi.block.stainless_steel_machine_casing_pipe",
+              "render_method": "alpha_test"
+            },
+            "front": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "left": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "back": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "right": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "output": {
+              "texture": "mi.block.overlays.output_energy",
+              "render_method": "alpha_test"
+            },
+            "top": {
+              "texture": "mi.block.stainless_steel_machine_casing_pipe",
+              "render_method": "alpha_test"
+            },
+            "bottom": {
+              "texture": "mi.block.stainless_steel_machine_casing_pipe",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:casing') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mi.block.steel_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_side": {
+              "texture": "mi.block.steel_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_top": {
+              "texture": "mi.block.steel_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_bottom": {
+              "texture": "mi.block.steel_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "front": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "left": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "back": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "right": {
+              "texture": "mi.block.machines.hatch_energy.overlay_side",
+              "render_method": "alpha_test"
+            },
+            "output": {
+              "texture": "mi.block.overlays.output_energy",
+              "render_method": "alpha_test"
+            },
+            "top": {
+              "texture": "mi.block.steel_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "bottom": {
+              "texture": "mi.block.steel_machine_casing",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

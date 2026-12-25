@@ -2,7 +2,7 @@
 
 What Bedrock can and cannot do for this port, and what is built instead. Target: Bedrock **1.26.70 or newer**, stable Script API only (`@minecraft/server` 2.12.0, `@minecraft/server-ui` 2.4.0), no experiments.
 
-Status: this is the Phase 1 design. "Alternative" describes what Phases 2 and 3 will build; none of it is in the game yet.
+Status after Phase 2: the core systems (machines, energy, fluids, pipes, tanks, barrels, saving) are built and described as they work now. Everything about multiblocks, armour and tools, the guidebook, ore generation, villagers and advancements is still a plan for Phase 3.
 
 ## Verification
 
@@ -31,7 +31,7 @@ Status: this is the Phase 1 design. "Alternative" describes what Phases 2 and 3 
 
 ### Permutation budget
 
-A test pack with every block of the mod, all facings, active states, output sides, auto-extract flags and casings registers **50,681** permutations and loads without errors or warnings. That is 77 % of the limit before any other add-on. 30,720 of them come from the item and fluid hatches alone, because each can copy 16 casings, so Phase 2 must reduce those first (for example, by offering a hatch only the casings its tier can appear in).
+The behaviour pack registers **17,743** block permutations, 27 % of the server's warning limit. A hatch offers its own casing and the 11 casings that finished multiblocks give to hatches, instead of every casing of the mod, and has no facing (as in Java). That is what keeps the number low.
 
 ## Features and their alternatives
 
@@ -57,19 +57,37 @@ A test pack with every block of the mod, all facings, active states, output side
 | Up to 3 pipes in one block | Single pipes are normal blocks; mixed ones become a bundle block drawn by an entity | Bundles cost more to render; the centre piece uses one common shape |
 | Pipes tinted at run time | 190 pre-tinted textures | None visible |
 | Pipes disguised as any block | Not possible | Feature dropped |
+| Arrows on pipe ends show in, out or both | Shown on the pipe screen and above the hotbar when the wrench changes it | Not drawn on the pipe itself |
+| Pipe priorities from -2,147,483,648 to 2,147,483,647 | Sliders from -128 to 128 | Smaller range |
+| Item pipe filters can compare item data | Filters compare the item type only | Enchanted and plain swords count as the same item |
 
 ### Machines and world
 
 | Java | Bedrock alternative | Difference |
 |---|---|---|
 | Multiblock hologram in the world | Particles or outline at missing blocks, plus a build list | Less detailed than ghost blocks |
-| Hatches take the look of the finished multiblock | Block state per casing | Same result, limited by the budget above |
+| Hatches take the look of the finished multiblock | Block state per casing | Same result; until multiblocks exist the casing is chosen on the hatch screen |
 | Machines work in loaded chunks | Same; script-made ticking areas are capped (300 chunks by server default) | No chunk loading beyond Bedrock's rules |
 | Barrel holding thousands of items | Count stored as script data, one visible slot | Same capacity |
-| Block keeps contents when picked up | Block data copied to the item by loot function | Subject to the same 1 KB limit |
+| Tanks and barrels keep their contents when picked up | Contents are written to the dropped item by script | Same result |
 | Ore veins `uniform` and custom counts | Bedrock features and feature rules | Same sizes, counts and heights; exact positions differ from a Java seed |
 | Villager profession "industrialist" | Trades through a separate trader entity | Bedrock add-ons cannot add villager professions |
 | Advancements | Scripted, announced in chat, listed in the guidebook | Not in the platform's achievement screen |
+
+### Differences in the core systems
+
+| Java | Bedrock alternative | Difference |
+|---|---|---|
+| Comparators read machines, tanks and barrels | Not possible with stable add-on features | Feature dropped |
+| Hoppers use the block's inventory directly | Script moves 1 item every 8 ticks, the hopper's normal speed | Works only for vanilla hoppers directly next to the block |
+| Machines look for a recipe as soon as their inventory changes | Idle machines read their inventory every 4 ticks | A recipe can start up to 0.2 s later |
+| Automatic output and input every tick | Every 4 ticks | Same amounts in practice |
+| Barrels store any item | Items with their own data are refused: enchanted, damaged or named items, potions, beds, banners, filled shulker boxes | The script interface cannot store that data by type and amount |
+| Tank level drawn exactly | 32 steps | Visual only |
+| Contents of tanks and barrels drawn on the block or shown by Jade | Text above the hotbar while looking at the block | Text only |
+| Mining a block with the wrong tool takes 100 ticks per hardness point | 60 ticks, the only base Bedrock offers | Faster without the right tool; nothing drops, as in Java |
+| Explosions apply loot rules to ore | Ore broken by an explosion drops raw metal | No fortune, no experience |
+| Replicator copies the exact item | Copies items without contents | A copied shulker box is empty |
 
 ### Tools, armour and attributes
 
@@ -105,4 +123,6 @@ The converted geometry was drawn with a small off-line renderer and looked right
 3. Armour on the player (8 attachables).
 4. Five vanilla sound names that could not be confirmed on the server (marked in the checklist).
 5. Animation speed of the 111 animated block textures.
-6. Live forms on touch and controller.
+6. Machine and pipe screens. On the server, every screen was opened, its live values and buttons were driven by script and the results checked, but how it looks and feels on keyboard, touch and controller was not.
+7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.
+8. Container window titles and slot layout, and whether items pushed back out of an output slot feel right with real network delay.

@@ -1,0 +1,20 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modern_industrialization:config_card",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "mi.config_card",
+      "minecraft:max_stack_size": 1,
+      "minecraft:display_name": {
+        "value": "item.modern_industrialization:config_card.name"
+      },
+      "minecraft:hand_equipped": false,
+      "modern_industrialization:tool": {}
+    }
+  }
+}

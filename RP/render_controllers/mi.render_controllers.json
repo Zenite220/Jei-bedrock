@@ -1,0 +1,456 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.mi.tank_fluid": {
+      "arrays": {
+        "textures": {
+          "Array.fluid": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5",
+            "Texture.f6",
+            "Texture.f7",
+            "Texture.f8",
+            "Texture.f9",
+            "Texture.f10",
+            "Texture.f11",
+            "Texture.f12",
+            "Texture.f13",
+            "Texture.f14",
+            "Texture.f15",
+            "Texture.f16",
+            "Texture.f17",
+            "Texture.f18",
+            "Texture.f19",
+            "Texture.f20",
+            "Texture.f21",
+            "Texture.f22",
+            "Texture.f23",
+            "Texture.f24",
+            "Texture.f25",
+            "Texture.f26",
+            "Texture.f27",
+            "Texture.f28",
+            "Texture.f29",
+            "Texture.f30",
+            "Texture.f31",
+            "Texture.f32",
+            "Texture.f33",
+            "Texture.f34",
+            "Texture.f35",
+            "Texture.f36",
+            "Texture.f37",
+            "Texture.f38",
+            "Texture.f39",
+            "Texture.f40",
+            "Texture.f41",
+            "Texture.f42",
+            "Texture.f43",
+            "Texture.f44",
+            "Texture.f45",
+            "Texture.f46",
+            "Texture.f47",
+            "Texture.f48",
+            "Texture.f49",
+            "Texture.f50",
+            "Texture.f51",
+            "Texture.f52",
+            "Texture.f53",
+            "Texture.f54",
+            "Texture.f55",
+            "Texture.f56",
+            "Texture.f57",
+            "Texture.f58",
+            "Texture.f59",
+            "Texture.f60",
+            "Texture.f61",
+            "Texture.f62",
+            "Texture.f63",
+            "Texture.f64",
+            "Texture.f65",
+            "Texture.f66",
+            "Texture.f67",
+            "Texture.f68",
+            "Texture.f69",
+            "Texture.f70",
+            "Texture.f71",
+            "Texture.f72",
+            "Texture.f73"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.fluid[query.property('mi:fluid')]"
+      ]
+    },
+    "controller.render.mi.pipe_bundle_0": {
+      "arrays": {
+        "textures": {
+          "Array.pipe": [
+            "Texture.p0",
+            "Texture.p1",
+            "Texture.p2",
+            "Texture.p3",
+            "Texture.p4",
+            "Texture.p5",
+            "Texture.p6",
+            "Texture.p7",
+            "Texture.p8",
+            "Texture.p9",
+            "Texture.p10",
+            "Texture.p11",
+            "Texture.p12",
+            "Texture.p13",
+            "Texture.p14",
+            "Texture.p15",
+            "Texture.p16",
+            "Texture.p17",
+            "Texture.p18",
+            "Texture.p19",
+            "Texture.p20",
+            "Texture.p21",
+            "Texture.p22",
+            "Texture.p23",
+            "Texture.p24",
+            "Texture.p25",
+            "Texture.p26",
+            "Texture.p27",
+            "Texture.p28",
+            "Texture.p29",
+            "Texture.p30",
+            "Texture.p31",
+            "Texture.p32",
+            "Texture.p33",
+            "Texture.p34",
+            "Texture.p35",
+            "Texture.p36",
+            "Texture.p37",
+            "Texture.p38",
+            "Texture.p39",
+            "Texture.p40",
+            "Texture.p41",
+            "Texture.p42",
+            "Texture.p43"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.pipe[query.property('mi:t0') - 1]"
+      ],
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "s0_down_r1": "math.mod(math.floor(query.property('mi:a0') / 1), 5) == 1"
+        },
+        {
+          "s0_c_down": "math.mod(math.floor(query.property('mi:a0') / 1), 5) == 0"
+        },
+        {
+          "s0_up_r1": "math.mod(math.floor(query.property('mi:a0') / 5), 5) == 1"
+        },
+        {
+          "s0_c_up": "math.mod(math.floor(query.property('mi:a0') / 5), 5) == 0"
+        },
+        {
+          "s0_north_r1": "math.mod(math.floor(query.property('mi:a0') / 25), 5) == 1"
+        },
+        {
+          "s0_c_north": "math.mod(math.floor(query.property('mi:a0') / 25), 5) == 0"
+        },
+        {
+          "s0_south_r1": "math.mod(math.floor(query.property('mi:a0') / 125), 5) == 1"
+        },
+        {
+          "s0_c_south": "math.mod(math.floor(query.property('mi:a0') / 125), 5) == 0"
+        },
+        {
+          "s0_west_r1": "math.mod(math.floor(query.property('mi:a0') / 625), 5) == 1"
+        },
+        {
+          "s0_c_west": "math.mod(math.floor(query.property('mi:a0') / 625), 5) == 0"
+        },
+        {
+          "s0_east_r1": "math.mod(math.floor(query.property('mi:a0') / 3125), 5) == 1"
+        },
+        {
+          "s0_c_east": "math.mod(math.floor(query.property('mi:a0') / 3125), 5) == 0"
+        }
+      ]
+    },
+    "controller.render.mi.pipe_bundle_1": {
+      "arrays": {
+        "textures": {
+          "Array.pipe": [
+            "Texture.p0",
+            "Texture.p1",
+            "Texture.p2",
+            "Texture.p3",
+            "Texture.p4",
+            "Texture.p5",
+            "Texture.p6",
+            "Texture.p7",
+            "Texture.p8",
+            "Texture.p9",
+            "Texture.p10",
+            "Texture.p11",
+            "Texture.p12",
+            "Texture.p13",
+            "Texture.p14",
+            "Texture.p15",
+            "Texture.p16",
+            "Texture.p17",
+            "Texture.p18",
+            "Texture.p19",
+            "Texture.p20",
+            "Texture.p21",
+            "Texture.p22",
+            "Texture.p23",
+            "Texture.p24",
+            "Texture.p25",
+            "Texture.p26",
+            "Texture.p27",
+            "Texture.p28",
+            "Texture.p29",
+            "Texture.p30",
+            "Texture.p31",
+            "Texture.p32",
+            "Texture.p33",
+            "Texture.p34",
+            "Texture.p35",
+            "Texture.p36",
+            "Texture.p37",
+            "Texture.p38",
+            "Texture.p39",
+            "Texture.p40",
+            "Texture.p41",
+            "Texture.p42",
+            "Texture.p43"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.pipe[query.property('mi:t1') - 1]"
+      ],
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "s1_down_r1": "math.mod(math.floor(query.property('mi:a1') / 1), 5) == 1"
+        },
+        {
+          "s1_down_r2": "math.mod(math.floor(query.property('mi:a1') / 1), 5) == 2"
+        },
+        {
+          "s1_c_down": "math.mod(math.floor(query.property('mi:a1') / 1), 5) == 0"
+        },
+        {
+          "s1_up_r1": "math.mod(math.floor(query.property('mi:a1') / 5), 5) == 1"
+        },
+        {
+          "s1_up_r2": "math.mod(math.floor(query.property('mi:a1') / 5), 5) == 2"
+        },
+        {
+          "s1_c_up": "math.mod(math.floor(query.property('mi:a1') / 5), 5) == 0"
+        },
+        {
+          "s1_north_r1": "math.mod(math.floor(query.property('mi:a1') / 25), 5) == 1"
+        },
+        {
+          "s1_north_r2": "math.mod(math.floor(query.property('mi:a1') / 25), 5) == 2"
+        },
+        {
+          "s1_c_north": "math.mod(math.floor(query.property('mi:a1') / 25), 5) == 0"
+        },
+        {
+          "s1_south_r1": "math.mod(math.floor(query.property('mi:a1') / 125), 5) == 1"
+        },
+        {
+          "s1_south_r2": "math.mod(math.floor(query.property('mi:a1') / 125), 5) == 2"
+        },
+        {
+          "s1_c_south": "math.mod(math.floor(query.property('mi:a1') / 125), 5) == 0"
+        },
+        {
+          "s1_west_r1": "math.mod(math.floor(query.property('mi:a1') / 625), 5) == 1"
+        },
+        {
+          "s1_west_r2": "math.mod(math.floor(query.property('mi:a1') / 625), 5) == 2"
+        },
+        {
+          "s1_c_west": "math.mod(math.floor(query.property('mi:a1') / 625), 5) == 0"
+        },
+        {
+          "s1_east_r1": "math.mod(math.floor(query.property('mi:a1') / 3125), 5) == 1"
+        },
+        {
+          "s1_east_r2": "math.mod(math.floor(query.property('mi:a1') / 3125), 5) == 2"
+        },
+        {
+          "s1_c_east": "math.mod(math.floor(query.property('mi:a1') / 3125), 5) == 0"
+        }
+      ]
+    },
+    "controller.render.mi.pipe_bundle_2": {
+      "arrays": {
+        "textures": {
+          "Array.pipe": [
+            "Texture.p0",
+            "Texture.p1",
+            "Texture.p2",
+            "Texture.p3",
+            "Texture.p4",
+            "Texture.p5",
+            "Texture.p6",
+            "Texture.p7",
+            "Texture.p8",
+            "Texture.p9",
+            "Texture.p10",
+            "Texture.p11",
+            "Texture.p12",
+            "Texture.p13",
+            "Texture.p14",
+            "Texture.p15",
+            "Texture.p16",
+            "Texture.p17",
+            "Texture.p18",
+            "Texture.p19",
+            "Texture.p20",
+            "Texture.p21",
+            "Texture.p22",
+            "Texture.p23",
+            "Texture.p24",
+            "Texture.p25",
+            "Texture.p26",
+            "Texture.p27",
+            "Texture.p28",
+            "Texture.p29",
+            "Texture.p30",
+            "Texture.p31",
+            "Texture.p32",
+            "Texture.p33",
+            "Texture.p34",
+            "Texture.p35",
+            "Texture.p36",
+            "Texture.p37",
+            "Texture.p38",
+            "Texture.p39",
+            "Texture.p40",
+            "Texture.p41",
+            "Texture.p42",
+            "Texture.p43"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.pipe[query.property('mi:t2') - 1]"
+      ],
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "s2_down_r1": "math.mod(math.floor(query.property('mi:a2') / 1), 5) == 1"
+        },
+        {
+          "s2_down_r4": "math.mod(math.floor(query.property('mi:a2') / 1), 5) == 4"
+        },
+        {
+          "s2_down_r3": "math.mod(math.floor(query.property('mi:a2') / 1), 5) == 3"
+        },
+        {
+          "s2_c_down": "math.mod(math.floor(query.property('mi:a2') / 1), 5) == 0"
+        },
+        {
+          "s2_up_r1": "math.mod(math.floor(query.property('mi:a2') / 5), 5) == 1"
+        },
+        {
+          "s2_up_r4": "math.mod(math.floor(query.property('mi:a2') / 5), 5) == 4"
+        },
+        {
+          "s2_up_r2": "math.mod(math.floor(query.property('mi:a2') / 5), 5) == 2"
+        },
+        {
+          "s2_c_up": "math.mod(math.floor(query.property('mi:a2') / 5), 5) == 0"
+        },
+        {
+          "s2_north_r1": "math.mod(math.floor(query.property('mi:a2') / 25), 5) == 1"
+        },
+        {
+          "s2_north_r4": "math.mod(math.floor(query.property('mi:a2') / 25), 5) == 4"
+        },
+        {
+          "s2_north_r3": "math.mod(math.floor(query.property('mi:a2') / 25), 5) == 3"
+        },
+        {
+          "s2_c_north": "math.mod(math.floor(query.property('mi:a2') / 25), 5) == 0"
+        },
+        {
+          "s2_south_r1": "math.mod(math.floor(query.property('mi:a2') / 125), 5) == 1"
+        },
+        {
+          "s2_south_r4": "math.mod(math.floor(query.property('mi:a2') / 125), 5) == 4"
+        },
+        {
+          "s2_south_r2": "math.mod(math.floor(query.property('mi:a2') / 125), 5) == 2"
+        },
+        {
+          "s2_c_south": "math.mod(math.floor(query.property('mi:a2') / 125), 5) == 0"
+        },
+        {
+          "s2_west_r1": "math.mod(math.floor(query.property('mi:a2') / 625), 5) == 1"
+        },
+        {
+          "s2_west_r4": "math.mod(math.floor(query.property('mi:a2') / 625), 5) == 4"
+        },
+        {
+          "s2_west_r3": "math.mod(math.floor(query.property('mi:a2') / 625), 5) == 3"
+        },
+        {
+          "s2_c_west": "math.mod(math.floor(query.property('mi:a2') / 625), 5) == 0"
+        },
+        {
+          "s2_east_r1": "math.mod(math.floor(query.property('mi:a2') / 3125), 5) == 1"
+        },
+        {
+          "s2_east_r4": "math.mod(math.floor(query.property('mi:a2') / 3125), 5) == 4"
+        },
+        {
+          "s2_east_r2": "math.mod(math.floor(query.property('mi:a2') / 3125), 5) == 2"
+        },
+        {
+          "s2_c_east": "math.mod(math.floor(query.property('mi:a2') / 3125), 5) == 0"
+        }
+      ]
+    }
+  }
+}

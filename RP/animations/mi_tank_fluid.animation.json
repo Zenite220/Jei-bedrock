@@ -1,0 +1,17 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.mi.tank_fluid.level": {
+      "loop": true,
+      "bones": {
+        "fluid": {
+          "scale": [
+            1,
+            "query.property('mi:level') / 32",
+            1
+          ]
+        }
+      }
+    }
+  }
+}

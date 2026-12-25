@@ -1,0 +1,59 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "modern_industrialization:tank_fluid",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "mi:fluid": {
+          "type": "int",
+          "range": [
+            0,
+            73
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "mi:level": {
+          "type": "int",
+          "range": [
+            0,
+            32
+          ],
+          "default": 0,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:collision_box": {
+        "width": 0,
+        "height": 0
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:health": {
+        "value": 1,
+        "max": 1
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:breathable": {
+        "breathes_water": true,
+        "breathes_air": true,
+        "suffocate_time": 0
+      },
+      "minecraft:persistent": {}
+    }
+  }
+}

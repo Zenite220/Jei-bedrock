@@ -46,7 +46,7 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 
 ## Gameplay tests
 
-@@TESTS@@ (including `multiplayer`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
+124 tests with about 5,700 checks in 16 suites (including `multiplayer`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
 
 | Suite | What it does | Result |
 |---|---|---|
@@ -59,7 +59,7 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 | `machines`, `pipes`, `players`, `gear`, `world`, `terrain` | Energy costs, filters, wrench, screens, tools, flight, trades, ores in fresh chunks | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
-@@PERF@@
+| `perf` | 200 running machines and 600 pipes: 4.6 ms per tick on average, 8 ms at worst, of 50 available. The same with 200 of the pipes disguised | passed |
 
 A separate check (`tools/validate.py`, 56 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
 

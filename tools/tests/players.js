@@ -111,10 +111,11 @@ test("container rules while open: outputs, locks, capacity", async (t) => {
 // A simulated player has no client, so the engine withdraws a form after two ticks; the script side is driven by hand here.
 const pressed = [];
 {
-  const { button, dropdown, toggle } = CustomForm.prototype;
+  const { button, dropdown, toggle, textField } = CustomForm.prototype;
   CustomForm.prototype.button = function (label, act, o) { pressed.push(["button", label, act]); return button.call(this, label, act, o); };
   CustomForm.prototype.dropdown = function (label, v, items, o) { pressed.push(["choose", label, v]); return dropdown.call(this, label, v, items, o); };
   CustomForm.prototype.toggle = function (label, v, o) { pressed.push(["toggle", label, v]); return toggle.call(this, label, v, o); };
+  CustomForm.prototype.textField = function (label, v, o) { pressed.push(["text", label, v]); return textField.call(this, label, v, o); };
 }
 const label = (l) => JSON.stringify(l?.getData ? l.getData() : l);
 /** Opens a screen and gives its controls by (part of) their translation key. */

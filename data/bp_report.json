@@ -37,7 +37,7 @@
   },
   "skippedRecipes": 0,
   "crafting": {
-    "files": 2669,
+    "files": 2671,
     "recipes": {
       "crafting": 763,
       "smelting": 56,
@@ -47,6 +47,6 @@
     },
     "skipped": []
   },
-  "craftingFiles": 2669,
+  "craftingFiles": 2671,
   "features": 20
 }

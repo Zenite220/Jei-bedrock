@@ -44,7 +44,7 @@ function plan(player, block, item, face, at) {
     if (id === WRENCH) return act((i) => wrench(player, i, face, at, i instanceof PipeHost ? i.hit(eye, point, face) : undefined, sneak, point));
     if (id && !sneak && baseOf(id)) {
       const tank = takesFluid(id) && tankOf(inst);
-      if (tank) return act(() => gearAtTank(player, tank));
+      if (tank) return act((i) => gearAtTank(player, tankOf(i)));
       if (takesEnergy(id) && (inst.d?.k === "storage_unit" || inst.d?.k === "transformer")) return act((i) => gearAtStorage(player, i));
     }
     if (id === NS + "steel_upgrade" && inst instanceof Machine && upgradeToSteel(player, inst, true)) return act((i) => upgradeToSteel(player, i));
@@ -168,10 +168,10 @@ function placePipe(player, block, face, type) {
   const beside = { x: block.x + DX[face], y: block.y + DY[face], z: block.z + DZ[face] };
   const here = lookup(block.dimension.id, block.x, block.y, block.z), next = lookup(block.dimension.id, beside.x, beside.y, beside.z);
   const host = [here, next].find((h) => h instanceof PipeHost && h.canAdd(type));
-  if (host) return () => { if (host.canAdd(type) && takeHeld(player, NS + type)) { host.add(type); sound(host, "use.metal"); } };
+  if (host) return () => { if (!host.gone && host.canAdd(type) && takeHeld(player, NS + type)) { host.add(type); sound(host, "use.metal"); } };
   if (next instanceof PipeHost) {
     const n = next.nodeOf(type);
-    return () => { if (n && next.nodes.includes(n)) { addConnection(player, next, n, OPP[face]); sound(next, "use.metal"); } };
+    return () => { if (n && !next.gone && next.nodes.includes(n)) { addConnection(player, next, n, OPP[face]); sound(next, "use.metal"); } };
   }
   return undefined;                                                    // free space: the engine places a new pipe
 }
@@ -253,9 +253,10 @@ function pour(from, to) {
 function barrelUse(player, barrel, item, sneak) {
   if (!item) return undefined;
   const id = item.typeId;
-  if (barrel.d.cr) return barrel.res ? undefined : () => { if (isPlain(item)) { barrel.res = id; barrel.changed(); } else actionBar(player, tr("be.NoPlain")); };
+  if (barrel.d.cr) return barrel.res ? undefined : () => { if (barrel.gone) return; if (isPlain(item)) { barrel.res = id; barrel.changed(); } else actionBar(player, tr("be.NoPlain")); };
   if (barrel.res ? barrel.res !== id && !/_barrel$/.test(id) : false) return undefined;
   return () => {
+    if (barrel.gone) return;                               // taken down by someone else since the click
     const own = sneak ? undefined : heldBarrel(player);
     if (own?.b.res) { if (pour(own.b, barrel)) own.store(); return; }
     const c = inventoryOf(player);
@@ -275,7 +276,7 @@ function barrelUse(player, barrel, item, sneak) {
   };
 }
 function barrelTake(player, barrel) {
-  if (barrel.isEmpty()) return;
+  if (barrel.gone || barrel.isEmpty()) return;
   const own = heldBarrel(player);
   if (own && pour(barrel, own.b)) { own.store(); return; }
   const one = barrel.itemHandler().get().maxAmount, res = barrel.res;

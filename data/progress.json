@@ -2,54 +2,109 @@
  "_note": "Which later-phase work is finished. Key = checklist section, value = {\"P2\"|\"P3\"|\"P4\": \"all\" or a list of ids}. Phase 1 is not listed here: build_checklist.py checks it against the files.",
  "machines": {
   "P2": "all",
-  "P3": "all"
+  "P3": "all",
+  "P4": "all"
  },
  "multiblocks": {
   "P2": "all",
-  "P3": "all"
+  "P3": "all",
+  "P4": "all"
  },
  "blocks": {
   "P2": "all",
-  "P3": "all"
+  "P3": "all",
+  "P4": "all"
  },
  "items": {
   "P2": "all",
-  "P3": "all"
+  "P3": "all",
+  "P4": "all"
  },
  "materials": {
   "P2": "all",
-  "P3": "all"
+  "P3": "all",
+  "P4": "all"
  },
  "fluids": {
   "P2": "all",
-  "P3": "all"
+  "P3": "all",
+  "P4": "all"
  },
  "recipes": {
   "P2": "all",
-  "P3": "all"
+  "P3": "all",
+  "P4": [
+   "assembler",
+   "blast_furnace",
+   "blasting",
+   "centrifuge",
+   "chemical_reactor",
+   "coke_oven",
+   "compressor",
+   "crafting_shaped",
+   "crafting_shapeless",
+   "cutting_machine",
+   "distillation_tower",
+   "distillery",
+   "electrolyzer",
+   "forge_hammer",
+   "fusion_reactor",
+   "generated/centrifuge",
+   "generated/cutting_machine",
+   "generated/furnace",
+   "heat_exchanger",
+   "implosion_compressor",
+   "macerator",
+   "mixer",
+   "oil_drilling_rig",
+   "packer",
+   "polarizer",
+   "pressurizer",
+   "quarry",
+   "smelting",
+   "unpacker",
+   "vacuum_freezer",
+   "wiremill"
+  ]
  },
  "pipes": {
   "P2": "all",
-  "P3": "all"
+  "P3": "all",
+  "P4": "all"
  },
  "gui": {
   "P2": "all",
-  "P3": "all"
+  "P3": "all",
+  "P4": [
+   "machine_screen",
+   "side_config",
+   "slot_locking",
+   "adjustable_capacity",
+   "pipe_config",
+   "shape_selection",
+   "nuclear_reactor",
+   "recipe_viewer",
+   "guidebook"
+  ]
  },
  "sounds": {
   "P2": "all",
-  "P3": "all"
+  "P3": "all",
+  "P4": []
  },
  "worldgen": {
   "P2": "all",
-  "P3": "all"
+  "P3": "all",
+  "P4": "all"
  },
  "advancements": {
   "P2": "all",
-  "P3": "all"
+  "P3": "all",
+  "P4": "all"
  },
  "other": {
   "P2": "all",
-  "P3": "all"
+  "P3": "all",
+  "P4": "all"
  }
 }

@@ -264,7 +264,7 @@ export function pipeForm(player, host, node, dir) {
     ui.line();
     ui.label(() => (c.u ? join(itemName(c.u[0]), ` x${c.u[1]}`) : tr("PutMotorToUpgrade")));
     ui.button(be("InsertUpgrade"), () => insertMotors(player, c) ? touch() : player.playSound("note.bass"));
-    ui.button(() => be("TakeOut", itemName(c.u?.[0] ?? NS + "motor")), () => { giveMany(player, ...c.u); c.u = null; touch(); }, () => !!c.u);
+    ui.button(() => be("TakeOut", itemName(c.u?.[0] ?? NS + "motor")), () => { if (!c.u) return; const u = c.u; c.u = null; giveMany(player, ...u); touch(); }, () => !!c.u);
     ui.label(() => join(tr("NetworkMovedItems"), `: ${node.net?.moved ?? 0}\n`, tr("NetworkDelay"), `: ${((node.net?.wait ?? 0) / 20).toFixed(1)} s`));
   });
 }

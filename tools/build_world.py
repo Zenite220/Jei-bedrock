@@ -59,6 +59,8 @@ def crafting(known, tags):
         if not all(inputs) or not ok(out["item"]):
             skipped.append(r["id"])
             continue
+        if r["id"].endswith("craft/nugget_from_ingot"):
+            out = {**out, "item": VANILLA_TWINS.get(out["item"], out["item"])}
         for extra, key in variants(dict(enumerate(inputs))):
             count = collections.Counter(key.values())
             put(r["id"] + extra, "recipe_shapeless", {"unlock": CONTEXT, "ingredients": [{"item": i, "count": n} for i, n in count.items()], "result": {"item": out["item"], "count": out["count"]}}, "crafting_table")

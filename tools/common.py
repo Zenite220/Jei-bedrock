@@ -23,6 +23,18 @@ def load(path):
         return json.load(f)
 
 
+# Bedrock has a copper nugget of its own by now. Its recipe wins over the mod's, so the mod's recipes take and give that one too.
+VANILLA_TWINS = {f"{MI}:copper_nugget": "minecraft:copper_nugget"}
+
+
+def load_tags():
+    """Item and block tags of the mod, with the vanilla twins of its items."""
+    tags = load(os.path.join(DATA, "tags.json"))
+    for name, ids in tags.items():
+        ids += [t for i, t in VANILLA_TWINS.items() if i in ids and t not in ids]
+    return tags
+
+
 def rid(value, default="minecraft"):
     """Fully qualify a resource location (the jar contains a few bare ids)."""
     return value if ":" in value else f"{default}:{value}"

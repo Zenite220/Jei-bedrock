@@ -72,7 +72,7 @@ export async function run(filter) {
       log("ok  ", name, `(${plot.checks} checks)`);
     } catch (e) { bad++; log("FAIL", name, "-", e, (e?.stack ?? "").split("\n").slice(0, 3).join(" < ")); }
     checks += plot.checks;
-    for (const p of plot.players) p.disconnect();
+    for (const p of plot.players) if (p.isValid) p.disconnect();
   }));
   log(`RESULT ${list.length - bad} of ${list.length} tests passed, ${checks} checks, ${clock.t} ticks`);
   return bad;

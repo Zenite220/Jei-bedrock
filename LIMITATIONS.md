@@ -2,7 +2,7 @@
 
 What Bedrock can and cannot do for this port, and what is built instead. Target: Bedrock **1.26.70 or newer**, stable Script API only (`@minecraft/server` 2.12.0, `@minecraft/server-ui` 2.4.0), no experiments.
 
-Status after Phase 3: everything below is built and described as it works now. Phase 4 is the final test round and the release package.
+Everything below describes version 1.0.0 as it works now.
 
 ## Verification
 
@@ -73,7 +73,7 @@ The behaviour pack registers **17,913** block permutations, 27 % of the server's
 | Tanks and barrels keep their contents when picked up | Contents are written to the dropped item by script | Same result |
 | Ore veins `uniform` and custom counts | Bedrock features and feature rules | Same sizes, counts and heights; exact positions differ from a Java seed |
 | Villager profession "industrialist" with the forge hammer as workstation | A jobless adult villager within 12 blocks of a forge hammer turns into an industrialist, a trader entity with the same 5 levels and trades | Bedrock add-ons cannot add professions. The entity does not breed, does not lose its job when the hammer is broken, is not turned into a zombie villager and gives no Hero of the Village gifts |
-| Tags in crafting recipes | One recipe file per item of the tag (2,669 files for 1,053 recipes with the forge hammer) | Same results. Nine recipes use two such tags at once, for example glass and a fluid pipe: there, only one of the two may differ from the plain item |
+| Tags in crafting recipes | One recipe file per item of the tag (2,671 files for 1,053 recipes with the forge hammer) | Same results. Nine recipes use two such tags at once, for example glass and a fluid pipe: there, only one of the two may differ from the plain item |
 | Advancements | Scripted, announced in chat, shown as a tree in the guidebook | Not in the platform's achievement screen |
 
 ### Differences in the core systems
@@ -88,7 +88,9 @@ The behaviour pack registers **17,913** block permutations, 27 % of the server's
 | Tank level drawn exactly | 32 steps | Visual only |
 | Contents of tanks and barrels drawn on the block or shown by Jade | Text above the hotbar while looking at the block | Text only |
 | Mining a block with the wrong tool takes 100 ticks per hardness point | 60 ticks, the only base Bedrock offers | Faster without the right tool; nothing drops, as in Java |
-| Explosions apply loot rules to ore | Ore broken by an explosion drops raw metal | No fortune, no experience |
+| Explosions drop blocks by the loot rules, with some loss | Every block of the mod drops itself, ore drops raw metal | No loss, no experience |
+| `/setblock … destroy` drops the block | Blocks that need a pickaxe drop nothing | Bedrock gives the command no tool. Mining and explosions are not affected |
+| The mod has the only copper nugget | Bedrock has its own by now, and its recipe wins: a copper ingot gives the vanilla nugget | The mod's recipes accept both kinds |
 | Replicator copies the exact item | Copies items without contents | A copied shulker box is empty |
 
 ### Tools, armour and attributes
@@ -105,6 +107,17 @@ The behaviour pack registers **17,913** block permutations, 27 % of the server's
 | Chainsaw shears anything that can be sheared | Sheep, snow golems and mooshrooms | Bogged cannot be sheared by script |
 | Rubber boots and helmet absorb falls and wall hits | Scripted | Same |
 | Singularity item animation | First frame only | Bedrock item icons cannot be animated |
+
+### Multiplayer
+
+All state lives on the server, so every player sees the same machine. Bedrock-specific details:
+
+| Situation | What happens |
+|---|---|
+| Several players have one machine open and one puts an item where it does not belong | The item comes back at once, but to the player who opened the machine first: Bedrock does not tell scripts who moved it |
+| A player moves items while a recipe finishes | Machines re-read their slots in the tick they take or give items, so nothing is lost or doubled |
+| Two players change the same setting | The last change counts, and both screens show it |
+| The player who placed a multiblock is offline when it forms | Nobody gets the advancement |
 
 ## Not portable
 
@@ -123,7 +136,7 @@ The behaviour pack registers **17,913** block permutations, 27 % of the server's
 
 ## Still to be checked in the game client
 
-The converted geometry was drawn with a small off-line renderer and looked right, but only the client can confirm:
+No game client could run here, and the free client library for tests cannot use the connection type of this server version (NetherNet over HTTP signalling). So no player has joined over a real network either. The converted geometry was drawn with a small off-line renderer and looked right, but only the client can confirm:
 
 1. Mirroring of machine and pipe models left to right, and orientation of the top and bottom faces.
 2. Flicker between machine overlays and casing; the overlays sit 0.03 to 0.12 pixels above it.
@@ -136,3 +149,4 @@ The converted geometry was drawn with a small off-line renderer and looked right
 9. How flying with the jetpack, gravichestplate and quantum chestplate feels, and the fuel bar on tools.
 10. Guidebook pictures and long pages on small screens.
 11. Container window titles and slot layout, and whether items pushed back out of an output slot feel right with real network delay.
+12. Several real players over a real network connection: joining, downloading the resource pack, and two people at one machine.

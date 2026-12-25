@@ -13,8 +13,9 @@ from build_world import build_world
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [0, 3, 0]
+VERSION = [1, 0, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
+TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
 DIRS = ("down", "up", "north", "south", "west", "east")
 
@@ -25,6 +26,7 @@ for d in ("entity", "render_controllers"):
 
 perms = collections.Counter()
 ORES = {}
+TOOL_LOOT = []                                         # blocks whose loot table asks for a tool: nothing drops in an explosion unless a script does it
 TIERS = ("stone", "copper", "iron", "diamond", "netherite")
 
 
@@ -78,6 +80,7 @@ def loot(s, b):
             return path
         pools = [{"rolls": 1, "conditions": tool, "entries": [item_entry(f"{MI}:{s}")]}]
         table = {"pools": pools}
+        TOOL_LOOT.append(s)
     dump_pretty(f"{BP}/{path}", table)
     return path
 
@@ -595,7 +598,7 @@ def shapes(slot):
 
 module("pipe_shapes", SHAPES={i: shapes(i) for i in range(3)})
 bl = ["minecraft:bundle", *(f"minecraft:{c}_bundle" for c in DYES), f"{MI}:portable_storage_unit", f"{MI}:uu_matter_bucket", *(f"{MI}:{s}" for s, v in storage.items() if v["k"] == "barrel")]
-module("misc", ORES={f"{MI}:{k}": v for k, v in ORES.items()}, FUELS={**MISC["vanillaFurnaceFuels"], **{k: v for k, v in MISC["furnaceFuels"].items() if ok(k)}}, UPGRADES={f"{MI}:{k}": v for k, v in MISC["machineUpgrades"].items()},
+module("misc", TOOL_LOOT=sorted(TOOL_LOOT), ORES={f"{MI}:{k}": v for k, v in ORES.items()}, FUELS={**MISC["vanillaFurnaceFuels"], **{k: v for k, v in MISC["furnaceFuels"].items() if ok(k)}}, UPGRADES={f"{MI}:{k}": v for k, v in MISC["machineUpgrades"].items()},
        STEAM_PER_WATER=MISC["code"]["MIServerConfig"]["steamPerWater"], LUBRICANT_MB=MISC["lubricantMbPerTick"], REPLICATOR_BLACKLIST=bl)
 
 for full, ticks in MISC["furnaceFuels"].items():

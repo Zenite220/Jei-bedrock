@@ -11,9 +11,11 @@ See [NOTICE.md](NOTICE.md) and [LICENSE](LICENSE).
 
 On a dedicated server, unpack the file (it is a zip archive), put `MI_BP` into `behavior_packs` and `MI_RP` into `resource_packs`, and list both in the world's `world_behavior_packs.json` and `world_resource_packs.json`. Set `texturepack-required=true`, or players without the resource pack see blocks without textures.
 
+**With Mekanism:** activate both add-ons, and also [`dist/Modern_Industrialization_Mekanism.mcaddon`](dist/Modern_Industrialization_Mekanism.mcaddon), which holds the crafting recipes that use items of both. Use that one only in worlds that have both. [LIMITATIONS.md](LIMITATIONS.md) says what is shared. Mekanism 3.0.0 as published stops with a script error on current Minecraft versions: line 55 of its `scripts/liquids.js` uses the event `itemUseOn`, which no longer exists. Without a fixed version, its blocks do not work, with or without this port.
+
 ## Status
 
-Version 1.3.2. All four phases are done: assets, core systems, machines and progression, final tests and release. Version 1.3.0 brings those screens closer to Java: locked items in the configurable chest, tanks that take every fluid container, shift clicks, hints, the screen of the large tank hatch. Version 1.2.0 gave the machines the screens of the Java mod, in one window with slots, gauges, tanks and buttons. Version 1.1.0 added comparators, disguised pipes, items with data in barrels and filters, search in every language, marks on pipes and pictures of missing multiblock blocks. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
+Version 1.4.0. All four phases are done: assets, core systems, machines and progression, final tests and release. Version 1.4.0 works together with the Mekanism add-on for Bedrock by NYX77BR. Version 1.3.0 brings those screens closer to Java: locked items in the configurable chest, tanks that take every fluid container, shift clicks, hints, the screen of the large tank hatch. Version 1.2.0 gave the machines the screens of the Java mod, in one window with slots, gauges, tanks and buttons. Version 1.1.0 added comparators, disguised pipes, items with data in barrels and filters, search in every language, marks on pipes and pictures of missing multiblock blocks. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
 
 Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated players. It has **not been seen in a game client yet**: how things look, sound and feel is unconfirmed. [LIMITATIONS.md](LIMITATIONS.md) has a short list of what to look at first.
 
@@ -56,6 +58,7 @@ Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated play
 | `dist/` | The finished add-on |
 | `BP/` | Behaviour pack: blocks, items and `scripts/` with all machine logic |
 | `RP/` | Resource pack: textures, models, animations, interface artwork, translations |
+| `compat/` | The extra pack for worlds with Mekanism |
 | `data/` | Game data converted to Bedrock ids: machines, multiblocks, recipes, fluids, materials and more |
 | `source/` | The original jar and the dump of its run-time registries |
 | `tools/` | Scripts that produce and check all of the above |
@@ -70,9 +73,10 @@ python3 tools/extract_data.py    # -> data/
 python3 tools/convert_assets.py  # -> RP/, data/render.json, data/ui.json
 python3 tools/build_ui.py        # -> RP/ui, pictures of the machine screens (always after convert_assets.py)
 python3 tools/build_bp.py        # -> BP/ definitions and BP/scripts/data/, RP/entity
+python3 tools/build_compat.py    # -> compat/Mekanism_BP (always after build_bp.py)
 python3 tools/validate.py        # consistency checks
 python3 tools/build_checklist.py # -> CHECKLIST.md
-python3 tools/package.py         # -> dist/Modern_Industrialization_Complete.mcaddon
+python3 tools/package.py         # -> dist/
 ```
 
 The scripts in `BP/scripts/` outside `data/` are written by hand. Their tests run on a real Bedrock Dedicated Server with simulated players:

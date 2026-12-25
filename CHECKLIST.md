@@ -397,7 +397,7 @@ Custom liquid blocks do not exist on Bedrock, so fluids live in tanks, pipes, ma
 
 ## Recipes by type (32)
 
-**3,437 recipes**: 2,960 converted from the 3,193 recipe files of the jar, plus 477 that the mod generates in code. Not converted: 184 compat (ae2), 44 compat (create), 4 compat (mekanism), 1 item does not exist on Bedrock. 4 outputs that only exist with other mods installed were left out of converted recipes.
+**3,437 recipes**: 2,960 converted from the 3,193 recipe files of the jar, plus 477 that the mod generates in code. Not converted: 184 compat (ae2), 44 compat (create), 1 item does not exist on Bedrock. The 4 recipes for Mekanism are in the game when that add-on is (`data/mekanism.json`). 4 outputs that only exist with other mods installed were left out of converted recipes.
 
 | P1 | P3 | P4 | Type | Origin | Count | File |
 |:-:|:-:|:-:|---|---|---|---|
@@ -1385,7 +1385,7 @@ The jar contains no sound files. The mod only plays vanilla sound events, mapped
 
 | What | Why |
 |---|---|
-| Recipes and textures for AE2, Create and Mekanism | Those mods do not exist on Bedrock |
+| Recipes and textures for AE2 and Create | No add-on for them is known to this port yet. The 4 recipes for Mekanism are in the game when its add-on is |
 | Packer recipe `furnace_minecart` | The item does not exist on Bedrock |
 | `gradient_maps`, `materialsets`, `template`, `datagen_texture_overrides` | Inputs the authors use to generate textures; the generated textures are in the jar and were converted |
 | `gui/jei`, `gui/rei` atlases | Parts of the JEI and REI mods' screens |

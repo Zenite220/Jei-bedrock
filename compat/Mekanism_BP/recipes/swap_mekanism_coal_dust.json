@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shapeless":{"description":{"identifier":"modern_industrialization:mekanism_swap_mekanism_coal_dust"},"tags":["stonecutter"],"unlock":{"context":"AlwaysUnlocked"},"ingredients":[{"item":"mekanism:coal_dust"}],"result":{"item":"modern_industrialization:coal_dust","count":1}}}

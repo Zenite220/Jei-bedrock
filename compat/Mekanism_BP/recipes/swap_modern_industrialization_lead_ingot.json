@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shapeless":{"description":{"identifier":"modern_industrialization:mekanism_swap_modern_industrialization_lead_ingot"},"tags":["stonecutter"],"unlock":{"context":"AlwaysUnlocked"},"ingredients":[{"item":"modern_industrialization:lead_ingot"}],"result":{"item":"mekanism:lead_ingot","count":1}}}

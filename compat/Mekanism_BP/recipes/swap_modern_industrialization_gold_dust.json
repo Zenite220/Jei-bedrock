@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shapeless":{"description":{"identifier":"modern_industrialization:mekanism_swap_modern_industrialization_gold_dust"},"tags":["stonecutter"],"unlock":{"context":"AlwaysUnlocked"},"ingredients":[{"item":"modern_industrialization:gold_dust"}],"result":{"item":"mekanism:gold_dust","count":1}}}

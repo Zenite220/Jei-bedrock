@@ -16,7 +16,7 @@ from ui_layout import SCRIPT_TEXTS, layouts, display_items, screen_texts
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 3, 2]
+VERSION = [1, 4, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -535,6 +535,9 @@ def module(name, **exports):
 
 
 recipes, skipped = {}, 0
+MEK = load(f"{DATA}/mekanism.json")                     # the Mekanism add-on, see tools/extract_mekanism.py
+MEK_TAGS = list(MEK["tags"])
+mek_inputs = {}                                         # machine type -> [recipe, input, tag] where its items count as well
 for t in sorted({e["type"] for e in machines.values() if "type" in e}):
     rows = load(f"{DATA}/recipes/{t}.json") if os.path.exists(f"{DATA}/recipes/{t}.json") else []
     if os.path.exists(f"{DATA}/recipes/generated/{t}.json"):
@@ -556,6 +559,7 @@ for t in sorted({e["type"] for e in machines.values() if "type" in e}):
             if len(x) == 3 and x[2] == 1:
                 x.pop()
         out.append([r["id"], r["eu"], r["duration"], ii, oo, fl("fluid_inputs"), fl("fluid_outputs")])
+        mek_inputs.setdefault(t, []).extend([r["id"], n, MEK_TAGS.index(x["tag"])] for n, x in enumerate(r.get("item_inputs", [])) if x.get("tag") in MEK["tags"])
         assert all(x[0] in fluids for x in out[-1][5] + out[-1][6]), r
     recipes[t] = out
 module("recipes", RECIPES=recipes)
@@ -670,6 +674,24 @@ for full, ticks in MISC["furnaceFuels"].items():
     if b in B:                                               # a block item burns only when it has an item file of its own
         item(b, {"minecraft:display_name": {"value": f"tile.{full}.name"}, "minecraft:fuel": {"duration": ticks / 20}, "minecraft:block_placer": {"block": full, "replace_block_item": True}})
 crafting = build_world(module, known, TAGS, MISC, F, GEAR, VARIANTS)
+
+
+def mek_slots():
+    """machine -> [[[slots, items or the machine whose first list applies]...], output slots]"""
+    o = {k: [[[[int(s)], l] for s, l in m["in"].items()], m["out"]] for k, m in MEK["machines"].items()}
+    first = {"smelt": "energized_smelter", "crush": "crusher", "enrich": "enrichment_chamber", "infuse": "metallurgic_infuser"}
+    for k, (kind, n) in MEK["factories"].items():
+        like = "mekanism:" + first[kind]
+        o[k] = [[[list(range(48, 48 + n)), like], *([[[4], MEK["machines"][like]["in"]["4"]]] if kind == "infuse" else [])], list(range(57, 57 + n))]
+    return o
+
+
+mek_rows = lambda f, key: [[r["id"], n, MEK_TAGS.index(x["tag"])] for r in load(f"{DATA}/recipes/{f}.json") for n, x in key(r) if x.get("tag") in MEK["tags"]]
+by_cell = lambda r: list(enumerate(r["key"][k] for k in sorted(r["key"], key="".join(r["pattern"]).index)))
+unique = lambda r: list(enumerate(x for n, x in enumerate(r["ingredients"]) if x not in r["ingredients"][:n]))
+module("mekanism", ALIKE=[MEK["tags"][t] for t in MEK_TAGS], INPUTS={k: v for k, v in mek_inputs.items() if v},
+       HAMMER=[[i, t] for i, _, t in mek_rows("forge_hammer", lambda r: [(0, r["ingredient"])])],
+       CRAFT_INPUTS={"crafting": mek_rows("crafting_shaped", by_cell) + mek_rows("crafting_shapeless", unique)}, EXTRA=MEK["recipes"], SLOTS=mek_slots())
 
 rp = load(f"{RP}/manifest.json")
 rp["header"]["version"] = rp["modules"][0]["version"] = VERSION

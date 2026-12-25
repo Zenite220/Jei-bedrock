@@ -1,0 +1,47 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Modern Industrialization + Mekanism",
+    "description": "Lets both add-ons share ingots, dusts, ores and blocks. Needs Modern Industrialization Complete and Mekanism for Bedrock (by NYX77BR).",
+    "uuid": "7b7e2c55-2f0d-4f5c-8b0c-0d5f0f7e41a3",
+    "version": [
+      1,
+      4,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "e0a5b9d2-6c33-4a8e-9f4e-5d1a7c9b26f8",
+      "version": [
+        1,
+        4,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "c84a1a5e-3b0b-4d5e-9d0e-51b2a7f6e0b1",
+      "version": [
+        1,
+        4,
+        0
+      ]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Daniel (unofficial Bedrock port)",
+      "Azercoco & Technici4n (original mod)"
+    ],
+    "license": "MIT",
+    "url": "https://github.com/AztechMC/Modern-Industrialization"
+  }
+}

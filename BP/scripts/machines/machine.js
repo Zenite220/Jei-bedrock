@@ -6,10 +6,10 @@ import { FLUIDS } from "../data/fluids.js";
 import { TIERS } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
 import { NS, short, full, relToAbs, absToRel, OPP, maxStack, drop, give, spawn, isShown } from "../core/util.js";
-import { Inst, flush } from "../core/world.js";
+import { Inst, flush, clock } from "../core/world.js";
 import { powerAround } from "../core/comparator.js";
 import { neighbour, itemHandler, fluidHandler, energyHandler } from "../core/neighbours.js";
-import { moveItems } from "../core/items.js";
+import { insert, moveItems } from "../core/items.js";
 
 export const P_IN = 1, P_OUT = 2, P_LOCK = 4, PIPE_IN = 8, PIPE_OUT = 16;
 const FACING = ["down", "up", "north", "south", "west", "east"];
@@ -34,6 +34,11 @@ export class Machine extends Inst {
     this.spilled = false;                        // broken with an open screen
     this.screen = undefined;                     // ui/screen.js, while somebody looks at it
     this.changes = 0;
+    this.panel = false;                          // the screen filled the slots behind the own ones; saved, so that a stop of the server cannot leave copies there
+    this.settled = false;                        // the slots were read once: whatever turns up later came from outside
+    this.waiting = 0;                            // how many slots behind the own ones hold items another add-on pushed in
+    this.nextTidy = 0;
+    this.waited = "";                            // what the last try to move them in saw
     this.eu = 0;
     this.active = false;
     this.idleTicks = 0;
@@ -56,11 +61,12 @@ export class Machine extends Inst {
     if (!this.cont?.isValid) {
       this.cont = this.block.getComponent("minecraft:inventory")?.container;
       if (!this.cont) return;
-      // display items a crash or a server stop left behind; the slots behind the machine's own only live while the screen is open
+      // display items a crash or a server stop left behind. Without a screen the slots behind the machine's own hold what other add-ons pushed in
       if (this.cont.emptySlotsCount !== this.cont.size) for (let i = 0; i < this.cont.size; i++) {
         const s = this.cont.getItem(i);
-        if (s && (i >= this.n || isShown(s))) this.cont.setItem(i, undefined);
+        if (s && ((this.panel && i >= this.n) || isShown(s))) this.cont.setItem(i, undefined);
       }
+      if (this.panel && !this.screen) { this.panel = false; this.dirty = true; }
       this.slots = Array.from({ length: this.n }, (_, i) => this.cont.getSlot(i));
       this.handlers = undefined;
     }
@@ -69,6 +75,7 @@ export class Machine extends Inst {
     this.readStates();
     if (this.d.rs) this.power = (this.d.cmp ? powerAround(this) : this.block.getRedstonePower()) ?? 0;
     if (this.n) this.scan();
+    this.settled = true;
   }
   readStates() {
     const p = this.block.permutation, d = this.d;
@@ -95,6 +102,7 @@ export class Machine extends Inst {
     if (this.redstone) o.r = this.redstone;
     if (this.overdrive) o.o = 1;
     if (this.owner) o.own = this.owner;
+    if (this.panel) o.s = 1;
     const map = (m, key) => { const e = Object.entries(m); if (e.length) o[key] = Object.fromEntries(e.map(([k, v]) => [k, typeof v === "string" ? short(v) : v])); };
     map(this.locks, "l"); map(this.fluidLocks, "k"); map(this.caps, "m"); map(this.recipeLocks, "rl"); map(this.fluidRecipeLocks, "rk");
     return o;
@@ -107,6 +115,7 @@ export class Machine extends Inst {
     this.redstone = o.r ?? 0;
     this.overdrive = o.o ?? 0;
     this.owner = o.own;
+    this.panel = !!o.s;
     const map = (m) => Object.fromEntries(Object.entries(m ?? {}).map(([k, v]) => [k, typeof v === "string" ? full(v) : v]));
     this.locks = map(o.l); this.fluidLocks = map(o.k); this.caps = map(o.m); this.recipeLocks = map(o.rl); this.fluidRecipeLocks = map(o.rk);
   }
@@ -151,6 +160,7 @@ export class Machine extends Inst {
       if (s.hasItem() && !(this.screen && this.screen.isGhost(i))) { id = s.typeId; n = s.amount; }
       if (id === this.types[i] && n === this.counts[i]) continue;
       if (guard && id) n = this.enforce(i, id, n);
+      else if (id && this.settled && !this.screen) n = this.redirect(i, id, n);
       if (!n) id = "";
       if (id !== this.types[i] || n !== this.counts[i]) {
         this.types[i] = id;
@@ -159,7 +169,53 @@ export class Machine extends Inst {
       }
     }
     if (changed) this.changes++;
+    if (clock.t >= this.nextTidy && !guard && !this.screen && this.cont?.isValid) { this.nextTidy = clock.t + 8; if (this.cont.size > this.n) this.tidy(); }
     return changed;
+  }
+  /** Whether an item may be put into slot i from outside. */
+  welcome(i, id) { return !!(this.flagsOf(i) & (P_IN | PIPE_IN)) && this.allows(i, id) && this.acceptsItem(i, id); }
+  /** Pipes of other add-ons take the machine for a chest and fill any slot. What does not belong there goes on to the waiting slots. Returns what stays. */
+  redirect(i, id, n) {
+    const before = this.types[i] === id ? this.counts[i] : 0;
+    if (n <= before || this.welcome(i, id)) return n;
+    const s = this.cont.getItem(i), more = n - before;
+    s.amount = more;
+    let left = more;
+    for (let k = this.n; k < this.cont.size && left; k++) if (!this.cont.getSlot(k).hasItem()) { this.cont.setItem(k, s); left = 0; }
+    if (left) spawn(this.dim, s, this.pos);
+    if (before) this.slots[i].amount = before;
+    else this.cont.setItem(i, undefined);
+    return before;
+  }
+  /** Items in the waiting slots move in as soon as there is room. Until then they keep those slots busy, so the other pipe stops by itself. */
+  tidy() {
+    const used = this.cont.size - this.cont.emptySlotsCount - this.counts.reduce((k, c) => k + (c ? 1 : 0), 0);
+    this.waiting = Math.max(0, used);
+    if (!this.waiting || this.waited === `${this.changes} ${used}`) return;
+    let into;
+    for (let k = this.n; k < this.cont.size; k++) {
+      const s = this.cont.getItem(k);
+      if (!s) continue;
+      if (isShown(s)) { this.cont.setItem(k, undefined); continue; }
+      into ??= this.n && { c: this.cont, cap: (i, max) => this.capOf(i, max), done() {}, ins: (id) => this.types.map((_, i) => i).filter((i) => this.welcome(i, id)) };
+      const moved = into ? insert(into, s, s.amount) : 0;
+      if (!moved) continue;
+      if (moved < s.amount) { s.amount -= moved; this.cont.setItem(k, s); } else this.cont.setItem(k, undefined);
+      this.changes++;
+    }
+    for (let i = 0; i < this.n; i++) { const s = this.slots[i], has = s.hasItem(); this.types[i] = has ? s.typeId : ""; this.counts[i] = has ? s.amount : 0; }
+    this.waited = `${this.changes} ${used}`;
+  }
+  /** Before the screen needs the slots: what waits there goes to the player. */
+  handOver(player) {
+    if (this.screen || !this.cont?.isValid) return;
+    for (let k = this.n; k < this.cont.size; k++) {
+      const s = this.cont.getItem(k);
+      if (!s) continue;
+      this.cont.setItem(k, undefined);
+      if (this.panel || isShown(s)) continue;
+      try { give(player, s); } catch { spawn(this.dim, s, this.pos); }
+    }
   }
   enforce(i, id, n) {
     const before = this.types[i] === id ? this.counts[i] : 0;

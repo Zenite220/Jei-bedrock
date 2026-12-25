@@ -12,6 +12,7 @@ export function upgradeToSteel(player, m, simulate = false) {
   if (simulate) return true;
   if (!takeHeld(player, NS + "steel_upgrade")) return false;
   closeScreen(m);
+  m.handOver(player);
   const { block } = m, states = block.permutation.getAllStates(), data = m.serialize(), items = [];
   for (let i = 0; i < m.n; i++) { items.push(m.cont.getItem(i)); m.cont.setItem(i, undefined); }
   m.modules = () => [];                            // they travel with the data
@@ -24,7 +25,9 @@ export function upgradeToSteel(player, m, simulate = false) {
   next.deserialize(data);
   next.readStates?.();
   items.forEach((s, i) => { if (s && i < next.n) next.cont.setItem(i, s); });
+  next.settled = false;                            // its own items, also those in the outputs
   next.contentsChanged();
+  next.settled = true;
   next.dirty = true;
   flush(next);
   block.dimension.playSound("place.metal", block.center());

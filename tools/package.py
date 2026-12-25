@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Packs BP/ and RP/ with licence, attribution and guide into dist/Modern_Industrialization_Complete.mcaddon."""
+"""Packs BP/ and RP/ with licence, attribution and guide into dist/Modern_Industrialization_Complete.mcaddon, and
+compat/Mekanism_BP into dist/Modern_Industrialization_Mekanism.mcaddon."""
 import os
 import zipfile
 
 from common import ROOT, load
 
-out = f"{ROOT}/dist/Modern_Industrialization_Complete.mcaddon"
 os.makedirs(ROOT + "/dist", exist_ok=True)
 STAMP = (2026, 1, 1, 0, 0, 0)                          # fixed, so the same files always give the same archive
 
@@ -17,13 +17,19 @@ def add(z, path, name):
         z.writestr(info, f.read(), compresslevel=9)
 
 
-with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-    for p in ("BP", "RP"):
-        for d, dirs, files in os.walk(f"{ROOT}/{p}"):
-            dirs.sort()
-            for f in sorted(files):
-                full = os.path.join(d, f)
-                add(z, full, "MI_" + os.path.relpath(full, ROOT).replace(os.sep, "/"))
-        for f in ("LICENSE", "NOTICE.md"):
-            add(z, f"{ROOT}/{f}", f"MI_{p}/{f}")
-print(out, os.path.getsize(out), "bytes, version", ".".join(map(str, load(ROOT + "/BP/manifest.json")["header"]["version"])))
+def pack(name, folders):
+    out = f"{ROOT}/dist/{name}.mcaddon"
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for src, to in folders.items():
+            for d, dirs, files in os.walk(f"{ROOT}/{src}"):
+                dirs.sort()
+                for f in sorted(files):
+                    full = os.path.join(d, f)
+                    add(z, full, f"{to}/" + os.path.relpath(full, f"{ROOT}/{src}").replace(os.sep, "/"))
+            for f in ("LICENSE", "NOTICE.md"):
+                add(z, f"{ROOT}/{f}", f"{to}/{f}")
+    print(out, os.path.getsize(out), "bytes, version", ".".join(map(str, load(f"{ROOT}/{next(iter(folders))}/manifest.json")["header"]["version"])))
+
+
+pack("Modern_Industrialization_Complete", {"BP": "MI_BP", "RP": "MI_RP"})
+pack("Modern_Industrialization_Mekanism", {"compat/Mekanism_BP": "MI_Mekanism_BP"})

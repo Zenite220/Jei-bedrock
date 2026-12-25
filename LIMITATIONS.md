@@ -2,7 +2,7 @@
 
 What Bedrock can and cannot do for this port, and what is built instead. Target: Bedrock **1.26.70 or newer**, stable Script API only (`@minecraft/server` 2.12.0, `@minecraft/server-ui` 2.4.0), no experiments.
 
-Everything below describes version 1.3.2 as it works now.
+Everything below describes version 1.4.0 as it works now.
 
 ## Verification
 
@@ -141,9 +141,24 @@ All state lives on the server, so every player sees the same machine. Bedrock-sp
 | Two players change the same setting | The last change counts, and both screens show it |
 | The player who placed a multiblock is offline when it forms | Nobody gets the advancement |
 
+## Together with the Mekanism add-on
+
+Works with Mekanism for Bedrock 3.0.0 by NYX77BR in the same world, in any order. Without it nothing changes. Two add-ons cannot call each other's scripts, so the port uses what both can reach: items, containers, entities and scoreboards.
+
+| Java | Here |
+|---|---|
+| 4 recipes for osmium and the digital miner | The same |
+| Common tags: ingots, dusts, nuggets, raw ores, ores and blocks of both mods are equal | The same in all machines of this port, on the forge hammer and in the recipe viewer. For the crafting table, install `Modern_Industrialization_Mekanism.mcaddon` as well. It is separate because recipes that name missing items are errors in a world without Mekanism |
+| Mekanism's machines take this mod's ingots | Its item lists are fixed inside that add-on. Its energized smelter takes many of them; for the rest, the extra pack swaps equal items one to one in the stonecutter |
+| Cables, generators and storage units push energy into Mekanism's machines, 1 EU = 10 FE, never the other way | The same, 1 EU = 10 of its energy units: machines, factories, energy cubes, induction ports and other devices that keep their energy in an entity |
+| Cables connect to universal cables | Not possible: their energy exists only inside that add-on. Put an energy cube between them |
+| Pipes and automatic output serve its machines | The same for the machines and factories: into the slot meant for the item, out of the output slot |
+| Its transporters respect slot rules | They treat a machine of this port as a chest and fill any slot. The machine moves such items to its inputs or keeps them waiting in hidden slots, where the player who opens it gets them. A transporter set to pull can also take inputs out; use an item pipe of this port for that, or pull from a chest |
+| Fluids | Stay separate: that add-on keeps them where other add-ons cannot read them |
+
 ## Not portable
 
-- Recipes and textures for AE2, Create and Mekanism: 232 recipes and 4 optional outputs. Those mods do not exist on Bedrock.
+- Recipes and textures for AE2 and Create: 228 recipes and 4 optional outputs. No add-on for them is known to this port yet.
 - One packer recipe for the furnace minecart, an item Bedrock does not have.
 - Shaders.
 - Animated item icons and entries in the controls menu: packs cannot add either.

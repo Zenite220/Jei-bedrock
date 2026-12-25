@@ -5,7 +5,8 @@
 
 terrain.js runs in a normally generated world, all others in a flat one. shipped.js is no suite: it loads the packs exactly as they ship, in a world without experiments, and expects a clean log.
 suite.js:2 runs the suite twice on the same world (a real server stop and start in between). The server folder is
-only read; instances live in build/bds/. Exits non-zero when a test fails, a suite does not finish, or the content
+only read; instances live in build/bds/. MEKANISM=/path/to/unpacked/addon (Mekanism_BP and Mekanism_RP) adds that add-on
+to the world of mekanism*.js, which needs it, and compat/Mekanism_BP; that add-on's own log errors do not count. Exits non-zero when a test fails, a suite does not finish, or the content
 log or the scripts report an error."""
 import json
 import os
@@ -62,9 +63,19 @@ def prepare(suite, port):
         m["dependencies"].append({"module_name": "@minecraft/server-gametest", "version": "1.0.0-beta"})
         json.dump(m, open(bp + "/manifest.json", "w"))
     shutil.copytree(ROOT + "/RP", rp)
+    more = {"behavior": [], "resource": []}
+    if suite.startswith("mekanism"):
+        for n, x in (("behavior", "BP"), ("resource", "RP")):
+            shutil.copytree(f"{os.environ['MEKANISM']}/Mekanism_{x}", f"{w}/{n}_packs/m")
+            more[n].append(f"{w}/{n}_packs/m")
+        if os.path.isdir(ROOT + "/compat/Mekanism_BP"):
+            shutil.copytree(ROOT + "/compat/Mekanism_BP", w + "/behavior_packs/c")
+            more["behavior"].append(w + "/behavior_packs/c")
+            rs = [v for f in sorted(os.listdir(w + "/behavior_packs/c/recipes")) for k, v in json.load(open(f"{w}/behavior_packs/c/recipes/{f}")).items() if k != "format_version"]
+            open(bp + "/scripts/tests/compat_recipes.js", "w").write(f"export const COMPAT = {json.dumps(rs)};\n")
     for n, p in (("behavior", bp), ("resource", rp)):
-        h = json.load(open(p + "/manifest.json"))["header"]
-        json.dump([{"pack_id": h["uuid"], "version": h["version"]}], open(f"{w}/world_{n}_packs.json", "w"))
+        hs = [json.load(open(q + "/manifest.json"))["header"] for q in [p, *more[n]]]
+        json.dump([{"pack_id": h["uuid"], "version": h["version"]} for h in hs], open(f"{w}/world_{n}_packs.json", "w"))
     return d
 
 
@@ -104,6 +115,8 @@ def suite(job):
         times = 0
     for n in range(int(times if times != "" else 1)):
         x = start(d, n)
+        if name.startswith("mekanism"):
+            x = "\n".join(line for line in x.splitlines() if "PROBE" in line or "modern_industrialization" in line or "[MI]" in line or "Scripting" in line)
         out += [re.sub(r"^\[\S+ \S+ ", "", line)[:900] for line in x.splitlines() if re.search(SHOW, line)]
         r = re.search(r"PROBE RESULT (\d+) of (\d+)", x)
         bad |= "PROBE END" not in x or not r or r[1] != r[2] or bool(re.search(r" ERROR\]|\[MI\]", x))

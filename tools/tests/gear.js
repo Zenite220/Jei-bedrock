@@ -110,10 +110,10 @@ test("forge hammer: recipes with and without a hammer, wear, screen, pickaxe nee
 });
 test("steel upgrade keeps everything; wax", async (t) => {
   const p = t.player(1, 0, 3), m = t.put(3, 0, 3, "bronze_macerator", { "minecraft:cardinal_direction": "west" }); await wait(5);
-  Object.assign(m.fluids[0], { f: NS + "steam", a: 777 }); m.lockItem(0, "minecraft:stick"); m.cont.setItem(0, stack("minecraft:stick", 5)); m.setOutput(1); m.contentsChanged();
+  Object.assign(m.fluids[0], { f: NS + "steam", a: 777 }); m.lockItem(0, "minecraft:stick"); m.cont.setItem(0, stack("minecraft:stick", 5)); m.setOutput(1); m.contentsChanged(); m.setSlot(1, "minecraft:flint", 2);
   hold(p, stack("steel_upgrade", 2)); await click(p, t, [3, 0, 3], 4);
   const n = t.inst(3, 0, 3);
-  t.eq([n.id, n.fluids[0].a > 700, n.counts[0], n.locks[0], n.facing, n.out, held(p).amount, n.baseEu()], [NS + "steel_macerator", true, 5, "minecraft:stick", 4, 1, 1, 4], "upgraded");
+  t.eq([n.id, n.fluids[0].a > 700, n.counts[0], n.counts[1], n.locks[0], n.facing, n.out, held(p).amount, n.baseEu()], [NS + "steel_macerator", true, 5, 2, "minecraft:stick", 4, 1, 1, 4], "upgraded");
   t.eq(t.drops(3, 0, 3), {}, "nothing dropped"); t.ok(done(p).has("used_steel_upgrade"), "advancement");
   await click(p, t, [3, 0, 3], 4); t.eq([t.inst(3, 0, 3).id, held(p).amount], [NS + "steel_macerator", 1], "only once");
   t.set(6, 0, 3, "minecraft:cut_copper_stairs", { weirdo_direction: 2 }); hold(p, stack("wax", 3)); await click(p, t, [6, 0, 3], 1);

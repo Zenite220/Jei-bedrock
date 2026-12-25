@@ -6,7 +6,7 @@ import { SCREENS, SCREEN_TEXT } from "../data/screens.js";
 import { TIERS } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
 import { NUCLEAR, NUCLEAR_ITEMS } from "../data/nuclear.js";
-import { NS, short, tr, join, give, itemName, inventoryOf, isShown, SHOWN as MARK, UI } from "../core/util.js";
+import { NS, DX, DY, DZ, short, tr, join, give, itemName, inventoryOf, isShown, SHOWN as MARK, UI } from "../core/util.js";
 import { flush } from "../core/world.js";
 import { EU } from "../machines/crafter.js";
 import { P_IN, P_OUT, P_LOCK } from "../machines/machine.js";
@@ -14,6 +14,7 @@ import { TANK_SIZES, shapeCount } from "../machines/multiblock.js";
 import { efficiencyFactor, FAST_IN, FAST_FLUX, SLOW_IN, SLOW_FLUX, MADE, HEAT } from "../machines/nuclear.js";
 import { moduleStack, wantsLow, REDSTONE_MODULE as REDSTONE } from "../player/modules.js";
 import { containerOf } from "../player/containers.js";
+import { isTransporter } from "../compat/mekanism.js";
 
 const TOGGLE = "§8§8";                                // in the name of a frame: the screen lays a button over its slot (tools/build_ui.py, MARK)
 const LAVA = "minecraft:lava", NONE = UI + "none", FREE = UI + "slot", CHEST = NS + "configurable_chest", TANK_HATCH = NS + "large_tank_hatch";
@@ -356,6 +357,8 @@ class Screen {
   }
   clicked(hits) {
     const { m, mod, spec, slots, src } = this, viewers = this.viewers, clicks = hits.length < 4;       // more at once: something else emptied the container
+    // a transporter of Mekanism may have pulled a button out: only a click leaves a dropped item or one on the pointer
+    const piped = [0, 1, 2, 3, 4, 5].some((d) => { try { return isTransporter(m.dim.getBlock({ x: m.x + DX[d], y: m.y + DY[d], z: m.z + DZ[d] }).typeId); } catch { return false; } });
     const found = viewers.map((p) => [p, sweep(p)]), by = found.find((x) => x[1]) ?? [dropped && system.currentTick - dropped.t <= 2 && viewers.includes(dropped.player) ? dropped.player : viewers[viewers.length - 1]];
     for (const j of hits) {
       const s = slots[mod.length + j], stack = s.hasItem() ? s.getItem() : undefined, c = { player: by[0], shift: by[1] === "pointer", stack: stack && !isShown(stack) ? stack : undefined, held: pointerOf(by[0]) };
@@ -363,7 +366,7 @@ class Screen {
       this.keys[j] = undefined;
       const [kind, ...args] = spec[j], act = PRESS[kind];
       let done = false;
-      try { done = c.player && act && clicks && src && !src.gone ? act(src, this, c, ...args) : false; } catch (e) { console.error(`[MI] screen ${m.id} ${kind}: ${e}\n${e?.stack}`); }
+      try { done = c.player && act && clicks && !(piped && !c.stack && !by[1] && !(dropped && system.currentTick - dropped.t <= 2)) && src && !src.gone ? act(src, this, c, ...args) : false; } catch (e) { console.error(`[MI] screen ${m.id} ${kind}: ${e}\n${e?.stack}`); }
       if (c.stack && c.player) give(c.player, c.stack);
       if (act && done !== false && kind !== "fluid") try { c.player.playSound("random.click"); } catch { /* left */ }
     }
@@ -551,6 +554,8 @@ class Screen {
     for (let j = 0; j < this.mod.length; j++) this.syncModule(j);
     this.dropGhosts();
     for (const s of this.slots) if (s.hasItem()) s.setItem(undefined);
+    m.panel = false;
+    m.dirty = true;
   }
 }
 
@@ -558,7 +563,9 @@ export function openScreen(m) {
   if (m.screen || !hasScreen(m.id)) return;
   const box = m.block.getComponent("minecraft:inventory")?.container;
   if (!box) return;
+  m.handOver(m.viewers.values().next().value);
   m.screen = new Screen(m, box);
+  if (!m.panel) { m.panel = m.dirty = true; flush(m); }
   screens.add(m.screen);
   for (let j = 0; j < m.screen.mod.length; j++) m.screen.syncModule(j);
   m.screen.draw();

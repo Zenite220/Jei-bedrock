@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shapeless":{"description":{"identifier":"modern_industrialization:mekanism_swap_modern_industrialization_raw_uranium_block"},"tags":["stonecutter"],"unlock":{"context":"AlwaysUnlocked"},"ingredients":[{"item":"modern_industrialization:raw_uranium_block"}],"result":{"item":"mekanism:raw_uranium_block","count":1}}}

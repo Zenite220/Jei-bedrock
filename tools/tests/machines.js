@@ -61,7 +61,7 @@ test("blocked output stops the machine, room restarts it; ambiguous inputs wait"
   const m = t.put(2, 0, 2, "electric_macerator");
   const r = recipeBook("macerator").all.find((x) => x[1] === 2 && x[4].length === 1 && typeof x[3][0][0] === "string" && x[3][0][1] === 1);
   t.box(2, 0, 2).setItem(0, stack(r[3][0][0], 4));
-  for (let i = m.d.ni; i < m.n; i++) t.box(2, 0, 2).setItem(i, stack("minecraft:stick", 64));
+  for (let i = m.d.ni; i < m.n; i++) m.setSlot(i, "minecraft:stick", 64);
   m.eu = 3200;
   await wait(20);
   t.eq([m.counts[0], m.active, m.eu], [4, false, 3200], "blocked machine");

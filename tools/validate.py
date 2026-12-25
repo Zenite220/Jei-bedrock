@@ -372,6 +372,14 @@ shown = display_items()
 check("display items exist and are hidden", [k for k in shown if k not in ifiles or not ifiles[k]["description"]["menu_category"].get("is_hidden_in_commands")] + [k for k in ifiles if k.startswith("ui_") and k not in shown], len(shown))
 check("screen texts exist in every language", [(l, k) for l, t in screen_texts().items() for k in TEXTS if not t.get(k)], len(TEXTS))
 
+# ---- the Mekanism add-on
+MK = load(f"{DATA}/mekanism.json")
+cf = {f: load(f) for f in glob.glob(ROOT + "/compat/Mekanism_BP/recipes/*.json")}
+named = [(os.path.basename(f), i) for f, r in cf.items() for i in re.findall(r'"item": ?"([^"]+)"', json.dumps(r))]
+check("the pack for Mekanism names existing items", [x for x in named if x[1].startswith("modern_industrialization:") and x[1].split(":")[1] not in ifiles and x[1].split(":")[1] not in bfiles], len(named))
+check("and has the version of the main pack", [] if load(ROOT + "/compat/Mekanism_BP/manifest.json")["dependencies"][0] == {k: load(BP + "/manifest.json")["header"][k] for k in ("uuid", "version")} else ["manifest"], 1)
+check("no file of the main pack needs Mekanism", [f for d in ("recipes", "items", "blocks", "loot_tables") for f in glob.glob(f"{BP}/{d}/**/*.json", recursive=True) if "mekanism:" in open(f).read()], 1)
+
 # ---- official JSON schemas
 # Only the geometry schema is usable: the RP schemas of 1.26.70 reject formats the game itself ships (they want pack
 # versions as strings, while the vanilla manifest uses [0, 0, 1]). Their claim that visible_bounds_offset holds strings

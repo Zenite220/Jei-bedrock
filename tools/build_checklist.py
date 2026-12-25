@@ -120,8 +120,8 @@ for k, v in sorted(REC.items()):
     rr.append((k, bool(v), [f"`{t}`", "computed by the Java mod at load time" if "/" in k else "recipe files of the jar", n(len(v)), f"`data/recipes/{k}.json`"]))
 section("recipes", "Recipes by type", rr, ["Type", "Origin", "Count", "File"], ["P3", "P4"],
         f"**{n(sum(map(len, REC.values())))} recipes**: {n(D['summary']['recipesConvertedTotal'])} converted from the {n(D['summary']['recipesInJar'])} recipe files of the jar, plus {n(sum(len(v) for k, v in REC.items() if '/' in k))} that the mod generates in code. "
-        "Not converted: " + ", ".join(f"{v} {k}" for k, v in D["summary"]["skipped"].items() if not k.startswith("conditional"))
-        + f". {D['summary']['skipped']['conditional output (other mod)']} outputs that only exist with other mods installed were left out of converted recipes.")
+        "Not converted: " + ", ".join(f"{v} {k}" for k, v in D["summary"]["skipped"].items() if not k.startswith("conditional") and "mekanism" not in k)
+        + f". The {D['summary']['skipped']['compat (mekanism)']} recipes for Mekanism are in the game when that add-on is (`data/mekanism.json`). {D['summary']['skipped']['conditional output (other mod)']} outputs that only exist with other mods installed were left out of converted recipes.")
 
 # ---- blocks / items
 plain = {k: v for k, v in B.items() if k not in M and v["class"] not in ("MIFluidBlock", "PipeBlock")}
@@ -182,7 +182,7 @@ out.append("""
 
 | What | Why |
 |---|---|
-| Recipes and textures for AE2, Create and Mekanism | Those mods do not exist on Bedrock |
+| Recipes and textures for AE2 and Create | No add-on for them is known to this port yet. The 4 recipes for Mekanism are in the game when its add-on is |
 | Packer recipe `furnace_minecart` | The item does not exist on Bedrock |
 | `gradient_maps`, `materialsets`, `template`, `datagen_texture_overrides` | Inputs the authors use to generate textures; the generated textures are in the jar and were converted |
 | `gui/jei`, `gui/rei` atlases | Parts of the JEI and REI mods' screens |

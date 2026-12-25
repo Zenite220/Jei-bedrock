@@ -1,6 +1,7 @@
 // Screens of the steam drill, the portable storage unit and the forge hammer.
 import { GEAR, BATTERIES, HAMMERS, HAMMER_RECIPES } from "../data/gear.js";
 import { FUELS } from "../data/misc.js";
+import { joinRecipes } from "../compat/mekanism.js";
 import { tr, join, num, bar, itemName, heldItem, inventoryOf, isCreative, maxStack } from "../core/util.js";
 import { baseOf, read, editHeld, unitCapacity } from "../player/gear.js";
 import { award } from "../player/progress.js";
@@ -60,8 +61,14 @@ export function gearForm(player, base) {
 }
 
 // ------------------------------------------------------------------ forge hammer
-const byInput = new Map();
-for (const r of HAMMER_RECIPES) for (const id of r[1]) { if (!byInput.has(id)) byInput.set(id, []); byInput.get(id).push(r); }
+let byInput;
+function index() {
+  if (byInput) return byInput;
+  joinRecipes();
+  byInput = new Map();
+  for (const r of HAMMER_RECIPES) for (const id of r[1]) { if (!byInput.has(id)) byInput.set(id, []); byInput.get(id).push(r); }
+  return byInput;
+}
 /** The hammer that gets used: the one in the hand, else the first one carried. */
 function hammerSlot(player) {
   const c = inventoryOf(player);
@@ -71,7 +78,7 @@ function hammerSlot(player) {
 }
 /** ForgeHammerScreenHandler: recipes that need a tool replace the plain ones with the same result. */
 export function hammerRecipes(input, hasTool) {
-  const all = (byInput.get(input) ?? []).filter((r) => hasTool || !r[3]), better = new Set(all.filter((r) => r[3]).map((r) => r[4]));
+  const all = (index().get(input) ?? []).filter((r) => hasTool || !r[3]), better = new Set(all.filter((r) => r[3]).map((r) => r[4]));
   return all.filter((r) => r[3] || !better.has(r[4])).sort((a, b) => (a[0] < b[0] ? -1 : 1));
 }
 /** Crafts up to `times`; returns how often it worked. */

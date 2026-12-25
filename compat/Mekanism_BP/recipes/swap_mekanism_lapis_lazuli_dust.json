@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shapeless":{"description":{"identifier":"modern_industrialization:mekanism_swap_mekanism_lapis_lazuli_dust"},"tags":["stonecutter"],"unlock":{"context":"AlwaysUnlocked"},"ingredients":[{"item":"mekanism:lapis_lazuli_dust"}],"result":{"item":"modern_industrialization:lapis_dust","count":1}}}

@@ -201,7 +201,9 @@ export class Replicator extends Machine {
       const copy = this.cont.getItem(0);
       copy.amount = 1;
       this.cont.setItem(1, copy);
-      this.scan();
+      this.types[1] = copy.typeId;
+      this.counts[1] = 1;
+      this.changes++;
     }
   }
   progress() { return this.steps / 20; }

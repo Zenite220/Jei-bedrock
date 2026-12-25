@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shapeless":{"description":{"identifier":"modern_industrialization:mekanism_swap_mekanism_deepslate_tin_ore"},"tags":["stonecutter"],"unlock":{"context":"AlwaysUnlocked"},"ingredients":[{"item":"mekanism:deepslate_tin_ore"}],"result":{"item":"modern_industrialization:deepslate_tin_ore","count":1}}}

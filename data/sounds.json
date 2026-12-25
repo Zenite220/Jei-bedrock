@@ -1,0 +1,55 @@
+{
+  "_note": "The jar ships no .ogg files; the mod only plays vanilla sound events. verified = event name found in the 1.26.71 server binary",
+  "events": {
+    "item.armor.equip_generic": {
+      "bedrock": "armor.equip_generic",
+      "verified": true,
+      "use": "equip jetpack, gravichestplate, quantum and rubber armor"
+    },
+    "item.axe.strip": {
+      "bedrock": "use.wood",
+      "verified": false,
+      "use": "diesel chainsaw strips a log"
+    },
+    "item.shovel.flatten": {
+      "bedrock": "use.grass",
+      "verified": false,
+      "use": "diesel mining drill makes a path"
+    },
+    "item.bucket.fill": {
+      "bedrock": "bucket.fill_water",
+      "verified": false,
+      "use": "steam mining drill filled with water"
+    },
+    "block.fire.ambient": {
+      "bedrock": "fire.fire",
+      "verified": false,
+      "use": "steam mining drill starts burning fuel"
+    },
+    "entity.item.break": {
+      "bedrock": "random.break",
+      "verified": false,
+      "use": "forge hammer tool breaks"
+    },
+    "block.smithing_table.use": {
+      "bedrock": "smithing_table.use",
+      "verified": true,
+      "use": "forge hammer crafting"
+    },
+    "ui.stonecutter.select_recipe": {
+      "bedrock": "block.stonecutter.use",
+      "verified": true,
+      "use": "forge hammer recipe selection"
+    },
+    "entity.villager.work_toolsmith": {
+      "bedrock": "block.smithing_table.use",
+      "verified": true,
+      "use": "industrialist works at its station"
+    },
+    "block.anvil.*": {
+      "bedrock": "anvil (block sound group in RP/blocks.json)",
+      "verified": true,
+      "use": "forge hammer place/break/step"
+    }
+  }
+}

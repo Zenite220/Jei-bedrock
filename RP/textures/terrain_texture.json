@@ -1,0 +1,1661 @@
+{
+ "resource_pack_name": "mi",
+ "texture_name": "atlas.terrain",
+ "padding": 8,
+ "num_mip_levels": 4,
+ "texture_data": {
+  "mi.block.advanced_machine_casing": {
+   "textures": "textures/mi/block/advanced_machine_casing"
+  },
+  "mi.block.advanced_machine_hull": {
+   "textures": "textures/mi/block/advanced_machine_hull"
+  },
+  "mi.block.aluminum_barrel_side": {
+   "textures": "textures/mi/block/aluminum_barrel_side"
+  },
+  "mi.block.aluminum_barrel_top": {
+   "textures": "textures/mi/block/aluminum_barrel_top"
+  },
+  "mi.block.aluminum_block": {
+   "textures": "textures/mi/block/aluminum_block"
+  },
+  "mi.block.aluminum_tank": {
+   "textures": "textures/mi/block/aluminum_tank"
+  },
+  "mi.block.annealed_copper_block": {
+   "textures": "textures/mi/block/annealed_copper_block"
+  },
+  "mi.block.antimony_block": {
+   "textures": "textures/mi/block/antimony_block"
+  },
+  "mi.block.antimony_ore": {
+   "textures": "textures/mi/block/antimony_ore"
+  },
+  "mi.block.basic_machine_hull": {
+   "textures": "textures/mi/block/basic_machine_hull"
+  },
+  "mi.block.battery_alloy_block": {
+   "textures": "textures/mi/block/battery_alloy_block"
+  },
+  "mi.block.bauxite_block": {
+   "textures": "textures/mi/block/bauxite_block"
+  },
+  "mi.block.bauxite_ore": {
+   "textures": "textures/mi/block/bauxite_ore"
+  },
+  "mi.block.beryllium_block": {
+   "textures": "textures/mi/block/beryllium_block"
+  },
+  "mi.block.blastproof_casing": {
+   "textures": "textures/mi/block/blastproof_casing"
+  },
+  "mi.block.bronze_barrel_side": {
+   "textures": "textures/mi/block/bronze_barrel_side"
+  },
+  "mi.block.bronze_barrel_top": {
+   "textures": "textures/mi/block/bronze_barrel_top"
+  },
+  "mi.block.bronze_block": {
+   "textures": "textures/mi/block/bronze_block"
+  },
+  "mi.block.bronze_machine_casing": {
+   "textures": "textures/mi/block/bronze_machine_casing"
+  },
+  "mi.block.bronze_machine_casing_pipe": {
+   "textures": "textures/mi/block/bronze_machine_casing_pipe"
+  },
+  "mi.block.bronze_plated_bricks": {
+   "textures": "textures/mi/block/bronze_plated_bricks"
+  },
+  "mi.block.bronze_tank": {
+   "textures": "textures/mi/block/bronze_tank"
+  },
+  "mi.block.casings.bricked_bronze": {
+   "textures": "textures/mi/block/casings/bricked_bronze"
+  },
+  "mi.block.casings.bricked_steel": {
+   "textures": "textures/mi/block/casings/bricked_steel"
+  },
+  "mi.block.casings.configurable_tank": {
+   "textures": "textures/mi/block/casings/configurable_tank"
+  },
+  "mi.block.casings.steel_crate": {
+   "textures": "textures/mi/block/casings/steel_crate"
+  },
+  "mi.block.chromium_block": {
+   "textures": "textures/mi/block/chromium_block"
+  },
+  "mi.block.clean_stainless_steel_machine_casing": {
+   "textures": "textures/mi/block/clean_stainless_steel_machine_casing"
+  },
+  "mi.block.coke_block": {
+   "textures": "textures/mi/block/coke_block"
+  },
+  "mi.block.creative_barrel_side": {
+   "textures": "textures/mi/block/creative_barrel_side"
+  },
+  "mi.block.creative_barrel_top": {
+   "textures": "textures/mi/block/creative_barrel_top"
+  },
+  "mi.block.creative_storage_unit": {
+   "textures": "textures/mi/block/creative_storage_unit"
+  },
+  "mi.block.creative_tank": {
+   "textures": "textures/mi/block/creative_tank"
+  },
+  "mi.block.cupronickel_block": {
+   "textures": "textures/mi/block/cupronickel_block"
+  },
+  "mi.block.cupronickel_coil_side": {
+   "textures": "textures/mi/block/cupronickel_coil_side"
+  },
+  "mi.block.cupronickel_coil_top": {
+   "textures": "textures/mi/block/cupronickel_coil_top"
+  },
+  "mi.block.deepslate_antimony_ore": {
+   "textures": "textures/mi/block/deepslate_antimony_ore"
+  },
+  "mi.block.deepslate_bauxite_ore": {
+   "textures": "textures/mi/block/deepslate_bauxite_ore"
+  },
+  "mi.block.deepslate_lead_ore": {
+   "textures": "textures/mi/block/deepslate_lead_ore"
+  },
+  "mi.block.deepslate_lignite_coal_ore": {
+   "textures": "textures/mi/block/deepslate_lignite_coal_ore"
+  },
+  "mi.block.deepslate_monazite_ore": {
+   "textures": "textures/mi/block/deepslate_monazite_ore"
+  },
+  "mi.block.deepslate_nickel_ore": {
+   "textures": "textures/mi/block/deepslate_nickel_ore"
+  },
+  "mi.block.deepslate_salt_ore": {
+   "textures": "textures/mi/block/deepslate_salt_ore"
+  },
+  "mi.block.deepslate_tin_ore": {
+   "textures": "textures/mi/block/deepslate_tin_ore"
+  },
+  "mi.block.deepslate_tungsten_ore": {
+   "textures": "textures/mi/block/deepslate_tungsten_ore"
+  },
+  "mi.block.deepslate_uranium_ore": {
+   "textures": "textures/mi/block/deepslate_uranium_ore"
+  },
+  "mi.block.electrum_block": {
+   "textures": "textures/mi/block/electrum_block"
+  },
+  "mi.block.fire_clay_bricks": {
+   "textures": "textures/mi/block/fire_clay_bricks"
+  },
+  "mi.block.forge_hammer": {
+   "textures": "textures/mi/block/forge_hammer"
+  },
+  "mi.block.frostproof_machine_casing": {
+   "textures": "textures/mi/block/frostproof_machine_casing"
+  },
+  "mi.block.fusion_chamber": {
+   "textures": "textures/mi/block/fusion_chamber"
+  },
+  "mi.block.he_mox_block": {
+   "textures": "textures/mi/block/he_mox_block"
+  },
+  "mi.block.he_uranium_block": {
+   "textures": "textures/mi/block/he_uranium_block"
+  },
+  "mi.block.heatproof_machine_casing": {
+   "textures": "textures/mi/block/heatproof_machine_casing"
+  },
+  "mi.block.highly_advanced_machine_casing": {
+   "textures": "textures/mi/block/highly_advanced_machine_casing"
+  },
+  "mi.block.highly_advanced_machine_hull": {
+   "textures": "textures/mi/block/highly_advanced_machine_hull"
+  },
+  "mi.block.invar_block": {
+   "textures": "textures/mi/block/invar_block"
+  },
+  "mi.block.iridium_block": {
+   "textures": "textures/mi/block/iridium_block"
+  },
+  "mi.block.iridium_machine_casing_pipe": {
+   "textures": "textures/mi/block/iridium_machine_casing_pipe"
+  },
+  "mi.block.iridium_ore": {
+   "textures": "textures/mi/block/iridium_ore"
+  },
+  "mi.block.iron_barrel_side": {
+   "textures": "textures/mi/block/iron_barrel_side"
+  },
+  "mi.block.iron_barrel_top": {
+   "textures": "textures/mi/block/iron_barrel_top"
+  },
+  "mi.block.iron_tank": {
+   "textures": "textures/mi/block/iron_tank"
+  },
+  "mi.block.itnt": {
+   "textures": "textures/mi/block/itnt"
+  },
+  "mi.block.kanthal_block": {
+   "textures": "textures/mi/block/kanthal_block"
+  },
+  "mi.block.kanthal_coil_side": {
+   "textures": "textures/mi/block/kanthal_coil_side"
+  },
+  "mi.block.kanthal_coil_top": {
+   "textures": "textures/mi/block/kanthal_coil_top"
+  },
+  "mi.block.le_mox_block": {
+   "textures": "textures/mi/block/le_mox_block"
+  },
+  "mi.block.le_uranium_block": {
+   "textures": "textures/mi/block/le_uranium_block"
+  },
+  "mi.block.lead_block": {
+   "textures": "textures/mi/block/lead_block"
+  },
+  "mi.block.lead_ore": {
+   "textures": "textures/mi/block/lead_ore"
+  },
+  "mi.block.lignite_coal_block": {
+   "textures": "textures/mi/block/lignite_coal_block"
+  },
+  "mi.block.lignite_coal_ore": {
+   "textures": "textures/mi/block/lignite_coal_ore"
+  },
+  "mi.block.machines.assembler.overlay_front": {
+   "textures": "textures/mi/block/machines/assembler/overlay_front"
+  },
+  "mi.block.machines.assembler.overlay_front_active": {
+   "textures": "textures/mi/block/machines/assembler/overlay_front_active"
+  },
+  "mi.block.machines.assembler.overlay_top": {
+   "textures": "textures/mi/block/machines/assembler/overlay_top"
+  },
+  "mi.block.machines.assembler.overlay_top_active": {
+   "textures": "textures/mi/block/machines/assembler/overlay_top_active"
+  },
+  "mi.block.machines.boiler.overlay_front": {
+   "textures": "textures/mi/block/machines/boiler/overlay_front"
+  },
+  "mi.block.machines.boiler.overlay_front_active": {
+   "textures": "textures/mi/block/machines/boiler/overlay_front_active"
+  },
+  "mi.block.machines.boiler.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/boiler/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.centrifuge.overlay_front": {
+   "textures": "textures/mi/block/machines/centrifuge/overlay_front"
+  },
+  "mi.block.machines.centrifuge.overlay_front_active": {
+   "textures": "textures/mi/block/machines/centrifuge/overlay_front_active"
+  },
+  "mi.block.machines.centrifuge.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/centrifuge/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.centrifuge.overlay_side": {
+   "textures": "textures/mi/block/machines/centrifuge/overlay_side"
+  },
+  "mi.block.machines.centrifuge.overlay_side_active": {
+   "textures": "textures/mi/block/machines/centrifuge/overlay_side_active"
+  },
+  "mi.block.machines.centrifuge.overlay_side_active_over_overlay_side": {
+   "textures": "textures/mi/block/machines/centrifuge/overlay_side_active_over_overlay_side"
+  },
+  "mi.block.machines.centrifuge.overlay_top": {
+   "textures": "textures/mi/block/machines/centrifuge/overlay_top"
+  },
+  "mi.block.machines.centrifuge.overlay_top_active": {
+   "textures": "textures/mi/block/machines/centrifuge/overlay_top_active"
+  },
+  "mi.block.machines.centrifuge.overlay_top_active_over_overlay_top": {
+   "textures": "textures/mi/block/machines/centrifuge/overlay_top_active_over_overlay_top"
+  },
+  "mi.block.machines.chemical_reactor.overlay_front": {
+   "textures": "textures/mi/block/machines/chemical_reactor/overlay_front"
+  },
+  "mi.block.machines.chemical_reactor.overlay_front_active": {
+   "textures": "textures/mi/block/machines/chemical_reactor/overlay_front_active"
+  },
+  "mi.block.machines.coke_oven.overlay_front": {
+   "textures": "textures/mi/block/machines/coke_oven/overlay_front"
+  },
+  "mi.block.machines.coke_oven.overlay_front_active": {
+   "textures": "textures/mi/block/machines/coke_oven/overlay_front_active"
+  },
+  "mi.block.machines.compressor.overlay_front": {
+   "textures": "textures/mi/block/machines/compressor/overlay_front"
+  },
+  "mi.block.machines.compressor.overlay_front_active": {
+   "textures": "textures/mi/block/machines/compressor/overlay_front_active"
+  },
+  "mi.block.machines.compressor.overlay_side": {
+   "textures": "textures/mi/block/machines/compressor/overlay_side"
+  },
+  "mi.block.machines.compressor.overlay_side_active": {
+   "textures": "textures/mi/block/machines/compressor/overlay_side_active"
+  },
+  "mi.block.machines.compressor.overlay_top": {
+   "textures": "textures/mi/block/machines/compressor/overlay_top"
+  },
+  "mi.block.machines.compressor.overlay_top_active": {
+   "textures": "textures/mi/block/machines/compressor/overlay_top_active"
+  },
+  "mi.block.machines.cutting_machine.overlay_front": {
+   "textures": "textures/mi/block/machines/cutting_machine/overlay_front"
+  },
+  "mi.block.machines.cutting_machine.overlay_front_active": {
+   "textures": "textures/mi/block/machines/cutting_machine/overlay_front_active"
+  },
+  "mi.block.machines.diesel_generator.overlay_front": {
+   "textures": "textures/mi/block/machines/diesel_generator/overlay_front"
+  },
+  "mi.block.machines.diesel_generator.overlay_front_active": {
+   "textures": "textures/mi/block/machines/diesel_generator/overlay_front_active"
+  },
+  "mi.block.machines.diesel_generator.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/diesel_generator/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.diesel_generator.overlay_side": {
+   "textures": "textures/mi/block/machines/diesel_generator/overlay_side"
+  },
+  "mi.block.machines.diesel_generator.overlay_side_active": {
+   "textures": "textures/mi/block/machines/diesel_generator/overlay_side_active"
+  },
+  "mi.block.machines.diesel_generator.overlay_top": {
+   "textures": "textures/mi/block/machines/diesel_generator/overlay_top"
+  },
+  "mi.block.machines.diesel_generator.overlay_top_active": {
+   "textures": "textures/mi/block/machines/diesel_generator/overlay_top_active"
+  },
+  "mi.block.machines.diesel_generator.overlay_top_active_over_overlay_top": {
+   "textures": "textures/mi/block/machines/diesel_generator/overlay_top_active_over_overlay_top"
+  },
+  "mi.block.machines.distillation_tower.overlay_front": {
+   "textures": "textures/mi/block/machines/distillation_tower/overlay_front"
+  },
+  "mi.block.machines.distillation_tower.overlay_front_active": {
+   "textures": "textures/mi/block/machines/distillation_tower/overlay_front_active"
+  },
+  "mi.block.machines.distillation_tower.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/distillation_tower/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.distillery.overlay_front": {
+   "textures": "textures/mi/block/machines/distillery/overlay_front"
+  },
+  "mi.block.machines.distillery.overlay_front_active": {
+   "textures": "textures/mi/block/machines/distillery/overlay_front_active"
+  },
+  "mi.block.machines.distillery.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/distillery/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.distillery.overlay_side": {
+   "textures": "textures/mi/block/machines/distillery/overlay_side"
+  },
+  "mi.block.machines.distillery.overlay_side_active": {
+   "textures": "textures/mi/block/machines/distillery/overlay_side_active"
+  },
+  "mi.block.machines.electric_blast_furnace.overlay_front": {
+   "textures": "textures/mi/block/machines/electric_blast_furnace/overlay_front"
+  },
+  "mi.block.machines.electric_blast_furnace.overlay_front_active": {
+   "textures": "textures/mi/block/machines/electric_blast_furnace/overlay_front_active"
+  },
+  "mi.block.machines.electric_blast_furnace.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/electric_blast_furnace/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.electric_quarry.overlay_front": {
+   "textures": "textures/mi/block/machines/electric_quarry/overlay_front"
+  },
+  "mi.block.machines.electric_quarry.overlay_front_active": {
+   "textures": "textures/mi/block/machines/electric_quarry/overlay_front_active"
+  },
+  "mi.block.machines.electric_storage.overlay_side": {
+   "textures": "textures/mi/block/machines/electric_storage/overlay_side"
+  },
+  "mi.block.machines.electrolyzer.overlay_front": {
+   "textures": "textures/mi/block/machines/electrolyzer/overlay_front"
+  },
+  "mi.block.machines.electrolyzer.overlay_front_active": {
+   "textures": "textures/mi/block/machines/electrolyzer/overlay_front_active"
+  },
+  "mi.block.machines.electrolyzer.overlay_side": {
+   "textures": "textures/mi/block/machines/electrolyzer/overlay_side"
+  },
+  "mi.block.machines.electrolyzer.overlay_side_active": {
+   "textures": "textures/mi/block/machines/electrolyzer/overlay_side_active"
+  },
+  "mi.block.machines.fluid_extractor.overlay_front": {
+   "textures": "textures/mi/block/machines/fluid_extractor/overlay_front"
+  },
+  "mi.block.machines.fluid_extractor.overlay_front_active": {
+   "textures": "textures/mi/block/machines/fluid_extractor/overlay_front_active"
+  },
+  "mi.block.machines.fluid_extractor.overlay_side": {
+   "textures": "textures/mi/block/machines/fluid_extractor/overlay_side"
+  },
+  "mi.block.machines.fluid_extractor.overlay_side_active": {
+   "textures": "textures/mi/block/machines/fluid_extractor/overlay_side_active"
+  },
+  "mi.block.machines.fluid_extractor.overlay_top": {
+   "textures": "textures/mi/block/machines/fluid_extractor/overlay_top"
+  },
+  "mi.block.machines.fluid_extractor.overlay_top_active": {
+   "textures": "textures/mi/block/machines/fluid_extractor/overlay_top_active"
+  },
+  "mi.block.machines.furnace.overlay_front": {
+   "textures": "textures/mi/block/machines/furnace/overlay_front"
+  },
+  "mi.block.machines.furnace.overlay_front_active": {
+   "textures": "textures/mi/block/machines/furnace/overlay_front_active"
+  },
+  "mi.block.machines.furnace.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/furnace/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.fusion_reactor.overlay_front": {
+   "textures": "textures/mi/block/machines/fusion_reactor/overlay_front"
+  },
+  "mi.block.machines.fusion_reactor.overlay_front_active": {
+   "textures": "textures/mi/block/machines/fusion_reactor/overlay_front_active"
+  },
+  "mi.block.machines.fusion_reactor.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/fusion_reactor/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.hatch_energy.overlay_side": {
+   "textures": "textures/mi/block/machines/hatch_energy/overlay_side"
+  },
+  "mi.block.machines.hatch_fluid.overlay_side": {
+   "textures": "textures/mi/block/machines/hatch_fluid/overlay_side"
+  },
+  "mi.block.machines.hatch_item.overlay_side": {
+   "textures": "textures/mi/block/machines/hatch_item/overlay_side"
+  },
+  "mi.block.machines.heat_exchanger.overlay_front": {
+   "textures": "textures/mi/block/machines/heat_exchanger/overlay_front"
+  },
+  "mi.block.machines.heat_exchanger.overlay_front_active": {
+   "textures": "textures/mi/block/machines/heat_exchanger/overlay_front_active"
+  },
+  "mi.block.machines.heat_exchanger.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/heat_exchanger/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.large_boiler.overlay_front": {
+   "textures": "textures/mi/block/machines/large_boiler/overlay_front"
+  },
+  "mi.block.machines.large_boiler.overlay_front_active": {
+   "textures": "textures/mi/block/machines/large_boiler/overlay_front_active"
+  },
+  "mi.block.machines.large_tank.overlay_front": {
+   "textures": "textures/mi/block/machines/large_tank/overlay_front"
+  },
+  "mi.block.machines.macerator.overlay_front": {
+   "textures": "textures/mi/block/machines/macerator/overlay_front"
+  },
+  "mi.block.machines.macerator.overlay_front_active": {
+   "textures": "textures/mi/block/machines/macerator/overlay_front_active"
+  },
+  "mi.block.machines.macerator.overlay_top": {
+   "textures": "textures/mi/block/machines/macerator/overlay_top"
+  },
+  "mi.block.machines.macerator.overlay_top_active": {
+   "textures": "textures/mi/block/machines/macerator/overlay_top_active"
+  },
+  "mi.block.machines.macerator.overlay_top_active_over_overlay_top": {
+   "textures": "textures/mi/block/machines/macerator/overlay_top_active_over_overlay_top"
+  },
+  "mi.block.machines.mixer.overlay_front": {
+   "textures": "textures/mi/block/machines/mixer/overlay_front"
+  },
+  "mi.block.machines.mixer.overlay_front_active": {
+   "textures": "textures/mi/block/machines/mixer/overlay_front_active"
+  },
+  "mi.block.machines.mixer.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/mixer/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.mixer.overlay_side": {
+   "textures": "textures/mi/block/machines/mixer/overlay_side"
+  },
+  "mi.block.machines.mixer.overlay_side_active": {
+   "textures": "textures/mi/block/machines/mixer/overlay_side_active"
+  },
+  "mi.block.machines.mixer.overlay_side_active_over_overlay_side": {
+   "textures": "textures/mi/block/machines/mixer/overlay_side_active_over_overlay_side"
+  },
+  "mi.block.machines.mixer.overlay_top": {
+   "textures": "textures/mi/block/machines/mixer/overlay_top"
+  },
+  "mi.block.machines.mixer.overlay_top_active": {
+   "textures": "textures/mi/block/machines/mixer/overlay_top_active"
+  },
+  "mi.block.machines.mixer.overlay_top_active_over_overlay_top": {
+   "textures": "textures/mi/block/machines/mixer/overlay_top_active_over_overlay_top"
+  },
+  "mi.block.machines.nuclear_reactor.overlay_front": {
+   "textures": "textures/mi/block/machines/nuclear_reactor/overlay_front"
+  },
+  "mi.block.machines.nuclear_reactor.overlay_front_active": {
+   "textures": "textures/mi/block/machines/nuclear_reactor/overlay_front_active"
+  },
+  "mi.block.machines.nuclear_reactor.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/nuclear_reactor/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.oil_drilling_rig.overlay_front": {
+   "textures": "textures/mi/block/machines/oil_drilling_rig/overlay_front"
+  },
+  "mi.block.machines.oil_drilling_rig.overlay_front_active": {
+   "textures": "textures/mi/block/machines/oil_drilling_rig/overlay_front_active"
+  },
+  "mi.block.machines.oil_drilling_rig.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/oil_drilling_rig/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.packer.overlay_front": {
+   "textures": "textures/mi/block/machines/packer/overlay_front"
+  },
+  "mi.block.machines.packer.overlay_front_active": {
+   "textures": "textures/mi/block/machines/packer/overlay_front_active"
+  },
+  "mi.block.machines.polarizer.overlay_front": {
+   "textures": "textures/mi/block/machines/polarizer/overlay_front"
+  },
+  "mi.block.machines.polarizer.overlay_front_active": {
+   "textures": "textures/mi/block/machines/polarizer/overlay_front_active"
+  },
+  "mi.block.machines.polarizer.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/polarizer/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.polarizer.overlay_top": {
+   "textures": "textures/mi/block/machines/polarizer/overlay_top"
+  },
+  "mi.block.machines.polarizer.overlay_top_active": {
+   "textures": "textures/mi/block/machines/polarizer/overlay_top_active"
+  },
+  "mi.block.machines.polarizer.overlay_top_active_over_overlay_top": {
+   "textures": "textures/mi/block/machines/polarizer/overlay_top_active_over_overlay_top"
+  },
+  "mi.block.machines.pressurizer.overlay_front": {
+   "textures": "textures/mi/block/machines/pressurizer/overlay_front"
+  },
+  "mi.block.machines.pressurizer.overlay_front_active": {
+   "textures": "textures/mi/block/machines/pressurizer/overlay_front_active"
+  },
+  "mi.block.machines.pressurizer.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/pressurizer/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.replicator.overlay_front": {
+   "textures": "textures/mi/block/machines/replicator/overlay_front"
+  },
+  "mi.block.machines.replicator.overlay_front_active": {
+   "textures": "textures/mi/block/machines/replicator/overlay_front_active"
+  },
+  "mi.block.machines.replicator.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/replicator/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.replicator.overlay_side": {
+   "textures": "textures/mi/block/machines/replicator/overlay_side"
+  },
+  "mi.block.machines.replicator.overlay_side_active": {
+   "textures": "textures/mi/block/machines/replicator/overlay_side_active"
+  },
+  "mi.block.machines.replicator.overlay_side_active_over_overlay_side": {
+   "textures": "textures/mi/block/machines/replicator/overlay_side_active_over_overlay_side"
+  },
+  "mi.block.machines.smiley.overlay_front": {
+   "textures": "textures/mi/block/machines/smiley/overlay_front"
+  },
+  "mi.block.machines.smiley.overlay_front_active": {
+   "textures": "textures/mi/block/machines/smiley/overlay_front_active"
+  },
+  "mi.block.machines.steam_blast_furnace.overlay_front": {
+   "textures": "textures/mi/block/machines/steam_blast_furnace/overlay_front"
+  },
+  "mi.block.machines.steam_blast_furnace.overlay_front_active": {
+   "textures": "textures/mi/block/machines/steam_blast_furnace/overlay_front_active"
+  },
+  "mi.block.machines.steam_quarry.overlay_front": {
+   "textures": "textures/mi/block/machines/steam_quarry/overlay_front"
+  },
+  "mi.block.machines.steam_quarry.overlay_front_active": {
+   "textures": "textures/mi/block/machines/steam_quarry/overlay_front_active"
+  },
+  "mi.block.machines.steam_turbine.overlay_front": {
+   "textures": "textures/mi/block/machines/steam_turbine/overlay_front"
+  },
+  "mi.block.machines.steam_turbine.overlay_front_active": {
+   "textures": "textures/mi/block/machines/steam_turbine/overlay_front_active"
+  },
+  "mi.block.machines.transformer.overlay_side": {
+   "textures": "textures/mi/block/machines/transformer/overlay_side"
+  },
+  "mi.block.machines.transformer.overlay_top": {
+   "textures": "textures/mi/block/machines/transformer/overlay_top"
+  },
+  "mi.block.machines.unpacker.overlay_front": {
+   "textures": "textures/mi/block/machines/unpacker/overlay_front"
+  },
+  "mi.block.machines.unpacker.overlay_front_active": {
+   "textures": "textures/mi/block/machines/unpacker/overlay_front_active"
+  },
+  "mi.block.machines.vacuum_freezer.overlay_front": {
+   "textures": "textures/mi/block/machines/vacuum_freezer/overlay_front"
+  },
+  "mi.block.machines.vacuum_freezer.overlay_front_active": {
+   "textures": "textures/mi/block/machines/vacuum_freezer/overlay_front_active"
+  },
+  "mi.block.machines.water_pump.overlay_front": {
+   "textures": "textures/mi/block/machines/water_pump/overlay_front"
+  },
+  "mi.block.machines.water_pump.overlay_front_active": {
+   "textures": "textures/mi/block/machines/water_pump/overlay_front_active"
+  },
+  "mi.block.machines.water_pump.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/water_pump/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.water_pump.overlay_side": {
+   "textures": "textures/mi/block/machines/water_pump/overlay_side"
+  },
+  "mi.block.machines.water_pump.overlay_side_active": {
+   "textures": "textures/mi/block/machines/water_pump/overlay_side_active"
+  },
+  "mi.block.machines.water_pump.overlay_side_active_over_overlay_side": {
+   "textures": "textures/mi/block/machines/water_pump/overlay_side_active_over_overlay_side"
+  },
+  "mi.block.machines.water_pump.overlay_top": {
+   "textures": "textures/mi/block/machines/water_pump/overlay_top"
+  },
+  "mi.block.machines.water_pump.overlay_top_active": {
+   "textures": "textures/mi/block/machines/water_pump/overlay_top_active"
+  },
+  "mi.block.machines.wiremill.overlay_front": {
+   "textures": "textures/mi/block/machines/wiremill/overlay_front"
+  },
+  "mi.block.machines.wiremill.overlay_front_active": {
+   "textures": "textures/mi/block/machines/wiremill/overlay_front_active"
+  },
+  "mi.block.machines.wiremill.overlay_front_active_over_overlay_front": {
+   "textures": "textures/mi/block/machines/wiremill/overlay_front_active_over_overlay_front"
+  },
+  "mi.block.machines.wiremill.overlay_top": {
+   "textures": "textures/mi/block/machines/wiremill/overlay_top"
+  },
+  "mi.block.machines.wiremill.overlay_top_active": {
+   "textures": "textures/mi/block/machines/wiremill/overlay_top_active"
+  },
+  "mi.block.monazite_block": {
+   "textures": "textures/mi/block/monazite_block"
+  },
+  "mi.block.monazite_ore": {
+   "textures": "textures/mi/block/monazite_ore"
+  },
+  "mi.block.neodymium_block": {
+   "textures": "textures/mi/block/neodymium_block"
+  },
+  "mi.block.nickel_block": {
+   "textures": "textures/mi/block/nickel_block"
+  },
+  "mi.block.nickel_ore": {
+   "textures": "textures/mi/block/nickel_ore"
+  },
+  "mi.block.nuclear_alloy_machine_casing_pipe": {
+   "textures": "textures/mi/block/nuclear_alloy_machine_casing_pipe"
+  },
+  "mi.block.nuclear_casing": {
+   "textures": "textures/mi/block/nuclear_casing"
+  },
+  "mi.block.nuclear_machine_casing": {
+   "textures": "textures/mi/block/nuclear_machine_casing"
+  },
+  "mi.block.nuke": {
+   "textures": "textures/mi/block/nuke"
+  },
+  "mi.block.overlays.fluid_auto": {
+   "textures": "textures/mi/block/overlays/fluid_auto"
+  },
+  "mi.block.overlays.item_auto": {
+   "textures": "textures/mi/block/overlays/item_auto"
+  },
+  "mi.block.overlays.output": {
+   "textures": "textures/mi/block/overlays/output"
+  },
+  "mi.block.overlays.output_energy": {
+   "textures": "textures/mi/block/overlays/output_energy"
+  },
+  "mi.block.overlays.output_fluid": {
+   "textures": "textures/mi/block/overlays/output_fluid"
+  },
+  "mi.block.overlays.output_item": {
+   "textures": "textures/mi/block/overlays/output_item"
+  },
+  "mi.block.pipes.aluminum_cable.block": {
+   "textures": "textures/mi/block/pipes/aluminum_cable/block"
+  },
+  "mi.block.pipes.aluminum_cable.pipe": {
+   "textures": "textures/mi/block/pipes/aluminum_cable/pipe"
+  },
+  "mi.block.pipes.annealed_copper_cable.block": {
+   "textures": "textures/mi/block/pipes/annealed_copper_cable/block"
+  },
+  "mi.block.pipes.annealed_copper_cable.pipe": {
+   "textures": "textures/mi/block/pipes/annealed_copper_cable/pipe"
+  },
+  "mi.block.pipes.black_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/black_fluid_pipe/block"
+  },
+  "mi.block.pipes.black_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/black_fluid_pipe/in"
+  },
+  "mi.block.pipes.black_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/black_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.black_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/black_fluid_pipe/out"
+  },
+  "mi.block.pipes.black_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/black_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.black_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/black_item_pipe/block"
+  },
+  "mi.block.pipes.black_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/black_item_pipe/in"
+  },
+  "mi.block.pipes.black_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/black_item_pipe/in_out"
+  },
+  "mi.block.pipes.black_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/black_item_pipe/out"
+  },
+  "mi.block.pipes.black_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/black_item_pipe/pipe"
+  },
+  "mi.block.pipes.blue_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/blue_fluid_pipe/block"
+  },
+  "mi.block.pipes.blue_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/blue_fluid_pipe/in"
+  },
+  "mi.block.pipes.blue_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/blue_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.blue_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/blue_fluid_pipe/out"
+  },
+  "mi.block.pipes.blue_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/blue_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.blue_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/blue_item_pipe/block"
+  },
+  "mi.block.pipes.blue_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/blue_item_pipe/in"
+  },
+  "mi.block.pipes.blue_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/blue_item_pipe/in_out"
+  },
+  "mi.block.pipes.blue_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/blue_item_pipe/out"
+  },
+  "mi.block.pipes.blue_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/blue_item_pipe/pipe"
+  },
+  "mi.block.pipes.brown_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/brown_fluid_pipe/block"
+  },
+  "mi.block.pipes.brown_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/brown_fluid_pipe/in"
+  },
+  "mi.block.pipes.brown_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/brown_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.brown_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/brown_fluid_pipe/out"
+  },
+  "mi.block.pipes.brown_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/brown_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.brown_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/brown_item_pipe/block"
+  },
+  "mi.block.pipes.brown_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/brown_item_pipe/in"
+  },
+  "mi.block.pipes.brown_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/brown_item_pipe/in_out"
+  },
+  "mi.block.pipes.brown_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/brown_item_pipe/out"
+  },
+  "mi.block.pipes.brown_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/brown_item_pipe/pipe"
+  },
+  "mi.block.pipes.copper_cable.block": {
+   "textures": "textures/mi/block/pipes/copper_cable/block"
+  },
+  "mi.block.pipes.copper_cable.pipe": {
+   "textures": "textures/mi/block/pipes/copper_cable/pipe"
+  },
+  "mi.block.pipes.cupronickel_cable.block": {
+   "textures": "textures/mi/block/pipes/cupronickel_cable/block"
+  },
+  "mi.block.pipes.cupronickel_cable.pipe": {
+   "textures": "textures/mi/block/pipes/cupronickel_cable/pipe"
+  },
+  "mi.block.pipes.cyan_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/cyan_fluid_pipe/block"
+  },
+  "mi.block.pipes.cyan_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/cyan_fluid_pipe/in"
+  },
+  "mi.block.pipes.cyan_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/cyan_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.cyan_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/cyan_fluid_pipe/out"
+  },
+  "mi.block.pipes.cyan_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/cyan_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.cyan_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/cyan_item_pipe/block"
+  },
+  "mi.block.pipes.cyan_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/cyan_item_pipe/in"
+  },
+  "mi.block.pipes.cyan_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/cyan_item_pipe/in_out"
+  },
+  "mi.block.pipes.cyan_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/cyan_item_pipe/out"
+  },
+  "mi.block.pipes.cyan_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/cyan_item_pipe/pipe"
+  },
+  "mi.block.pipes.electrum_cable.block": {
+   "textures": "textures/mi/block/pipes/electrum_cable/block"
+  },
+  "mi.block.pipes.electrum_cable.pipe": {
+   "textures": "textures/mi/block/pipes/electrum_cable/pipe"
+  },
+  "mi.block.pipes.fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/fluid_pipe/block"
+  },
+  "mi.block.pipes.fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/fluid_pipe/in"
+  },
+  "mi.block.pipes.fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/fluid_pipe/in_out"
+  },
+  "mi.block.pipes.fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/fluid_pipe/out"
+  },
+  "mi.block.pipes.fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/fluid_pipe/pipe"
+  },
+  "mi.block.pipes.gray_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/gray_fluid_pipe/block"
+  },
+  "mi.block.pipes.gray_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/gray_fluid_pipe/in"
+  },
+  "mi.block.pipes.gray_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/gray_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.gray_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/gray_fluid_pipe/out"
+  },
+  "mi.block.pipes.gray_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/gray_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.gray_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/gray_item_pipe/block"
+  },
+  "mi.block.pipes.gray_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/gray_item_pipe/in"
+  },
+  "mi.block.pipes.gray_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/gray_item_pipe/in_out"
+  },
+  "mi.block.pipes.gray_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/gray_item_pipe/out"
+  },
+  "mi.block.pipes.gray_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/gray_item_pipe/pipe"
+  },
+  "mi.block.pipes.green_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/green_fluid_pipe/block"
+  },
+  "mi.block.pipes.green_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/green_fluid_pipe/in"
+  },
+  "mi.block.pipes.green_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/green_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.green_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/green_fluid_pipe/out"
+  },
+  "mi.block.pipes.green_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/green_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.green_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/green_item_pipe/block"
+  },
+  "mi.block.pipes.green_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/green_item_pipe/in"
+  },
+  "mi.block.pipes.green_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/green_item_pipe/in_out"
+  },
+  "mi.block.pipes.green_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/green_item_pipe/out"
+  },
+  "mi.block.pipes.green_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/green_item_pipe/pipe"
+  },
+  "mi.block.pipes.item_pipe.block": {
+   "textures": "textures/mi/block/pipes/item_pipe/block"
+  },
+  "mi.block.pipes.item_pipe.in": {
+   "textures": "textures/mi/block/pipes/item_pipe/in"
+  },
+  "mi.block.pipes.item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/item_pipe/in_out"
+  },
+  "mi.block.pipes.item_pipe.out": {
+   "textures": "textures/mi/block/pipes/item_pipe/out"
+  },
+  "mi.block.pipes.item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/item_pipe/pipe"
+  },
+  "mi.block.pipes.kanthal_cable.block": {
+   "textures": "textures/mi/block/pipes/kanthal_cable/block"
+  },
+  "mi.block.pipes.kanthal_cable.pipe": {
+   "textures": "textures/mi/block/pipes/kanthal_cable/pipe"
+  },
+  "mi.block.pipes.light_blue_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/light_blue_fluid_pipe/block"
+  },
+  "mi.block.pipes.light_blue_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/light_blue_fluid_pipe/in"
+  },
+  "mi.block.pipes.light_blue_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/light_blue_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.light_blue_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/light_blue_fluid_pipe/out"
+  },
+  "mi.block.pipes.light_blue_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/light_blue_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.light_blue_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/light_blue_item_pipe/block"
+  },
+  "mi.block.pipes.light_blue_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/light_blue_item_pipe/in"
+  },
+  "mi.block.pipes.light_blue_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/light_blue_item_pipe/in_out"
+  },
+  "mi.block.pipes.light_blue_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/light_blue_item_pipe/out"
+  },
+  "mi.block.pipes.light_blue_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/light_blue_item_pipe/pipe"
+  },
+  "mi.block.pipes.light_gray_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/light_gray_fluid_pipe/block"
+  },
+  "mi.block.pipes.light_gray_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/light_gray_fluid_pipe/in"
+  },
+  "mi.block.pipes.light_gray_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/light_gray_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.light_gray_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/light_gray_fluid_pipe/out"
+  },
+  "mi.block.pipes.light_gray_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/light_gray_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.light_gray_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/light_gray_item_pipe/block"
+  },
+  "mi.block.pipes.light_gray_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/light_gray_item_pipe/in"
+  },
+  "mi.block.pipes.light_gray_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/light_gray_item_pipe/in_out"
+  },
+  "mi.block.pipes.light_gray_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/light_gray_item_pipe/out"
+  },
+  "mi.block.pipes.light_gray_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/light_gray_item_pipe/pipe"
+  },
+  "mi.block.pipes.lime_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/lime_fluid_pipe/block"
+  },
+  "mi.block.pipes.lime_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/lime_fluid_pipe/in"
+  },
+  "mi.block.pipes.lime_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/lime_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.lime_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/lime_fluid_pipe/out"
+  },
+  "mi.block.pipes.lime_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/lime_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.lime_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/lime_item_pipe/block"
+  },
+  "mi.block.pipes.lime_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/lime_item_pipe/in"
+  },
+  "mi.block.pipes.lime_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/lime_item_pipe/in_out"
+  },
+  "mi.block.pipes.lime_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/lime_item_pipe/out"
+  },
+  "mi.block.pipes.lime_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/lime_item_pipe/pipe"
+  },
+  "mi.block.pipes.magenta_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/magenta_fluid_pipe/block"
+  },
+  "mi.block.pipes.magenta_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/magenta_fluid_pipe/in"
+  },
+  "mi.block.pipes.magenta_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/magenta_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.magenta_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/magenta_fluid_pipe/out"
+  },
+  "mi.block.pipes.magenta_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/magenta_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.magenta_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/magenta_item_pipe/block"
+  },
+  "mi.block.pipes.magenta_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/magenta_item_pipe/in"
+  },
+  "mi.block.pipes.magenta_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/magenta_item_pipe/in_out"
+  },
+  "mi.block.pipes.magenta_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/magenta_item_pipe/out"
+  },
+  "mi.block.pipes.magenta_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/magenta_item_pipe/pipe"
+  },
+  "mi.block.pipes.orange_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/orange_fluid_pipe/block"
+  },
+  "mi.block.pipes.orange_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/orange_fluid_pipe/in"
+  },
+  "mi.block.pipes.orange_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/orange_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.orange_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/orange_fluid_pipe/out"
+  },
+  "mi.block.pipes.orange_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/orange_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.orange_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/orange_item_pipe/block"
+  },
+  "mi.block.pipes.orange_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/orange_item_pipe/in"
+  },
+  "mi.block.pipes.orange_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/orange_item_pipe/in_out"
+  },
+  "mi.block.pipes.orange_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/orange_item_pipe/out"
+  },
+  "mi.block.pipes.orange_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/orange_item_pipe/pipe"
+  },
+  "mi.block.pipes.pink_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/pink_fluid_pipe/block"
+  },
+  "mi.block.pipes.pink_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/pink_fluid_pipe/in"
+  },
+  "mi.block.pipes.pink_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/pink_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.pink_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/pink_fluid_pipe/out"
+  },
+  "mi.block.pipes.pink_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/pink_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.pink_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/pink_item_pipe/block"
+  },
+  "mi.block.pipes.pink_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/pink_item_pipe/in"
+  },
+  "mi.block.pipes.pink_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/pink_item_pipe/in_out"
+  },
+  "mi.block.pipes.pink_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/pink_item_pipe/out"
+  },
+  "mi.block.pipes.pink_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/pink_item_pipe/pipe"
+  },
+  "mi.block.pipes.platinum_cable.block": {
+   "textures": "textures/mi/block/pipes/platinum_cable/block"
+  },
+  "mi.block.pipes.platinum_cable.pipe": {
+   "textures": "textures/mi/block/pipes/platinum_cable/pipe"
+  },
+  "mi.block.pipes.purple_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/purple_fluid_pipe/block"
+  },
+  "mi.block.pipes.purple_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/purple_fluid_pipe/in"
+  },
+  "mi.block.pipes.purple_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/purple_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.purple_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/purple_fluid_pipe/out"
+  },
+  "mi.block.pipes.purple_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/purple_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.purple_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/purple_item_pipe/block"
+  },
+  "mi.block.pipes.purple_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/purple_item_pipe/in"
+  },
+  "mi.block.pipes.purple_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/purple_item_pipe/in_out"
+  },
+  "mi.block.pipes.purple_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/purple_item_pipe/out"
+  },
+  "mi.block.pipes.purple_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/purple_item_pipe/pipe"
+  },
+  "mi.block.pipes.red_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/red_fluid_pipe/block"
+  },
+  "mi.block.pipes.red_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/red_fluid_pipe/in"
+  },
+  "mi.block.pipes.red_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/red_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.red_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/red_fluid_pipe/out"
+  },
+  "mi.block.pipes.red_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/red_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.red_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/red_item_pipe/block"
+  },
+  "mi.block.pipes.red_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/red_item_pipe/in"
+  },
+  "mi.block.pipes.red_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/red_item_pipe/in_out"
+  },
+  "mi.block.pipes.red_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/red_item_pipe/out"
+  },
+  "mi.block.pipes.red_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/red_item_pipe/pipe"
+  },
+  "mi.block.pipes.silver_cable.block": {
+   "textures": "textures/mi/block/pipes/silver_cable/block"
+  },
+  "mi.block.pipes.silver_cable.pipe": {
+   "textures": "textures/mi/block/pipes/silver_cable/pipe"
+  },
+  "mi.block.pipes.superconductor_cable.block": {
+   "textures": "textures/mi/block/pipes/superconductor_cable/block"
+  },
+  "mi.block.pipes.superconductor_cable.pipe": {
+   "textures": "textures/mi/block/pipes/superconductor_cable/pipe"
+  },
+  "mi.block.pipes.tin_cable.block": {
+   "textures": "textures/mi/block/pipes/tin_cable/block"
+  },
+  "mi.block.pipes.tin_cable.pipe": {
+   "textures": "textures/mi/block/pipes/tin_cable/pipe"
+  },
+  "mi.block.pipes.white_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/white_fluid_pipe/block"
+  },
+  "mi.block.pipes.white_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/white_fluid_pipe/in"
+  },
+  "mi.block.pipes.white_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/white_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.white_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/white_fluid_pipe/out"
+  },
+  "mi.block.pipes.white_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/white_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.white_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/white_item_pipe/block"
+  },
+  "mi.block.pipes.white_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/white_item_pipe/in"
+  },
+  "mi.block.pipes.white_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/white_item_pipe/in_out"
+  },
+  "mi.block.pipes.white_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/white_item_pipe/out"
+  },
+  "mi.block.pipes.white_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/white_item_pipe/pipe"
+  },
+  "mi.block.pipes.yellow_fluid_pipe.block": {
+   "textures": "textures/mi/block/pipes/yellow_fluid_pipe/block"
+  },
+  "mi.block.pipes.yellow_fluid_pipe.in": {
+   "textures": "textures/mi/block/pipes/yellow_fluid_pipe/in"
+  },
+  "mi.block.pipes.yellow_fluid_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/yellow_fluid_pipe/in_out"
+  },
+  "mi.block.pipes.yellow_fluid_pipe.out": {
+   "textures": "textures/mi/block/pipes/yellow_fluid_pipe/out"
+  },
+  "mi.block.pipes.yellow_fluid_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/yellow_fluid_pipe/pipe"
+  },
+  "mi.block.pipes.yellow_item_pipe.block": {
+   "textures": "textures/mi/block/pipes/yellow_item_pipe/block"
+  },
+  "mi.block.pipes.yellow_item_pipe.in": {
+   "textures": "textures/mi/block/pipes/yellow_item_pipe/in"
+  },
+  "mi.block.pipes.yellow_item_pipe.in_out": {
+   "textures": "textures/mi/block/pipes/yellow_item_pipe/in_out"
+  },
+  "mi.block.pipes.yellow_item_pipe.out": {
+   "textures": "textures/mi/block/pipes/yellow_item_pipe/out"
+  },
+  "mi.block.pipes.yellow_item_pipe.pipe": {
+   "textures": "textures/mi/block/pipes/yellow_item_pipe/pipe"
+  },
+  "mi.block.plasma_handling_iridium_machine_casing": {
+   "textures": "textures/mi/block/plasma_handling_iridium_machine_casing"
+  },
+  "mi.block.platinum_block": {
+   "textures": "textures/mi/block/platinum_block"
+  },
+  "mi.block.platinum_ore": {
+   "textures": "textures/mi/block/platinum_ore"
+  },
+  "mi.block.plutonium_block": {
+   "textures": "textures/mi/block/plutonium_block"
+  },
+  "mi.block.quantum_barrel_side": {
+   "textures": "textures/mi/block/quantum_barrel_side"
+  },
+  "mi.block.quantum_barrel_top": {
+   "textures": "textures/mi/block/quantum_barrel_top"
+  },
+  "mi.block.quantum_machine_casing": {
+   "textures": "textures/mi/block/quantum_machine_casing"
+  },
+  "mi.block.quantum_machine_hull": {
+   "textures": "textures/mi/block/quantum_machine_hull"
+  },
+  "mi.block.quantum_tank": {
+   "textures": "textures/mi/block/quantum_tank"
+  },
+  "mi.block.quartz_ore": {
+   "textures": "textures/mi/block/quartz_ore"
+  },
+  "mi.block.raw_antimony_block": {
+   "textures": "textures/mi/block/raw_antimony_block"
+  },
+  "mi.block.raw_iridium_block": {
+   "textures": "textures/mi/block/raw_iridium_block"
+  },
+  "mi.block.raw_lead_block": {
+   "textures": "textures/mi/block/raw_lead_block"
+  },
+  "mi.block.raw_nickel_block": {
+   "textures": "textures/mi/block/raw_nickel_block"
+  },
+  "mi.block.raw_platinum_block": {
+   "textures": "textures/mi/block/raw_platinum_block"
+  },
+  "mi.block.raw_silver_block": {
+   "textures": "textures/mi/block/raw_silver_block"
+  },
+  "mi.block.raw_tin_block": {
+   "textures": "textures/mi/block/raw_tin_block"
+  },
+  "mi.block.raw_titanium_block": {
+   "textures": "textures/mi/block/raw_titanium_block"
+  },
+  "mi.block.raw_tungsten_block": {
+   "textures": "textures/mi/block/raw_tungsten_block"
+  },
+  "mi.block.raw_uranium_block": {
+   "textures": "textures/mi/block/raw_uranium_block"
+  },
+  "mi.block.salt_block": {
+   "textures": "textures/mi/block/salt_block"
+  },
+  "mi.block.salt_ore": {
+   "textures": "textures/mi/block/salt_ore"
+  },
+  "mi.block.silicon_block": {
+   "textures": "textures/mi/block/silicon_block"
+  },
+  "mi.block.silver_block": {
+   "textures": "textures/mi/block/silver_block"
+  },
+  "mi.block.sodium_block": {
+   "textures": "textures/mi/block/sodium_block"
+  },
+  "mi.block.soldering_alloy_block": {
+   "textures": "textures/mi/block/soldering_alloy_block"
+  },
+  "mi.block.solid_titanium_machine_casing": {
+   "textures": "textures/mi/block/solid_titanium_machine_casing"
+  },
+  "mi.block.stainless_steel_barrel_side": {
+   "textures": "textures/mi/block/stainless_steel_barrel_side"
+  },
+  "mi.block.stainless_steel_barrel_top": {
+   "textures": "textures/mi/block/stainless_steel_barrel_top"
+  },
+  "mi.block.stainless_steel_block": {
+   "textures": "textures/mi/block/stainless_steel_block"
+  },
+  "mi.block.stainless_steel_machine_casing_pipe": {
+   "textures": "textures/mi/block/stainless_steel_machine_casing_pipe"
+  },
+  "mi.block.stainless_steel_tank": {
+   "textures": "textures/mi/block/stainless_steel_tank"
+  },
+  "mi.block.steel_barrel_side": {
+   "textures": "textures/mi/block/steel_barrel_side"
+  },
+  "mi.block.steel_barrel_top": {
+   "textures": "textures/mi/block/steel_barrel_top"
+  },
+  "mi.block.steel_block": {
+   "textures": "textures/mi/block/steel_block"
+  },
+  "mi.block.steel_machine_casing": {
+   "textures": "textures/mi/block/steel_machine_casing"
+  },
+  "mi.block.steel_machine_casing_pipe": {
+   "textures": "textures/mi/block/steel_machine_casing_pipe"
+  },
+  "mi.block.steel_tank": {
+   "textures": "textures/mi/block/steel_tank"
+  },
+  "mi.block.sulfur_block": {
+   "textures": "textures/mi/block/sulfur_block"
+  },
+  "mi.block.superconductor_coil_side": {
+   "textures": "textures/mi/block/superconductor_coil_side"
+  },
+  "mi.block.superconductor_coil_top": {
+   "textures": "textures/mi/block/superconductor_coil_top"
+  },
+  "mi.block.tin_block": {
+   "textures": "textures/mi/block/tin_block"
+  },
+  "mi.block.tin_ore": {
+   "textures": "textures/mi/block/tin_ore"
+  },
+  "mi.block.titanium_barrel_side": {
+   "textures": "textures/mi/block/titanium_barrel_side"
+  },
+  "mi.block.titanium_barrel_top": {
+   "textures": "textures/mi/block/titanium_barrel_top"
+  },
+  "mi.block.titanium_block": {
+   "textures": "textures/mi/block/titanium_block"
+  },
+  "mi.block.titanium_machine_casing_pipe": {
+   "textures": "textures/mi/block/titanium_machine_casing_pipe"
+  },
+  "mi.block.titanium_ore": {
+   "textures": "textures/mi/block/titanium_ore"
+  },
+  "mi.block.titanium_tank": {
+   "textures": "textures/mi/block/titanium_tank"
+  },
+  "mi.block.trash_can": {
+   "textures": "textures/mi/block/trash_can"
+  },
+  "mi.block.tungsten_block": {
+   "textures": "textures/mi/block/tungsten_block"
+  },
+  "mi.block.tungsten_ore": {
+   "textures": "textures/mi/block/tungsten_ore"
+  },
+  "mi.block.turbo_machine_casing": {
+   "textures": "textures/mi/block/turbo_machine_casing"
+  },
+  "mi.block.turbo_machine_hull": {
+   "textures": "textures/mi/block/turbo_machine_hull"
+  },
+  "mi.block.uranium_235_block": {
+   "textures": "textures/mi/block/uranium_235_block"
+  },
+  "mi.block.uranium_238_block": {
+   "textures": "textures/mi/block/uranium_238_block"
+  },
+  "mi.block.uranium_block": {
+   "textures": "textures/mi/block/uranium_block"
+  },
+  "mi.block.uranium_ore": {
+   "textures": "textures/mi/block/uranium_ore"
+  },
+  "mi.block.yttrium_block": {
+   "textures": "textures/mi/block/yttrium_block"
+  },
+  "mi.fluid.acetylene_still": {
+   "textures": "textures/mi/fluid/acetylene_still"
+  },
+  "mi.fluid.acrylic_acid_still": {
+   "textures": "textures/mi/fluid/acrylic_acid_still"
+  },
+  "mi.fluid.acrylic_glue_still": {
+   "textures": "textures/mi/fluid/acrylic_glue_still"
+  },
+  "mi.fluid.argon_still": {
+   "textures": "textures/mi/fluid/argon_still"
+  },
+  "mi.fluid.benzene_still": {
+   "textures": "textures/mi/fluid/benzene_still"
+  },
+  "mi.fluid.biodiesel_still": {
+   "textures": "textures/mi/fluid/biodiesel_still"
+  },
+  "mi.fluid.boosted_diesel_still": {
+   "textures": "textures/mi/fluid/boosted_diesel_still"
+  },
+  "mi.fluid.butadiene_still": {
+   "textures": "textures/mi/fluid/butadiene_still"
+  },
+  "mi.fluid.caprolactam_still": {
+   "textures": "textures/mi/fluid/caprolactam_still"
+  },
+  "mi.fluid.chlorine_still": {
+   "textures": "textures/mi/fluid/chlorine_still"
+  },
+  "mi.fluid.chromium_hydrochloric_solution_still": {
+   "textures": "textures/mi/fluid/chromium_hydrochloric_solution_still"
+  },
+  "mi.fluid.creosote_still": {
+   "textures": "textures/mi/fluid/creosote_still"
+  },
+  "mi.fluid.crude_oil_still": {
+   "textures": "textures/mi/fluid/crude_oil_still"
+  },
+  "mi.fluid.cryofluid_still": {
+   "textures": "textures/mi/fluid/cryofluid_still"
+  },
+  "mi.fluid.deuterium_still": {
+   "textures": "textures/mi/fluid/deuterium_still"
+  },
+  "mi.fluid.diesel_still": {
+   "textures": "textures/mi/fluid/diesel_still"
+  },
+  "mi.fluid.diethyl_ether_still": {
+   "textures": "textures/mi/fluid/diethyl_ether_still"
+  },
+  "mi.fluid.ethanol_still": {
+   "textures": "textures/mi/fluid/ethanol_still"
+  },
+  "mi.fluid.ethylbenzene_still": {
+   "textures": "textures/mi/fluid/ethylbenzene_still"
+  },
+  "mi.fluid.ethylene_still": {
+   "textures": "textures/mi/fluid/ethylene_still"
+  },
+  "mi.fluid.heavy_fuel_still": {
+   "textures": "textures/mi/fluid/heavy_fuel_still"
+  },
+  "mi.fluid.heavy_water_steam_still": {
+   "textures": "textures/mi/fluid/heavy_water_steam_still"
+  },
+  "mi.fluid.heavy_water_still": {
+   "textures": "textures/mi/fluid/heavy_water_still"
+  },
+  "mi.fluid.helium_3_still": {
+   "textures": "textures/mi/fluid/helium_3_still"
+  },
+  "mi.fluid.helium_plasma_still": {
+   "textures": "textures/mi/fluid/helium_plasma_still"
+  },
+  "mi.fluid.helium_still": {
+   "textures": "textures/mi/fluid/helium_still"
+  },
+  "mi.fluid.high_pressure_heavy_water_steam_still": {
+   "textures": "textures/mi/fluid/high_pressure_heavy_water_steam_still"
+  },
+  "mi.fluid.high_pressure_heavy_water_still": {
+   "textures": "textures/mi/fluid/high_pressure_heavy_water_still"
+  },
+  "mi.fluid.high_pressure_steam_still": {
+   "textures": "textures/mi/fluid/high_pressure_steam_still"
+  },
+  "mi.fluid.high_pressure_water_still": {
+   "textures": "textures/mi/fluid/high_pressure_water_still"
+  },
+  "mi.fluid.hydrochloric_acid_still": {
+   "textures": "textures/mi/fluid/hydrochloric_acid_still"
+  },
+  "mi.fluid.hydrogen_still": {
+   "textures": "textures/mi/fluid/hydrogen_still"
+  },
+  "mi.fluid.light_fuel_still": {
+   "textures": "textures/mi/fluid/light_fuel_still"
+  },
+  "mi.fluid.liquid_air_still": {
+   "textures": "textures/mi/fluid/liquid_air_still"
+  },
+  "mi.fluid.lubricant_still": {
+   "textures": "textures/mi/fluid/lubricant_still"
+  },
+  "mi.fluid.manganese_sulfuric_solution_still": {
+   "textures": "textures/mi/fluid/manganese_sulfuric_solution_still"
+  },
+  "mi.fluid.methane_still": {
+   "textures": "textures/mi/fluid/methane_still"
+  },
+  "mi.fluid.molten_redstone_still": {
+   "textures": "textures/mi/fluid/molten_redstone_still"
+  },
+  "mi.fluid.naphtha_still": {
+   "textures": "textures/mi/fluid/naphtha_still"
+  },
+  "mi.fluid.nitrogen_still": {
+   "textures": "textures/mi/fluid/nitrogen_still"
+  },
+  "mi.fluid.nylon_still": {
+   "textures": "textures/mi/fluid/nylon_still"
+  },
+  "mi.fluid.oxygen_still": {
+   "textures": "textures/mi/fluid/oxygen_still"
+  },
+  "mi.fluid.plant_oil_still": {
+   "textures": "textures/mi/fluid/plant_oil_still"
+  },
+  "mi.fluid.platinum_sulfuric_solution_still": {
+   "textures": "textures/mi/fluid/platinum_sulfuric_solution_still"
+  },
+  "mi.fluid.polyethylene_still": {
+   "textures": "textures/mi/fluid/polyethylene_still"
+  },
+  "mi.fluid.polyvinyl_chloride_still": {
+   "textures": "textures/mi/fluid/polyvinyl_chloride_still"
+  },
+  "mi.fluid.propene_still": {
+   "textures": "textures/mi/fluid/propene_still"
+  },
+  "mi.fluid.purified_platinum_sulfuric_solution_still": {
+   "textures": "textures/mi/fluid/purified_platinum_sulfuric_solution_still"
+  },
+  "mi.fluid.raw_biodiesel_still": {
+   "textures": "textures/mi/fluid/raw_biodiesel_still"
+  },
+  "mi.fluid.raw_synthetic_oil_still": {
+   "textures": "textures/mi/fluid/raw_synthetic_oil_still"
+  },
+  "mi.fluid.shale_oil_still": {
+   "textures": "textures/mi/fluid/shale_oil_still"
+  },
+  "mi.fluid.sodium_hydroxide_still": {
+   "textures": "textures/mi/fluid/sodium_hydroxide_still"
+  },
+  "mi.fluid.soldering_alloy_still": {
+   "textures": "textures/mi/fluid/soldering_alloy_still"
+  },
+  "mi.fluid.steam_cracked_heavy_fuel_still": {
+   "textures": "textures/mi/fluid/steam_cracked_heavy_fuel_still"
+  },
+  "mi.fluid.steam_cracked_light_fuel_still": {
+   "textures": "textures/mi/fluid/steam_cracked_light_fuel_still"
+  },
+  "mi.fluid.steam_cracked_naphtha_still": {
+   "textures": "textures/mi/fluid/steam_cracked_naphtha_still"
+  },
+  "mi.fluid.steam_still": {
+   "textures": "textures/mi/fluid/steam_still"
+  },
+  "mi.fluid.styrene_butadiene_rubber_still": {
+   "textures": "textures/mi/fluid/styrene_butadiene_rubber_still"
+  },
+  "mi.fluid.styrene_butadiene_still": {
+   "textures": "textures/mi/fluid/styrene_butadiene_still"
+  },
+  "mi.fluid.styrene_still": {
+   "textures": "textures/mi/fluid/styrene_still"
+  },
+  "mi.fluid.sugar_solution_still": {
+   "textures": "textures/mi/fluid/sugar_solution_still"
+  },
+  "mi.fluid.sulfuric_acid_still": {
+   "textures": "textures/mi/fluid/sulfuric_acid_still"
+  },
+  "mi.fluid.sulfuric_crude_oil_still": {
+   "textures": "textures/mi/fluid/sulfuric_crude_oil_still"
+  },
+  "mi.fluid.sulfuric_heavy_fuel_still": {
+   "textures": "textures/mi/fluid/sulfuric_heavy_fuel_still"
+  },
+  "mi.fluid.sulfuric_light_fuel_still": {
+   "textures": "textures/mi/fluid/sulfuric_light_fuel_still"
+  },
+  "mi.fluid.sulfuric_naphtha_still": {
+   "textures": "textures/mi/fluid/sulfuric_naphtha_still"
+  },
+  "mi.fluid.synthetic_oil_still": {
+   "textures": "textures/mi/fluid/synthetic_oil_still"
+  },
+  "mi.fluid.synthetic_rubber_still": {
+   "textures": "textures/mi/fluid/synthetic_rubber_still"
+  },
+  "mi.fluid.toluene_still": {
+   "textures": "textures/mi/fluid/toluene_still"
+  },
+  "mi.fluid.tritium_still": {
+   "textures": "textures/mi/fluid/tritium_still"
+  },
+  "mi.fluid.uu_matter_still": {
+   "textures": "textures/mi/fluid/uu_matter_still"
+  },
+  "mi.fluid.vinyl_chloride_still": {
+   "textures": "textures/mi/fluid/vinyl_chloride_still"
+  },
+  "mi.vanilla.bricks": {
+   "textures": "textures/blocks/brick"
+  },
+  "mi.vanilla.tnt_bottom": {
+   "textures": "textures/blocks/tnt_bottom"
+  },
+  "mi.vanilla.tnt_top": {
+   "textures": "textures/blocks/tnt_top"
+  }
+ }
+}

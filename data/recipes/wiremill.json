@@ -1,0 +1,15 @@
+[
+{"id":"materials/aluminum/wiremill/wire","eu":2,"duration":200,"item_inputs":[{"tag":"c:plates/aluminum","amount":1}],"item_outputs":[{"item":"modern_industrialization:aluminum_wire","amount":2}]},
+{"id":"materials/annealed_copper/wiremill/wire","eu":2,"duration":100,"item_inputs":[{"tag":"c:plates/annealed_copper","amount":1}],"item_outputs":[{"item":"modern_industrialization:annealed_copper_wire","amount":2}]},
+{"id":"materials/copper/wiremill/fine_wire","eu":2,"duration":100,"item_inputs":[{"item":"modern_industrialization:copper_wire","amount":1}],"item_outputs":[{"item":"modern_industrialization:copper_fine_wire","amount":4}]},
+{"id":"materials/copper/wiremill/wire","eu":2,"duration":100,"item_inputs":[{"tag":"c:plates/copper","amount":1}],"item_outputs":[{"item":"modern_industrialization:copper_wire","amount":2}]},
+{"id":"materials/cupronickel/wiremill/wire","eu":2,"duration":100,"item_inputs":[{"tag":"c:plates/cupronickel","amount":1}],"item_outputs":[{"item":"modern_industrialization:cupronickel_wire","amount":2}]},
+{"id":"materials/electrum/wiremill/fine_wire","eu":2,"duration":100,"item_inputs":[{"item":"modern_industrialization:electrum_wire","amount":1}],"item_outputs":[{"item":"modern_industrialization:electrum_fine_wire","amount":4}]},
+{"id":"materials/electrum/wiremill/wire","eu":2,"duration":100,"item_inputs":[{"tag":"c:plates/electrum","amount":1}],"item_outputs":[{"item":"modern_industrialization:electrum_wire","amount":2}]},
+{"id":"materials/kanthal/wiremill/wire","eu":2,"duration":400,"item_inputs":[{"tag":"c:plates/kanthal","amount":1}],"item_outputs":[{"item":"modern_industrialization:kanthal_wire","amount":2}]},
+{"id":"materials/platinum/wiremill/fine_wire","eu":2,"duration":200,"item_inputs":[{"item":"modern_industrialization:platinum_wire","amount":1}],"item_outputs":[{"item":"modern_industrialization:platinum_fine_wire","amount":4}]},
+{"id":"materials/platinum/wiremill/wire","eu":2,"duration":200,"item_inputs":[{"tag":"c:plates/platinum","amount":1}],"item_outputs":[{"item":"modern_industrialization:platinum_wire","amount":2}]},
+{"id":"materials/silver/wiremill/wire","eu":2,"duration":100,"item_inputs":[{"tag":"c:plates/silver","amount":1}],"item_outputs":[{"item":"modern_industrialization:silver_wire","amount":2}]},
+{"id":"materials/superconductor/wiremill/wire","eu":2,"duration":400,"item_inputs":[{"tag":"c:plates/superconductor","amount":1}],"item_outputs":[{"item":"modern_industrialization:superconductor_wire","amount":2}]},
+{"id":"materials/tin/wiremill/wire","eu":2,"duration":100,"item_inputs":[{"tag":"c:plates/tin","amount":1}],"item_outputs":[{"item":"modern_industrialization:tin_wire","amount":2}]}
+]

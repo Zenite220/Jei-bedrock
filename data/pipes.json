@@ -1,0 +1,351 @@
+{
+  "maxPipesPerBlock": 3,
+  "cableTiers": {
+    "lv": {
+      "name": "Low Voltage",
+      "short": "LV",
+      "eu": 32,
+      "maxTransfer": 256,
+      "hull": null,
+      "casing": "lv"
+    },
+    "mv": {
+      "name": "Medium Voltage",
+      "short": "MV",
+      "eu": 128,
+      "maxTransfer": 1024,
+      "hull": "advanced_machine_hull",
+      "casing": "mv"
+    },
+    "hv": {
+      "name": "High Voltage",
+      "short": "HV",
+      "eu": 1024,
+      "maxTransfer": 8192,
+      "hull": "turbo_machine_hull",
+      "casing": "hv"
+    },
+    "ev": {
+      "name": "Extreme Voltage",
+      "short": "EV",
+      "eu": 8192,
+      "maxTransfer": 65536,
+      "hull": "highly_advanced_machine_hull",
+      "casing": "ev"
+    },
+    "superconductor": {
+      "name": "Superconductor",
+      "short": "SV",
+      "eu": 128000000,
+      "maxTransfer": 1024000000,
+      "hull": "quantum_machine_hull",
+      "casing": "superconductor"
+    }
+  },
+  "itemPipeUpgrades": {
+    "advanced_motor": 64,
+    "large_advanced_motor": 512,
+    "large_motor": 16,
+    "motor": 2
+  },
+  "pipes": {
+    "copper_cable": {
+      "kind": "electricity",
+      "color": "#e77c56",
+      "opensGui": false,
+      "tier": "lv"
+    },
+    "silver_cable": {
+      "kind": "electricity",
+      "color": "#dcdcff",
+      "opensGui": false,
+      "tier": "lv"
+    },
+    "tin_cable": {
+      "kind": "electricity",
+      "color": "#c0bcd0",
+      "opensGui": false,
+      "tier": "lv"
+    },
+    "cupronickel_cable": {
+      "kind": "electricity",
+      "color": "#e39681",
+      "opensGui": false,
+      "tier": "mv"
+    },
+    "electrum_cable": {
+      "kind": "electricity",
+      "color": "#ffff64",
+      "opensGui": false,
+      "tier": "mv"
+    },
+    "aluminum_cable": {
+      "kind": "electricity",
+      "color": "#3fcaff",
+      "opensGui": false,
+      "tier": "hv"
+    },
+    "kanthal_cable": {
+      "kind": "electricity",
+      "color": "#cfcb00",
+      "opensGui": false,
+      "tier": "hv"
+    },
+    "annealed_copper_cable": {
+      "kind": "electricity",
+      "color": "#ff924f",
+      "opensGui": false,
+      "tier": "ev"
+    },
+    "platinum_cable": {
+      "kind": "electricity",
+      "color": "#ffe5ba",
+      "opensGui": false,
+      "tier": "ev"
+    },
+    "superconductor_cable": {
+      "kind": "electricity",
+      "color": "#86e3ec",
+      "opensGui": false,
+      "tier": "superconductor"
+    },
+    "fluid_pipe": {
+      "kind": "fluid",
+      "color": "#dec35a",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "item_pipe": {
+      "kind": "item",
+      "color": "#dec35a",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "white_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#f9fffe",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "white_item_pipe": {
+      "kind": "item",
+      "color": "#f9fffe",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "light_gray_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#9d9d97",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "light_gray_item_pipe": {
+      "kind": "item",
+      "color": "#9d9d97",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "gray_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#474f52",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "gray_item_pipe": {
+      "kind": "item",
+      "color": "#474f52",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "black_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#1d1d21",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "black_item_pipe": {
+      "kind": "item",
+      "color": "#1d1d21",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "brown_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#835432",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "brown_item_pipe": {
+      "kind": "item",
+      "color": "#835432",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "red_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#b02e26",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "red_item_pipe": {
+      "kind": "item",
+      "color": "#b02e26",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "orange_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#f9801d",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "orange_item_pipe": {
+      "kind": "item",
+      "color": "#f9801d",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "yellow_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#fed83d",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "yellow_item_pipe": {
+      "kind": "item",
+      "color": "#fed83d",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "lime_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#80c71f",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "lime_item_pipe": {
+      "kind": "item",
+      "color": "#80c71f",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "green_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#5e7c16",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "green_item_pipe": {
+      "kind": "item",
+      "color": "#5e7c16",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "cyan_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#169c9c",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "cyan_item_pipe": {
+      "kind": "item",
+      "color": "#169c9c",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "light_blue_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#3ab3da",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "light_blue_item_pipe": {
+      "kind": "item",
+      "color": "#3ab3da",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "blue_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#3c44aa",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "blue_item_pipe": {
+      "kind": "item",
+      "color": "#3c44aa",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "purple_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#8932b8",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "purple_item_pipe": {
+      "kind": "item",
+      "color": "#8932b8",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "magenta_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#c74ebd",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "magenta_item_pipe": {
+      "kind": "item",
+      "color": "#c74ebd",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    },
+    "pink_fluid_pipe": {
+      "kind": "fluid",
+      "color": "#f38baa",
+      "opensGui": true,
+      "capacityMbPerNode": 1000
+    },
+    "pink_item_pipe": {
+      "kind": "item",
+      "color": "#f38baa",
+      "opensGui": true,
+      "filterSlots": 21,
+      "baseTransfer": 16,
+      "intervalTicks": 60
+    }
+  }
+}

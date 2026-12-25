@@ -1,0 +1,233 @@
+{
+  "root": "textures/ui/mi/",
+  "progress": {
+    "arrow": {
+      "width": 20,
+      "height": 20,
+      "vertical": false,
+      "frames": 21
+    },
+    "centrifuge": {
+      "width": 20,
+      "height": 20,
+      "vertical": false,
+      "frames": 21
+    },
+    "circuit": {
+      "width": 20,
+      "height": 20,
+      "vertical": false,
+      "frames": 21
+    },
+    "compress": {
+      "width": 20,
+      "height": 20,
+      "vertical": false,
+      "frames": 21
+    },
+    "extract": {
+      "width": 20,
+      "height": 20,
+      "vertical": false,
+      "frames": 21
+    },
+    "furnace": {
+      "width": 14,
+      "height": 14,
+      "vertical": true,
+      "frames": 21
+    },
+    "long_arrow": {
+      "width": 40,
+      "height": 20,
+      "vertical": false,
+      "frames": 21
+    },
+    "macerate": {
+      "width": 20,
+      "height": 20,
+      "vertical": false,
+      "frames": 21
+    },
+    "magnet": {
+      "width": 20,
+      "height": 20,
+      "vertical": false,
+      "frames": 21
+    },
+    "slice": {
+      "width": 20,
+      "height": 20,
+      "vertical": false,
+      "frames": 21
+    },
+    "triple_arrow": {
+      "width": 20,
+      "height": 20,
+      "vertical": false,
+      "frames": 21
+    },
+    "wiremill": {
+      "width": 20,
+      "height": 20,
+      "vertical": false,
+      "frames": 21
+    }
+  },
+  "energyFrames": 19,
+  "efficiencyFrames": 21,
+  "sprites": {
+    "slot/item": [
+      18,
+      18
+    ],
+    "slot/fluid": [
+      18,
+      18
+    ],
+    "slot/nuclear_empty": [
+      18,
+      18
+    ],
+    "slot/item_player_locked": [
+      18,
+      18
+    ],
+    "slot/fluid_player_locked": [
+      18,
+      18
+    ],
+    "slot/item_machine_locked": [
+      18,
+      18
+    ],
+    "slot/fluid_machine_locked": [
+      18,
+      18
+    ],
+    "slot/upgrades": [
+      18,
+      18
+    ],
+    "slot/casings": [
+      18,
+      18
+    ],
+    "slot/redstone_module": [
+      18,
+      18
+    ],
+    "slot/overdrive_module": [
+      18,
+      18
+    ],
+    "icon/temperature": [
+      20,
+      20
+    ],
+    "icon/neutron_absorption": [
+      20,
+      20
+    ],
+    "icon/neutron_flux": [
+      20,
+      20
+    ],
+    "icon/neutron_generation": [
+      20,
+      20
+    ],
+    "icon/gunpowder_overclock": [
+      20,
+      20
+    ],
+    "icon/problem": [
+      16,
+      16
+    ],
+    "energy/empty": [
+      13,
+      18
+    ],
+    "energy/full": [
+      13,
+      18
+    ],
+    "button/fluid_auto_off": [
+      20,
+      20
+    ],
+    "button/item_auto_off": [
+      20,
+      20
+    ],
+    "button/lock_off": [
+      20,
+      20
+    ],
+    "button/fluid_auto_on": [
+      20,
+      20
+    ],
+    "button/item_auto_on": [
+      20,
+      20
+    ],
+    "button/lock_on": [
+      20,
+      20
+    ],
+    "button/hover": [
+      20,
+      20
+    ],
+    "button/hover_small": [
+      12,
+      12
+    ],
+    "button/shape": [
+      20,
+      20
+    ],
+    "button/minus": [
+      12,
+      12
+    ],
+    "button/plus": [
+      12,
+      12
+    ],
+    "button/previous": [
+      12,
+      12
+    ],
+    "button/next": [
+      12,
+      12
+    ],
+    "button/minus_disabled": [
+      12,
+      12
+    ],
+    "button/plus_disabled": [
+      12,
+      12
+    ],
+    "button/previous_disabled": [
+      12,
+      12
+    ],
+    "button/next_disabled": [
+      12,
+      12
+    ],
+    "tank/scale": [
+      32,
+      48
+    ],
+    "tank/frame": [
+      46,
+      62
+    ]
+  }
+}

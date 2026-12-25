@@ -1,0 +1,62 @@
+{
+  "source": "Modern Industrialization 2.5.14 (NeoForge 1.21.1)",
+  "counts": {
+    "blocks": 306,
+    "items": 829,
+    "fluids": 72,
+    "materials": 58,
+    "machines": 108,
+    "multiblockShapes": 107,
+    "pipes": 44,
+    "advancements": 72,
+    "oreGenerators": 20
+  },
+  "recipesInJar": 3193,
+  "recipesConverted": {
+    "minecraft:blasting": 52,
+    "minecraft:crafting_shaped": 563,
+    "minecraft:crafting_shapeless": 200,
+    "minecraft:smelting": 56,
+    "minecraft:smithing_transform": 1,
+    "modern_industrialization:assembler": 300,
+    "modern_industrialization:blast_furnace": 40,
+    "modern_industrialization:centrifuge": 21,
+    "modern_industrialization:chemical_reactor": 144,
+    "modern_industrialization:coke_oven": 2,
+    "modern_industrialization:compressor": 87,
+    "modern_industrialization:cutting_machine": 112,
+    "modern_industrialization:distillation_tower": 5,
+    "modern_industrialization:distillery": 24,
+    "modern_industrialization:electrolyzer": 11,
+    "modern_industrialization:forge_hammer": 181,
+    "modern_industrialization:fusion_reactor": 4,
+    "modern_industrialization:heat_exchanger": 20,
+    "modern_industrialization:implosion_compressor": 10,
+    "modern_industrialization:macerator": 308,
+    "modern_industrialization:mixer": 300,
+    "modern_industrialization:oil_drilling_rig": 3,
+    "modern_industrialization:packer": 285,
+    "modern_industrialization:polarizer": 3,
+    "modern_industrialization:pressurizer": 9,
+    "modern_industrialization:quarry": 6,
+    "modern_industrialization:unpacker": 187,
+    "modern_industrialization:vacuum_freezer": 13,
+    "modern_industrialization:wiremill": 13
+  },
+  "recipesConvertedTotal": 2960,
+  "recipesGenerated": {
+    "furnace": 126,
+    "cutting_machine": 250,
+    "centrifuge": 101
+  },
+  "skipped": {
+    "compat (ae2)": 184,
+    "compat (create)": 44,
+    "compat (mekanism)": 4,
+    "conditional output (other mod)": 4,
+    "item does not exist on Bedrock": 1
+  },
+  "notes": [
+    "recipe vanilla_recipes/packer/furnace_minecart dropped: minecraft:furnace_minecart does not exist on Bedrock"
+  ]
+}

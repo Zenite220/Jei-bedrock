@@ -1,0 +1,1665 @@
+{
+ "resource_pack_name": "mi",
+ "texture_name": "atlas.items",
+ "texture_data": {
+  "mi.acetylene_bucket": {
+   "textures": "textures/mi/item/acetylene_bucket"
+  },
+  "mi.acrylic_acid_bucket": {
+   "textures": "textures/mi/item/acrylic_acid_bucket"
+  },
+  "mi.acrylic_glue_bucket": {
+   "textures": "textures/mi/item/acrylic_glue_bucket"
+  },
+  "mi.advanced_motor": {
+   "textures": "textures/mi/item/advanced_motor"
+  },
+  "mi.advanced_pump": {
+   "textures": "textures/mi/item/advanced_pump"
+  },
+  "mi.advanced_upgrade": {
+   "textures": "textures/mi/item/advanced_upgrade"
+  },
+  "mi.air_intake": {
+   "textures": "textures/mi/item/air_intake"
+  },
+  "mi.aluminum_blade": {
+   "textures": "textures/mi/item/aluminum_blade"
+  },
+  "mi.aluminum_bolt": {
+   "textures": "textures/mi/item/aluminum_bolt"
+  },
+  "mi.aluminum_curved_plate": {
+   "textures": "textures/mi/item/aluminum_curved_plate"
+  },
+  "mi.aluminum_double_ingot": {
+   "textures": "textures/mi/item/aluminum_double_ingot"
+  },
+  "mi.aluminum_drill": {
+   "textures": "textures/mi/item/aluminum_drill"
+  },
+  "mi.aluminum_drill_head": {
+   "textures": "textures/mi/item/aluminum_drill_head"
+  },
+  "mi.aluminum_dust": {
+   "textures": "textures/mi/item/aluminum_dust"
+  },
+  "mi.aluminum_gear": {
+   "textures": "textures/mi/item/aluminum_gear"
+  },
+  "mi.aluminum_ingot": {
+   "textures": "textures/mi/item/aluminum_ingot"
+  },
+  "mi.aluminum_large_plate": {
+   "textures": "textures/mi/item/aluminum_large_plate"
+  },
+  "mi.aluminum_nugget": {
+   "textures": "textures/mi/item/aluminum_nugget"
+  },
+  "mi.aluminum_plate": {
+   "textures": "textures/mi/item/aluminum_plate"
+  },
+  "mi.aluminum_ring": {
+   "textures": "textures/mi/item/aluminum_ring"
+  },
+  "mi.aluminum_rod": {
+   "textures": "textures/mi/item/aluminum_rod"
+  },
+  "mi.aluminum_rotor": {
+   "textures": "textures/mi/item/aluminum_rotor"
+  },
+  "mi.aluminum_tiny_dust": {
+   "textures": "textures/mi/item/aluminum_tiny_dust"
+  },
+  "mi.aluminum_wire": {
+   "textures": "textures/mi/item/aluminum_wire"
+  },
+  "mi.analog_circuit": {
+   "textures": "textures/mi/item/analog_circuit"
+  },
+  "mi.analog_circuit_board": {
+   "textures": "textures/mi/item/analog_circuit_board"
+  },
+  "mi.and_gate": {
+   "textures": "textures/mi/item/and_gate"
+  },
+  "mi.annealed_copper_double_ingot": {
+   "textures": "textures/mi/item/annealed_copper_double_ingot"
+  },
+  "mi.annealed_copper_dust": {
+   "textures": "textures/mi/item/annealed_copper_dust"
+  },
+  "mi.annealed_copper_hot_ingot": {
+   "textures": "textures/mi/item/annealed_copper_hot_ingot"
+  },
+  "mi.annealed_copper_ingot": {
+   "textures": "textures/mi/item/annealed_copper_ingot"
+  },
+  "mi.annealed_copper_nugget": {
+   "textures": "textures/mi/item/annealed_copper_nugget"
+  },
+  "mi.annealed_copper_plate": {
+   "textures": "textures/mi/item/annealed_copper_plate"
+  },
+  "mi.annealed_copper_tiny_dust": {
+   "textures": "textures/mi/item/annealed_copper_tiny_dust"
+  },
+  "mi.annealed_copper_wire": {
+   "textures": "textures/mi/item/annealed_copper_wire"
+  },
+  "mi.antimony_dust": {
+   "textures": "textures/mi/item/antimony_dust"
+  },
+  "mi.antimony_ingot": {
+   "textures": "textures/mi/item/antimony_ingot"
+  },
+  "mi.antimony_nugget": {
+   "textures": "textures/mi/item/antimony_nugget"
+  },
+  "mi.antimony_tiny_dust": {
+   "textures": "textures/mi/item/antimony_tiny_dust"
+  },
+  "mi.argon_bucket": {
+   "textures": "textures/mi/item/argon_bucket"
+  },
+  "mi.arithmetic_logic_unit": {
+   "textures": "textures/mi/item/arithmetic_logic_unit"
+  },
+  "mi.basic_upgrade": {
+   "textures": "textures/mi/item/basic_upgrade"
+  },
+  "mi.battery_alloy_curved_plate": {
+   "textures": "textures/mi/item/battery_alloy_curved_plate"
+  },
+  "mi.battery_alloy_double_ingot": {
+   "textures": "textures/mi/item/battery_alloy_double_ingot"
+  },
+  "mi.battery_alloy_dust": {
+   "textures": "textures/mi/item/battery_alloy_dust"
+  },
+  "mi.battery_alloy_ingot": {
+   "textures": "textures/mi/item/battery_alloy_ingot"
+  },
+  "mi.battery_alloy_nugget": {
+   "textures": "textures/mi/item/battery_alloy_nugget"
+  },
+  "mi.battery_alloy_plate": {
+   "textures": "textures/mi/item/battery_alloy_plate"
+  },
+  "mi.battery_alloy_tiny_dust": {
+   "textures": "textures/mi/item/battery_alloy_tiny_dust"
+  },
+  "mi.bauxite_crushed_dust": {
+   "textures": "textures/mi/item/bauxite_crushed_dust"
+  },
+  "mi.bauxite_dust": {
+   "textures": "textures/mi/item/bauxite_dust"
+  },
+  "mi.bauxite_tiny_dust": {
+   "textures": "textures/mi/item/bauxite_tiny_dust"
+  },
+  "mi.benzene_bucket": {
+   "textures": "textures/mi/item/benzene_bucket"
+  },
+  "mi.beryllium_double_ingot": {
+   "textures": "textures/mi/item/beryllium_double_ingot"
+  },
+  "mi.beryllium_dust": {
+   "textures": "textures/mi/item/beryllium_dust"
+  },
+  "mi.beryllium_ingot": {
+   "textures": "textures/mi/item/beryllium_ingot"
+  },
+  "mi.beryllium_nugget": {
+   "textures": "textures/mi/item/beryllium_nugget"
+  },
+  "mi.beryllium_plate": {
+   "textures": "textures/mi/item/beryllium_plate"
+  },
+  "mi.beryllium_tiny_dust": {
+   "textures": "textures/mi/item/beryllium_tiny_dust"
+  },
+  "mi.biodiesel_bucket": {
+   "textures": "textures/mi/item/biodiesel_bucket"
+  },
+  "mi.blastproof_alloy_curved_plate": {
+   "textures": "textures/mi/item/blastproof_alloy_curved_plate"
+  },
+  "mi.blastproof_alloy_ingot": {
+   "textures": "textures/mi/item/blastproof_alloy_ingot"
+  },
+  "mi.blastproof_alloy_large_plate": {
+   "textures": "textures/mi/item/blastproof_alloy_large_plate"
+  },
+  "mi.blastproof_alloy_plate": {
+   "textures": "textures/mi/item/blastproof_alloy_plate"
+  },
+  "mi.boosted_diesel_bucket": {
+   "textures": "textures/mi/item/boosted_diesel_bucket"
+  },
+  "mi.brick_dust": {
+   "textures": "textures/mi/item/brick_dust"
+  },
+  "mi.brick_tiny_dust": {
+   "textures": "textures/mi/item/brick_tiny_dust"
+  },
+  "mi.bronze_blade": {
+   "textures": "textures/mi/item/bronze_blade"
+  },
+  "mi.bronze_bolt": {
+   "textures": "textures/mi/item/bronze_bolt"
+  },
+  "mi.bronze_curved_plate": {
+   "textures": "textures/mi/item/bronze_curved_plate"
+  },
+  "mi.bronze_double_ingot": {
+   "textures": "textures/mi/item/bronze_double_ingot"
+  },
+  "mi.bronze_drill": {
+   "textures": "textures/mi/item/bronze_drill"
+  },
+  "mi.bronze_drill_head": {
+   "textures": "textures/mi/item/bronze_drill_head"
+  },
+  "mi.bronze_dust": {
+   "textures": "textures/mi/item/bronze_dust"
+  },
+  "mi.bronze_gear": {
+   "textures": "textures/mi/item/bronze_gear"
+  },
+  "mi.bronze_ingot": {
+   "textures": "textures/mi/item/bronze_ingot"
+  },
+  "mi.bronze_nugget": {
+   "textures": "textures/mi/item/bronze_nugget"
+  },
+  "mi.bronze_plate": {
+   "textures": "textures/mi/item/bronze_plate"
+  },
+  "mi.bronze_ring": {
+   "textures": "textures/mi/item/bronze_ring"
+  },
+  "mi.bronze_rod": {
+   "textures": "textures/mi/item/bronze_rod"
+  },
+  "mi.bronze_rotor": {
+   "textures": "textures/mi/item/bronze_rotor"
+  },
+  "mi.bronze_tiny_dust": {
+   "textures": "textures/mi/item/bronze_tiny_dust"
+  },
+  "mi.butadiene_bucket": {
+   "textures": "textures/mi/item/butadiene_bucket"
+  },
+  "mi.cadmium_battery": {
+   "textures": "textures/mi/item/cadmium_battery"
+  },
+  "mi.cadmium_control_rod": {
+   "textures": "textures/mi/item/cadmium_control_rod"
+  },
+  "mi.cadmium_double_ingot": {
+   "textures": "textures/mi/item/cadmium_double_ingot"
+  },
+  "mi.cadmium_dust": {
+   "textures": "textures/mi/item/cadmium_dust"
+  },
+  "mi.cadmium_ingot": {
+   "textures": "textures/mi/item/cadmium_ingot"
+  },
+  "mi.cadmium_plate": {
+   "textures": "textures/mi/item/cadmium_plate"
+  },
+  "mi.cadmium_rod": {
+   "textures": "textures/mi/item/cadmium_rod"
+  },
+  "mi.cadmium_tiny_dust": {
+   "textures": "textures/mi/item/cadmium_tiny_dust"
+  },
+  "mi.capacitor": {
+   "textures": "textures/mi/item/capacitor"
+  },
+  "mi.caprolactam_bucket": {
+   "textures": "textures/mi/item/caprolactam_bucket"
+  },
+  "mi.carbon_dust": {
+   "textures": "textures/mi/item/carbon_dust"
+  },
+  "mi.carbon_large_plate": {
+   "textures": "textures/mi/item/carbon_large_plate"
+  },
+  "mi.carbon_plate": {
+   "textures": "textures/mi/item/carbon_plate"
+  },
+  "mi.carbon_tiny_dust": {
+   "textures": "textures/mi/item/carbon_tiny_dust"
+  },
+  "mi.chlorine_bucket": {
+   "textures": "textures/mi/item/chlorine_bucket"
+  },
+  "mi.chromium_crushed_dust": {
+   "textures": "textures/mi/item/chromium_crushed_dust"
+  },
+  "mi.chromium_double_ingot": {
+   "textures": "textures/mi/item/chromium_double_ingot"
+  },
+  "mi.chromium_dust": {
+   "textures": "textures/mi/item/chromium_dust"
+  },
+  "mi.chromium_hot_ingot": {
+   "textures": "textures/mi/item/chromium_hot_ingot"
+  },
+  "mi.chromium_hydrochloric_solution_bucket": {
+   "textures": "textures/mi/item/chromium_hydrochloric_solution_bucket"
+  },
+  "mi.chromium_ingot": {
+   "textures": "textures/mi/item/chromium_ingot"
+  },
+  "mi.chromium_nugget": {
+   "textures": "textures/mi/item/chromium_nugget"
+  },
+  "mi.chromium_plate": {
+   "textures": "textures/mi/item/chromium_plate"
+  },
+  "mi.chromium_tiny_dust": {
+   "textures": "textures/mi/item/chromium_tiny_dust"
+  },
+  "mi.coal_crushed_dust": {
+   "textures": "textures/mi/item/coal_crushed_dust"
+  },
+  "mi.coal_dust": {
+   "textures": "textures/mi/item/coal_dust"
+  },
+  "mi.coal_tiny_dust": {
+   "textures": "textures/mi/item/coal_tiny_dust"
+  },
+  "mi.coke": {
+   "textures": "textures/mi/item/coke"
+  },
+  "mi.coke_dust": {
+   "textures": "textures/mi/item/coke_dust"
+  },
+  "mi.config_card": {
+   "textures": "textures/mi/item/config_card"
+  },
+  "mi.conveyor": {
+   "textures": "textures/mi/item/conveyor"
+  },
+  "mi.cooling_cell": {
+   "textures": "textures/mi/item/cooling_cell"
+  },
+  "mi.copper_blade": {
+   "textures": "textures/mi/item/copper_blade"
+  },
+  "mi.copper_bolt": {
+   "textures": "textures/mi/item/copper_bolt"
+  },
+  "mi.copper_curved_plate": {
+   "textures": "textures/mi/item/copper_curved_plate"
+  },
+  "mi.copper_double_ingot": {
+   "textures": "textures/mi/item/copper_double_ingot"
+  },
+  "mi.copper_drill": {
+   "textures": "textures/mi/item/copper_drill"
+  },
+  "mi.copper_drill_head": {
+   "textures": "textures/mi/item/copper_drill_head"
+  },
+  "mi.copper_dust": {
+   "textures": "textures/mi/item/copper_dust"
+  },
+  "mi.copper_fine_wire": {
+   "textures": "textures/mi/item/copper_fine_wire"
+  },
+  "mi.copper_gear": {
+   "textures": "textures/mi/item/copper_gear"
+  },
+  "mi.copper_nugget": {
+   "textures": "textures/mi/item/copper_nugget"
+  },
+  "mi.copper_plate": {
+   "textures": "textures/mi/item/copper_plate"
+  },
+  "mi.copper_ring": {
+   "textures": "textures/mi/item/copper_ring"
+  },
+  "mi.copper_rod": {
+   "textures": "textures/mi/item/copper_rod"
+  },
+  "mi.copper_rotor": {
+   "textures": "textures/mi/item/copper_rotor"
+  },
+  "mi.copper_tiny_dust": {
+   "textures": "textures/mi/item/copper_tiny_dust"
+  },
+  "mi.copper_wire": {
+   "textures": "textures/mi/item/copper_wire"
+  },
+  "mi.creosote_bucket": {
+   "textures": "textures/mi/item/creosote_bucket"
+  },
+  "mi.crude_oil_bucket": {
+   "textures": "textures/mi/item/crude_oil_bucket"
+  },
+  "mi.cryofluid_bucket": {
+   "textures": "textures/mi/item/cryofluid_bucket"
+  },
+  "mi.cupronickel_double_ingot": {
+   "textures": "textures/mi/item/cupronickel_double_ingot"
+  },
+  "mi.cupronickel_dust": {
+   "textures": "textures/mi/item/cupronickel_dust"
+  },
+  "mi.cupronickel_ingot": {
+   "textures": "textures/mi/item/cupronickel_ingot"
+  },
+  "mi.cupronickel_nugget": {
+   "textures": "textures/mi/item/cupronickel_nugget"
+  },
+  "mi.cupronickel_plate": {
+   "textures": "textures/mi/item/cupronickel_plate"
+  },
+  "mi.cupronickel_tiny_dust": {
+   "textures": "textures/mi/item/cupronickel_tiny_dust"
+  },
+  "mi.cupronickel_wire": {
+   "textures": "textures/mi/item/cupronickel_wire"
+  },
+  "mi.cupronickel_wire_magnetic": {
+   "textures": "textures/mi/item/cupronickel_wire_magnetic"
+  },
+  "mi.deuterium_bucket": {
+   "textures": "textures/mi/item/deuterium_bucket"
+  },
+  "mi.diamond_crushed_dust": {
+   "textures": "textures/mi/item/diamond_crushed_dust"
+  },
+  "mi.diamond_dust": {
+   "textures": "textures/mi/item/diamond_dust"
+  },
+  "mi.diamond_hammer": {
+   "textures": "textures/mi/item/diamond_hammer"
+  },
+  "mi.diamond_large_plate": {
+   "textures": "textures/mi/item/diamond_large_plate"
+  },
+  "mi.diamond_plate": {
+   "textures": "textures/mi/item/diamond_plate"
+  },
+  "mi.diamond_tiny_dust": {
+   "textures": "textures/mi/item/diamond_tiny_dust"
+  },
+  "mi.diesel_bucket": {
+   "textures": "textures/mi/item/diesel_bucket"
+  },
+  "mi.diesel_chainsaw": {
+   "textures": "textures/mi/item/diesel_chainsaw"
+  },
+  "mi.diesel_jetpack": {
+   "textures": "textures/mi/item/diesel_jetpack"
+  },
+  "mi.diesel_mining_drill": {
+   "textures": "textures/mi/item/diesel_mining_drill"
+  },
+  "mi.diethyl_ether_bucket": {
+   "textures": "textures/mi/item/diethyl_ether_bucket"
+  },
+  "mi.digital_circuit": {
+   "textures": "textures/mi/item/digital_circuit"
+  },
+  "mi.digital_circuit_board": {
+   "textures": "textures/mi/item/digital_circuit_board"
+  },
+  "mi.diode": {
+   "textures": "textures/mi/item/diode"
+  },
+  "mi.electronic_circuit": {
+   "textures": "textures/mi/item/electronic_circuit"
+  },
+  "mi.electronic_circuit_board": {
+   "textures": "textures/mi/item/electronic_circuit_board"
+  },
+  "mi.electrum_double_ingot": {
+   "textures": "textures/mi/item/electrum_double_ingot"
+  },
+  "mi.electrum_dust": {
+   "textures": "textures/mi/item/electrum_dust"
+  },
+  "mi.electrum_fine_wire": {
+   "textures": "textures/mi/item/electrum_fine_wire"
+  },
+  "mi.electrum_ingot": {
+   "textures": "textures/mi/item/electrum_ingot"
+  },
+  "mi.electrum_nugget": {
+   "textures": "textures/mi/item/electrum_nugget"
+  },
+  "mi.electrum_plate": {
+   "textures": "textures/mi/item/electrum_plate"
+  },
+  "mi.electrum_tiny_dust": {
+   "textures": "textures/mi/item/electrum_tiny_dust"
+  },
+  "mi.electrum_wire": {
+   "textures": "textures/mi/item/electrum_wire"
+  },
+  "mi.emerald_crushed_dust": {
+   "textures": "textures/mi/item/emerald_crushed_dust"
+  },
+  "mi.emerald_dust": {
+   "textures": "textures/mi/item/emerald_dust"
+  },
+  "mi.emerald_plate": {
+   "textures": "textures/mi/item/emerald_plate"
+  },
+  "mi.emerald_tiny_dust": {
+   "textures": "textures/mi/item/emerald_tiny_dust"
+  },
+  "mi.ethanol_bucket": {
+   "textures": "textures/mi/item/ethanol_bucket"
+  },
+  "mi.ethylbenzene_bucket": {
+   "textures": "textures/mi/item/ethylbenzene_bucket"
+  },
+  "mi.ethylene_bucket": {
+   "textures": "textures/mi/item/ethylene_bucket"
+  },
+  "mi.fire_clay_brick": {
+   "textures": "textures/mi/item/fire_clay_brick"
+  },
+  "mi.fire_clay_dust": {
+   "textures": "textures/mi/item/fire_clay_dust"
+  },
+  "mi.gold_bolt": {
+   "textures": "textures/mi/item/gold_bolt"
+  },
+  "mi.gold_curved_plate": {
+   "textures": "textures/mi/item/gold_curved_plate"
+  },
+  "mi.gold_double_ingot": {
+   "textures": "textures/mi/item/gold_double_ingot"
+  },
+  "mi.gold_drill": {
+   "textures": "textures/mi/item/gold_drill"
+  },
+  "mi.gold_drill_head": {
+   "textures": "textures/mi/item/gold_drill_head"
+  },
+  "mi.gold_dust": {
+   "textures": "textures/mi/item/gold_dust"
+  },
+  "mi.gold_gear": {
+   "textures": "textures/mi/item/gold_gear"
+  },
+  "mi.gold_plate": {
+   "textures": "textures/mi/item/gold_plate"
+  },
+  "mi.gold_ring": {
+   "textures": "textures/mi/item/gold_ring"
+  },
+  "mi.gold_rod": {
+   "textures": "textures/mi/item/gold_rod"
+  },
+  "mi.gold_tiny_dust": {
+   "textures": "textures/mi/item/gold_tiny_dust"
+  },
+  "mi.gravichestplate": {
+   "textures": "textures/mi/item/gravichestplate"
+  },
+  "mi.guidebook": {
+   "textures": "textures/mi/item/guidebook"
+  },
+  "mi.he_mox_dust": {
+   "textures": "textures/mi/item/he_mox_dust"
+  },
+  "mi.he_mox_fuel_rod": {
+   "textures": "textures/mi/item/he_mox_fuel_rod"
+  },
+  "mi.he_mox_fuel_rod_depleted": {
+   "textures": "textures/mi/item/he_mox_fuel_rod_depleted"
+  },
+  "mi.he_mox_fuel_rod_double": {
+   "textures": "textures/mi/item/he_mox_fuel_rod_double"
+  },
+  "mi.he_mox_fuel_rod_quad": {
+   "textures": "textures/mi/item/he_mox_fuel_rod_quad"
+  },
+  "mi.he_mox_ingot": {
+   "textures": "textures/mi/item/he_mox_ingot"
+  },
+  "mi.he_mox_nugget": {
+   "textures": "textures/mi/item/he_mox_nugget"
+  },
+  "mi.he_mox_rod": {
+   "textures": "textures/mi/item/he_mox_rod"
+  },
+  "mi.he_mox_tiny_dust": {
+   "textures": "textures/mi/item/he_mox_tiny_dust"
+  },
+  "mi.he_uranium_dust": {
+   "textures": "textures/mi/item/he_uranium_dust"
+  },
+  "mi.he_uranium_fuel_rod": {
+   "textures": "textures/mi/item/he_uranium_fuel_rod"
+  },
+  "mi.he_uranium_fuel_rod_depleted": {
+   "textures": "textures/mi/item/he_uranium_fuel_rod_depleted"
+  },
+  "mi.he_uranium_fuel_rod_double": {
+   "textures": "textures/mi/item/he_uranium_fuel_rod_double"
+  },
+  "mi.he_uranium_fuel_rod_quad": {
+   "textures": "textures/mi/item/he_uranium_fuel_rod_quad"
+  },
+  "mi.he_uranium_ingot": {
+   "textures": "textures/mi/item/he_uranium_ingot"
+  },
+  "mi.he_uranium_nugget": {
+   "textures": "textures/mi/item/he_uranium_nugget"
+  },
+  "mi.he_uranium_rod": {
+   "textures": "textures/mi/item/he_uranium_rod"
+  },
+  "mi.he_uranium_tiny_dust": {
+   "textures": "textures/mi/item/he_uranium_tiny_dust"
+  },
+  "mi.heavy_fuel_bucket": {
+   "textures": "textures/mi/item/heavy_fuel_bucket"
+  },
+  "mi.heavy_water_bucket": {
+   "textures": "textures/mi/item/heavy_water_bucket"
+  },
+  "mi.heavy_water_steam_bucket": {
+   "textures": "textures/mi/item/heavy_water_steam_bucket"
+  },
+  "mi.helium_3_bucket": {
+   "textures": "textures/mi/item/helium_3_bucket"
+  },
+  "mi.helium_bucket": {
+   "textures": "textures/mi/item/helium_bucket"
+  },
+  "mi.helium_plasma_bucket": {
+   "textures": "textures/mi/item/helium_plasma_bucket"
+  },
+  "mi.high_pressure_heavy_water_bucket": {
+   "textures": "textures/mi/item/high_pressure_heavy_water_bucket"
+  },
+  "mi.high_pressure_heavy_water_steam_bucket": {
+   "textures": "textures/mi/item/high_pressure_heavy_water_steam_bucket"
+  },
+  "mi.high_pressure_steam_bucket": {
+   "textures": "textures/mi/item/high_pressure_steam_bucket"
+  },
+  "mi.high_pressure_water_bucket": {
+   "textures": "textures/mi/item/high_pressure_water_bucket"
+  },
+  "mi.highly_advanced_upgrade": {
+   "textures": "textures/mi/item/highly_advanced_upgrade"
+  },
+  "mi.hydrochloric_acid_bucket": {
+   "textures": "textures/mi/item/hydrochloric_acid_bucket"
+  },
+  "mi.hydrogen_bucket": {
+   "textures": "textures/mi/item/hydrogen_bucket"
+  },
+  "mi.inductor": {
+   "textures": "textures/mi/item/inductor"
+  },
+  "mi.invar_bolt": {
+   "textures": "textures/mi/item/invar_bolt"
+  },
+  "mi.invar_double_ingot": {
+   "textures": "textures/mi/item/invar_double_ingot"
+  },
+  "mi.invar_dust": {
+   "textures": "textures/mi/item/invar_dust"
+  },
+  "mi.invar_gear": {
+   "textures": "textures/mi/item/invar_gear"
+  },
+  "mi.invar_ingot": {
+   "textures": "textures/mi/item/invar_ingot"
+  },
+  "mi.invar_large_plate": {
+   "textures": "textures/mi/item/invar_large_plate"
+  },
+  "mi.invar_nugget": {
+   "textures": "textures/mi/item/invar_nugget"
+  },
+  "mi.invar_plate": {
+   "textures": "textures/mi/item/invar_plate"
+  },
+  "mi.invar_ring": {
+   "textures": "textures/mi/item/invar_ring"
+  },
+  "mi.invar_rod": {
+   "textures": "textures/mi/item/invar_rod"
+  },
+  "mi.invar_rotary_blade": {
+   "textures": "textures/mi/item/invar_rotary_blade"
+  },
+  "mi.invar_tiny_dust": {
+   "textures": "textures/mi/item/invar_tiny_dust"
+  },
+  "mi.iridium_curved_plate": {
+   "textures": "textures/mi/item/iridium_curved_plate"
+  },
+  "mi.iridium_dust": {
+   "textures": "textures/mi/item/iridium_dust"
+  },
+  "mi.iridium_ingot": {
+   "textures": "textures/mi/item/iridium_ingot"
+  },
+  "mi.iridium_nugget": {
+   "textures": "textures/mi/item/iridium_nugget"
+  },
+  "mi.iridium_plate": {
+   "textures": "textures/mi/item/iridium_plate"
+  },
+  "mi.iridium_tiny_dust": {
+   "textures": "textures/mi/item/iridium_tiny_dust"
+  },
+  "mi.iron_bolt": {
+   "textures": "textures/mi/item/iron_bolt"
+  },
+  "mi.iron_double_ingot": {
+   "textures": "textures/mi/item/iron_double_ingot"
+  },
+  "mi.iron_dust": {
+   "textures": "textures/mi/item/iron_dust"
+  },
+  "mi.iron_gear": {
+   "textures": "textures/mi/item/iron_gear"
+  },
+  "mi.iron_hammer": {
+   "textures": "textures/mi/item/iron_hammer"
+  },
+  "mi.iron_large_plate": {
+   "textures": "textures/mi/item/iron_large_plate"
+  },
+  "mi.iron_plate": {
+   "textures": "textures/mi/item/iron_plate"
+  },
+  "mi.iron_ring": {
+   "textures": "textures/mi/item/iron_ring"
+  },
+  "mi.iron_rod": {
+   "textures": "textures/mi/item/iron_rod"
+  },
+  "mi.iron_tiny_dust": {
+   "textures": "textures/mi/item/iron_tiny_dust"
+  },
+  "mi.kanthal_double_ingot": {
+   "textures": "textures/mi/item/kanthal_double_ingot"
+  },
+  "mi.kanthal_dust": {
+   "textures": "textures/mi/item/kanthal_dust"
+  },
+  "mi.kanthal_hot_ingot": {
+   "textures": "textures/mi/item/kanthal_hot_ingot"
+  },
+  "mi.kanthal_ingot": {
+   "textures": "textures/mi/item/kanthal_ingot"
+  },
+  "mi.kanthal_nugget": {
+   "textures": "textures/mi/item/kanthal_nugget"
+  },
+  "mi.kanthal_plate": {
+   "textures": "textures/mi/item/kanthal_plate"
+  },
+  "mi.kanthal_tiny_dust": {
+   "textures": "textures/mi/item/kanthal_tiny_dust"
+  },
+  "mi.kanthal_wire": {
+   "textures": "textures/mi/item/kanthal_wire"
+  },
+  "mi.lapis_crushed_dust": {
+   "textures": "textures/mi/item/lapis_crushed_dust"
+  },
+  "mi.lapis_dust": {
+   "textures": "textures/mi/item/lapis_dust"
+  },
+  "mi.lapis_tiny_dust": {
+   "textures": "textures/mi/item/lapis_tiny_dust"
+  },
+  "mi.large_advanced_motor": {
+   "textures": "textures/mi/item/large_advanced_motor"
+  },
+  "mi.large_advanced_pump": {
+   "textures": "textures/mi/item/large_advanced_pump"
+  },
+  "mi.large_heat_exchanger": {
+   "textures": "textures/mi/item/large_heat_exchanger"
+  },
+  "mi.large_motor": {
+   "textures": "textures/mi/item/large_motor"
+  },
+  "mi.large_pump": {
+   "textures": "textures/mi/item/large_pump"
+  },
+  "mi.le_mox_dust": {
+   "textures": "textures/mi/item/le_mox_dust"
+  },
+  "mi.le_mox_fuel_rod": {
+   "textures": "textures/mi/item/le_mox_fuel_rod"
+  },
+  "mi.le_mox_fuel_rod_depleted": {
+   "textures": "textures/mi/item/le_mox_fuel_rod_depleted"
+  },
+  "mi.le_mox_fuel_rod_double": {
+   "textures": "textures/mi/item/le_mox_fuel_rod_double"
+  },
+  "mi.le_mox_fuel_rod_quad": {
+   "textures": "textures/mi/item/le_mox_fuel_rod_quad"
+  },
+  "mi.le_mox_ingot": {
+   "textures": "textures/mi/item/le_mox_ingot"
+  },
+  "mi.le_mox_nugget": {
+   "textures": "textures/mi/item/le_mox_nugget"
+  },
+  "mi.le_mox_rod": {
+   "textures": "textures/mi/item/le_mox_rod"
+  },
+  "mi.le_mox_tiny_dust": {
+   "textures": "textures/mi/item/le_mox_tiny_dust"
+  },
+  "mi.le_uranium_dust": {
+   "textures": "textures/mi/item/le_uranium_dust"
+  },
+  "mi.le_uranium_fuel_rod": {
+   "textures": "textures/mi/item/le_uranium_fuel_rod"
+  },
+  "mi.le_uranium_fuel_rod_depleted": {
+   "textures": "textures/mi/item/le_uranium_fuel_rod_depleted"
+  },
+  "mi.le_uranium_fuel_rod_double": {
+   "textures": "textures/mi/item/le_uranium_fuel_rod_double"
+  },
+  "mi.le_uranium_fuel_rod_quad": {
+   "textures": "textures/mi/item/le_uranium_fuel_rod_quad"
+  },
+  "mi.le_uranium_ingot": {
+   "textures": "textures/mi/item/le_uranium_ingot"
+  },
+  "mi.le_uranium_nugget": {
+   "textures": "textures/mi/item/le_uranium_nugget"
+  },
+  "mi.le_uranium_rod": {
+   "textures": "textures/mi/item/le_uranium_rod"
+  },
+  "mi.le_uranium_tiny_dust": {
+   "textures": "textures/mi/item/le_uranium_tiny_dust"
+  },
+  "mi.lead_double_ingot": {
+   "textures": "textures/mi/item/lead_double_ingot"
+  },
+  "mi.lead_dust": {
+   "textures": "textures/mi/item/lead_dust"
+  },
+  "mi.lead_ingot": {
+   "textures": "textures/mi/item/lead_ingot"
+  },
+  "mi.lead_nugget": {
+   "textures": "textures/mi/item/lead_nugget"
+  },
+  "mi.lead_plate": {
+   "textures": "textures/mi/item/lead_plate"
+  },
+  "mi.lead_tiny_dust": {
+   "textures": "textures/mi/item/lead_tiny_dust"
+  },
+  "mi.light_fuel_bucket": {
+   "textures": "textures/mi/item/light_fuel_bucket"
+  },
+  "mi.lignite_coal": {
+   "textures": "textures/mi/item/lignite_coal"
+  },
+  "mi.lignite_coal_crushed_dust": {
+   "textures": "textures/mi/item/lignite_coal_crushed_dust"
+  },
+  "mi.lignite_coal_dust": {
+   "textures": "textures/mi/item/lignite_coal_dust"
+  },
+  "mi.lignite_coal_tiny_dust": {
+   "textures": "textures/mi/item/lignite_coal_tiny_dust"
+  },
+  "mi.liquid_air_bucket": {
+   "textures": "textures/mi/item/liquid_air_bucket"
+  },
+  "mi.lubricant_bucket": {
+   "textures": "textures/mi/item/lubricant_bucket"
+  },
+  "mi.manganese_crushed_dust": {
+   "textures": "textures/mi/item/manganese_crushed_dust"
+  },
+  "mi.manganese_dust": {
+   "textures": "textures/mi/item/manganese_dust"
+  },
+  "mi.manganese_sulfuric_solution_bucket": {
+   "textures": "textures/mi/item/manganese_sulfuric_solution_bucket"
+  },
+  "mi.manganese_tiny_dust": {
+   "textures": "textures/mi/item/manganese_tiny_dust"
+  },
+  "mi.memory_management_unit": {
+   "textures": "textures/mi/item/memory_management_unit"
+  },
+  "mi.methane_bucket": {
+   "textures": "textures/mi/item/methane_bucket"
+  },
+  "mi.mixed_ingot_blastproof": {
+   "textures": "textures/mi/item/mixed_ingot_blastproof"
+  },
+  "mi.mixed_ingot_iridium": {
+   "textures": "textures/mi/item/mixed_ingot_iridium"
+  },
+  "mi.mixed_plate_nuclear": {
+   "textures": "textures/mi/item/mixed_plate_nuclear"
+  },
+  "mi.molten_redstone_bucket": {
+   "textures": "textures/mi/item/molten_redstone_bucket"
+  },
+  "mi.monazite_crushed_dust": {
+   "textures": "textures/mi/item/monazite_crushed_dust"
+  },
+  "mi.monazite_dust": {
+   "textures": "textures/mi/item/monazite_dust"
+  },
+  "mi.monazite_tiny_dust": {
+   "textures": "textures/mi/item/monazite_tiny_dust"
+  },
+  "mi.monocrystalline_silicon": {
+   "textures": "textures/mi/item/monocrystalline_silicon"
+  },
+  "mi.motor": {
+   "textures": "textures/mi/item/motor"
+  },
+  "mi.naphtha_bucket": {
+   "textures": "textures/mi/item/naphtha_bucket"
+  },
+  "mi.neodymium_dust": {
+   "textures": "textures/mi/item/neodymium_dust"
+  },
+  "mi.neodymium_tiny_dust": {
+   "textures": "textures/mi/item/neodymium_tiny_dust"
+  },
+  "mi.netherite_hammer": {
+   "textures": "textures/mi/item/netherite_hammer"
+  },
+  "mi.nickel_double_ingot": {
+   "textures": "textures/mi/item/nickel_double_ingot"
+  },
+  "mi.nickel_dust": {
+   "textures": "textures/mi/item/nickel_dust"
+  },
+  "mi.nickel_ingot": {
+   "textures": "textures/mi/item/nickel_ingot"
+  },
+  "mi.nickel_nugget": {
+   "textures": "textures/mi/item/nickel_nugget"
+  },
+  "mi.nickel_plate": {
+   "textures": "textures/mi/item/nickel_plate"
+  },
+  "mi.nickel_tiny_dust": {
+   "textures": "textures/mi/item/nickel_tiny_dust"
+  },
+  "mi.nitrogen_bucket": {
+   "textures": "textures/mi/item/nitrogen_bucket"
+  },
+  "mi.not_gate": {
+   "textures": "textures/mi/item/not_gate"
+  },
+  "mi.nuclear_alloy_large_plate": {
+   "textures": "textures/mi/item/nuclear_alloy_large_plate"
+  },
+  "mi.nuclear_alloy_plate": {
+   "textures": "textures/mi/item/nuclear_alloy_plate"
+  },
+  "mi.nylon_bucket": {
+   "textures": "textures/mi/item/nylon_bucket"
+  },
+  "mi.op_amp": {
+   "textures": "textures/mi/item/op_amp"
+  },
+  "mi.or_gate": {
+   "textures": "textures/mi/item/or_gate"
+  },
+  "mi.overdrive_module": {
+   "textures": "textures/mi/item/overdrive_module"
+  },
+  "mi.oxygen_bucket": {
+   "textures": "textures/mi/item/oxygen_bucket"
+  },
+  "mi.packer_block_template": {
+   "textures": "textures/mi/item/packer_block_template"
+  },
+  "mi.packer_double_ingot_template": {
+   "textures": "textures/mi/item/packer_double_ingot_template"
+  },
+  "mi.piston": {
+   "textures": "textures/mi/item/piston"
+  },
+  "mi.plant_oil_bucket": {
+   "textures": "textures/mi/item/plant_oil_bucket"
+  },
+  "mi.platinum_double_ingot": {
+   "textures": "textures/mi/item/platinum_double_ingot"
+  },
+  "mi.platinum_dust": {
+   "textures": "textures/mi/item/platinum_dust"
+  },
+  "mi.platinum_fine_wire": {
+   "textures": "textures/mi/item/platinum_fine_wire"
+  },
+  "mi.platinum_hot_ingot": {
+   "textures": "textures/mi/item/platinum_hot_ingot"
+  },
+  "mi.platinum_ingot": {
+   "textures": "textures/mi/item/platinum_ingot"
+  },
+  "mi.platinum_nugget": {
+   "textures": "textures/mi/item/platinum_nugget"
+  },
+  "mi.platinum_plate": {
+   "textures": "textures/mi/item/platinum_plate"
+  },
+  "mi.platinum_sulfuric_solution_bucket": {
+   "textures": "textures/mi/item/platinum_sulfuric_solution_bucket"
+  },
+  "mi.platinum_tiny_dust": {
+   "textures": "textures/mi/item/platinum_tiny_dust"
+  },
+  "mi.platinum_wire": {
+   "textures": "textures/mi/item/platinum_wire"
+  },
+  "mi.plutonium_battery": {
+   "textures": "textures/mi/item/plutonium_battery"
+  },
+  "mi.plutonium_dust": {
+   "textures": "textures/mi/item/plutonium_dust"
+  },
+  "mi.plutonium_ingot": {
+   "textures": "textures/mi/item/plutonium_ingot"
+  },
+  "mi.plutonium_nugget": {
+   "textures": "textures/mi/item/plutonium_nugget"
+  },
+  "mi.plutonium_tiny_dust": {
+   "textures": "textures/mi/item/plutonium_tiny_dust"
+  },
+  "mi.polyethylene_bucket": {
+   "textures": "textures/mi/item/polyethylene_bucket"
+  },
+  "mi.polyvinyl_chloride_bucket": {
+   "textures": "textures/mi/item/polyvinyl_chloride_bucket"
+  },
+  "mi.portable_storage_unit": {
+   "textures": "textures/mi/item/portable_storage_unit"
+  },
+  "mi.processing_unit": {
+   "textures": "textures/mi/item/processing_unit"
+  },
+  "mi.processing_unit_board": {
+   "textures": "textures/mi/item/processing_unit_board"
+  },
+  "mi.propene_bucket": {
+   "textures": "textures/mi/item/propene_bucket"
+  },
+  "mi.pump": {
+   "textures": "textures/mi/item/pump"
+  },
+  "mi.purified_platinum_sulfuric_solution_bucket": {
+   "textures": "textures/mi/item/purified_platinum_sulfuric_solution_bucket"
+  },
+  "mi.quantum_boots": {
+   "textures": "textures/mi/item/quantum_boots"
+  },
+  "mi.quantum_chestplate": {
+   "textures": "textures/mi/item/quantum_chestplate"
+  },
+  "mi.quantum_circuit": {
+   "textures": "textures/mi/item/quantum_circuit"
+  },
+  "mi.quantum_circuit_board": {
+   "textures": "textures/mi/item/quantum_circuit_board"
+  },
+  "mi.quantum_helmet": {
+   "textures": "textures/mi/item/quantum_helmet"
+  },
+  "mi.quantum_leggings": {
+   "textures": "textures/mi/item/quantum_leggings"
+  },
+  "mi.quantum_sword": {
+   "textures": "textures/mi/item/quantum_sword"
+  },
+  "mi.quantum_upgrade": {
+   "textures": "textures/mi/item/quantum_upgrade"
+  },
+  "mi.quartz_crushed_dust": {
+   "textures": "textures/mi/item/quartz_crushed_dust"
+  },
+  "mi.quartz_dust": {
+   "textures": "textures/mi/item/quartz_dust"
+  },
+  "mi.quartz_tiny_dust": {
+   "textures": "textures/mi/item/quartz_tiny_dust"
+  },
+  "mi.qubit": {
+   "textures": "textures/mi/item/qubit"
+  },
+  "mi.random_access_memory": {
+   "textures": "textures/mi/item/random_access_memory"
+  },
+  "mi.raw_antimony": {
+   "textures": "textures/mi/item/raw_antimony"
+  },
+  "mi.raw_biodiesel_bucket": {
+   "textures": "textures/mi/item/raw_biodiesel_bucket"
+  },
+  "mi.raw_iridium": {
+   "textures": "textures/mi/item/raw_iridium"
+  },
+  "mi.raw_lead": {
+   "textures": "textures/mi/item/raw_lead"
+  },
+  "mi.raw_nickel": {
+   "textures": "textures/mi/item/raw_nickel"
+  },
+  "mi.raw_platinum": {
+   "textures": "textures/mi/item/raw_platinum"
+  },
+  "mi.raw_silver": {
+   "textures": "textures/mi/item/raw_silver"
+  },
+  "mi.raw_synthetic_oil_bucket": {
+   "textures": "textures/mi/item/raw_synthetic_oil_bucket"
+  },
+  "mi.raw_tin": {
+   "textures": "textures/mi/item/raw_tin"
+  },
+  "mi.raw_titanium": {
+   "textures": "textures/mi/item/raw_titanium"
+  },
+  "mi.raw_tungsten": {
+   "textures": "textures/mi/item/raw_tungsten"
+  },
+  "mi.raw_uranium": {
+   "textures": "textures/mi/item/raw_uranium"
+  },
+  "mi.redstone_battery": {
+   "textures": "textures/mi/item/redstone_battery"
+  },
+  "mi.redstone_control_module": {
+   "textures": "textures/mi/item/redstone_control_module"
+  },
+  "mi.redstone_control_module_low": {
+   "textures": "textures/mi/item/redstone_control_module_low"
+  },
+  "mi.redstone_crushed_dust": {
+   "textures": "textures/mi/item/redstone_crushed_dust"
+  },
+  "mi.redstone_tiny_dust": {
+   "textures": "textures/mi/item/redstone_tiny_dust"
+  },
+  "mi.resistor": {
+   "textures": "textures/mi/item/resistor"
+  },
+  "mi.robot_arm": {
+   "textures": "textures/mi/item/robot_arm"
+  },
+  "mi.rubber_boots": {
+   "textures": "textures/mi/item/rubber_boots"
+  },
+  "mi.rubber_helmet": {
+   "textures": "textures/mi/item/rubber_helmet"
+  },
+  "mi.rubber_sheet": {
+   "textures": "textures/mi/item/rubber_sheet"
+  },
+  "mi.ruby_dust": {
+   "textures": "textures/mi/item/ruby_dust"
+  },
+  "mi.ruby_tiny_dust": {
+   "textures": "textures/mi/item/ruby_tiny_dust"
+  },
+  "mi.salt_crushed_dust": {
+   "textures": "textures/mi/item/salt_crushed_dust"
+  },
+  "mi.salt_dust": {
+   "textures": "textures/mi/item/salt_dust"
+  },
+  "mi.salt_tiny_dust": {
+   "textures": "textures/mi/item/salt_tiny_dust"
+  },
+  "mi.shale_oil_bucket": {
+   "textures": "textures/mi/item/shale_oil_bucket"
+  },
+  "mi.silicon_battery": {
+   "textures": "textures/mi/item/silicon_battery"
+  },
+  "mi.silicon_double_ingot": {
+   "textures": "textures/mi/item/silicon_double_ingot"
+  },
+  "mi.silicon_dust": {
+   "textures": "textures/mi/item/silicon_dust"
+  },
+  "mi.silicon_ingot": {
+   "textures": "textures/mi/item/silicon_ingot"
+  },
+  "mi.silicon_n_doped_plate": {
+   "textures": "textures/mi/item/silicon_n_doped_plate"
+  },
+  "mi.silicon_nugget": {
+   "textures": "textures/mi/item/silicon_nugget"
+  },
+  "mi.silicon_p_doped_plate": {
+   "textures": "textures/mi/item/silicon_p_doped_plate"
+  },
+  "mi.silicon_plate": {
+   "textures": "textures/mi/item/silicon_plate"
+  },
+  "mi.silicon_tiny_dust": {
+   "textures": "textures/mi/item/silicon_tiny_dust"
+  },
+  "mi.silicon_wafer": {
+   "textures": "textures/mi/item/silicon_wafer"
+  },
+  "mi.silver_double_ingot": {
+   "textures": "textures/mi/item/silver_double_ingot"
+  },
+  "mi.silver_dust": {
+   "textures": "textures/mi/item/silver_dust"
+  },
+  "mi.silver_ingot": {
+   "textures": "textures/mi/item/silver_ingot"
+  },
+  "mi.silver_nugget": {
+   "textures": "textures/mi/item/silver_nugget"
+  },
+  "mi.silver_plate": {
+   "textures": "textures/mi/item/silver_plate"
+  },
+  "mi.silver_tiny_dust": {
+   "textures": "textures/mi/item/silver_tiny_dust"
+  },
+  "mi.silver_wire": {
+   "textures": "textures/mi/item/silver_wire"
+  },
+  "mi.singularity": {
+   "textures": "textures/mi/item/singularity"
+  },
+  "mi.small_heat_exchanger": {
+   "textures": "textures/mi/item/small_heat_exchanger"
+  },
+  "mi.sodium_battery": {
+   "textures": "textures/mi/item/sodium_battery"
+  },
+  "mi.sodium_dust": {
+   "textures": "textures/mi/item/sodium_dust"
+  },
+  "mi.sodium_hydroxide_bucket": {
+   "textures": "textures/mi/item/sodium_hydroxide_bucket"
+  },
+  "mi.sodium_tiny_dust": {
+   "textures": "textures/mi/item/sodium_tiny_dust"
+  },
+  "mi.soldering_alloy_bucket": {
+   "textures": "textures/mi/item/soldering_alloy_bucket"
+  },
+  "mi.soldering_alloy_dust": {
+   "textures": "textures/mi/item/soldering_alloy_dust"
+  },
+  "mi.soldering_alloy_tiny_dust": {
+   "textures": "textures/mi/item/soldering_alloy_tiny_dust"
+  },
+  "mi.stainless_steel_blade": {
+   "textures": "textures/mi/item/stainless_steel_blade"
+  },
+  "mi.stainless_steel_bolt": {
+   "textures": "textures/mi/item/stainless_steel_bolt"
+  },
+  "mi.stainless_steel_curved_plate": {
+   "textures": "textures/mi/item/stainless_steel_curved_plate"
+  },
+  "mi.stainless_steel_double_ingot": {
+   "textures": "textures/mi/item/stainless_steel_double_ingot"
+  },
+  "mi.stainless_steel_drill": {
+   "textures": "textures/mi/item/stainless_steel_drill"
+  },
+  "mi.stainless_steel_drill_head": {
+   "textures": "textures/mi/item/stainless_steel_drill_head"
+  },
+  "mi.stainless_steel_dust": {
+   "textures": "textures/mi/item/stainless_steel_dust"
+  },
+  "mi.stainless_steel_gear": {
+   "textures": "textures/mi/item/stainless_steel_gear"
+  },
+  "mi.stainless_steel_hot_ingot": {
+   "textures": "textures/mi/item/stainless_steel_hot_ingot"
+  },
+  "mi.stainless_steel_ingot": {
+   "textures": "textures/mi/item/stainless_steel_ingot"
+  },
+  "mi.stainless_steel_large_plate": {
+   "textures": "textures/mi/item/stainless_steel_large_plate"
+  },
+  "mi.stainless_steel_nugget": {
+   "textures": "textures/mi/item/stainless_steel_nugget"
+  },
+  "mi.stainless_steel_plate": {
+   "textures": "textures/mi/item/stainless_steel_plate"
+  },
+  "mi.stainless_steel_ring": {
+   "textures": "textures/mi/item/stainless_steel_ring"
+  },
+  "mi.stainless_steel_rod": {
+   "textures": "textures/mi/item/stainless_steel_rod"
+  },
+  "mi.stainless_steel_rod_magnetic": {
+   "textures": "textures/mi/item/stainless_steel_rod_magnetic"
+  },
+  "mi.stainless_steel_rotor": {
+   "textures": "textures/mi/item/stainless_steel_rotor"
+  },
+  "mi.stainless_steel_tiny_dust": {
+   "textures": "textures/mi/item/stainless_steel_tiny_dust"
+  },
+  "mi.steam_bucket": {
+   "textures": "textures/mi/item/steam_bucket"
+  },
+  "mi.steam_cracked_heavy_fuel_bucket": {
+   "textures": "textures/mi/item/steam_cracked_heavy_fuel_bucket"
+  },
+  "mi.steam_cracked_light_fuel_bucket": {
+   "textures": "textures/mi/item/steam_cracked_light_fuel_bucket"
+  },
+  "mi.steam_cracked_naphtha_bucket": {
+   "textures": "textures/mi/item/steam_cracked_naphtha_bucket"
+  },
+  "mi.steam_mining_drill": {
+   "textures": "textures/mi/item/steam_mining_drill"
+  },
+  "mi.steel_bolt": {
+   "textures": "textures/mi/item/steel_bolt"
+  },
+  "mi.steel_curved_plate": {
+   "textures": "textures/mi/item/steel_curved_plate"
+  },
+  "mi.steel_double_ingot": {
+   "textures": "textures/mi/item/steel_double_ingot"
+  },
+  "mi.steel_drill": {
+   "textures": "textures/mi/item/steel_drill"
+  },
+  "mi.steel_drill_head": {
+   "textures": "textures/mi/item/steel_drill_head"
+  },
+  "mi.steel_dust": {
+   "textures": "textures/mi/item/steel_dust"
+  },
+  "mi.steel_gear": {
+   "textures": "textures/mi/item/steel_gear"
+  },
+  "mi.steel_hammer": {
+   "textures": "textures/mi/item/steel_hammer"
+  },
+  "mi.steel_ingot": {
+   "textures": "textures/mi/item/steel_ingot"
+  },
+  "mi.steel_large_plate": {
+   "textures": "textures/mi/item/steel_large_plate"
+  },
+  "mi.steel_nugget": {
+   "textures": "textures/mi/item/steel_nugget"
+  },
+  "mi.steel_plate": {
+   "textures": "textures/mi/item/steel_plate"
+  },
+  "mi.steel_ring": {
+   "textures": "textures/mi/item/steel_ring"
+  },
+  "mi.steel_rod": {
+   "textures": "textures/mi/item/steel_rod"
+  },
+  "mi.steel_rod_magnetic": {
+   "textures": "textures/mi/item/steel_rod_magnetic"
+  },
+  "mi.steel_tiny_dust": {
+   "textures": "textures/mi/item/steel_tiny_dust"
+  },
+  "mi.steel_upgrade": {
+   "textures": "textures/mi/item/steel_upgrade"
+  },
+  "mi.styrene_bucket": {
+   "textures": "textures/mi/item/styrene_bucket"
+  },
+  "mi.styrene_butadiene_bucket": {
+   "textures": "textures/mi/item/styrene_butadiene_bucket"
+  },
+  "mi.styrene_butadiene_rubber_bucket": {
+   "textures": "textures/mi/item/styrene_butadiene_rubber_bucket"
+  },
+  "mi.sugar_solution_bucket": {
+   "textures": "textures/mi/item/sugar_solution_bucket"
+  },
+  "mi.sulfur_dust": {
+   "textures": "textures/mi/item/sulfur_dust"
+  },
+  "mi.sulfur_tiny_dust": {
+   "textures": "textures/mi/item/sulfur_tiny_dust"
+  },
+  "mi.sulfuric_acid_bucket": {
+   "textures": "textures/mi/item/sulfuric_acid_bucket"
+  },
+  "mi.sulfuric_crude_oil_bucket": {
+   "textures": "textures/mi/item/sulfuric_crude_oil_bucket"
+  },
+  "mi.sulfuric_heavy_fuel_bucket": {
+   "textures": "textures/mi/item/sulfuric_heavy_fuel_bucket"
+  },
+  "mi.sulfuric_light_fuel_bucket": {
+   "textures": "textures/mi/item/sulfuric_light_fuel_bucket"
+  },
+  "mi.sulfuric_naphtha_bucket": {
+   "textures": "textures/mi/item/sulfuric_naphtha_bucket"
+  },
+  "mi.superconductor_double_ingot": {
+   "textures": "textures/mi/item/superconductor_double_ingot"
+  },
+  "mi.superconductor_dust": {
+   "textures": "textures/mi/item/superconductor_dust"
+  },
+  "mi.superconductor_hot_ingot": {
+   "textures": "textures/mi/item/superconductor_hot_ingot"
+  },
+  "mi.superconductor_ingot": {
+   "textures": "textures/mi/item/superconductor_ingot"
+  },
+  "mi.superconductor_nugget": {
+   "textures": "textures/mi/item/superconductor_nugget"
+  },
+  "mi.superconductor_plate": {
+   "textures": "textures/mi/item/superconductor_plate"
+  },
+  "mi.superconductor_tiny_dust": {
+   "textures": "textures/mi/item/superconductor_tiny_dust"
+  },
+  "mi.superconductor_wire": {
+   "textures": "textures/mi/item/superconductor_wire"
+  },
+  "mi.synthetic_oil_bucket": {
+   "textures": "textures/mi/item/synthetic_oil_bucket"
+  },
+  "mi.synthetic_rubber_bucket": {
+   "textures": "textures/mi/item/synthetic_rubber_bucket"
+  },
+  "mi.tin_blade": {
+   "textures": "textures/mi/item/tin_blade"
+  },
+  "mi.tin_bolt": {
+   "textures": "textures/mi/item/tin_bolt"
+  },
+  "mi.tin_curved_plate": {
+   "textures": "textures/mi/item/tin_curved_plate"
+  },
+  "mi.tin_double_ingot": {
+   "textures": "textures/mi/item/tin_double_ingot"
+  },
+  "mi.tin_dust": {
+   "textures": "textures/mi/item/tin_dust"
+  },
+  "mi.tin_gear": {
+   "textures": "textures/mi/item/tin_gear"
+  },
+  "mi.tin_ingot": {
+   "textures": "textures/mi/item/tin_ingot"
+  },
+  "mi.tin_nugget": {
+   "textures": "textures/mi/item/tin_nugget"
+  },
+  "mi.tin_plate": {
+   "textures": "textures/mi/item/tin_plate"
+  },
+  "mi.tin_ring": {
+   "textures": "textures/mi/item/tin_ring"
+  },
+  "mi.tin_rod": {
+   "textures": "textures/mi/item/tin_rod"
+  },
+  "mi.tin_rotor": {
+   "textures": "textures/mi/item/tin_rotor"
+  },
+  "mi.tin_tiny_dust": {
+   "textures": "textures/mi/item/tin_tiny_dust"
+  },
+  "mi.tin_wire": {
+   "textures": "textures/mi/item/tin_wire"
+  },
+  "mi.titanium_blade": {
+   "textures": "textures/mi/item/titanium_blade"
+  },
+  "mi.titanium_bolt": {
+   "textures": "textures/mi/item/titanium_bolt"
+  },
+  "mi.titanium_curved_plate": {
+   "textures": "textures/mi/item/titanium_curved_plate"
+  },
+  "mi.titanium_double_ingot": {
+   "textures": "textures/mi/item/titanium_double_ingot"
+  },
+  "mi.titanium_drill": {
+   "textures": "textures/mi/item/titanium_drill"
+  },
+  "mi.titanium_drill_head": {
+   "textures": "textures/mi/item/titanium_drill_head"
+  },
+  "mi.titanium_dust": {
+   "textures": "textures/mi/item/titanium_dust"
+  },
+  "mi.titanium_gear": {
+   "textures": "textures/mi/item/titanium_gear"
+  },
+  "mi.titanium_hot_ingot": {
+   "textures": "textures/mi/item/titanium_hot_ingot"
+  },
+  "mi.titanium_ingot": {
+   "textures": "textures/mi/item/titanium_ingot"
+  },
+  "mi.titanium_large_plate": {
+   "textures": "textures/mi/item/titanium_large_plate"
+  },
+  "mi.titanium_nugget": {
+   "textures": "textures/mi/item/titanium_nugget"
+  },
+  "mi.titanium_plate": {
+   "textures": "textures/mi/item/titanium_plate"
+  },
+  "mi.titanium_ring": {
+   "textures": "textures/mi/item/titanium_ring"
+  },
+  "mi.titanium_rod": {
+   "textures": "textures/mi/item/titanium_rod"
+  },
+  "mi.titanium_rotor": {
+   "textures": "textures/mi/item/titanium_rotor"
+  },
+  "mi.titanium_tiny_dust": {
+   "textures": "textures/mi/item/titanium_tiny_dust"
+  },
+  "mi.toluene_bucket": {
+   "textures": "textures/mi/item/toluene_bucket"
+  },
+  "mi.transistor": {
+   "textures": "textures/mi/item/transistor"
+  },
+  "mi.tritium_bucket": {
+   "textures": "textures/mi/item/tritium_bucket"
+  },
+  "mi.tungsten_double_ingot": {
+   "textures": "textures/mi/item/tungsten_double_ingot"
+  },
+  "mi.tungsten_dust": {
+   "textures": "textures/mi/item/tungsten_dust"
+  },
+  "mi.tungsten_ingot": {
+   "textures": "textures/mi/item/tungsten_ingot"
+  },
+  "mi.tungsten_large_plate": {
+   "textures": "textures/mi/item/tungsten_large_plate"
+  },
+  "mi.tungsten_nugget": {
+   "textures": "textures/mi/item/tungsten_nugget"
+  },
+  "mi.tungsten_plate": {
+   "textures": "textures/mi/item/tungsten_plate"
+  },
+  "mi.tungsten_tiny_dust": {
+   "textures": "textures/mi/item/tungsten_tiny_dust"
+  },
+  "mi.turbo_upgrade": {
+   "textures": "textures/mi/item/turbo_upgrade"
+  },
+  "mi.ultradense_metal_ball": {
+   "textures": "textures/mi/item/ultradense_metal_ball"
+  },
+  "mi.uncooked_steel_dust": {
+   "textures": "textures/mi/item/uncooked_steel_dust"
+  },
+  "mi.uranium_235_dust": {
+   "textures": "textures/mi/item/uranium_235_dust"
+  },
+  "mi.uranium_235_ingot": {
+   "textures": "textures/mi/item/uranium_235_ingot"
+  },
+  "mi.uranium_235_nugget": {
+   "textures": "textures/mi/item/uranium_235_nugget"
+  },
+  "mi.uranium_235_tiny_dust": {
+   "textures": "textures/mi/item/uranium_235_tiny_dust"
+  },
+  "mi.uranium_238_dust": {
+   "textures": "textures/mi/item/uranium_238_dust"
+  },
+  "mi.uranium_238_ingot": {
+   "textures": "textures/mi/item/uranium_238_ingot"
+  },
+  "mi.uranium_238_nugget": {
+   "textures": "textures/mi/item/uranium_238_nugget"
+  },
+  "mi.uranium_238_tiny_dust": {
+   "textures": "textures/mi/item/uranium_238_tiny_dust"
+  },
+  "mi.uranium_dust": {
+   "textures": "textures/mi/item/uranium_dust"
+  },
+  "mi.uranium_fuel_rod": {
+   "textures": "textures/mi/item/uranium_fuel_rod"
+  },
+  "mi.uranium_fuel_rod_depleted": {
+   "textures": "textures/mi/item/uranium_fuel_rod_depleted"
+  },
+  "mi.uranium_fuel_rod_double": {
+   "textures": "textures/mi/item/uranium_fuel_rod_double"
+  },
+  "mi.uranium_fuel_rod_quad": {
+   "textures": "textures/mi/item/uranium_fuel_rod_quad"
+  },
+  "mi.uranium_ingot": {
+   "textures": "textures/mi/item/uranium_ingot"
+  },
+  "mi.uranium_nugget": {
+   "textures": "textures/mi/item/uranium_nugget"
+  },
+  "mi.uranium_rod": {
+   "textures": "textures/mi/item/uranium_rod"
+  },
+  "mi.uranium_tiny_dust": {
+   "textures": "textures/mi/item/uranium_tiny_dust"
+  },
+  "mi.uu_matter_bucket": {
+   "textures": "textures/mi/item/uu_matter_bucket"
+  },
+  "mi.vinyl_chloride_bucket": {
+   "textures": "textures/mi/item/vinyl_chloride_bucket"
+  },
+  "mi.wax": {
+   "textures": "textures/mi/item/wax"
+  },
+  "mi.wood_pulp": {
+   "textures": "textures/mi/item/wood_pulp"
+  },
+  "mi.wrench": {
+   "textures": "textures/mi/item/wrench"
+  },
+  "mi.yttrium_dust": {
+   "textures": "textures/mi/item/yttrium_dust"
+  },
+  "mi.yttrium_tiny_dust": {
+   "textures": "textures/mi/item/yttrium_tiny_dust"
+  }
+ }
+}

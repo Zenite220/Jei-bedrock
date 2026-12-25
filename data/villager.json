@@ -1,0 +1,230 @@
+{
+  "profession": "industrialist",
+  "trades": {
+    "level1": [
+      {
+        "type": "EmeraldForItems",
+        "item": "modern_industrialization:lignite_coal",
+        "count": 15,
+        "emeralds": 1,
+        "maxUses": 16,
+        "xp": 2,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:fire_clay_brick",
+        "count": 6,
+        "emeralds": 2,
+        "maxUses": 12,
+        "xp": 2,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:steel_hammer",
+        "count": 1,
+        "emeralds": 8,
+        "maxUses": 12,
+        "xp": 10,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "ItemsForEmeralds",
+        "item": "minecraft:copper_ingot",
+        "count": 8,
+        "emeralds": 4,
+        "maxUses": 12,
+        "xp": 5,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:tin_ingot",
+        "count": 3,
+        "emeralds": 4,
+        "maxUses": 12,
+        "xp": 5,
+        "priceMultiplier": 0.05
+      }
+    ],
+    "level2": [
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:copper_gear",
+        "count": 1,
+        "emeralds": 4,
+        "maxUses": 12,
+        "xp": 5,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:copper_rotor",
+        "count": 1,
+        "emeralds": 4,
+        "maxUses": 12,
+        "xp": 5,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:bronze_ingot",
+        "count": 3,
+        "emeralds": 4,
+        "maxUses": 12,
+        "xp": 2,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:rubber_sheet",
+        "count": 6,
+        "emeralds": 1,
+        "maxUses": 12,
+        "xp": 2,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "EmeraldForItems",
+        "item": "modern_industrialization:sulfur_dust",
+        "count": 4,
+        "emeralds": 1,
+        "maxUses": 16,
+        "xp": 2,
+        "priceMultiplier": 0.05
+      }
+    ],
+    "level3": [
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:bronze_gear",
+        "count": 1,
+        "emeralds": 4,
+        "maxUses": 12,
+        "xp": 5,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:bronze_rotor",
+        "count": 1,
+        "emeralds": 4,
+        "maxUses": 12,
+        "xp": 5,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:steel_ingot",
+        "count": 3,
+        "emeralds": 6,
+        "maxUses": 12,
+        "xp": 10,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "EmeraldForItems",
+        "item": "modern_industrialization:item_pipe",
+        "count": 4,
+        "emeralds": 1,
+        "maxUses": 20,
+        "xp": 10,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "EmeraldForItems",
+        "item": "modern_industrialization:fluid_pipe",
+        "count": 4,
+        "emeralds": 1,
+        "maxUses": 20,
+        "xp": 10,
+        "priceMultiplier": 0.05
+      }
+    ],
+    "level4": [
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:steel_gear",
+        "count": 1,
+        "emeralds": 5,
+        "maxUses": 12,
+        "xp": 5,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:steel_plate",
+        "count": 3,
+        "emeralds": 6,
+        "maxUses": 12,
+        "xp": 10,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:steel_upgrade",
+        "count": 1,
+        "emeralds": 20,
+        "maxUses": 12,
+        "xp": 20,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "EmeraldForItems",
+        "item": "modern_industrialization:tin_cable",
+        "count": 8,
+        "emeralds": 1,
+        "maxUses": 16,
+        "xp": 5,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "EmeraldForItems",
+        "item": "modern_industrialization:copper_cable",
+        "count": 8,
+        "emeralds": 1,
+        "maxUses": 16,
+        "xp": 5,
+        "priceMultiplier": 0.05
+      }
+    ],
+    "level5": [
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:analog_circuit",
+        "count": 1,
+        "emeralds": 12,
+        "maxUses": 12,
+        "xp": 20,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:motor",
+        "count": 2,
+        "emeralds": 8,
+        "maxUses": 12,
+        "xp": 10,
+        "priceMultiplier": 0.05
+      },
+      {
+        "type": "ItemsForEmeralds",
+        "item": "modern_industrialization:bronze_drill",
+        "count": 4,
+        "emeralds": 18,
+        "maxUses": 12,
+        "xp": 20,
+        "priceMultiplier": 0.05
+      }
+    ]
+  },
+  "heroGift": [
+    "steel_upgrade",
+    "piston",
+    "robot_arm",
+    "basic_machine_hull",
+    "bronze_drill",
+    "steel_drill"
+  ]
+}

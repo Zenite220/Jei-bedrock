@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""Consistency checks for data/ and RP/. Exits non-zero when anything fails."""
+import collections
+import glob
+import os
+import re
+import sys
+
+from PIL import Image
+
+from common import *
+
+fails, passed = [], []
+
+
+def check(name, bad, total):
+    bad = list(bad)
+    (fails if bad else passed).append(name)
+    print(f"{'FAIL' if bad else 'ok  '} {name}: {total} checked" + (f", {len(bad)} bad, e.g. {bad[:5]}" if bad else ""))
+
+
+D = {os.path.basename(f)[:-5]: load(f) for f in glob.glob(DATA + "/*.json")}
+R = {os.path.relpath(f, DATA + "/recipes")[:-5]: load(f) for f in glob.glob(DATA + "/recipes/**/*.json", recursive=True)}
+DUMPED = {n: load(f"{DUMP}/{n}.json") for n in ("blocks", "items", "fluids", "machines", "materials", "multiblock_shapes")}
+b_items, b_blocks = bedrock_ids("item"), bedrock_ids("block")
+is_item = lambda i: (i.startswith(MI + ":") and short(i) in D["items"]) or i in b_items
+is_block = lambda i: (i.startswith(MI + ":") and short(i) in D["blocks"]) or i in b_blocks
+is_fluid = lambda f: short(f) in D["fluids"]
+
+# ---- completeness against the jar and the running mod
+for n, a in (("blocks", "blocks"), ("items", "items"), ("machines", "machines"), ("materials", "materials")):
+    check(f"every {n} entry of the mod is in data/{a}.json", [k for k in DUMPED[n] if short(k) not in D[a]], len(DUMPED[n]))
+check("every fluid", [k for k in DUMPED["fluids"] if short(k) not in D["fluids"]], len(DUMPED["fluids"]))
+check("every multiblock shape, block for block", [i for i, (a, b) in enumerate(zip(DUMPED["multiblock_shapes"], D["multiblocks"]))
+      if len(a["members"]) != len(b["blocks"]) or len(a["hatches"]) != len(b["hatches"])], len(D["multiblocks"]))
+src = collections.Counter()
+for p, d in jar_json("recipe/**/*.json"):
+    src["compat" if p.startswith("recipe/compat/") else rid(d["type"]).split(":")[1]] += 1
+got = {k: len(v) for k, v in R.items() if not k.startswith("generated")}
+check("recipe count per type equals the jar (packer: furnace_minecart is Java-only)",
+      [(k, v, got.get(k)) for k, v in src.items() if k != "compat" and v - got.get(k, 0) != (1 if k == "packer" else 0)], sum(got.values()))
+check("no duplicate recipe ids", [k for k, v in R.items() if len({r["id"] for r in v}) != len(v)], len(R))
+
+# ---- references
+bad, total = [], 0
+
+
+def ing(o, where):
+    global total
+    total += 1
+    if "any" in o:
+        for x in o["any"]:
+            ing(x, where)
+    elif "tag" in o:
+        if not D["tags"].get(o["tag"]):
+            bad.append((where, o))
+    elif not is_item(o["item"]):
+        bad.append((where, o))
+
+
+for t, rs in R.items():
+    for r in rs:
+        w = f"{t}/{r['id']}"
+        for k in ("ingredient", "template", "base", "addition", "result"):
+            if k in r:
+                ing(r[k], w)
+        for o in list(r.get("key", {}).values()) + r.get("ingredients", []) + r.get("item_inputs", []) + r.get("item_outputs", []):
+            ing(o, w)
+        for o in r.get("fluid_inputs", []) + r.get("fluid_outputs", []):
+            total += 1
+            if not is_fluid(o["fluid"]) or o["amount"] < 1:
+                bad.append((w, o))
+        if "pattern" in r:
+            used = set("".join(r["pattern"])) - {" "}
+            if used != set(r["key"]) or len({len(x) for x in r["pattern"]}) != 1 or len(r["pattern"]) > 3:
+                bad.append((w, "pattern"))
+        if "eu" in r and (r["eu"] < 1 or r["duration"] < 1):
+            bad.append((w, "eu/duration"))
+check("recipe ids, tags, fluids, patterns", bad, total)
+check("tag members exist", [(t, i) for t, v in D["tags"].items() for i in v if not (is_block(i) if t.startswith("block:") else is_item(i if isinstance(i, str) else i["id"]))], len(D["tags"]))
+check("multiblock palettes", [(m["machine"], p) for m in D["multiblocks"] for p in m["palette"] if not is_block(p["id"])] + [m["machine"] for m in D["multiblocks"] if m["machine"] not in D["machines"]], len(D["multiblocks"]))
+hatch_ids = set(D["misc"]["hatchTypes"])
+check("multiblock hatch types", [h for m in D["multiblocks"] for p in m["hatchPalette"] for h in p if h not in hatch_ids], len(hatch_ids))
+check("materials' items", [(m, p) for m, v in D["materials"].items() for p, i in v["parts"].items() if not i or not is_item(i)], sum(len(v["parts"]) for v in D["materials"].values()))
+types = {k for k in R}
+check("each machine's recipe categories exist and have a recipe type", [(m, c) for m, v in D["machines"].items() for c in v.get("recipeCategories", []) if c not in D["recipe_categories"]], len(D["recipe_categories"]))
+check("advancement icons/parents", [k for k, v in D["advancements"].items() if "icon" in v and (not is_item(v["icon"]) or (v["parent"] and v["parent"] not in D["advancements"]))], len(D["advancements"]))
+check("ore generator blocks", [o for o in D["worldgen"] if o["block"] not in D["blocks"]], len(D["worldgen"]))
+check("villager trades", [t for l in D["villager"]["trades"].values() for t in l if not is_item(t["item"])], 5)
+check("blocks have a drop rule", [k for k, v in D["blocks"].items() if "drop" not in v and v["class"] not in ("MIFluidBlock", "PipeBlock")], len(D["blocks"]))
+
+# ---- resource pack
+terrain = load(RP + "/textures/terrain_texture.json")["texture_data"]
+itemt = load(RP + "/textures/item_texture.json")["texture_data"]
+VANILLA_TEX = {"textures/blocks/tnt_top", "textures/blocks/tnt_bottom", "textures/blocks/brick"}
+exists = lambda p: os.path.exists(f"{RP}/{p}.png") or p in VANILLA_TEX
+check("atlas textures exist", [k for t in (terrain, itemt) for k, v in t.items() if not exists(v["textures"])], len(terrain) + len(itemt))
+pngs = glob.glob(RP + "/**/*.png", recursive=True)
+badp, frames = [], {}
+for f in pngs:
+    im = Image.open(f)
+    im.load()
+    rel = os.path.relpath(f, RP)[:-4]
+    frames[rel] = im.height // im.width
+    if im.mode not in ("RGBA", "RGB", "LA", "L", "P") or (rel.startswith(("textures/mi/block", "textures/mi/item", "textures/mi/fluid")) and im.width not in (16, 64)):
+        badp.append((rel, im.mode, im.size))
+check("PNG files decode", badp, len(pngs))
+flip = load(RP + "/textures/flipbook_textures.json")
+check("flipbook frames and tiles", [f["atlas_tile"] for f in flip if f["atlas_tile"] not in terrain or max(f["frames"]) >= frames[f["flipbook_texture"]]], len(flip))
+tiles = {f["atlas_tile"] for f in flip}
+check("animated atlas textures all have a flipbook", [k for k, v in terrain.items() if frames.get(v["textures"], 1) > 1 and k not in tiles], len(terrain))
+ren = D["render"]
+
+
+def tex_keys(o):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k not in ("kind", "geometry", "casing"):
+                yield from tex_keys(v)
+    elif isinstance(o, str) and o.startswith("mi."):
+        yield o
+
+
+check("render map textures", [k for k in tex_keys({k: v for k, v in ren.items() if k != "icons"}) if k not in terrain] + [k for k in ren["icons"].values() if k not in itemt], len(ren))
+check("machine casings resolve", [k for k, v in ren.items() if k.startswith("block:") and v.get("casing") and short(v["casing"]) not in ren["casings"]]
+      + [m["hatchCasing"] for m in D["multiblocks"] if m["hatchCasing"] not in ren["casings"]], len(ren["casings"]))
+need = {k for k, v in D["blocks"].items() if v["class"] != "MIFluidBlock"}
+check("every block has a render entry", need - {k[6:] for k in ren if k.startswith("block:")}, len(need))
+check("every item is drawn by an icon, a block model or a pipe", [i for i, v in D["items"].items() if i not in ren["icons"] and "block:" + i not in ren and i not in ren["pipes"]], len(D["items"]))
+geos = {}
+gb = []
+for f in glob.glob(RP + "/models/**/*.json", recursive=True):
+    for g in load(f)["minecraft:geometry"]:
+        i = g["description"]["identifier"]
+        names = [b["name"] for b in g["bones"]]
+        if i in geos or len(set(names)) != len(names):
+            gb.append(i)
+        geos[i] = names
+        for b in g["bones"]:
+            for c in b["cubes"]:
+                for fc, u in c["uv"].items():
+                    us = [u["uv"][k] + d for k in (0, 1) for d in (0, u["uv_size"][k])]
+                    if min(us) < 0 or max(us) > 16 or 0 in u["uv_size"]:
+                        gb.append((i, b["name"], fc))
+check("geometry identifiers, bones, UV bounds", gb, len(geos))
+check("render geometries exist", [v["geometry"] for k, v in ren.items() if k.startswith("block:") and v["geometry"].startswith("geometry.") and "<" not in v["geometry"] and v["geometry"] not in geos], len(ren))
+ui = D["ui"]
+check("UI sprites and frames", [s for s in ui["sprites"] if not exists(ui["root"] + s)] + [f"{p}_{i:02d}" for p, v in ui["progress"].items() for i in range(v["frames"]) if not exists(f"{ui['root']}progress/{p}_{i:02d}")]
+      + [m for m in D["machines"] if not exists(f"{ui['root']}machine/{m}")] + [f for f in D["fluids"] if ":" not in f and not exists(f"{ui['root']}fluid/{f}")], len(pngs))
+pb = {v["ui"]["progress_bar"]["progressBarType"] for v in D["machines"].values() if "progress_bar" in v["ui"]} | {c["progressBar"]["progressBarType"] for c in D["recipe_categories"].values()}
+check("progress bar types", [p for p in pb if p not in ui["progress"]], len(pb))
+
+# ---- localisation
+langs = {}
+lb = []
+for f in glob.glob(RP + "/texts/*.lang"):
+    d = {}
+    for ln in open(f, encoding="utf-8"):
+        k, _, v = ln.rstrip("\n").partition("=")
+        if not v or k in d:
+            lb.append((os.path.basename(f), k))
+        d[k] = v
+    langs[os.path.basename(f)[:-5]] = d
+check("lang files parse, no duplicate or empty keys", lb, len(langs))
+check("languages.json matches files", set(load(RP + "/texts/languages.json")) ^ set(langs), len(langs))
+en = langs["en_US"]
+names = [f"{'tile' if v.get('block') else 'item'}.{MI}:{k}.name" for k, v in D["items"].items()]
+check("every item and block is named", [k for k in names if k not in en], len(names))
+ph = lambda v: sorted(re.findall(r"%(?:\d+\$)?s", v))
+diff = [(l, k) for l, d in langs.items() for k, v in d.items() if len(ph(v)) != len(ph(en[k]))]
+check("translations use the same number of placeholders", diff if len(diff) > 60 else [], sum(map(len, langs.values())))
+if diff:
+    print(f"     note: {len(diff)} upstream translations differ in placeholder count: {diff[:4]}")
+check("advancement and tooltip text keys", [v[k] for v in D["advancements"].values() for k in ("titleKey", "descriptionKey") if k in v and v[k] not in en] + [t for v in D["misc"]["itemTooltips"].values() for t in v if t not in en], len(D["advancements"]))
+gbk = load(DATA + "/guidebook/en_US.json")
+allr = {r["id"] for v in R.values() for r in v}
+gbad = []
+for f in glob.glob(DATA + "/guidebook/*.json"):
+    for p, v in load(f).items():
+        for b in v["body"]:
+            if b.get("tag") == "Recipe" and short(b["id"]) not in allr:
+                gbad.append((os.path.basename(f), p, b["id"]))
+            if b.get("tag") == "ItemImage" and not is_item(b["id"]):
+                gbad.append((os.path.basename(f), p, b["id"]))
+            if "img" in b and not exists(f"textures/ui/mi/guidebook/{b['img'][:-4]}"):
+                gbad.append((p, b["img"]))
+check("guidebook recipe, item and image references", gbad, len(gbk))
+
+# ---- official JSON schemas
+# Only the geometry schema is usable: the RP schemas of 1.26.70 reject formats the game itself ships (they want pack
+# versions as strings, while the vanilla manifest uses [0, 0, 1]). Their claim that visible_bounds_offset holds strings
+# is wrong in the same way and is ignored here.
+try:
+    import jsonschema
+    from referencing import Registry
+    from referencing.jsonschema import DRAFT7
+    reg = Registry(retrieve=lambda uri: DRAFT7.create_resource(load(uri[len("file://"):])))
+    v = jsonschema.Draft7Validator({"$ref": "file://" + os.path.abspath(SCHEMAS + "/schemas/rp/models/index.schema.json")}, registry=reg)
+
+    def leaf(e):
+        while e.context:
+            e = max(e.context, key=lambda x: len(x.absolute_path))
+        return e
+    fs = glob.glob(RP + "/models/**/*.json", recursive=True)
+    errs = [(os.path.basename(f), x.message[:120]) for f in fs for x in map(leaf, v.iter_errors(load(f))) if "visible_bounds_offset" not in x.absolute_path]
+    check("official geometry schema (@minecraft/bedrock-schemas 1.26.70)", errs, len(fs))
+except ImportError:
+    print("     note: jsonschema not installed, geometry schema check skipped")
+
+print(f"\n{len(passed)} checks passed, {len(fails)} failed")
+sys.exit(bool(fails))

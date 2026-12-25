@@ -1,0 +1,11 @@
+[
+{"id":"materials/pressurizer/down/heavy_water","eu":2,"duration":100,"fluid_inputs":[{"fluid":"modern_industrialization:high_pressure_heavy_water","amount":125}],"fluid_outputs":[{"fluid":"modern_industrialization:heavy_water","amount":1000}]},
+{"id":"materials/pressurizer/down/heavy_water_steam","eu":2,"duration":100,"fluid_inputs":[{"fluid":"modern_industrialization:high_pressure_heavy_water_steam","amount":125}],"fluid_outputs":[{"fluid":"modern_industrialization:heavy_water_steam","amount":1000}]},
+{"id":"materials/pressurizer/down/steam","eu":2,"duration":100,"fluid_inputs":[{"fluid":"modern_industrialization:high_pressure_steam","amount":125}],"fluid_outputs":[{"fluid":"modern_industrialization:steam","amount":1000}]},
+{"id":"materials/pressurizer/down/water","eu":2,"duration":100,"fluid_inputs":[{"fluid":"modern_industrialization:high_pressure_water","amount":125}],"fluid_outputs":[{"fluid":"minecraft:water","amount":1000}]},
+{"id":"materials/pressurizer/liquid_air","eu":8,"duration":200,"item_inputs":[{"item":"modern_industrialization:air_intake","amount":1,"probability":0}],"fluid_outputs":[{"fluid":"modern_industrialization:liquid_air","amount":1000}]},
+{"id":"materials/pressurizer/up/heavy_water","eu":64,"duration":1200,"fluid_inputs":[{"fluid":"modern_industrialization:heavy_water","amount":1000}],"fluid_outputs":[{"fluid":"modern_industrialization:high_pressure_heavy_water","amount":125}]},
+{"id":"materials/pressurizer/up/heavy_water_steam","eu":64,"duration":75,"fluid_inputs":[{"fluid":"modern_industrialization:heavy_water_steam","amount":1000}],"fluid_outputs":[{"fluid":"modern_industrialization:high_pressure_heavy_water_steam","amount":125}]},
+{"id":"materials/pressurizer/up/steam","eu":64,"duration":75,"fluid_inputs":[{"fluid":"modern_industrialization:steam","amount":1000}],"fluid_outputs":[{"fluid":"modern_industrialization:high_pressure_steam","amount":125}]},
+{"id":"materials/pressurizer/up/water","eu":64,"duration":1200,"fluid_inputs":[{"fluid":"minecraft:water","amount":1000}],"fluid_outputs":[{"fluid":"modern_industrialization:high_pressure_water","amount":125}]}
+]

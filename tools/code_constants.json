@@ -1,0 +1,19 @@
+{
+  "cableTiers": {
+    "copper_cable": "lv", "silver_cable": "lv", "tin_cable": "lv",
+    "cupronickel_cable": "mv", "electrum_cable": "mv",
+    "aluminum_cable": "hv", "kanthal_cable": "hv",
+    "annealed_copper_cable": "ev", "platinum_cable": "ev",
+    "superconductor_cable": "superconductor"
+  },
+  "constants": {
+    "_source": "Read by hand from the decompiled code; class names given for lookup",
+    "MIServerConfig": {"steamPerWater": 16, "baseItemPipeTransfer": 16, "itemPipeIntervalTicks": 60, "spawnWithGuideBook": true, "respawnWithGuideBook": true, "compostableToPlantOil": true, "stonecutterToCuttingMachine": true},
+    "ForgeTool": {"steelTier": {"uses": 650, "speed": 7.0, "attackDamageBonus": 2.5, "enchantability": 16}, "durability": "tier uses * 20 / 3"},
+    "MIArmorMaterials.RUBBER": {"defensePerPiece": 1, "enchantability": 10, "repair": "modern_industrialization:rubber_sheet"},
+    "MIArmorEffects.quantum": "chance to cancel damage = worn parts / 4",
+    "JetpackItem": {"maxVerticalSpeed": "sqrt(euPerMb / 200)", "acceleration": 0.25, "horizontalAttenuation": 0.5},
+    "DieselToolItem": {"speed": "1 + burnTicks / 8", "damageMultiplier": "euPerMb / 600", "defaultMbPerUse": 100},
+    "SteamDrillItem": {"speed3x3": 4.0, "speed1x1": 16.0, "damage": 5.0, "useCostPerInventoryTick": 5}
+  }
+}

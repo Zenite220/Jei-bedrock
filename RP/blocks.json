@@ -1,0 +1,705 @@
+{
+ "format_version": "1.21.40",
+ "modern_industrialization:forge_hammer": {
+  "sound": "anvil"
+ },
+ "modern_industrialization:trash_can": {
+  "sound": "stone"
+ },
+ "modern_industrialization:basic_machine_hull": {
+  "sound": "stone"
+ },
+ "modern_industrialization:advanced_machine_hull": {
+  "sound": "stone"
+ },
+ "modern_industrialization:turbo_machine_hull": {
+  "sound": "stone"
+ },
+ "modern_industrialization:highly_advanced_machine_hull": {
+  "sound": "stone"
+ },
+ "modern_industrialization:quantum_machine_hull": {
+  "sound": "stone"
+ },
+ "modern_industrialization:fusion_chamber": {
+  "sound": "stone"
+ },
+ "modern_industrialization:industrial_tnt": {
+  "sound": "grass"
+ },
+ "modern_industrialization:nuke": {
+  "sound": "grass"
+ },
+ "modern_industrialization:creative_tank": {
+  "sound": "stone"
+ },
+ "modern_industrialization:creative_barrel": {
+  "sound": "stone"
+ },
+ "modern_industrialization:creative_storage_unit": {
+  "sound": "stone"
+ },
+ "modern_industrialization:fire_clay_bricks": {
+  "sound": "stone"
+ },
+ "modern_industrialization:iron_barrel": {
+  "sound": "stone"
+ },
+ "modern_industrialization:iron_tank": {
+  "sound": "stone"
+ },
+ "modern_industrialization:pipe": {
+  "sound": "stone"
+ },
+ "modern_industrialization:quartz_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:coke_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_barrel": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_machine_casing": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_machine_casing_pipe": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_plated_bricks": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_tank": {
+  "sound": "stone"
+ },
+ "modern_industrialization:tin_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:tin_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:deepslate_tin_ore": {
+  "sound": "deepslate"
+ },
+ "modern_industrialization:raw_tin_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_barrel": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_machine_casing": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_machine_casing_pipe": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_tank": {
+  "sound": "stone"
+ },
+ "modern_industrialization:lignite_coal_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:lignite_coal_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:deepslate_lignite_coal_ore": {
+  "sound": "deepslate"
+ },
+ "modern_industrialization:aluminum_barrel": {
+  "sound": "stone"
+ },
+ "modern_industrialization:aluminum_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:advanced_machine_casing": {
+  "sound": "stone"
+ },
+ "modern_industrialization:frostproof_machine_casing": {
+  "sound": "stone"
+ },
+ "modern_industrialization:aluminum_tank": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bauxite_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bauxite_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:deepslate_bauxite_ore": {
+  "sound": "deepslate"
+ },
+ "modern_industrialization:lead_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:lead_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:deepslate_lead_ore": {
+  "sound": "deepslate"
+ },
+ "modern_industrialization:raw_lead_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:battery_alloy_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:invar_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:heatproof_machine_casing": {
+  "sound": "stone"
+ },
+ "modern_industrialization:cupronickel_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:cupronickel_coil": {
+  "sound": "stone"
+ },
+ "modern_industrialization:antimony_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:antimony_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:deepslate_antimony_ore": {
+  "sound": "deepslate"
+ },
+ "modern_industrialization:raw_antimony_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:nickel_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:nickel_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:deepslate_nickel_ore": {
+  "sound": "deepslate"
+ },
+ "modern_industrialization:raw_nickel_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:silver_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:raw_silver_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:sodium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:salt_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:salt_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:deepslate_salt_ore": {
+  "sound": "deepslate"
+ },
+ "modern_industrialization:titanium_barrel": {
+  "sound": "stone"
+ },
+ "modern_industrialization:titanium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:highly_advanced_machine_casing": {
+  "sound": "stone"
+ },
+ "modern_industrialization:titanium_machine_casing_pipe": {
+  "sound": "stone"
+ },
+ "modern_industrialization:solid_titanium_machine_casing": {
+  "sound": "stone"
+ },
+ "modern_industrialization:titanium_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:raw_titanium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:titanium_tank": {
+  "sound": "stone"
+ },
+ "modern_industrialization:electrum_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:silicon_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:stainless_steel_barrel": {
+  "sound": "stone"
+ },
+ "modern_industrialization:stainless_steel_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:turbo_machine_casing": {
+  "sound": "stone"
+ },
+ "modern_industrialization:stainless_steel_machine_casing_pipe": {
+  "sound": "stone"
+ },
+ "modern_industrialization:clean_stainless_steel_machine_casing": {
+  "sound": "stone"
+ },
+ "modern_industrialization:stainless_steel_tank": {
+  "sound": "stone"
+ },
+ "modern_industrialization:chromium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:beryllium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:annealed_copper_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:uranium_235_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:uranium_238_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:uranium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:uranium_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:deepslate_uranium_ore": {
+  "sound": "deepslate"
+ },
+ "modern_industrialization:raw_uranium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:le_uranium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:he_uranium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:plutonium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:le_mox_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:he_mox_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:platinum_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:platinum_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:raw_platinum_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:kanthal_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:kanthal_coil": {
+  "sound": "stone"
+ },
+ "modern_industrialization:quantum_barrel": {
+  "sound": "stone"
+ },
+ "modern_industrialization:iridium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:quantum_machine_casing": {
+  "sound": "stone"
+ },
+ "modern_industrialization:iridium_machine_casing_pipe": {
+  "sound": "stone"
+ },
+ "modern_industrialization:plasma_handling_iridium_machine_casing": {
+  "sound": "stone"
+ },
+ "modern_industrialization:iridium_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:raw_iridium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:quantum_tank": {
+  "sound": "stone"
+ },
+ "modern_industrialization:monazite_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:monazite_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:deepslate_monazite_ore": {
+  "sound": "deepslate"
+ },
+ "modern_industrialization:neodymium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:yttrium_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:superconductor_coil": {
+  "sound": "stone"
+ },
+ "modern_industrialization:tungsten_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:tungsten_ore": {
+  "sound": "stone"
+ },
+ "modern_industrialization:deepslate_tungsten_ore": {
+  "sound": "deepslate"
+ },
+ "modern_industrialization:raw_tungsten_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:blastproof_casing": {
+  "sound": "stone"
+ },
+ "modern_industrialization:nuclear_alloy_machine_casing_pipe": {
+  "sound": "stone"
+ },
+ "modern_industrialization:nuclear_casing": {
+  "sound": "stone"
+ },
+ "modern_industrialization:soldering_alloy_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:sulfur_block": {
+  "sound": "stone"
+ },
+ "modern_industrialization:assembler": {
+  "sound": "stone"
+ },
+ "modern_industrialization:centrifuge": {
+  "sound": "stone"
+ },
+ "modern_industrialization:chemical_reactor": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_compressor": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_compressor": {
+  "sound": "stone"
+ },
+ "modern_industrialization:electric_compressor": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_cutting_machine": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_cutting_machine": {
+  "sound": "stone"
+ },
+ "modern_industrialization:electric_cutting_machine": {
+  "sound": "stone"
+ },
+ "modern_industrialization:distillery": {
+  "sound": "stone"
+ },
+ "modern_industrialization:electrolyzer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_furnace": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_furnace": {
+  "sound": "stone"
+ },
+ "modern_industrialization:electric_furnace": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_macerator": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_macerator": {
+  "sound": "stone"
+ },
+ "modern_industrialization:electric_macerator": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_mixer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_mixer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:electric_mixer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_packer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:electric_packer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:polarizer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_wiremill": {
+  "sound": "stone"
+ },
+ "modern_industrialization:electric_wiremill": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_unpacker": {
+  "sound": "stone"
+ },
+ "modern_industrialization:electric_unpacker": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_boiler": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_boiler": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_water_pump": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_water_pump": {
+  "sound": "stone"
+ },
+ "modern_industrialization:electric_water_pump": {
+  "sound": "stone"
+ },
+ "modern_industrialization:lv_mv_transformer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:mv_lv_transformer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:mv_hv_transformer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:hv_mv_transformer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:hv_ev_transformer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:ev_hv_transformer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:ev_superconductor_transformer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:superconductor_ev_transformer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:lv_storage_unit": {
+  "sound": "stone"
+ },
+ "modern_industrialization:mv_storage_unit": {
+  "sound": "stone"
+ },
+ "modern_industrialization:hv_storage_unit": {
+  "sound": "stone"
+ },
+ "modern_industrialization:ev_storage_unit": {
+  "sound": "stone"
+ },
+ "modern_industrialization:superconductor_storage_unit": {
+  "sound": "stone"
+ },
+ "modern_industrialization:lv_steam_turbine": {
+  "sound": "stone"
+ },
+ "modern_industrialization:mv_steam_turbine": {
+  "sound": "stone"
+ },
+ "modern_industrialization:hv_steam_turbine": {
+  "sound": "stone"
+ },
+ "modern_industrialization:lv_diesel_generator": {
+  "sound": "stone"
+ },
+ "modern_industrialization:mv_diesel_generator": {
+  "sound": "stone"
+ },
+ "modern_industrialization:hv_diesel_generator": {
+  "sound": "stone"
+ },
+ "modern_industrialization:configurable_chest": {
+  "sound": "stone"
+ },
+ "modern_industrialization:configurable_tank": {
+  "sound": "stone"
+ },
+ "modern_industrialization:replicator": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_item_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_item_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_item_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_item_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:advanced_item_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:advanced_item_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:turbo_item_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:turbo_item_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:highly_advanced_item_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:highly_advanced_item_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_fluid_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:bronze_fluid_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_fluid_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steel_fluid_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:advanced_fluid_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:advanced_fluid_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:turbo_fluid_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:turbo_fluid_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:highly_advanced_fluid_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:highly_advanced_fluid_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:lv_energy_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:lv_energy_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:mv_energy_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:mv_energy_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:hv_energy_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:hv_energy_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:ev_energy_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:ev_energy_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:superconductor_energy_input_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:superconductor_energy_output_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:nuclear_item_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:nuclear_fluid_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:large_tank_hatch": {
+  "sound": "stone"
+ },
+ "modern_industrialization:coke_oven": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steam_blast_furnace": {
+  "sound": "stone"
+ },
+ "modern_industrialization:electric_blast_furnace": {
+  "sound": "stone"
+ },
+ "modern_industrialization:large_steam_boiler": {
+  "sound": "stone"
+ },
+ "modern_industrialization:advanced_large_steam_boiler": {
+  "sound": "stone"
+ },
+ "modern_industrialization:high_pressure_large_steam_boiler": {
+  "sound": "stone"
+ },
+ "modern_industrialization:high_pressure_advanced_large_steam_boiler": {
+  "sound": "stone"
+ },
+ "modern_industrialization:steam_quarry": {
+  "sound": "stone"
+ },
+ "modern_industrialization:electric_quarry": {
+  "sound": "stone"
+ },
+ "modern_industrialization:oil_drilling_rig": {
+  "sound": "stone"
+ },
+ "modern_industrialization:vacuum_freezer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:distillation_tower": {
+  "sound": "stone"
+ },
+ "modern_industrialization:large_diesel_generator": {
+  "sound": "stone"
+ },
+ "modern_industrialization:large_steam_turbine": {
+  "sound": "stone"
+ },
+ "modern_industrialization:heat_exchanger": {
+  "sound": "stone"
+ },
+ "modern_industrialization:pressurizer": {
+  "sound": "stone"
+ },
+ "modern_industrialization:implosion_compressor": {
+  "sound": "stone"
+ },
+ "modern_industrialization:nuclear_reactor": {
+  "sound": "stone"
+ },
+ "modern_industrialization:large_tank": {
+  "sound": "stone"
+ },
+ "modern_industrialization:fusion_reactor": {
+  "sound": "stone"
+ },
+ "modern_industrialization:plasma_turbine": {
+  "sound": "stone"
+ }
+}

@@ -1,0 +1,5 @@
+[
+{"id":"electric_age/component/polarizer/stainless_steel_rod_magnetic","eu":16,"duration":400,"item_inputs":[{"tag":"c:rods/stainless_steel","amount":1},{"item":"modern_industrialization:neodymium_dust","amount":1}],"item_outputs":[{"item":"modern_industrialization:stainless_steel_rod_magnetic","amount":1}]},
+{"id":"materials/cupronickel/polarizer/wire_magnetic","eu":8,"duration":200,"item_inputs":[{"item":"modern_industrialization:cupronickel_wire","amount":1}],"item_outputs":[{"item":"modern_industrialization:cupronickel_wire_magnetic","amount":1}]},
+{"id":"materials/steel/polarizer/rod_magnetic","eu":8,"duration":200,"item_inputs":[{"tag":"c:rods/steel","amount":1}],"item_outputs":[{"item":"modern_industrialization:steel_rod_magnetic","amount":1}]}
+]

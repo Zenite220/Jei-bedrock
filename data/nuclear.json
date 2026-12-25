@@ -1,0 +1,104 @@
+{
+  "constants": {
+    "EU_FOR_FAST_NEUTRON": 8,
+    "DESINTEGRATION_BY_ROD": 10240000,
+    "BASE_HEAT_CONDUCTION": 0.01,
+    "BASE_NEUTRON": 0.1,
+    "MAX_TEMPERATURE": 3250,
+    "EU_PER_DEGREE": 64,
+    "MAX_HATCH_EU_PRODUCTION": 8192,
+    "HYDROGEN": {
+      "_class": "IsotopeParams",
+      "thermalAbsorption": 0.10536051565782628,
+      "fastAbsorption": 0.05129329438755058,
+      "fastScattering": 1.3862943611198906,
+      "thermalScattering": 0.2876820724517809
+    },
+    "DEUTERIUM": {
+      "_class": "IsotopeParams",
+      "thermalAbsorption": 0.020202707317519466,
+      "fastAbsorption": 0.01005033585350145,
+      "fastScattering": 1.0498221244986778,
+      "thermalScattering": 0.16251892949777494
+    },
+    "CADMIUM": {
+      "_class": "IsotopeParams",
+      "thermalAbsorption": 2.99573227355399,
+      "fastAbsorption": 2.302585092994046,
+      "fastScattering": 0.10536051565782628,
+      "thermalScattering": 0.05129329438755058
+    },
+    "CARBON": {
+      "_class": "IsotopeParams",
+      "thermalAbsorption": 0.01005033585350145,
+      "fastAbsorption": 0.005012541823544286,
+      "fastScattering": 1.897119984885881,
+      "thermalScattering": 0.6931471805599453
+    },
+    "INVAR": {
+      "_class": "IsotopeParams",
+      "thermalAbsorption": 0.0020020026706730793,
+      "fastAbsorption": 0.0010005003335835344,
+      "fastScattering": 0.6931471805599453,
+      "thermalScattering": 0.2231435513142097
+    }
+  },
+  "fluids": {
+    "modern_industrialization:high_pressure_water": {
+      "heatConduction": 0.2,
+      "thermalProbability": 0.5443749999999999,
+      "fastProbability": 0.94359375,
+      "thermalNeutronAbsorptionBarn": 0.10536051565782628,
+      "thermalNeutronScatteringBarn": 0.2876820724517809,
+      "size": 4.0,
+      "fastNeutronAbsorptionBarn": 0.05129329438755058,
+      "fastNeutronScatteringBarn": 1.3862943611198906,
+      "scatteringType": "ULTRA_LIGHT",
+      "product": "modern_industrialization:deuterium",
+      "productAmount": 8,
+      "productProbability": 0.125
+    },
+    "minecraft:water": {
+      "heatConduction": 0.05,
+      "thermalProbability": 0.32499999999999996,
+      "fastProbability": 0.7625,
+      "thermalNeutronAbsorptionBarn": 0.10536051565782628,
+      "thermalNeutronScatteringBarn": 0.2876820724517809,
+      "size": 1.0,
+      "fastNeutronAbsorptionBarn": 0.05129329438755058,
+      "fastNeutronScatteringBarn": 1.3862943611198906,
+      "scatteringType": "ULTRA_LIGHT",
+      "product": "modern_industrialization:deuterium",
+      "productAmount": 1,
+      "productProbability": 1.0
+    },
+    "modern_industrialization:high_pressure_heavy_water": {
+      "heatConduction": 0.24,
+      "thermalProbability": 0.306111,
+      "fastProbability": 0.8799377500000001,
+      "thermalNeutronAbsorptionBarn": 0.020202707317519466,
+      "thermalNeutronScatteringBarn": 0.16251892949777494,
+      "size": 4.0,
+      "fastNeutronAbsorptionBarn": 0.01005033585350145,
+      "fastNeutronScatteringBarn": 1.0498221244986778,
+      "scatteringType": "LIGHT",
+      "product": "modern_industrialization:tritium",
+      "productAmount": 8,
+      "productProbability": 0.125
+    },
+    "modern_industrialization:heavy_water": {
+      "heatConduction": 0.06,
+      "thermalProbability": 0.16700000000000004,
+      "fastProbability": 0.6535,
+      "thermalNeutronAbsorptionBarn": 0.020202707317519466,
+      "thermalNeutronScatteringBarn": 0.16251892949777494,
+      "size": 1.0,
+      "fastNeutronAbsorptionBarn": 0.01005033585350145,
+      "fastNeutronScatteringBarn": 1.0498221244986778,
+      "scatteringType": "LIGHT",
+      "product": "modern_industrialization:tritium",
+      "productAmount": 1,
+      "productProbability": 1.0
+    }
+  }
+}

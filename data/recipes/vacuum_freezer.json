@@ -1,0 +1,15 @@
+[
+{"id":"materials/annealed_copper/vacuum_freezer/hot_ingot","eu":32,"duration":250,"item_inputs":[{"item":"modern_industrialization:annealed_copper_hot_ingot","amount":1}],"item_outputs":[{"item":"modern_industrialization:annealed_copper_ingot","amount":1}]},
+{"id":"materials/chromium/vacuum_freezer/hot_ingot","eu":32,"duration":250,"item_inputs":[{"item":"modern_industrialization:chromium_hot_ingot","amount":1}],"item_outputs":[{"item":"modern_industrialization:chromium_ingot","amount":1}]},
+{"id":"materials/kanthal/vacuum_freezer/hot_ingot","eu":32,"duration":250,"item_inputs":[{"item":"modern_industrialization:kanthal_hot_ingot","amount":1}],"item_outputs":[{"item":"modern_industrialization:kanthal_ingot","amount":1}]},
+{"id":"materials/platinum/vacuum_freezer/hot_ingot","eu":32,"duration":250,"item_inputs":[{"item":"modern_industrialization:platinum_hot_ingot","amount":1}],"item_outputs":[{"item":"modern_industrialization:platinum_ingot","amount":1}]},
+{"id":"materials/stainless_steel/vacuum_freezer/hot_ingot","eu":32,"duration":250,"item_inputs":[{"item":"modern_industrialization:stainless_steel_hot_ingot","amount":1}],"item_outputs":[{"item":"modern_industrialization:stainless_steel_ingot","amount":1}]},
+{"id":"materials/superconductor/vacuum_freezer/hot_ingot","eu":32,"duration":250,"item_inputs":[{"item":"modern_industrialization:superconductor_hot_ingot","amount":1}],"item_outputs":[{"item":"modern_industrialization:superconductor_ingot","amount":1}]},
+{"id":"materials/titanium/vacuum_freezer/hot_ingot","eu":32,"duration":250,"item_inputs":[{"item":"modern_industrialization:titanium_hot_ingot","amount":1}],"item_outputs":[{"item":"modern_industrialization:titanium_ingot","amount":1}]},
+{"id":"materials/vacuum_freezer/cryofluid","eu":256,"duration":250,"fluid_inputs":[{"fluid":"modern_industrialization:argon","amount":140},{"fluid":"modern_industrialization:helium","amount":60}],"fluid_outputs":[{"fluid":"modern_industrialization:cryofluid","amount":200}]},
+{"id":"materials/vacuum_freezer/liquid_air","eu":32,"duration":200,"item_inputs":[{"item":"modern_industrialization:air_intake","amount":1,"probability":0}],"fluid_outputs":[{"fluid":"modern_industrialization:liquid_air","amount":1000}]},
+{"id":"materials/vacuum_freezer/redstone","eu":16,"duration":5,"fluid_inputs":[{"fluid":"modern_industrialization:molten_redstone","amount":90}],"item_outputs":[{"item":"minecraft:redstone","amount":1}]},
+{"id":"oil/vacuum_freezer/styrene_butadiene_rubber","eu":128,"duration":300,"fluid_inputs":[{"fluid":"modern_industrialization:styrene_butadiene_rubber","amount":200}],"item_outputs":[{"item":"modern_industrialization:rubber_sheet","amount":64}]},
+{"id":"vanilla_recipes/vacuum_freezer/ice","eu":16,"duration":200,"fluid_inputs":[{"fluid":"minecraft:water","amount":1000}],"item_outputs":[{"item":"minecraft:ice","amount":1}]},
+{"id":"vanilla_recipes/vacuum_freezer/obsidian","eu":2,"duration":2400,"fluid_inputs":[{"fluid":"minecraft:lava","amount":1000}],"item_outputs":[{"item":"minecraft:obsidian","amount":1}]}
+]

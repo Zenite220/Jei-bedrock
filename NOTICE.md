@@ -1,0 +1,10 @@
+# Attribution
+
+**Modern Industrialization Complete** is an unofficial Minecraft Bedrock port by **Daniel** of the Java mod
+**Modern Industrialization** (version 2.5.14), copyright (c) 2020 **Azercoco & Technici4n**.
+
+The original mod is published under the MIT License. The full text is in [LICENSE](LICENSE) and covers the textures, models,
+texts, translations and game data converted from it. Every copy of this port must keep that licence and copyright notice.
+
+This port is not made, endorsed or supported by the authors of Modern Industrialization. Please do not report problems with
+the port to them. It is also not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.

@@ -1,0 +1,3 @@
+[
+{"id":"tools/smithing/netherite_hammer","template":{"item":"minecraft:netherite_upgrade_smithing_template"},"base":{"item":"modern_industrialization:diamond_hammer"},"addition":{"item":"minecraft:netherite_ingot"},"result":{"item":"modern_industrialization:netherite_hammer","count":1}}
+]

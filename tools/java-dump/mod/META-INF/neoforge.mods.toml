@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[2,)"
+license="MIT"
+[[mods]]
+modId="midump"
+version="1"
+displayName="midump"
+[[dependencies.midump]]
+modId="modern_industrialization"
+type="required"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"

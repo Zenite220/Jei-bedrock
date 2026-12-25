@@ -1,0 +1,75 @@
+{
+  "counts": {
+    "block/fluid textures": 332,
+    "pre-tinted pipe textures": 190,
+    "item icons": 552,
+    "animated item icons reduced to frame 0": 1,
+    "geometries": 70,
+    "composited active overlays": 26,
+    "armor attachables": 8,
+    "ui sprites": 54,
+    "progress/energy frames": 292,
+    "fluid icons": 72,
+    "machine screens": 108,
+    "languages": 13,
+    "outdated recipe links dropped from guide translations": 9,
+    "guidebook pages": 304,
+    "terrain keys": 551,
+    "flipbooks": 111
+  },
+  "itemsDrawnFromBlockOrModel": 277,
+  "localeCoverage": {
+    "cs_CZ": [
+      839,
+      1402
+    ],
+    "de_DE": [
+      814,
+      1402
+    ],
+    "en_GB": [
+      21,
+      1402
+    ],
+    "en_US": [
+      1402,
+      1402
+    ],
+    "fr_FR": [
+      1401,
+      1402
+    ],
+    "ja_JP": [
+      1372,
+      1402
+    ],
+    "ko_KR": [
+      1207,
+      1402
+    ],
+    "pt_BR": [
+      1367,
+      1402
+    ],
+    "ru_RU": [
+      1401,
+      1402
+    ],
+    "tr_TR": [
+      1361,
+      1402
+    ],
+    "uk_UA": [
+      1372,
+      1402
+    ],
+    "zh_CN": [
+      1365,
+      1402
+    ],
+    "zh_TW": [
+      469,
+      1402
+    ]
+  }
+}

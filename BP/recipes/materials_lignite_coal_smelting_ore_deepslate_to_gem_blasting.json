@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_furnace":{"description":{"identifier":"modern_industrialization:materials_lignite_coal_smelting_ore_deepslate_to_gem_blasting"},"tags":["blast_furnace"],"unlock":{"context":"AlwaysUnlocked"},"input":{"item":"modern_industrialization:deepslate_lignite_coal_ore"},"output":"modern_industrialization:lignite_coal"}}

@@ -256,3 +256,12 @@ def fluid_geometry():
     a, b = 0.0635 * 16, 0.9365 * 16
     f = {k: face(k, default_uv(k, [a, a, a], [b, b, b])) for k in FACES}
     return geometry("geometry.mi.tank_fluid", [{"name": "fluid", "pivot": [0, n(a), 0], "cubes": [cube([a, a, a], [b, b, b], f)]}])
+
+
+def large_fluid_geometry():
+    """One block of fluid, scaled to the inside of a large tank; barely smaller than a block so it never touches the walls."""
+    a, b = 0.02, 15.98
+    f = {k: face(k, default_uv(k, [a, a, a], [b, b, b])) for k in FACES}
+    g = geometry("geometry.mi.large_tank_fluid", [{"name": "fluid", "pivot": [0, 0, 0], "cubes": [cube([a, a, a], [b, b, b], f)]}])
+    g["description"].update(visible_bounds_width=12, visible_bounds_height=12, visible_bounds_offset=[0, 3, 0])
+    return g

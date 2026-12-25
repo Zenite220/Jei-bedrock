@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shaped":{"description":{"identifier":"modern_industrialization:electric_age_transformer_lv_mv_up_to_down"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"pattern":["X"],"key":{"X":{"item":"modern_industrialization:lv_mv_transformer"}},"result":{"item":"modern_industrialization:mv_lv_transformer","count":1}}}

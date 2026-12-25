@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shapeless":{"description":{"identifier":"modern_industrialization:materials_cupronickel_craft_tiny_dust_from_dust"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"ingredients":[{"item":"modern_industrialization:cupronickel_dust","count":1}],"result":{"item":"modern_industrialization:cupronickel_tiny_dust","count":9}}}

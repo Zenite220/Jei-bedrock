@@ -1,0 +1,38 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.mi.villager_base": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.base"
+      ]
+    },
+    "controller.render.mi.villager_biome": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.masked"
+        }
+      ],
+      "textures": [
+        "Texture.biome"
+      ]
+    },
+    "controller.render.mi.villager_job": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.masked"
+        }
+      ],
+      "textures": [
+        "Texture.job"
+      ]
+    }
+  }
+}

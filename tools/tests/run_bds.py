@@ -3,7 +3,7 @@
 
     BDS=/path/to/bedrock-server tools/tests/run_bds.py [suite.js[:N] ...]
 
-shipped.js is no suite: it loads the packs exactly as they ship, in a world without experiments, and expects a clean log.
+terrain.js runs in a normally generated world, all others in a flat one. shipped.js is no suite: it loads the packs exactly as they ship, in a world without experiments, and expects a clean log.
 suite.js:2 runs the suite twice on the same world (a real server stop and start in between). The server folder is
 only read; instances live in build/bds/. Exits non-zero when a test fails, a suite does not finish, or the content
 log or the scripts report an error."""
@@ -48,7 +48,7 @@ def prepare(suite, port):
         f"server-name=t\ngamemode=creative\ndifficulty=easy\nallow-cheats=true\nmax-players=20\nonline-mode=false\nserver-port={port}\nserver-portv6={port + 1}\n"
         "enable-lan-visibility=false\nlevel-name=w\ntick-distance=4\nview-distance=8\nplayer-idle-timeout=0\ncontent-log-file-enabled=false\ncontent-log-console-output-enabled=true\n"
         "default-player-permission-level=operator\ntexturepack-required=false\n")
-    level = nbt({"LevelName": "w", "StorageVersion": 10, "Generator": 2, "RandomSeed": 1, "GameType": 1, "commandsEnabled": True, "SpawnX": 0, "SpawnY": 100, "SpawnZ": 0,
+    level = nbt({"LevelName": "w", "StorageVersion": 10, "Generator": 1 if suite == "terrain.js" else 2, "RandomSeed": 1, "GameType": 1, "commandsEnabled": True, "SpawnX": 0, "SpawnY": 100, "SpawnZ": 0,
                  **({} if suite == "shipped.js" else {"experiments": {"gametest": True, "experiments_ever_used": True, "saved_with_toggled_experiments": True}})})
     w = d + "/worlds/w"
     open(w + "/level.dat", "wb").write(struct.pack("<ii", 10, len(level)) + level)
@@ -75,6 +75,9 @@ def start(d, n, until="PROBE END", more=0.0):
         p = subprocess.Popen(["./bedrock_server"], cwd=d, stdin=subprocess.PIPE, stdout=out, stderr=out, env={**os.environ, "LD_LIBRARY_PATH": "."})
         t = time.time()
         while time.time() - t < LIMIT and p.poll() is None and until not in read():
+            if re.search(r"ERROR\] \[Scripting\] Plugin .* ran with error", read()):
+                time.sleep(1)                     # the scripts never started: no need to wait for the limit
+                break
             time.sleep(0.25)
         time.sleep(more)
         try:
@@ -108,6 +111,6 @@ def suite(job):
     return bad
 
 
-jobs = list(enumerate(sys.argv[1:] or ["machines.js", "recipes.js", "pipes.js", "players.js", "persist.js:2", "shipped.js"]))
+jobs = list(enumerate(sys.argv[1:] or ["multiblocks.js", "terrain.js", "machines.js", "recipes.js", "pipes.js", "players.js", "gear.js", "world.js", "persist.js:2", "shipped.js"]))
 with ThreadPoolExecutor(max(1, min(3, (os.cpu_count() or 2) - 1))) as ex:
     sys.exit(any(list(ex.map(suite, jobs))))

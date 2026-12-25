@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shaped":{"description":{"identifier":"modern_industrialization:vanilla_recipes_chainmail_chestplate"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"pattern":["x x","xxx","xxx"],"key":{"x":{"item":"modern_industrialization:iron_ring"}},"result":{"item":"minecraft:chainmail_chestplate","count":1}}}

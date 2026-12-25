@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_furnace":{"description":{"identifier":"modern_industrialization:materials_battery_alloy_smelting_tiny_dust_to_nugget_smelting"},"tags":["furnace"],"unlock":{"context":"AlwaysUnlocked"},"input":{"item":"modern_industrialization:battery_alloy_tiny_dust"},"output":"modern_industrialization:battery_alloy_nugget"}}

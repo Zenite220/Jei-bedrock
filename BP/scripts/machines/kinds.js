@@ -1,13 +1,13 @@
-// The machine kinds of Phase 2. Each class mirrors the tick() of its Java block entity.
+// The single-block machines. Each class mirrors the tick() of its Java block entity.
 import { ItemStack } from "@minecraft/server";
-import { FUELS, UPGRADES, STEAM_PER_WATER, LUBRICANT_MB, REPLICATOR_BLACKLIST } from "../data/misc.js";
-import { FLUIDS } from "../data/fluids.js";
+import { UPGRADES, LUBRICANT_MB, REPLICATOR_BLACKLIST } from "../data/misc.js";
 import { NS } from "../core/util.js";
 import { neighbour } from "../core/neighbours.js";
 import { Machine } from "./machine.js";
 import { Crafter, consumeSteam } from "./crafter.js";
+import { SteamHeater, FuelBurner, FLUID_EU } from "./heat.js";
 
-const STEAM = NS + "steam", WATER = "minecraft:water", UU = NS + "uu_matter";
+const WATER = "minecraft:water", UU = NS + "uu_matter";
 const ALL_SIDES = [0, 1, 2, 3, 4, 5];
 
 class CraftingMachine extends Machine {
@@ -23,7 +23,7 @@ class CraftingMachine extends Machine {
   deserialize(o) {
     super.deserialize(o);
     if (o.R) this.crafter.load(o.R);
-    if (!this.crafter.recipe) this.crafter.clearLocks();
+    if (!this.crafter.recipe) this.clearReserved();
   }
   work() { this.setActive(this.crafter.tick()); }
   progress() { return this.crafter.progress(); }
@@ -34,7 +34,7 @@ export class SteamMachine extends CraftingMachine {
   constructor(block) { super(block); this.boost = 0; }
   serialize() { const o = super.serialize(); if (this.boost) o.b = this.boost; return o; }
   deserialize(o) { super.deserialize(o); this.boost = o.b ?? 0; }
-  consume(max, simulate) { return consumeSteam(this, max, simulate); }
+  consume(max, simulate) { return consumeSteam(this.fluids, max, simulate); }
   baseEu() { return this.d.base * (this.boost > 0 ? 2 : 1); }
   maxRecipeEu() { return this.d.max * (this.boost > 0 ? 2 : 1); }
   work(t) {
@@ -58,67 +58,53 @@ export class ElectricMachine extends CraftingMachine {
   lubricate(mb) { this.crafter.eff = Math.min(this.crafter.maxEff, this.crafter.eff + Math.floor(mb / LUBRICANT_MB)); this.dirty = true; }
 }
 
-/** SteamHeaterComponent + FuelBurningComponent */
 export class Boiler extends Machine {
-  constructor(block) { super(block); this.temp = 0; this.fuel = 0; this.fuelTotal = 0; this.steam = 0; }
-  serialize() { const o = super.serialize(); if (this.temp) o.T = Math.round(this.temp * 100) / 100; if (this.fuel) { o.F = this.fuel; o.G = this.fuelTotal; } if (this.steam) o.S = this.steam; return o; }
-  deserialize(o) { super.deserialize(o); this.temp = o.T ?? 0; this.fuel = o.F ?? 0; this.fuelTotal = o.G ?? 0; this.steam = o.S ?? 0; }
-  work(t) {
-    const h = this.d.heat;
-    if (this.temp > 100) {
-      const want = Math.floor(((this.temp - 100) / (h.tmax - 100)) * h.max);
-      const room = this.fillTanks(STEAM, want, true, [1]);
-      if (room > 0) {
-        this.steam += this.drainTanks(WATER, Math.max(0, Math.ceil((room - this.steam) / STEAM_PER_WATER)), false, [0]) * STEAM_PER_WATER;
-        const made = this.fillTanks(STEAM, Math.min(want, this.steam), false, [1]);
-        this.steam -= made;
-        this.temp = Math.max(0, this.temp - made / h.deg);
-        this.dirty = true;
-      }
-    }
-    const burn = Math.min(this.fuel, h.max, Math.max(0, Math.ceil(h.deg * (h.tmax - this.temp))));
-    if (burn > 0) { this.fuel -= burn; this.temp = Math.min(h.tmax, this.temp + burn / h.deg); this.dirty = true; }
-    else if (this.fuel === 0 && this.temp > 0) { this.temp = Math.max(0, this.temp - 1); this.dirty = true; }
-    if (this.fuel < h.max) {
-      if ((t + this.phase) % 4 === 0 || this.fuel === 0) this.scan();
-      const id = this.counts[0] ? this.types[0] : "", ticks = FUELS[id];
-      if (ticks && !(id.endsWith("lava_bucket") && this.counts[0] > 1)) {
-        this.fuel += Math.floor(ticks * 20 * h.mul);
-        this.fuelTotal = this.fuel;
-        if (id === "minecraft:lava_bucket") { this.setSlot(0, id, 0); this.setSlot(0, "minecraft:bucket", 1); }
-        else this.setSlot(0, id, this.counts[0] - 1);
-        this.dirty = true;
-      }
-    }
-    this.setActive(this.fuel > 0);
+  constructor(block) {
+    super(block);
+    this.heater = new SteamHeater(this.d.heat);
+    this.burner = new FuelBurner(this.heater, this.d.heat.mul);
+    this.ni = 1;
   }
-  progress() { return this.fuelTotal ? this.fuel / this.fuelTotal : 0; }
+  serialize() { const o = super.serialize(); this.heater.save(o); this.burner.save(o); return o; }
+  deserialize(o) { super.deserialize(o); this.heater.load(o); this.burner.load(o); }
+  get temp() { return this.heater.temp; }
+  get fuel() { return this.burner.eu; }
+  work(t) {
+    this.heater.tick([this.fluids[0]], [this.fluids[1]]);
+    if (this.fuel < this.d.heat.max && ((t + this.phase) % 4 === 0 || !this.fuel)) this.scan();
+    this.burner.tick(this, [], true);
+    this.setActive(this.fuel > 0);
+    if (this.temp || this.fuel) this.dirty = true;
+  }
+  progress() { return this.burner.progress(); }
 }
 
+/** FluidItemConsumerComponent.getEuProduction: burns fluid for at most `max` EU, `m.buffer` keeps the rest of the last mB. */
+export function burnFluids(m, tanks, max) {
+  if (max <= 0) return 0;
+  if (m.buffer >= max) { m.buffer -= max; return max; }
+  let made = m.buffer;
+  m.buffer = 0;
+  for (const t of tanks) {
+    const eu = t.a ? m.fuelValue(t.f) : 0;
+    if (!eu) continue;
+    const use = Math.min(Math.ceil((max - made) / eu), t.a);
+    made += use * eu;
+    t.a -= use;
+    if (!t.a) t.f = "";
+    t.h.dirty = true;
+    if (made >= max) { m.buffer += made - max; return max; }
+  }
+  return made;
+}
 export class Generator extends Machine {
   constructor(block) { super(block); this.buffer = 0; this.produced = 0; }
   serialize() { const o = super.serialize(); if (this.buffer) o.B = this.buffer; return o; }
   deserialize(o) { super.deserialize(o); this.buffer = o.B ?? 0; }
-  produce(max) {
-    if (max <= 0) return 0;
-    if (this.buffer >= max) { this.buffer -= max; return max; }
-    let made = this.buffer;
-    this.buffer = 0;
-    for (const t of this.fluids) {
-      const eu = t.a ? this.fuelValue(t.f) : 0;
-      if (!eu) continue;
-      const use = Math.min(Math.ceil((max - made) / eu), t.a);
-      made += use * eu;
-      t.a -= use;
-      if (!t.a) t.f = "";
-      if (made >= max) { this.buffer += made - max; return max; }
-    }
-    return made;
-  }
   fuelValue(f) { return this.d.fuel ? this.d.fuel[f] ?? 0 : FLUID_EU[f] ?? 0; }
   work() {
     let made = 0;
-    if (this.running()) { made = this.produce(Math.min(this.capacity() - this.eu, this.d.prod)); this.addEu(made, false); }
+    if (this.running()) { made = burnFluids(this, this.fluids, Math.min(this.capacity() - this.eu, this.d.prod)); this.addEu(made, false); }
     this.produced = made;
     this.setActive(made > 0);
     if (made) this.dirty = true;
@@ -127,14 +113,13 @@ export class Generator extends Machine {
   givesTier(t) { return t === this.d.tier; }
   energyHandler(side) { return side === this.out ? this.output : null; }
 }
-const FLUID_EU = Object.fromEntries(Object.entries(FLUIDS).filter(([, v]) => v.eu).map(([k, v]) => [k, v.eu]));
 
 const RING = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
 export class Pump extends Machine {
   constructor(block) { super(block); this.pumped = 0; this.sources = 0; this.checked = -100; }
   serialize() { const o = super.serialize(); if (this.pumped) o.P = this.pumped; return o; }
   deserialize(o) { super.deserialize(o); this.pumped = o.P ?? 0; }
-  consume(max, simulate) { return this.d.k === "steam_pump" ? consumeSteam(this, max, simulate) : this.useEu(max, simulate); }
+  consume(max, simulate) { return this.d.k === "steam_pump" ? consumeSteam(this.fluids, max, simulate) : this.useEu(max, simulate); }
   countSources() {
     const wet = RING.map(([x, z]) => {
       let b;
@@ -214,9 +199,7 @@ export class Replicator extends Machine {
 }
 const BLACKLIST = new Set(REPLICATOR_BLACKLIST);
 
-export class Hatch extends Machine {}
-
-export class EnergyHatch extends Machine {
+export class PlainEnergyHatch extends Machine {
   acceptsTier(t) { return this.d.in === 1 && t === this.d.tier; }
   givesTier(t) { return this.d.in === 0 && t === this.d.tier; }
   energyHandler(side) { return this.d.in ? this.input : !this.d.out || side === this.out ? this.output : null; }
@@ -241,5 +224,5 @@ export class CreativeEnergy extends Machine {
 
 export const KINDS = {
   steam: SteamMachine, electric: ElectricMachine, boiler: Boiler, generator: Generator, steam_pump: Pump, electric_pump: Pump, storage_unit: StorageUnit, transformer: StorageUnit,
-  chest: Chest, fluid_chest: Chest, replicator: Replicator, item_hatch: Hatch, fluid_hatch: Hatch, energy_hatch: EnergyHatch, creative_eu: CreativeEnergy,
+  chest: Chest, fluid_chest: Chest, replicator: Replicator, creative_eu: CreativeEnergy,
 };

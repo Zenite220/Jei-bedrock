@@ -20,7 +20,7 @@ test("every recipe type starts in its machine and gives the right items", async 
       for (let k = m.d.nf; k < m.fluids.length; k++) m.lockFluid(k, r[6][k - m.d.nf]?.[0] ?? "");
       let s = 0;
       for (const [ids, n] of r[3]) { const item = typeof ids === "string" ? ids : ids[0], max = maxStack(item); for (let left = n; left > 0; left -= max) box.setItem(s++, stack(item, Math.min(max, left))); }
-      r[5].forEach(([f, a], k) => { m.fluids[k] = { f, a }; });
+      r[5].forEach(([f, a], k) => { Object.assign(m.fluids[k], { f, a }); });
       m.scan();
       const need = r[1] * r[2];
       for (let k = 0; k < 150 && !m.crafter.finished; k++) { m.eu = m.capacity(); if (m.crafter.recipe) m.crafter.eff = m.crafter.maxEff; await wait(1); }

@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shaped":{"description":{"identifier":"modern_industrialization:trash_can"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"pattern":["PPP","PLP","PPP"],"key":{"P":{"item":"modern_industrialization:steel_plate"},"L":{"item":"minecraft:lava_bucket"}},"result":{"item":"modern_industrialization:trash_can","count":1}}}

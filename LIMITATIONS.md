@@ -2,7 +2,7 @@
 
 What Bedrock can and cannot do for this port, and what is built instead. Target: Bedrock **1.26.70 or newer**, stable Script API only (`@minecraft/server` 2.12.0, `@minecraft/server-ui` 2.4.0), no experiments.
 
-Status after Phase 2: the core systems (machines, energy, fluids, pipes, tanks, barrels, saving) are built and described as they work now. Everything about multiblocks, armour and tools, the guidebook, ore generation, villagers and advancements is still a plan for Phase 3.
+Status after Phase 3: everything below is built and described as it works now. Phase 4 is the final test round and the release package.
 
 ## Verification
 
@@ -31,7 +31,7 @@ Status after Phase 2: the core systems (machines, energy, fluids, pipes, tanks, 
 
 ### Permutation budget
 
-The behaviour pack registers **17,743** block permutations, 27 % of the server's warning limit. A hatch offers its own casing and the 11 casings that finished multiblocks give to hatches, instead of every casing of the mod, and has no facing (as in Java). That is what keeps the number low.
+The behaviour pack registers **17,913** block permutations, 27 % of the server's warning limit. A hatch offers its own casing and the 11 casings that finished multiblocks give to hatches, instead of every casing of the mod, and has no facing (as in Java). That is what keeps the number low.
 
 ## Features and their alternatives
 
@@ -42,10 +42,11 @@ The behaviour pack registers **17,743** block permutations, 27 % of the server's
 | One screen per machine with slots, gauges and buttons | Items: the native container screen. Gauges, fluids, progress, settings: a form with live values and the original artwork | Two screens instead of one; slots appear in the standard grid, not at their original positions |
 | Side configuration, slot locking, capacity limits, pipe filters | Forms opened with the wrench or from the machine form | Buttons and sliders instead of clicking on slots |
 | Nuclear reactor grid | Form with an 8x8 overview | Refreshes live, no hover tooltips |
-| JEI/REI recipe pages | Searchable recipe viewer in the guidebook | No click-through from the inventory |
-| GuideME guidebook | Forms with the original text and pictures | The 21 interactive 3D scenes are left out |
-| Key bindings (toggle flight, 3x3 mining) | Sneak-use of the item, or a form | Bedrock add-ons cannot register keys |
-| Shift tooltips | Description lines on the item | Always visible |
+| JEI/REI recipe pages | Recipe viewer in the guidebook: recipes and uses of every item and fluid, search by name | Search uses English names and ids, because scripts cannot read translated names. "The item in your hand" works in every language |
+| Forge hammer screen with a slot for the material and one for the hammer | Form: choose the material, how often, and the result | Uses the hammer in your hand or the first one you carry; without a hammer only the plain recipes are listed, as in Java |
+| GuideME guidebook | Forms with the original text, pictures and recipes | The 21 interactive 3D scenes become a block list with a plan of each layer. Some pages still name JEI; the viewer in the book does that job. A translated page whose sections differ from the English one can have a paragraph above the recipe instead of below it |
+| Key binding that switches the flight device or 3x3 mining | Sneak twice quickly | Bedrock add-ons cannot register keys. It switches the steam drill in the hand, otherwise the device on the back |
+| Shift tooltips | Shown in the recipe viewer. Fuel, water, energy and modes of tools are lines on the item itself | Plain items show no description in the inventory |
 
 ### Fluids, tanks and pipes
 
@@ -65,14 +66,15 @@ The behaviour pack registers **17,743** block permutations, 27 % of the server's
 
 | Java | Bedrock alternative | Difference |
 |---|---|---|
-| Multiblock hologram in the world | Particles or outline at missing blocks, plus a build list | Less detailed than ghost blocks |
-| Hatches take the look of the finished multiblock | Block state per casing | Same result; until multiblocks exist the casing is chosen on the hatch screen |
+| Multiblock hologram in the world | Particles at missing blocks, the name of the block needed where you look, a material list, and a build button in creative mode | Less detailed than ghost blocks |
+| Hatches take the look of the finished multiblock | Block state per casing | Same result |
 | Machines work in loaded chunks | Same; script-made ticking areas are capped (300 chunks by server default) | No chunk loading beyond Bedrock's rules |
 | Barrel holding thousands of items | Count stored as script data, one visible slot | Same capacity |
 | Tanks and barrels keep their contents when picked up | Contents are written to the dropped item by script | Same result |
 | Ore veins `uniform` and custom counts | Bedrock features and feature rules | Same sizes, counts and heights; exact positions differ from a Java seed |
-| Villager profession "industrialist" | Trades through a separate trader entity | Bedrock add-ons cannot add villager professions |
-| Advancements | Scripted, announced in chat, listed in the guidebook | Not in the platform's achievement screen |
+| Villager profession "industrialist" with the forge hammer as workstation | A jobless adult villager within 12 blocks of a forge hammer turns into an industrialist, a trader entity with the same 5 levels and trades | Bedrock add-ons cannot add professions. The entity does not breed, does not lose its job when the hammer is broken, is not turned into a zombie villager and gives no Hero of the Village gifts |
+| Tags in crafting recipes | One recipe file per item of the tag (2,669 files for 1,053 recipes with the forge hammer) | Same results. Nine recipes use two such tags at once, for example glass and a fluid pipe: there, only one of the two may differ from the plain item |
+| Advancements | Scripted, announced in chat, shown as a tree in the guidebook | Not in the platform's achievement screen |
 
 ### Differences in the core systems
 
@@ -95,7 +97,12 @@ The behaviour pack registers **17,743** block permutations, 27 % of the server's
 |---|---|---|
 | Quantum armour cancels damage (25 % per worn part) | Scripted in the damage event | Same chance |
 | Quantum sword, infinite damage | Scripted | Same |
-| Jetpack and gravichestplate flight | Scripted movement and flight ability | Hover feel differs slightly |
+| Jetpack | Scripted: hold jump to rise; sprint and hold jump to glide where you look | Replaces the elytra flight of the Java item |
+| Creative flight of the gravichestplate and the quantum chestplate | Scripted: jump twice to start and stop, jump to rise, sneak to sink | Bedrock gives scripts no flight ability, so the server moves the player. With a slow connection this is less smooth than real creative flight |
+| Digging speed and damage depend on the fuel in the tool | Hidden variants of the tool, one per fuel and mode; the item changes by itself | Holding a tool while it changes shows a short swap |
+| Steam drill in 3x3 mode takes as long as the nine blocks | Takes as long as the block in the middle; burns fuel for all nine | Faster on mixed walls |
+| Steam drill and storage unit are filled by clicking them in the inventory | Screen of the item, opened by using it | Forms instead of cursor clicks |
+| Chainsaw shears anything that can be sheared | Sheep, snow golems and mooshrooms | Bogged cannot be sheared by script |
 | Rubber boots and helmet absorb falls and wall hits | Scripted | Same |
 | Singularity item animation | First frame only | Bedrock item icons cannot be animated |
 
@@ -125,4 +132,7 @@ The converted geometry was drawn with a small off-line renderer and looked right
 5. Animation speed of the 111 animated block textures.
 6. Machine and pipe screens. On the server, every screen was opened, its live values and buttons were driven by script and the results checked, but how it looks and feels on keyboard, touch and controller was not.
 7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.
-8. Container window titles and slot layout, and whether items pushed back out of an output slot feel right with real network delay.
+8. The industrialist: it uses the model, animations and clothes of the game's own villager by name, and those names are only in the client's files.
+9. How flying with the jetpack, gravichestplate and quantum chestplate feels, and the fuel bar on tools.
+10. Guidebook pictures and long pages on small screens.
+11. Container window titles and slot layout, and whether items pushed back out of an output slot feel right with real network delay.

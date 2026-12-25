@@ -9,22 +9,16 @@ import shutil
 
 from common import *
 import geometry as geo
+from build_world import build_world
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [0, 2, 0]
-PHASE = 2
+VERSION = [0, 3, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
 DIRS = ("down", "up", "north", "south", "west", "east")
 
-# What waits for Phase 3 because its behaviour does not exist yet. Nothing here is registered as an empty shell.
-LATER_BLOCKS = {k for k, m in M.items() if m["multiblock"] or m["class"] in ("NuclearHatch", "LargeTankHatch")} | {"forge_hammer"}
-LATER_ITEM_CLASSES = {"GuideBookItem", "ForgeTool", "SteelUpgradeItem", "SteamDrillItem", "DieselToolItem", "PortableStorageUnit", "ArmorItem", "JetpackItem",
-                      "GraviChestPlateItem", "QuantumSword", "QuantumArmorItem", "WaxItem", "NuclearFuel", "NuclearComponentItem", "NuclearAbsorbable"}
-later_items = {k for k, v in I.items() if v["class"] in LATER_ITEM_CLASSES} | LATER_BLOCKS
-
-for d in ("blocks", "items", "entities", "loot_tables", "scripts/data"):
+for d in ("blocks", "items", "entities", "loot_tables", "scripts/data", "recipes", "features", "feature_rules", "trading"):
     shutil.rmtree(f"{BP}/{d}", ignore_errors=True)
 for d in ("entity", "render_controllers"):
     shutil.rmtree(f"{RP}/{d}", ignore_errors=True)
@@ -103,9 +97,13 @@ STATEFUL = {"TankBlock": "storage", "BarrelBlock": "storage", "CreativeStorageUn
 storage = {}
 for s, b in B.items():
     r = R.get("block:" + s)
-    if not r or r["kind"] in ("pipe", "machine") or s in LATER_BLOCKS:
+    if not r or r["kind"] in ("pipe", "machine"):
         continue
     comp = {**mining(s, b), "minecraft:geometry": {"identifier": r["geometry"]}, "minecraft:material_instances": mats(r["materials"]), "minecraft:loot": loot(s, b)}
+    if b["class"] == "ForgeHammerBlock":
+        box = [{"min": [round(16 * n) for n in (a, y, c)], "max": [round(16 * n) for n in (d, e, f)]} for a, y, c, d, e, f in b["shape"]]
+        comp.update({"minecraft:selection_box": {"origin": [-7, 0, -7], "size": [14, 15, 14]}, "minecraft:collision_box": box, "minecraft:light_dampening": 0, "minecraft:tick": {"interval_range": [100, 100], "looping": True},
+                     f"{MI}:screen": {}, f"{MI}:forge_hammer": {}})
     if b["class"] in STATEFUL:
         comp["minecraft:block_entity"] = {"dynamic_properties": True}
         comp["minecraft:tick"] = {"interval_range": [10, 10], "looping": True}
@@ -123,10 +121,21 @@ FLAG = {"playerInsert": 1, "playerExtract": 2, "playerLockable": 4, "pipesInsert
 KIND = {"SteamCraftingMachineBlockEntity": "steam", "ElectricCraftingMachineBlockEntity": "electric", "BoilerMachineBlockEntity": "boiler", "GeneratorMachineBlockEntity": "generator",
         "SteamWaterPumpBlockEntity": "steam_pump", "ElectricWaterPumpBlockEntity": "electric_pump", "StorageMachineBlockEntity": "storage_unit", "TransformerMachineBlockEntity": "transformer",
         "ConfigurableChestMachineBlockEntity": "chest", "ConfigurableTankMachineBlockEntity": "fluid_chest", "ReplicatorMachineBlockEntity": "replicator",
-        "ItemHatch": "item_hatch", "FluidHatch": "fluid_hatch", "EnergyHatch": "energy_hatch"}
+        "ItemHatch": "item_hatch", "FluidHatch": "fluid_hatch", "EnergyHatch": "energy_hatch", "LargeTankHatch": "large_tank_hatch",
+        "SteamCraftingMultiblockBlockEntity": "mb_steam", "SteamBoilerMultiblockBlockEntity": "mb_boiler", "GeneratorMultiblockBlockEntity": "mb_generator",
+        "LargeTankMultiblockBlockEntity": "mb_tank", "NuclearReactorMultiblockBlockEntity": "mb_reactor",
+        **{c + "BlockEntity": "mb_electric" for c in ("ElectricCraftingMultiblock", "ElectricBlastFurnace", "DistillationTower", "FusionReactor")}}
+
+
+def kind_of(m):
+    return ("nuclear_fluid_hatch" if m["isFluid"] else "nuclear_item_hatch") if m["class"] == "NuclearHatch" else KIND[m["class"]]
+
+
+HATCH_KINDS = ("item_hatch", "fluid_hatch", "energy_hatch", "large_tank_hatch", "nuclear_item_hatch", "nuclear_fluid_hatch")
 CABLE = list(P["cableTiers"])
-# Hatches take the casing of the multiblock they belong to; only casings that occur there are offered (see LIMITATIONS.md)
+# Hatches show the casing of the multiblock they belong to (mi:casing: 0 = their own). Tank and nuclear hatches always look like their multiblock.
 HATCH_CASINGS = sorted({m["hatchCasing"] for m in MB})
+EBF_COILS = [32, 128]                                        # ElectricBlastFurnaceBlockEntity: cupronickel, kanthal
 machines = {}
 DYES = "white light_gray gray black brown red orange yellow lime green cyan light_blue blue purple magenta pink".split()
 
@@ -135,7 +144,8 @@ def machine_block(s):
     b, m, r = B[s], M[s], R["block:" + s]
     o, own = r["overlays"], R["casings"][short(r["casing"])]
     # Java: OrientationComponent.Params.noFacing for storage units, transformers and hatches
-    facing = KIND[m["class"]] not in ("storage_unit", "transformer", "item_hatch", "fluid_hatch", "energy_hatch")
+    kind = kind_of(m)
+    facing = kind not in ("storage_unit", "transformer", *HATCH_KINDS)
     orient, hatch = m["orientation"], "hatchInput" in m
     states, desc, ps = {}, {"menu_category": CATEGORY}, []
     if facing:
@@ -174,6 +184,8 @@ def machine_block(s):
     for k, h in (("item_auto", "hasExtractItems"), ("fluid_auto", "hasExtractFluids")):
         if orient[h]:
             states["mi:" + k] = [False, True]
+            if not orient["hasOutput"]:               # nuclear hatches: always the top
+                vis[k + "_top"] = f"query.block_state('mi:{k}')"
     for i, c in enumerate(casings):
         for active in states.get("mi:active", [False]):
             cs = ([cond("mi:casing", i)] if len(casings) > 1 else []) + ([cond("mi:active", active)] if "mi:active" in states else [])
@@ -199,10 +211,11 @@ def machine_block(s):
     def slot(x):
         f = sum(FLAG[k] for k in x["flags"])
         return [f] + ([x.get("capacity", 0)] if "capacity" in x or "locked" in x else []) + ([x["locked"]] if "locked" in x else [])
-    kind = KIND[m["class"]]
     e = {"k": kind, "it": [slot(x) for x in items], "fl": [slot(x) for x in m.get("fluids", [])], "face": int(facing), "out": int(orient["hasOutput"]),
          "xi": int(orient["hasExtractItems"]), "xf": int(orient["hasExtractFluids"]), "act": int(bool(m.get("hasActiveState"))), "rs": int(bool(m.get("redstoneControl")))}
     if kind in ("steam", "electric"):
+        if kind == "electric":
+            e.update(up=1, od=1)
         n = m["slotCounts"]
         t = MISC["machineTiers"][m["tier"].lower()]
         e.update(type=m["type"], ni=n[0], nf=n[2], base=t["baseEu"], max=t["maxEu"])
@@ -213,7 +226,7 @@ def machine_block(s):
         e["cas"] = 1
     if kind == "boiler":
         h, q = m["steamHeater"], m["fuelBurning"]
-        e["heat"] = {"max": h["maxEuProduction"], "deg": h["euPerDegree"], "tmax": h["temperatureMax"], "mul": q["burningItemEuMultiplier"]}
+        e["heat"] = {"max": h["maxEuProduction"], "deg": h["euPerDegree"], "tmax": h["temperatureMax"], "mul": q["burningItemEuMultiplier"], "low": 1, "high": 0, "cont": 0}
         assert h["acceptLowPressure"] and not h["acceptHighPressure"] and not h["requiresContinuousOperation"]
     if kind == "generator":
         e.update(eu=m["energyCapacity"], prod=m["maxEuProduction"], tier=CABLE.index(m["outputTier"]), fuel=m["fluidFuels"].get("accepted") or 0)
@@ -224,15 +237,34 @@ def machine_block(s):
     if kind == "energy_hatch":
         e.update(eu=m["energyCapacity"], tier=CABLE.index(m["tier"]))
     if hatch:
-        e["in"] = int(m["hatchInput"])
+        e.update({"in": int(m["hatchInput"]), "hc": 1, "ht": kind[:-5] + ("input" if m["hatchInput"] else "output"), "st": int(bool(m.get("upgradesToSteel")))})
+    elif kind in HATCH_KINDS:
+        e["ht"] = kind[:-6]
+    if kind == "nuclear_fluid_hatch" or kind == "mb_boiler":
+        h = m["steamHeater"]
+        e["heat"] = {"max": h["maxEuProduction"], "deg": h["euPerDegree"], "tmax": h["temperatureMax"], "low": int(h["acceptLowPressure"]), "high": int(h["acceptHighPressure"]),
+                     "cont": int(h["requiresContinuousOperation"]), **({"mul": m["fuelBurning"]["burningItemEuMultiplier"]} if "fuelBurning" in m else {})}
+    if kind == "mb_generator":
+        e.update(prod=m["maxEuProduction"], fuel=m["fluidFuels"].get("accepted") or 0)
+        assert not m["itemFuels"]["standardFuels"] and not m["itemFuels"]["accepted"]
+    if kind in ("mb_steam", "mb_electric"):
+        e["type"] = {"electric_blast_furnace": "blast_furnace"}.get(s, m.get("recipeType", s))
+    if kind == "mb_electric":
+        t = MISC["machineTiers"]["multiblock"]
+        e.update(base=t["baseEu"], max=t["maxEu"], up=int(bool(m.get("upgrades"))), od=int(bool(m.get("overdrive"))))
+        if s == "electric_blast_furnace":
+            e["coils"] = EBF_COILS
+        elif s == "distillation_tower":
+            e["tower"] = 1
+        elif s == "fusion_reactor":
+            e.update(base=128000, max=2147483647, once=1)       # FusionReactorBlockEntity
     if kind in ("steam_pump", "electric_pump"):
         e["mul"] = 16 if kind == "electric_pump" else 1 if m["bronze"] else 2
     machines[s] = e
 
 
 for s in M:
-    if s not in LATER_BLOCKS:
-        machine_block(s)
+    machine_block(s)
 machines["creative_storage_unit"] = {"k": "creative_eu", "it": [], "fl": [], "face": 0, "out": 0, "xi": 0, "xf": 0, "act": 0, "rs": 0}
 
 # ---------------------------------------------------------------- pipes
@@ -304,6 +336,7 @@ def helper(name, props):
 
 STEPS = 32
 helper("tank_fluid", {"mi:fluid": len(FLUID_IDS) - 1, "mi:level": STEPS})
+helper("large_tank_fluid", {"mi:fluid": len(FLUID_IDS) - 1, "mi:level": STEPS, "mi:x": 5, "mi:y": 5, "mi:z": 5})
 helper("pipe_bundle", {**{f"mi:t{i}": len(PIPE_IDS) for i in range(3)}, **{f"mi:a{i}": 5 ** 6 - 1 for i in range(3)}})
 
 
@@ -320,8 +353,11 @@ for i, f in enumerate(FLUID_IDS):
     tex[f"f{i}"] = path
 client("tank_fluid", "entity_alphablend", tex, "geometry.mi.tank_fluid", ["controller.render.mi.tank_fluid"],
        {"animations": {"level": "animation.mi.tank_fluid.level"}, "scripts": {"animate": ["level"]}})
+client("large_tank_fluid", "entity_alphablend", tex, "geometry.mi.large_tank_fluid", ["controller.render.mi.tank_fluid"],
+       {"animations": {"level": "animation.mi.large_tank_fluid.level"}, "scripts": {"animate": ["level"]}})
 dump_pretty(f"{RP}/animations/mi_tank_fluid.animation.json", {"format_version": "1.8.0", "animations": {"animation.mi.tank_fluid.level": {
-    "loop": True, "bones": {"fluid": {"scale": [1, f"query.property('mi:level') / {STEPS}", 1]}}}}})
+    "loop": True, "bones": {"fluid": {"scale": [1, f"query.property('mi:level') / {STEPS}", 1]}}}, "animation.mi.large_tank_fluid.level": {
+    "loop": True, "bones": {"fluid": {"scale": ["query.property('mi:x')", f"query.property('mi:y') * query.property('mi:level') / {STEPS}", "query.property('mi:z')"]}}}}})
 rc = {"controller.render.mi.tank_fluid": {"arrays": {"textures": {"Array.fluid": [f"Texture.f{i}" for i in range(len(FLUID_IDS))]}}, "geometry": "Geometry.default",
                                           "materials": [{"*": "Material.default"}], "textures": ["Array.fluid[query.property('mi:fluid')]"]}}
 terrain = load(f"{RP}/textures/terrain_texture.json")["texture_data"]
@@ -342,10 +378,83 @@ for i in range(3):
                                                    "materials": [{"*": "Material.default"}], "textures": [f"Array.pipe[query.property('mi:t{i}') - 1]"], "part_visibility": vis}
 dump_pretty(f"{RP}/render_controllers/mi.render_controllers.json", {"format_version": "1.10.0", "render_controllers": rc})
 
+# ---------------------------------------------------------------- particles
+dump_pretty(f"{RP}/particles/guide.particle.json", {"format_version": "1.10.0", "particle_effect": {
+    "description": {"identifier": f"{MI}:guide", "basic_render_parameters": {"material": "particles_alpha", "texture": "textures/mi/particle/guide"}},
+    "components": {
+        "minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_lifetime_once": {"active_time": 0.1}, "minecraft:emitter_shape_point": {},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": 0.6}, "minecraft:particle_initial_speed": 0,
+        "minecraft:particle_appearance_billboard": {"size": [0.3, 0.3], "facing_camera_mode": "rotate_xyz", "uv": {"texture_width": 16, "texture_height": 16, "uv": [0, 0], "uv_size": [16, 16]}},
+        "minecraft:particle_appearance_tinting": {"color": ["variable.color.r", "variable.color.g", "variable.color.b", 1]}}}})
+
 # ---------------------------------------------------------------- items
 registered = {s[:-5] for s in os.listdir(f"{BP}/blocks")}
+FUEL_EU = sorted({v["euPerMb"] for v in F.values() if "euPerMb" in v})
+CODE = MISC["code"]
+GEAR, VARIANTS = {}, {}
+
+
+def item(i, comp, hidden=False):
+    dump_pretty(f"{BP}/items/{i}.json", {"format_version": FV, "minecraft:item": {"description": {"identifier": f"{MI}:{i}", "menu_category": {"category": "none" if hidden else "items"}}, "components": comp}})
+
+
+def digger(speed, *tools):
+    tags = ", ".join(f"'minecraft:is_{t}_item_destructible'" for t in tools)
+    return {"use_efficiency": False, "destroy_speeds": [{"block": {"tags": f"q.any_tag({tags})"}, "speed": round(speed)}]}
+
+
+BAR = lambda n: {"max_durability": n, "damage_chance": {"min": 0, "max": 0}}          # shows the fill level; only scripts change it
+TAGGED = lambda *t: {"tags": [f"minecraft:{x}" for x in t]}
+
+
+def gear(i, v, comp):
+    """Tools and armour: [(suffix of the hidden variant, components)]. One item type per digging speed and damage."""
+    c, k = v["class"], f"{MI}:{i}"
+    tool = {f"{MI}:tool": {}}
+    armor = lambda slot, protection: {"minecraft:wearable": {"slot": f"slot.armor.{slot}", "protection": protection}}
+    out = [("", {})]
+    if c == "ForgeTool":
+        out = [("", {"minecraft:durability": {"max_durability": v["maxDamage"], "damage_chance": {"min": 0, "max": 0}}, "minecraft:hand_equipped": True})]
+    elif c == "DieselToolItem":
+        saw = "chainsaw" in i
+        kinds = ("axe", "hoe", "sword") if saw else ("pickaxe", "shovel")
+        base = {**tool, "minecraft:hand_equipped": True, "minecraft:tags": TAGGED(*(f"is_{t}" for t in kinds), "is_tool", "netherite_tier")}
+        GEAR[k] = {"k": "diesel", "mb": MISC["dieselToolCapacityMb"], "saw": int(saw)}
+        out = [("", {**tool, "minecraft:hand_equipped": True})]
+        for eu in FUEL_EU:
+            out.append((f"_{eu}", {**base, "minecraft:digger": digger(1 + eu / 8, *kinds), "minecraft:damage": max(1, round(v["damage"] * eu / 600)), "minecraft:durability": BAR(MISC["dieselToolCapacityMb"]),
+                                   "minecraft:enchantable": {"slot": "axe" if saw else "pickaxe", "value": 1}}))
+    elif c == "SteamDrillItem":
+        GEAR[k] = {"k": "drill", "water": MISC["steamDrillFullWater"]}
+        base = {**tool, "minecraft:hand_equipped": True, "minecraft:durability": BAR(MISC["steamDrillFullWater"])}
+        out = [("", base)] + [(s, {**base, "minecraft:digger": digger(CODE["SteamDrillItem"]["speed" + s[1:]], "pickaxe", "shovel"), "minecraft:damage": int(CODE["SteamDrillItem"]["damage"]),
+                                   "minecraft:tags": TAGGED("is_pickaxe", "is_shovel", "is_tool", "diamond_tier"), "minecraft:enchantable": {"slot": "pickaxe", "value": 1}}) for s in ("_3x3", "_1x1")]
+    elif c == "JetpackItem":
+        GEAR[k] = {"k": "jetpack", "mb": MISC["jetpackCapacityMb"]}
+        out = [("", {**armor("chest", 0), "minecraft:durability": BAR(MISC["jetpackCapacityMb"])})]
+    elif c == "GraviChestPlateItem":
+        GEAR[k] = {"k": "gravi", "eu": MISC["gravichestplate"]["ENERGY_CAPACITY"], "cost": MISC["gravichestplate"]["FLIGHT_COST"]}
+        out = [("", {**armor("chest", 0), "minecraft:durability": BAR(1000)})]
+    elif c == "PortableStorageUnit":
+        GEAR[k] = {"k": "unit", "max": MISC["maxBatteryCount"]}
+        out = [("", {**tool, "minecraft:durability": BAR(1000)})]
+    elif c == "QuantumArmorItem":
+        out = [("", armor({"helmet": "head", "chestplate": "chest", "leggings": "legs", "boots": "feet"}[i.split("_")[1]], 0))]
+    elif c == "ArmorItem":
+        slot = {"helmet": "head", "boots": "feet"}[i.split("_")[1]]
+        out = [("", {**armor(slot, 1), "minecraft:durability": {"max_durability": v["maxDamage"]}, "minecraft:enchantable": {"slot": f"armor_{'head' if slot == 'head' else 'feet'}", "value": CODE["MIArmorMaterials.RUBBER"]["enchantability"]},
+                         "minecraft:repairable": {"repair_items": [{"items": [CODE["MIArmorMaterials.RUBBER"]["repair"]], "repair_amount": "query.max_durability * 0.25"}]}})]
+    elif c == "QuantumSword":
+        out = [("", {"minecraft:damage": 255, "minecraft:hand_equipped": True, "minecraft:can_destroy_in_creative": False, "minecraft:tags": TAGGED("is_sword", "is_tool")})]
+    elif c == "GuideBookItem":
+        out = [("", tool)]
+    for s, _ in out[1:]:
+        VARIANTS[k + s] = k
+    return out
+
+
 for i, v in I.items():
-    if i in registered or i in later_items or i not in R["icons"]:
+    if i in registered or i not in R["icons"]:
         continue
     comp = {"minecraft:icon": R["icons"][i], "minecraft:max_stack_size": v.get("maxStack", 64), "minecraft:display_name": {"value": f"item.{MI}:{i}.name"}}
     if v["class"] in ("WrenchItem", "ConfigCardItem"):
@@ -360,9 +469,10 @@ for i, v in I.items():
     fuel = MISC["furnaceFuels"].get(f"{MI}:{i}")
     if fuel:
         comp["minecraft:fuel"] = {"duration": fuel / 20}
-    dump_pretty(f"{BP}/items/{i}.json", {"format_version": FV, "minecraft:item": {"description": {"identifier": f"{MI}:{i}", "menu_category": {"category": "items"}}, "components": comp}})
+    for extra, over in gear(i, v, comp):
+        item(i + extra, {**comp, **over}, bool(extra))
     registered.add(i)
-missing = {i for i in I if i not in registered and i not in later_items and R["icons"].get(i)}
+missing = {i for i in I if i not in registered and R["icons"].get(i)}
 assert not missing, missing
 
 # ---------------------------------------------------------------- script data
@@ -381,9 +491,7 @@ def module(name, **exports):
 
 
 recipes, skipped = {}, 0
-for t in sorted({m["type"] for m in M.values() if m.get("type")}):
-    if t not in {e.get("type") for e in machines.values()}:
-        continue
+for t in sorted({e["type"] for e in machines.values() if "type" in e}):
     rows = load(f"{DATA}/recipes/{t}.json") if os.path.exists(f"{DATA}/recipes/{t}.json") else []
     if os.path.exists(f"{DATA}/recipes/generated/{t}.json"):
         rows = rows + load(f"{DATA}/recipes/generated/{t}.json")
@@ -408,7 +516,47 @@ for t in sorted({m["type"] for m in M.values() if m.get("type")}):
     recipes[t] = out
 module("recipes", RECIPES=recipes)
 module("machines", MACHINES=machines, STORAGE=storage, HATCH_CASINGS=[short(c) for c in HATCH_CASINGS])
-module("fluids", FLUIDS=fluids)
+module("fluids", FLUIDS=fluids, FLUID_INDEX={f: i for i, f in enumerate(fluids)})
+
+
+def shape(m):
+    """[x, y, z, palette index, hatch palette index or -1] for every position; `s` holds required block states."""
+    pal, blocks, hatches = m["palette"], m["blocks"], m["hatches"]
+    cells = [[*map(int, k.split(",")), p, hatches.get(k, -1)] for k, p in blocks.items()]
+    assert set(hatches) <= set(blocks), m["machine"]
+    st = {i: p["states"] for i, p in enumerate(pal) if "states" in p}
+    return {"c": HATCH_CASINGS.index(m["hatchCasing"]) + 1, "p": [[p["id"]] if "tag" not in p else TAGS[p["tag"]] for p in pal], "h": m["hatchPalette"], "b": cells, **({"s": st} if st else {})}
+
+
+SHAPES = {}
+for m in MB:
+    if m["machine"] != "large_tank":                  # 75 sizes, built by the same loop as in Java
+        SHAPES.setdefault(m["machine"], {})[m["alternative"]] = shape(m)
+SHAPES = {k: list(v.values()) for k, v in SHAPES.items()}
+assert [len(SHAPES[k]) for k in ("electric_blast_furnace", "distillation_tower", "nuclear_reactor")] == [2, 9, 4]
+GLASS = [i["id"] if isinstance(i, dict) else i for m in MB if m["machine"] == "large_tank" for p in m["palette"] if "tag" in p for i in TAGS[p["tag"]]]
+module("shapes", SHAPES=SHAPES, GLASS=sorted(set(GLASS)))
+NUC = load(f"{DATA}/nuclear.json")
+SLOW = {"ULTRA_LIGHT": 0.95, "LIGHT": 0.8, "MEDIUM": 0.5, "HEAVY": 0.15}      # NuclearConstant.ScatteringType.slowFraction
+
+
+def nuclear(n):
+    ab, sc = ([n.get(f"{t}Neutron{k}Barn", 0) for t in ("thermal", "fast")] for k in ("Absorption", "Scattering"))
+    rel = [round(a / (a + b), 9) if a + b else 0 for a, b in zip(ab, sc)]
+    return {"heat": n["heatConduction"], "pt": round(n.get("thermalProbability", 0), 9), "pf": round(n.get("fastProbability", 0), 9), "at": rel[0], "af": rel[1],
+            "slow": SLOW[n["scatteringType"]] if "scatteringType" in n else 0.5}
+
+
+NUC_ITEMS = {}
+for i, v in I.items():
+    if "nuclear" in v:
+        n = v["nuclear"]
+        e = NUC_ITEMS[f"{MI}:{i}"] = {**nuclear(n), "tmax": n["maxTemperature"], "max": n.get("desintegrationMax", 0)}
+        if "neutronMultiplicationFactor" in n:
+            e["fuel"] = {"mult": n["neutronMultiplicationFactor"], "size": int(n["size"]), "direct": n["directEUbyDesintegration"], "total": n["totalEUbyDesintegration"],
+                         "lo": n["tempLimitLow"], "hi": n["tempLimitHigh"], "product": n["depletedVersionId"]}
+module("nuclear", NUCLEAR={"maxTemp": NUC["constants"]["MAX_TEMPERATURE"], "euPerDegree": NUC["constants"]["EU_PER_DEGREE"], "fastEu": NUC["constants"]["EU_FOR_FAST_NEUTRON"]}, NUCLEAR_ITEMS=NUC_ITEMS,
+       NUCLEAR_FLUIDS={k: {**nuclear(n), "product": n["product"], "amount": n["productAmount"], "prob": n["productProbability"]} for k, n in NUC["fluids"].items()})
 module("pack", RP_UUID=load(f"{RP}/manifest.json")["header"]["uuid"])
 module("pipes", PIPES={p: {"k": v["kind"], **({"tier": CABLE.index(v["tier"])} if "tier" in v else {})} for p, v in P["pipes"].items()},
        TIERS=[{"id": k, "name": v["name"], "short": v["short"], "eu": v["eu"], "max": v["maxTransfer"], "hull": f"{MI}:{v['hull']}" if v["hull"] else None} for k, v in P["cableTiers"].items()],
@@ -450,6 +598,12 @@ bl = ["minecraft:bundle", *(f"minecraft:{c}_bundle" for c in DYES), f"{MI}:porta
 module("misc", ORES={f"{MI}:{k}": v for k, v in ORES.items()}, FUELS={**MISC["vanillaFurnaceFuels"], **{k: v for k, v in MISC["furnaceFuels"].items() if ok(k)}}, UPGRADES={f"{MI}:{k}": v for k, v in MISC["machineUpgrades"].items()},
        STEAM_PER_WATER=MISC["code"]["MIServerConfig"]["steamPerWater"], LUBRICANT_MB=MISC["lubricantMbPerTick"], REPLICATOR_BLACKLIST=bl)
 
+for full, ticks in MISC["furnaceFuels"].items():
+    b = full.split(":")[1]
+    if b in B:                                               # a block item burns only when it has an item file of its own
+        item(b, {"minecraft:display_name": {"value": f"tile.{full}.name"}, "minecraft:fuel": {"duration": ticks / 20}, "minecraft:block_placer": {"block": full, "replace_block_item": True}})
+crafting = build_world(module, known, TAGS, MISC, F, GEAR, VARIANTS)
+
 rp = load(f"{RP}/manifest.json")
 rp["header"]["version"] = rp["modules"][0]["version"] = VERSION
 dump_pretty(f"{RP}/manifest.json", rp)
@@ -463,7 +617,7 @@ os.makedirs(f"{BP}/texts", exist_ok=True)
 write(f"{BP}/texts/en_US.lang", "".join(l for l in open(f"{RP}/texts/en_US.lang", encoding="utf-8") if l.startswith("pack.")))
 write(f"{BP}/texts/languages.json", '["en_US"]\n')
 summary = {"permutations": dict(perms), "total": sum(perms.values()), "blocks": len(os.listdir(f"{BP}/blocks")), "items": len(os.listdir(f"{BP}/items")),
-           "machineTypes": len(machines), "recipes": {k: len(v) for k, v in recipes.items()}, "recipesWaitingForPhase3Items": skipped,
-           "laterBlocks": sorted(LATER_BLOCKS), "laterItems": sorted(later_items - LATER_BLOCKS)}
+           "machineTypes": len(machines), "recipes": {k: len(v) for k, v in recipes.items()}, "skippedRecipes": skipped,
+           "crafting": crafting, "craftingFiles": len(os.listdir(f"{BP}/recipes")), "features": len(os.listdir(f"{BP}/features"))}
 dump_pretty(f"{DATA}/bp_report.json", summary)
-print({k: v for k, v in summary.items() if not k.startswith("later")})
+print(summary)

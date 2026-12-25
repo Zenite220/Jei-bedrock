@@ -12,6 +12,18 @@
           ]
         }
       }
+    },
+    "animation.mi.large_tank_fluid.level": {
+      "loop": true,
+      "bones": {
+        "fluid": {
+          "scale": [
+            "query.property('mi:x')",
+            "query.property('mi:y') * query.property('mi:level') / 32",
+            "query.property('mi:z')"
+          ]
+        }
+      }
     }
   }
 }

@@ -1,0 +1,251 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "modern_industrialization:implosion_compressor",
+      "menu_category": {
+        "category": "construction"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "mi:active": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 4.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.0
+      },
+      "minecraft:map_color": "#a7a7a7",
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible",
+        "minecraft:stone_tier_destructible"
+      ],
+      "minecraft:geometry": {
+        "identifier": "geometry.mi.machine",
+        "bone_visibility": {
+          "overlay_front": true,
+          "output_front": false,
+          "item_auto_front": false,
+          "fluid_auto_front": false,
+          "overlay_back": false,
+          "output_back": false,
+          "item_auto_back": false,
+          "fluid_auto_back": false,
+          "overlay_left": false,
+          "output_left": false,
+          "item_auto_left": false,
+          "fluid_auto_left": false,
+          "overlay_right": false,
+          "output_right": false,
+          "item_auto_right": false,
+          "fluid_auto_right": false,
+          "overlay_top": false,
+          "output_top": false,
+          "item_auto_top": false,
+          "fluid_auto_top": false,
+          "overlay_bottom": false,
+          "output_bottom": false,
+          "item_auto_bottom": false,
+          "fluid_auto_bottom": false
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "mi.block.solid_titanium_machine_casing",
+          "render_method": "alpha_test"
+        },
+        "casing_side": {
+          "texture": "mi.block.solid_titanium_machine_casing",
+          "render_method": "alpha_test"
+        },
+        "casing_top": {
+          "texture": "mi.block.solid_titanium_machine_casing",
+          "render_method": "alpha_test"
+        },
+        "casing_bottom": {
+          "texture": "mi.block.solid_titanium_machine_casing",
+          "render_method": "alpha_test"
+        },
+        "front": {
+          "texture": "mi.block.machines.compressor.overlay_front",
+          "render_method": "alpha_test"
+        },
+        "output": {
+          "texture": "mi.block.overlays.output",
+          "render_method": "alpha_test"
+        },
+        "item_auto": {
+          "texture": "mi.block.overlays.item_auto",
+          "render_method": "alpha_test"
+        },
+        "fluid_auto": {
+          "texture": "mi.block.overlays.fluid_auto",
+          "render_method": "alpha_test"
+        },
+        "back": {
+          "texture": "mi.block.solid_titanium_machine_casing",
+          "render_method": "alpha_test"
+        },
+        "left": {
+          "texture": "mi.block.solid_titanium_machine_casing",
+          "render_method": "alpha_test"
+        },
+        "right": {
+          "texture": "mi.block.solid_titanium_machine_casing",
+          "render_method": "alpha_test"
+        },
+        "top": {
+          "texture": "mi.block.solid_titanium_machine_casing",
+          "render_method": "alpha_test"
+        },
+        "bottom": {
+          "texture": "mi.block.solid_titanium_machine_casing",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:loot": "loot_tables/blocks/implosion_compressor.json",
+      "minecraft:block_entity": {
+        "dynamic_properties": true
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          10,
+          10
+        ],
+        "looping": true
+      },
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "modern_industrialization:machine": {},
+      "modern_industrialization:screen": {},
+      "minecraft:redstone_consumer": {
+        "min_power": 0,
+        "propagates_power": false
+      },
+      "modern_industrialization:redstone": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:active')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_side": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_top": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_bottom": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "front": {
+              "texture": "mi.block.machines.compressor.overlay_front_active",
+              "render_method": "alpha_test"
+            },
+            "output": {
+              "texture": "mi.block.overlays.output",
+              "render_method": "alpha_test"
+            },
+            "item_auto": {
+              "texture": "mi.block.overlays.item_auto",
+              "render_method": "alpha_test"
+            },
+            "fluid_auto": {
+              "texture": "mi.block.overlays.fluid_auto",
+              "render_method": "alpha_test"
+            },
+            "back": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "left": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "right": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "top": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "bottom": {
+              "texture": "mi.block.solid_titanium_machine_casing",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

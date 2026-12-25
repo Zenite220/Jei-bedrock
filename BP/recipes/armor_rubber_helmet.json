@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shaped":{"description":{"identifier":"modern_industrialization:armor_rubber_helmet"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"pattern":["SSS","S S"],"key":{"S":{"item":"modern_industrialization:rubber_sheet"}},"result":{"item":"modern_industrialization:rubber_helmet","count":1}}}

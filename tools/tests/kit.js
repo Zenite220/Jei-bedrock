@@ -5,6 +5,8 @@ import { instAt, clock } from "../core/world.js";
 import { NS } from "../core/util.js";
 
 const tests = [];
+/** Plot size and plots per row; suites with large structures change them. */
+export const layout = { W: 16, COLS: 8 };
 export const test = (name, fn) => tests.push([name, fn]);
 export const wait = (n) => system.waitTicks(n);
 export const log = (...a) => console.warn("PROBE " + a.join(" "));
@@ -56,7 +58,7 @@ export async function click(p, plot, pos, face, at = { x: 0.5, y: 0.5, z: 0.5 })
 
 export async function run(filter) {
   const dim = world.getDimension("overworld");
-  const W = 16, COLS = 8;
+  const { W, COLS } = layout;
   const list = tests.filter(([n]) => !filter || n.match(filter));
   await world.tickingAreaManager.createTickingArea("t", { dimension: dim, from: { x: 0, y: 0, z: 0 }, to: { x: COLS * W - 1, y: 0, z: Math.max(3, Math.ceil(list.length / COLS)) * W - 1 } });
   world.gameRules.doMobSpawning = false;
@@ -65,7 +67,7 @@ export async function run(filter) {
   await Promise.all(list.map(async ([name, fn], i) => {
     const plot = new Plot(dim, (i % COLS) * W + 2, Math.floor(i / COLS) * W + 2);
     try {
-      for (let x = -1; x < 13; x++) for (let z = -1; z < 13; z++) plot.set(x, -1, z, "minecraft:stone");
+      for (let x = -1; x < W - 3; x++) for (let z = -1; z < W - 3; z++) plot.set(x, -1, z, "minecraft:stone");
       await fn(plot);
       log("ok  ", name, `(${plot.checks} checks)`);
     } catch (e) { bad++; log("FAIL", name, "-", e, (e?.stack ?? "").split("\n").slice(0, 3).join(" < ")); }

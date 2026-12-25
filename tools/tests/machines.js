@@ -7,7 +7,7 @@ test("steam macerator runs a recipe with steam", async (t) => {
   const m = t.put(2, 0, 2, "bronze_macerator");
   const r = recipeBook("macerator").all.find((x) => x[1] <= 2 && x[4].length === 1 && x[4][0].length === 2 && typeof x[3][0][0] === "string");
   t.box(2, 0, 2).setItem(0, stack(r[3][0][0], r[3][0][1] * 2));
-  m.fluids[0] = { f: "modern_industrialization:steam", a: 2000 };
+  Object.assign(m.fluids[0], { f: "modern_industrialization:steam", a: 2000 });
   await wait(20);
   t.ok(m.active, "active");
   t.eq(t.block(2, 0, 2).permutation.getState("mi:active"), true, "active state");
@@ -37,7 +37,7 @@ test("electric machine: energy, efficiency, exact cost", async (t) => {
 test("steam machine with gunpowder runs twice as fast", async (t) => {
   const ms = [t.put(1, 0, 1, "steel_macerator"), t.put(4, 0, 1, "steel_macerator")];
   const r = recipeBook("macerator").all.find((x) => x[1] === 2 && x[2] >= 100 && typeof x[3][0][0] === "string");
-  for (const [i, m] of ms.entries()) { t.box(1 + 3 * i, 0, 1).setItem(0, stack(r[3][0][0], 64)); m.fluids[0] = { f: "modern_industrialization:steam", a: 4000 }; }
+  for (const [i, m] of ms.entries()) { t.box(1 + 3 * i, 0, 1).setItem(0, stack(r[3][0][0], 64)); Object.assign(m.fluids[0], { f: "modern_industrialization:steam", a: 4000 }); }
   ms[1].addGunpowder();
   await wait(60);
   const used = ms.map((m) => 4000 - m.fluids[0].a);
@@ -80,11 +80,11 @@ test("blocked output stops the machine, room restarts it; ambiguous inputs wait"
 test("boiler burns coal, heats up, makes steam; feeds a steam machine", async (t) => {
   const b = t.put(2, 0, 2, "steel_boiler");
   t.box(2, 0, 2).setItem(0, stack("minecraft:coal", 2));
-  b.fluids[0] = { f: "minecraft:water", a: 8000 };
+  Object.assign(b.fluids[0], { f: "minecraft:water", a: 8000 });
   await wait(30);
-  t.eq([b.counts[0], b.fuelTotal, b.active], [1, 1600 * 20, true], "one coal burning");
+  t.eq([b.counts[0], b.burner.total, b.active], [1, 1600 * 20, true], "one coal burning");
   t.near(b.temp, (30 * b.d.heat.max) / b.d.heat.deg, 6, "temperature");
-  b.temp = 1500;
+  b.heater.temp = 1500;
   await wait(20);
   t.near(b.fluids[1].a, 20 * 16, 40, "16 mB steam per tick at full heat");
   t.near(b.fluids[0].a, 8000 - b.fluids[1].a / 16, 2, "water used 1:16");
@@ -97,7 +97,7 @@ test("boiler burns coal, heats up, makes steam; feeds a steam machine", async (t
 test("generator, output side, cable, machine", async (t) => {
   const g = t.put(1, 0, 1, "lv_steam_turbine");
   g.setOutput(5);
-  g.fluids[0] = { f: "modern_industrialization:steam", a: 16000 };
+  Object.assign(g.fluids[0], { f: "modern_industrialization:steam", a: 16000 });
   for (let x = 2; x < 6; x++) t.set(x, 0, 1, "copper_cable");
   const m = t.put(6, 0, 1, "electric_macerator");
   t.inst(5, 0, 1).nodeOf("copper_cable").connect(5);          // the machine came later, a wrench click does this
@@ -123,13 +123,13 @@ test("generator, output side, cable, machine", async (t) => {
 
 test("diesel generator burns the right fuels only", async (t) => {
   const g = t.put(1, 0, 1, "lv_diesel_generator");
-  g.fluids[0] = { f: "modern_industrialization:diesel", a: 1000 };
+  Object.assign(g.fluids[0], { f: "modern_industrialization:diesel", a: 1000 });
   await wait(20);
   t.ok(g.eu > 0 && g.fluids[0].a < 1000, "runs on diesel");
   const eu = g.eu + g.buffer;
   t.eq(eu, (1000 - g.fluids[0].a) * 400, "400 EU per mB");
   const w = t.put(4, 0, 1, "lv_diesel_generator");
-  w.fluids[0] = { f: "minecraft:water", a: 1000 };
+  Object.assign(w.fluids[0], { f: "minecraft:water", a: 1000 });
   await wait(10);
   t.eq([w.eu, w.active], [0, false], "not on water");
 });
@@ -175,12 +175,12 @@ test("storage unit and transformers move energy by side and tier", async (t) => 
 test("replicator copies items for 100 mB UU matter", async (t) => {
   const m = t.put(2, 0, 2, "replicator");
   t.box(2, 0, 2).setItem(0, stack("minecraft:diamond", 1));
-  m.fluids[0] = { f: "modern_industrialization:uu_matter", a: 250 };
+  Object.assign(m.fluids[0], { f: "modern_industrialization:uu_matter", a: 250 });
   await wait(60);
   t.eq([m.counts, m.fluids[0].a], [[1, 2], 50], "two copies");
   const b = t.put(5, 0, 2, "replicator");
   t.box(5, 0, 2).setItem(0, stack("iron_barrel", 1));
-  b.fluids[0] = { f: "modern_industrialization:uu_matter", a: 250 };
+  Object.assign(b.fluids[0], { f: "modern_industrialization:uu_matter", a: 250 });
   await wait(30);
   t.eq(b.counts[1], 0, "barrels are refused");
 });
@@ -218,7 +218,7 @@ test("redstone module, automatic output, hoppers, trash can, hatches", async (t)
   await wait(10);
   t.eq(o.counts[0], 0, "trash can swallows items");
   const fl = t.put(8, 0, 7, "configurable_tank"), k = t.put(9, 0, 7, "bronze_tank");
-  fl.fluids[2] = { f: "minecraft:water", a: 5000 };
+  Object.assign(fl.fluids[2], { f: "minecraft:water", a: 5000 });
   fl.setOutput(5);
   fl.setAuto(false, true);
   await wait(12);

@@ -1,0 +1,27 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modern_industrialization:steam_mining_drill",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "mi.steam_mining_drill",
+      "minecraft:max_stack_size": 1,
+      "minecraft:display_name": {
+        "value": "item.modern_industrialization:steam_mining_drill.name"
+      },
+      "modern_industrialization:tool": {},
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 18000,
+        "damage_chance": {
+          "min": 0,
+          "max": 0
+        }
+      }
+    }
+  }
+}

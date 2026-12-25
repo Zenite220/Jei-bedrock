@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shaped":{"description":{"identifier":"modern_industrialization:materials_diamond_craft_large_plate"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"pattern":["xx","xx"],"key":{"x":{"item":"modern_industrialization:diamond_plate"}},"result":{"item":"modern_industrialization:diamond_large_plate","count":1}}}

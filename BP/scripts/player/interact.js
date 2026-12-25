@@ -5,14 +5,17 @@ import { PIPES, TIERS } from "../data/pipes.js";
 import { NS, short, FACE, DX, DY, DZ, OPP, spawn, tr, join, text, num, fluidName, isCreative, heldItem, inventoryOf, takeHeld, exchangeHeld, actionBar } from "../core/util.js";
 import { instAt, lookup, discard, isManaged, clock } from "../core/world.js";
 import { Machine } from "../machines/machine.js";
-import { SteamMachine, ElectricMachine } from "../machines/kinds.js";
+import { blockChanged } from "../machines/multiblock.js";
 import { Tank, Barrel, isPlain } from "../storage/storage.js";
 import { PipeHost, FILTER_SLOTS } from "../pipes/host.js";
 import { IN, link, unlink } from "../pipes/network.js";
 import { machineForm, pipeForm, machineBucket, useBucket, fluidInBucket, fetchItems, giveMany } from "../ui/forms.js";
 import { wantsLow } from "./modules.js";
+import { baseOf, gearAtStorage, gearAtTank, takesEnergy, takesFluid, toolUse } from "./gear.js";
+import { hammerForm } from "../ui/gear.js";
+import { upgradeToSteel, wax } from "./upgrade.js";
 
-const WRENCH = NS + "wrench", CARD = NS + "config_card", LUBRICANT = NS + "lubricant";
+const WRENCH = NS + "wrench", CARD = NS + "config_card", LUBRICANT = NS + "lubricant", HAMMER = NS + "forge_hammer";
 const watched = new Set();                        // machines whose container is open
 const lastUse = new Map();                       // player id -> tick of the last block interaction we handled
 export const usedBlockJustNow = (player) => clock.t - (lastUse.get(player.id) ?? -10) <= 2;
@@ -34,10 +37,17 @@ function plan(player, block, item, face, at) {
   const id = item?.typeId, sneak = player.isSneaking, managed = isManaged(block.typeId), pipe = id?.startsWith(NS) ? PIPES[short(id)] && short(id) : undefined;
   const eye = player.getHeadLocation(), point = { x: block.x + at.x, y: block.y + at.y, z: block.z + at.z };
   const act = (fn) => () => { const i = instAt(block); if (i) fn(i); };
+  if (block.typeId === HAMMER && !(sneak && item)) return () => hammerForm(player, { x: block.x, y: block.y, z: block.z, dim: block.dimension.id });
   if (managed) {
     const inst = lookup(block.dimension.id, block.x, block.y, block.z);
     if (!inst) return () => { instAt(block); };                       // not announced yet: load it, the next click works
     if (id === WRENCH) return act((i) => wrench(player, i, face, at, i instanceof PipeHost ? i.hit(eye, point, face) : undefined, sneak, point));
+    if (id && !sneak && baseOf(id)) {
+      const tank = takesFluid(id) && tankOf(inst);
+      if (tank) return act(() => gearAtTank(player, tank));
+      if (takesEnergy(id) && (inst.d?.k === "storage_unit" || inst.d?.k === "transformer")) return act((i) => gearAtStorage(player, i));
+    }
+    if (id === NS + "steel_upgrade" && inst instanceof Machine && upgradeToSteel(player, inst, true)) return act((i) => upgradeToSteel(player, i));
     if (inst instanceof PipeHost) {
       const part = inst.hit(eye, point, face);
       const conn = part.d === undefined ? undefined : part.n.conns[part.d];
@@ -54,8 +64,8 @@ function plan(player, block, item, face, at) {
       if (item) {
         const kind = inst.moduleFor(id);
         if (kind) return act((i) => installModule(player, i, kind, id));
-        if (inst instanceof SteamMachine && id === "minecraft:gunpowder") return act((i) => { if (takeHeld(player, id)) { i.addGunpowder(); sound(i, "random.fizz"); } });
-        if (inst instanceof ElectricMachine && fluidInBucket(id) === LUBRICANT && inst.lubricantRoom() >= 1000) return act((i) => { if (exchangeHeld(player, id, "minecraft:bucket")) i.lubricate(1000); });
+        if (inst.addGunpowder && id === "minecraft:gunpowder") return act((i) => { if (takeHeld(player, id)) { i.addGunpowder(); sound(i, "random.fizz"); } });
+        if (inst.lubricantRoom && fluidInBucket(id) === LUBRICANT && inst.lubricantRoom() >= 1000) return act((i) => { if (exchangeHeld(player, id, "minecraft:bucket")) i.lubricate(1000); });
         if ((fluidInBucket(id) || id === "minecraft:bucket") && bucketFits(inst, id)) return act((i) => machineBucket(player, i));
       }
       if (inst.d.k === "creative_eu") return undefined;
@@ -63,12 +73,25 @@ function plan(player, block, item, face, at) {
       return undefined;                                                // the engine opens the container
     }
   }
+  if (item && !managed) {
+    const use = id === NS + "wax" ? wax(player, block) : id && baseOf(id) ? toolUse(player, block, item) : undefined;
+    if (use) return use;
+  }
   if (pipe) {
     const beside = { x: block.x + DX[face], y: block.y + DY[face], z: block.z + DZ[face] };
     if (!sneak && !managed && block.getComponent("minecraft:inventory")) return undefined;       // chests and the like open first
     if (lookup(block.dimension.id, beside.x, beside.y, beside.z) instanceof PipeHost) return placePipe(player, block, face, pipe);
   }
   return undefined;
+}
+
+/** What gear fills up from: a tank, or the tanks of a machine (inputs take, outputs give). */
+function tankOf(inst) {
+  if (inst instanceof Tank) return { peek: () => inst.res, drain: (f, n, s) => inst.pull(f, n, s), fill: (f, n, s) => inst.put(f, n, s) };
+  if (inst.d?.k === "large_tank_hatch") return inst.fluidHandler(0);
+  if (!(inst instanceof Machine) || !inst.fluids.length) return undefined;
+  const out = inst.tanksWith(2);
+  return { peek: () => out.map((i) => inst.fluids[i]).find((x) => x.a)?.f, drain: (f, n, s) => inst.drainTanks(f, n, s, out), fill: (f, n, s) => inst.fillTanks(f, n, s, inst.tanksWith(1)) };
 }
 
 function bucketFits(m, id) {
@@ -318,6 +341,10 @@ export function registerEvents() {
     lastTake.set(player.id, clock.t);
     system.run(() => barrelTake(player, barrel));
   });
+  const touched = (e) => { const { x, y, z } = e.block; blockChanged(e.dimension.id, x, y, z); };
+  world.afterEvents.playerPlaceBlock.subscribe(touched);
+  world.afterEvents.playerBreakBlock.subscribe(touched);
+  world.afterEvents.blockExplode.subscribe(touched);
   world.beforeEvents.explosion.subscribe((e) => {
     const blocks = e.getImpactedBlocks().filter((b) => isManaged(b.typeId) && !lookup(b.dimension.id, b.x, b.y, b.z));
     if (blocks.length) console.warn(`[MI] ${blocks.length} machines exploded before they were loaded`);

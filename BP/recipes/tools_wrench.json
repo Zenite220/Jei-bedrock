@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shaped":{"description":{"identifier":"modern_industrialization:tools_wrench"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"pattern":["b b","bbb"," b "],"key":{"b":{"item":"modern_industrialization:bronze_plate"}},"result":{"item":"modern_industrialization:wrench","count":1}}}

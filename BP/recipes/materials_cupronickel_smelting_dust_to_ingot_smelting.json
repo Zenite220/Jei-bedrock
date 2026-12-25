@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_furnace":{"description":{"identifier":"modern_industrialization:materials_cupronickel_smelting_dust_to_ingot_smelting"},"tags":["furnace"],"unlock":{"context":"AlwaysUnlocked"},"input":{"item":"modern_industrialization:cupronickel_dust"},"output":"modern_industrialization:cupronickel_ingot"}}

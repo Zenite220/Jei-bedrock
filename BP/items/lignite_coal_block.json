@@ -1,0 +1,23 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modern_industrialization:lignite_coal_block",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "tile.modern_industrialization:lignite_coal_block.name"
+      },
+      "minecraft:fuel": {
+        "duration": 800.0
+      },
+      "minecraft:block_placer": {
+        "block": "modern_industrialization:lignite_coal_block",
+        "replace_block_item": true
+      }
+    }
+  }
+}

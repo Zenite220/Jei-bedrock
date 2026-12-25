@@ -23,7 +23,7 @@ test("state survives a server restart", async (t) => {
     t.box(1, 0, 1).setItem(0, stack("minecraft:cobblestone", 7));
     t.put(3, 0, 1, "steel_tank").put(W, 4321);
     const b = t.put(5, 0, 1, "bronze_barrel"); b.put("minecraft:dirt", 999); b.locked = true; b.changed();
-    const l = t.put(7, 0, 1, "steel_boiler"); l.fluids[0] = { f: W, a: 1234 }; l.temp = 321; l.touch();
+    const l = t.put(7, 0, 1, "steel_boiler"); Object.assign(l.fluids[0], { f: W, a: 1234 }); l.heater.temp = 321; l.touch();
     for (const x of [1, 2, 3]) t.set(x, 0, 4, "fluid_pipe");
     await wait(2);
     const f = t.inst(1, 0, 4).nodes[0]; f.net.setFluid(W); f.net.amount = 1500;
@@ -48,7 +48,7 @@ test("state survives a server restart", async (t) => {
     t.eq(got.chest, want.chest, "chest items");
     for (const k of Object.keys(want.data)) t.eq(got.data[k], want.data[k], "data of " + k);
     const l = t.inst(7, 0, 1);                           // was cooling down and boiling its last water meanwhile
-    t.ok(l.temp < 321 && l.temp > 100 && l.fluids[0].f === W && l.fluids[0].a > 1150 && l.fluids[1].a > 0, `boiler ${l.temp} ${JSON.stringify(l.fluids)}`);
+    t.ok(l.temp < 321 && l.temp > 100 && l.fluids[0].f === W && l.fluids[0].a > 1150 && l.fluids[1].a > 0, `boiler ${l.temp} ${l.fluids.map((v) => v.a)}`);
     const f = t.inst(1, 0, 4).nodes[0].net;
     t.eq([f.nodes.size, f.fluid, f.amount], [3, W, 1500], "pipe network joined again");
     t.eq([t.block(1, 0, 1).permutation.getState("minecraft:cardinal_direction"), t.block(2, 0, 7).typeId], ["west", NS + "pipe_bundle"], "block states");

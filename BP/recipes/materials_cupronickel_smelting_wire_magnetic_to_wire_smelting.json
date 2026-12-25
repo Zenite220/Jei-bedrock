@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_furnace":{"description":{"identifier":"modern_industrialization:materials_cupronickel_smelting_wire_magnetic_to_wire_smelting"},"tags":["furnace"],"unlock":{"context":"AlwaysUnlocked"},"input":{"item":"modern_industrialization:cupronickel_wire_magnetic"},"output":"modern_industrialization:cupronickel_wire"}}

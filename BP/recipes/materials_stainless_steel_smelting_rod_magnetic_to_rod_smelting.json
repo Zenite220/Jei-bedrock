@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_furnace":{"description":{"identifier":"modern_industrialization:materials_stainless_steel_smelting_rod_magnetic_to_rod_smelting"},"tags":["furnace"],"unlock":{"context":"AlwaysUnlocked"},"input":{"item":"modern_industrialization:stainless_steel_rod_magnetic"},"output":"modern_industrialization:stainless_steel_rod"}}

@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shaped":{"description":{"identifier":"modern_industrialization:electric_age_transformer_hv_ev_down_to_up"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"pattern":["X"],"key":{"X":{"item":"modern_industrialization:ev_hv_transformer"}},"result":{"item":"modern_industrialization:hv_ev_transformer","count":1}}}

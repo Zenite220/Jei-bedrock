@@ -1,0 +1,142 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "modern_industrialization:forge_hammer",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 6.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 1200.0
+      },
+      "minecraft:map_color": "#a7a7a7",
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible",
+        "minecraft:stone_tier_destructible"
+      ],
+      "minecraft:geometry": {
+        "identifier": "geometry.mi.forge_hammer"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "mi.block.forge_hammer",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:loot": "loot_tables/blocks/forge_hammer.json",
+      "minecraft:selection_box": {
+        "origin": [
+          -7,
+          0,
+          -7
+        ],
+        "size": [
+          14,
+          15,
+          14
+        ]
+      },
+      "minecraft:collision_box": [
+        {
+          "min": [
+            1,
+            0,
+            1
+          ],
+          "max": [
+            15,
+            4,
+            15
+          ]
+        },
+        {
+          "min": [
+            3,
+            4,
+            3
+          ],
+          "max": [
+            13,
+            5,
+            13
+          ]
+        },
+        {
+          "min": [
+            4,
+            5,
+            4
+          ],
+          "max": [
+            12,
+            15,
+            12
+          ]
+        },
+        {
+          "min": [
+            1,
+            10,
+            1
+          ],
+          "max": [
+            4,
+            15,
+            15
+          ]
+        },
+        {
+          "min": [
+            4,
+            10,
+            1
+          ],
+          "max": [
+            15,
+            15,
+            4
+          ]
+        },
+        {
+          "min": [
+            4,
+            10,
+            12
+          ],
+          "max": [
+            15,
+            15,
+            15
+          ]
+        },
+        {
+          "min": [
+            12,
+            10,
+            4
+          ],
+          "max": [
+            15,
+            15,
+            12
+          ]
+        }
+      ],
+      "minecraft:light_dampening": 0,
+      "minecraft:tick": {
+        "interval_range": [
+          100,
+          100
+        ],
+        "looping": true
+      },
+      "modern_industrialization:screen": {},
+      "modern_industrialization:forge_hammer": {}
+    }
+  }
+}

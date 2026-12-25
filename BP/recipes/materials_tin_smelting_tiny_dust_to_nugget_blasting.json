@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_furnace":{"description":{"identifier":"modern_industrialization:materials_tin_smelting_tiny_dust_to_nugget_blasting"},"tags":["blast_furnace"],"unlock":{"context":"AlwaysUnlocked"},"input":{"item":"modern_industrialization:tin_tiny_dust"},"output":"modern_industrialization:tin_nugget"}}

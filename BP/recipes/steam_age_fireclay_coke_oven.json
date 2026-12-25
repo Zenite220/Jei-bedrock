@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shaped":{"description":{"identifier":"modern_industrialization:steam_age_fireclay_coke_oven"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"pattern":["BBB","BFB","BBB"],"key":{"B":{"item":"minecraft:brick_block"},"F":{"item":"minecraft:furnace"}},"result":{"item":"modern_industrialization:coke_oven","count":1}}}

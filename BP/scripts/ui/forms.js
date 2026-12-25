@@ -6,18 +6,18 @@ import { FLUIDS } from "../data/fluids.js";
 import { TIERS, PIPE_UPGRADES } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
 import { RP_UUID } from "../data/pack.js";
-import { NS, short, tr, text, join, num, bar, fluidName, itemName, heldItem, inventoryOf, exchangeHeld, isCreative, give, takeHeld, relToAbs, absToRel, maxStack } from "../core/util.js";
-import { MACHINES, HATCH_CASINGS } from "../data/machines.js";
+import { NS, short, tr, text, join, num, bar, fluidName, itemName, heldItem, inventoryOf, exchangeHeld, isCreative, give, takeHeld, relToAbs, absToRel, maxStack, actionBar } from "../core/util.js";
 import { IO } from "../machines/crafter.js";
 import { P_IN, P_OUT, P_LOCK } from "../machines/machine.js";
 import { moduleStack } from "../player/modules.js";
+import { multiblockForm } from "./multiblock.js";
 
-const be = (k, ...a) => tr("be." + k, ...a);
+export const be = (k, ...a) => tr("be." + k, ...a);
 export const open = new Map();                          // player id -> {form, update, since}
 const BUCKETS = new Map(Object.entries(FLUIDS).map(([f, v]) => [v.b, f]));
 export const fluidInBucket = (id) => BUCKETS.get(id);
 export const bucketOf = (fluid) => FLUIDS[fluid]?.b;
-const fluidIcon = (f) => (f ? `textures/ui/mi/fluid/${f.split(":")[1]}` : "textures/ui/mi/slot/fluid");
+export const fluidIcon = (f) => (f ? `textures/ui/mi/fluid/${f.split(":")[1]}` : "textures/ui/mi/slot/fluid");
 
 const close = (form) => { try { form?.close(); } catch { /* the player already closed it */ } };
 /** Builds a screen whose lines follow the machine. `build(ui)` declares it once; the live lines are functions. */
@@ -57,6 +57,12 @@ export function show(player, title, valid, build) {
       live.push(() => { if (Math.round(o.getData()) !== get()) o.setData(get()); });
       form.slider(ui.text(label), o, min, max, { step: 1 });
     },
+    input: (label, get, set) => {
+      const o = new ObservableString(get(), { clientWritable: true });
+      o.subscribe((v) => { if (valid() && v !== get()) set(v); });
+      form.textField(ui.text(label), o);
+    },
+    picture: (path, width) => form.image(path, RP_UUID, { width }),
     icon: (fn) => form.image(watch(fn, (v) => new ObservableString(v), (o, v) => o.setData(v)), RP_UUID, { width: 24 }),
   };
   // button callbacks may still arrive after the block was broken
@@ -77,7 +83,7 @@ export function startForms() {
   }, 4);
 }
 
-const near = (player, inst) => {
+export const near = (player, inst) => {
   if (!player.isValid || inst.gone || player.dimension.id !== inst.dim.id) return false;
   const p = player.location;
   return (p.x - inst.x - 0.5) ** 2 + (p.y - inst.y - 0.5) ** 2 + (p.z - inst.z - 0.5) ** 2 <= 100;
@@ -116,23 +122,53 @@ export function machineBucket(player, m, only) {
 // ------------------------------------------------------------------ machines
 const sideNames = (m) => (m.d.face ? [0, 1, 2, 3, 4, 5].map((i) => be("Side" + i)) : [0, 1, 2, 3, 4, 5].map((i) => be("Dir" + relToAbs(i, 2))));
 
+/** Progress, energy use and overclock of a machine that runs recipes. */
+export function crafterLines(ui, m) {
+  const c = m.crafter;
+  ui.label(() => join(m.active ? "§a" : "§7", be(m.active ? "Working" : "Idle")));
+  ui.label(() => (c.recipe ? be("Making", join(...outputs(c.recipe))) : ""));
+  ui.label(() => join(tr("Progress", `${Math.floor(c.progress() * 100)} %`), "\n", bar(c.progress(), 1)));
+  ui.label(() => tr("EfficiencyEu", num(c.lastEu)));
+  if (m.addGunpowder) ui.label(() => tr("GunpowderTime", `${Math.ceil(m.boost / 20)} s`), () => m.boost > 0);
+  else ui.label(() => join(tr("EfficiencyTicks", c.eff, c.maxEff), "\n", tr("EfficiencyMaxOverclock", num(m.maxRecipeEu()))));
+  ui.label(() => join("§e", tr("MachineMultipleRecipes1"), "\n", tr("MachineMultipleRecipes2")), () => c.multiple);
+}
+export function boilerLines(ui, m) {
+  ui.label(() => join(tr("Temperature", Math.round(m.temp)), "\n", bar(m.temp, m.d.heat.tmax)));
+  if (m.burner) ui.label(() => join(be("Fuel", Math.round(m.progress() * 100)), "\n", bar(m.progress(), 1)));
+}
+export function moduleLines(ui, player, m) {
+  const { d } = m;
+  if (!d.rs && !d.cas && !d.up) return;
+  ui.header(be("Modules"));
+  if (d.rs) {
+    ui.label(tr("AcceptsRedstoneControlModule"), () => !m.redstone);
+    ui.toggle(() => tr("RedstoneControlModuleMachineRequires", tr(m.redstone === 2 ? "SignalLow" : "SignalHigh")), () => m.redstone === 2, (v) => { if (m.redstone) { m.redstone = v ? 2 : 1; m.dirty = true; } });
+  }
+  if (d.up) ui.label(tr("AcceptsUpgrades"), () => !m.upgrade);
+  if (d.od) ui.label(tr("AcceptsOverdriveModule"), () => !m.overdrive);
+  if (d.cas) ui.label(() => tr("MachineCasingVoltage", text(TIERS[m.casing].name)));
+  for (const kind of ["redstone", "casing", "upgrade", "overdrive"]) {
+    if (!{ redstone: d.rs, casing: d.cas, upgrade: d.up, overdrive: d.od }[kind]) continue;
+    const has = () => (kind === "redstone" ? m.redstone > 0 : kind === "casing" ? m.casing > 0 : kind === "upgrade" ? !!m.upgrade : m.overdrive > 0);
+    const name = () => (kind === "redstone" ? itemName(NS + "redstone_control_module") : kind === "casing" ? itemName(TIERS[m.casing].hull ?? NS + "basic_machine_hull") : kind === "upgrade" ? join(itemName(m.upgrade?.[0] ?? NS + "basic_upgrade"), ` x${m.upgrade?.[1] ?? 0} (+${num(m.upgrade ? UPGRADES[m.upgrade[0]] * m.upgrade[1] : 0)} EU/t)`) : itemName(NS + "overdrive_module"));
+    ui.button(() => be("TakeOut", name()), () => { const low = m.redstone === 2, r = m.uninstall(kind); if (r) for (const s of moduleStack(r[0], r[1], kind === "redstone" && low)) give(player, s); }, has);
+  }
+}
+
 export function machineForm(player, m) {
+  if (m.d.k === "large_tank_hatch") {
+    if (m.ctrl) multiblockForm(player, m.ctrl);
+    else actionBar(player, join("§c", tr("NoLargeTank")));
+    return;
+  }
+  if (m.cells) { multiblockForm(player, m); return; }
   const d = m.d, valid = () => near(player, m);
   show(player, { translate: `tile.${m.id}.name` }, valid, (ui) => {
-    const c = m.crafter;
-    if (c) {
-      ui.label(() => join(m.active ? "§a" : "§7", be(m.active ? "Working" : "Idle")));
-      ui.label(() => (c.recipe ? be("Making", join(...outputs(c.recipe))) : ""));
-      ui.label(() => join(tr("Progress", `${Math.floor(c.progress() * 100)} %`), "\n", bar(c.progress(), 1)));
-      ui.label(() => tr("EfficiencyEu", num(c.lastEu)));
-      if (d.k === "electric") ui.label(() => join(tr("EfficiencyTicks", c.eff, c.maxEff), "\n", tr("EfficiencyMaxOverclock", num(m.maxRecipeEu()))));
-      else ui.label(() => tr("GunpowderTime", `${Math.ceil(m.boost / 20)} s`), () => m.boost > 0);
-      ui.label(() => join("§e", tr("MachineMultipleRecipes1"), "\n", tr("MachineMultipleRecipes2")), () => c.multiple);
-    }
-    if (d.k === "boiler") {
-      ui.label(() => join(tr("Temperature", Math.round(m.temp)), "\n", bar(m.temp, d.heat.tmax)));
-      ui.label(() => join(be("Fuel", Math.round(m.progress() * 100)), "\n", bar(m.progress(), 1)));
-    }
+    if (m.crafter) crafterLines(ui, m);
+    if (d.ht) ui.label(() => (m.ctrl ? be("PartOf", { translate: `tile.${m.ctrl.id}.name` }) : be("NotLinked")));
+    if (d.k === "boiler" || m.history) boilerLines(ui, m);
+    if (m.left !== undefined) ui.label(() => tr("RemAbsorption", num(m.left), num(m.component()?.max ?? 0)), () => m.left > 0);
     if (d.k === "generator") ui.label(() => tr("GeneratorCurrentEu", tr("EuT", num(m.produced), "")));
     if (m.countSources) ui.label(() => join(be("WaterSources", m.sources), "\n", tr("Progress", `${m.pumped} %`)));
     if (d.k === "replicator") ui.label(() => join(tr("Progress", `${Math.floor(m.progress() * 100)} %`), "\n", bar(m.progress(), 1)));
@@ -157,29 +193,12 @@ export function machineForm(player, m) {
 
     ui.line();
     if (d.out) ui.choose(be(d.in === 1 ? "InputSide" : "OutputSide"), sideNames(m), () => absToRel(m.out, m.facing), (v) => m.setOutput(relToAbs(v, m.facing)));
-    if (d.xi) ui.toggle(() => tr(`ItemAuto${d.in === 1 ? "Insert" : "Extract"}${m.autoItems ? "On" : "Off"}`), () => m.autoItems, (v) => m.setAuto(true, v));
-    if (d.xf) ui.toggle(() => tr(`FluidAuto${d.in === 1 ? "Insert" : "Extract"}${m.autoFluids ? "On" : "Off"}`), () => m.autoFluids, (v) => m.setAuto(false, v));
-    if (d.in !== undefined && HATCH_CASINGS.length) {
-      ui.choose(be("CasingOf"), [be("CasingOwn"), ...HATCH_CASINGS.map(casingName)], () => m.casing, (v) => { m.casing = v; m.dirty = true; m.setState("mi:casing", v); });
-    }
+    if (d.xi) ui.toggle(() => (m.history ? be("ItemAutoBoth") : tr(`ItemAuto${d.in === 1 ? "Insert" : "Extract"}${m.autoItems ? "On" : "Off"}`)), () => m.autoItems, (v) => m.setAuto(true, v));
+    if (d.xf) ui.toggle(() => (m.history ? be("FluidAutoBoth") : tr(`FluidAuto${d.in === 1 ? "Insert" : "Extract"}${m.autoFluids ? "On" : "Off"}`)), () => m.autoFluids, (v) => m.setAuto(false, v));
     if (d.it.length) ui.button(be("Slots"), () => slotsForm(player, m));
-    if (d.rs || d.cas) {
-      ui.header(be("Modules"));
-      if (d.rs) {
-        ui.label(tr("AcceptsRedstoneControlModule"), () => !m.redstone);
-        ui.toggle(() => tr("RedstoneControlModuleMachineRequires", tr(m.redstone === 2 ? "SignalLow" : "SignalHigh")), () => m.redstone === 2, (v) => { if (m.redstone) { m.redstone = v ? 2 : 1; m.dirty = true; } });
-      }
-      if (d.cas) ui.label(() => tr("MachineCasingVoltage", text(TIERS[m.casing].name)));
-      for (const kind of ["redstone", "casing", "upgrade", "overdrive"]) {
-        const has = () => (kind === "redstone" ? m.redstone > 0 : kind === "casing" ? !!d.cas && m.casing > 0 : kind === "upgrade" ? !!m.upgrade : m.overdrive > 0);
-        const name = () => (kind === "redstone" ? itemName(NS + "redstone_control_module") : kind === "casing" ? itemName(TIERS[m.casing].hull ?? NS + "basic_machine_hull") : kind === "upgrade" ? join(itemName(m.upgrade?.[0] ?? NS + "basic_upgrade"), ` x${m.upgrade?.[1] ?? 0} (+${num(m.upgrade ? UPGRADES[m.upgrade[0]] * m.upgrade[1] : 0)} EU/t)`) : itemName(NS + "overdrive_module"));
-        ui.button(() => be("TakeOut", name()), () => { const low = m.redstone === 2, r = m.uninstall(kind); if (r) for (const s of moduleStack(r[0], r[1], kind === "redstone" && low)) give(player, s); }, has);
-      }
-    }
+    moduleLines(ui, player, m);
   });
 }
-const casingName = (c) => (MACHINES[c] ? itemName(NS + c) : CASING_ITEMS[c] ? itemName(CASING_ITEMS[c]) : itemName(NS + c));
-const CASING_ITEMS = { bricks: "minecraft:brick_block", ev: NS + "highly_advanced_machine_hull", firebricks: NS + "fire_clay_bricks", steel: NS + "steel_machine_casing" };
 const outputs = (r) => r[IO].map((x) => join(itemName(x[0]), x[1] > 1 ? ` x${x[1]}` : "")).concat(r[6].map((x) => fluidName(x[0]))).flatMap((x, i) => (i ? [", ", x] : [x]));
 
 const slotName = (m, i) => { const f = m.flagsOf(i); return be(f & P_IN ? (f & 16 ? "SlotAny" : "SlotIn") : "SlotOut", i + 1); };

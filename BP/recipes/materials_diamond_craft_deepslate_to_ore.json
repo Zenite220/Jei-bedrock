@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shapeless":{"description":{"identifier":"modern_industrialization:materials_diamond_craft_deepslate_to_ore"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"ingredients":[{"item":"minecraft:deepslate_diamond_ore","count":1}],"result":{"item":"minecraft:diamond_ore","count":1}}}

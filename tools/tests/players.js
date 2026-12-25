@@ -172,7 +172,7 @@ test("screens: every machine kind, live values, locks, modules, sides", async (t
       tool(b, "diesel_bucket");
       f.control("UseBucket")();
       await wait(3);
-      t.eq([q.fluids[0], held(b).typeId], [{ f: NS + "diesel", a: 1000 }, "minecraft:bucket"], "bucket button");
+      t.eq([q.fluids[0].f, q.fluids[0].a, held(b).typeId], [NS + "diesel", 1000, "minecraft:bucket"], "bucket button");
       f.control("LockHeldFluid");
     }
     await wait(1);

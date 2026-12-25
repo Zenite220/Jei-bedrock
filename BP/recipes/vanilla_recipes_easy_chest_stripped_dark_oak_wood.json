@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shaped":{"description":{"identifier":"modern_industrialization:vanilla_recipes_easy_chest_stripped_dark_oak_wood"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"pattern":["lll","l l","lll"],"key":{"l":{"item":"minecraft:stripped_dark_oak_wood"}},"result":{"item":"minecraft:chest","count":4}}}

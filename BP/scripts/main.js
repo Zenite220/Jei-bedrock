@@ -5,13 +5,19 @@ import { MACHINES, STORAGE } from "./data/machines.js";
 import { PIPES } from "./data/pipes.js";
 import { NS, FACE, short, absToRel, horizontalDirection, viewDirection, OPP, DIR_NAME } from "./core/util.js";
 import { register, instAt, heartbeat, blockBroken, startLoop, lookup } from "./core/world.js";
-import { KINDS } from "./machines/kinds.js";
+import { KINDS } from "./machines/registry.js";
 import { Tank, Barrel } from "./storage/storage.js";
 import { PipeHost, BUNDLE } from "./pipes/host.js";
 import { registerEvents, useEmptyHanded, clearCard, usedBlockJustNow } from "./player/interact.js";
 import { registerOres } from "./player/ores.js";
+import { registerGear, setGearForm, useGear } from "./player/gear.js";
+import { registerProgress } from "./player/progress.js";
+import { hireAt } from "./player/industrialist.js";
+import { gearForm } from "./ui/gear.js";
+import { bookForm } from "./ui/guide.js";
 import { toggleModule, REDSTONE_MODULE } from "./player/modules.js";
 import { startForms } from "./ui/forms.js";
+import { startGuide } from "./ui/multiblock.js";
 
 for (const [id, d] of Object.entries(MACHINES)) register(NS + id, (b) => new KINDS[d.k](b));
 for (const [id, d] of Object.entries(STORAGE)) register(NS + id, d.k === "tank" ? (b) => new Tank(b) : (b) => new Barrel(b));
@@ -42,16 +48,23 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRe
   });
   blockComponentRegistry.registerCustomComponent(NS + "redstone", { onRedstoneUpdate: (e) => { const i = instAt(e.block); if (i) i.power = e.powerLevel; } });
   blockComponentRegistry.registerCustomComponent(NS + "screen", { onPlayerInteract: (e) => { if (e.player) useEmptyHanded(e.player, e.block, FACE[e.face], e.faceLocation ?? { x: 0.5, y: 0.5, z: 0.5 }); } });
+  blockComponentRegistry.registerCustomComponent(NS + "forge_hammer", { onTick: (e) => { hireAt(e.block); } });
   blockComponentRegistry.registerCustomComponent(NS + "pipe", { ...common, onNeighborChanged: changed });
   itemComponentRegistry.registerCustomComponent(NS + "tool", {
     onUse: ({ source, itemStack }) => {
       if (itemStack?.typeId === REDSTONE_MODULE) { if (!usedBlockJustNow(source)) toggleModule(source); }
       else if (itemStack?.typeId === NS + "config_card") clearCard(source);
+      else if (itemStack?.typeId === NS + "guidebook") bookForm(source);
+      else if (!usedBlockJustNow(source)) useGear(source, itemStack);
     },
   });
 });
 
 registerEvents();
 registerOres();
+setGearForm(gearForm);
+registerGear();
+registerProgress();
 startForms();
+startGuide();
 startLoop();

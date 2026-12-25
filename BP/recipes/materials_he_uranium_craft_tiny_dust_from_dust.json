@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_shapeless":{"description":{"identifier":"modern_industrialization:materials_he_uranium_craft_tiny_dust_from_dust"},"tags":["crafting_table"],"unlock":{"context":"AlwaysUnlocked"},"ingredients":[{"item":"modern_industrialization:he_uranium_dust","count":1}],"result":{"item":"modern_industrialization:he_uranium_tiny_dust","count":9}}}

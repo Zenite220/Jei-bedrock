@@ -1,0 +1,1 @@
+{"format_version":"1.21.0","minecraft:recipe_furnace":{"description":{"identifier":"modern_industrialization:materials_antimony_smelting_raw_metal_to_ingot_smelting"},"tags":["furnace"],"unlock":{"context":"AlwaysUnlocked"},"input":{"item":"modern_industrialization:raw_antimony"},"output":"modern_industrialization:antimony_ingot"}}

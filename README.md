@@ -9,11 +9,11 @@ See [NOTICE.md](NOTICE.md) and [LICENSE](LICENSE).
 |---|---|
 | 1. Inventory and assets | done |
 | 2. Core systems (machines, inventories, energy, fluids, pipes, saving, multiplayer) | done |
-| 3. Machines, multiblocks, recipes, progression | not started |
-| 4. Testing and packaging of the `.mcaddon` | not started |
+| 3. Machines, multiblocks, recipes, progression | done |
+| 4. Final testing, multiplayer check and release package | not started |
 
-The pack can be loaded for testing in a creative world. It is **not playable in survival yet**: crafting recipes, ore generation, multiblocks,
-tools, armour and the guidebook come in Phase 3. Build a test add-on with `python3 tools/package.py`. No experiments are needed.
+Everything can be reached in survival. The logic is tested on a Bedrock Dedicated Server with simulated players; it has **not been seen in a real game client yet**.
+Build the add-on with `python3 tools/package.py`. No experiments are needed.
 
 ## How to use it
 
@@ -29,6 +29,15 @@ tools, armour and the guidebook come in Phase 3. Build a test add-on with `pytho
 | Use a pipe with another kind of pipe | Up to three kinds share one block |
 | Sneak and use the configuration card on a pipe arm | Copies its settings; use without sneaking pastes them |
 | Use a barrel, or hit it | Puts items in, takes a stack out (sneak: one) |
+
+| Use a multiblock controller | Its screen: shape, missing blocks, material list, contents. The wrench shows what to build where |
+| Use a forge hammer | Choose a material and what to make of it |
+| Use the guidebook (you get one on your first spawn) | Pages, advancements, and recipes and uses of every item |
+| Use a drill or storage unit | Its screen: fuel, water, batteries, modes |
+| Sneak and use a drill | Changes between silk touch and fortune (steam drill: no silk touch) |
+| Sneak twice quickly | Switches 3x3 mining of the steam drill in your hand, else the jetpack or gravichestplate you wear |
+| Use a tool, jetpack or drill on a tank | Fills or empties it |
+| Hold jump with a jetpack; jump twice with a gravichestplate or quantum chestplate | Fly |
 
 ## Contents
 

@@ -153,12 +153,22 @@ for s in items:
 save(rgba(TEX + "/item/redstone_control_module_low.png"), "mi/item/redstone_control_module_low")
 item_tex["mi.redstone_control_module_low"] = {"textures": PREFIX + "item/redstone_control_module_low"}
 
+# marker for missing multiblock parts: the outline of a block, tinted by the particle
+guide = Image.new("RGBA", (16, 16))
+for i in range(16):
+    for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
+        guide.putpixel((x, y), (255, 255, 255, 230))
+for i in range(6, 10):
+    for j in range(6, 10):
+        guide.putpixel((i, j), (255, 255, 255, 200))
+save(guide, "mi/particle/guide")
+
 # ------------------------------------------------------------------ geometry
 java = {n: load(f"{ASSETS}/models/{p}.json") for n, p in (("tank", "base/tank"), ("forge_hammer", "block/forge_hammer"))}
 GEO = {"machine": [geo.machine_geometry()], "tank": [geo.from_java_model("geometry.mi.tank", java["tank"])],
        "forge_hammer": [geo.from_java_model("geometry.mi.forge_hammer", java["forge_hammer"])],
        "pipe": [geo.pipe_geometry(m) for m in range(64)], "pipe_item": [geo.pipe_item_geometry()]}
-ENTITY_GEO = {"pipe_bundle": [geo.pipe_bundle_geometry()], "tank_fluid": [geo.fluid_geometry()]}
+ENTITY_GEO = {"pipe_bundle": [geo.pipe_bundle_geometry()], "tank_fluid": [geo.fluid_geometry()], "large_tank_fluid": [geo.large_fluid_geometry()]}
 for folder, group in (("blocks", GEO), ("entity", ENTITY_GEO)):
     for n, gs in group.items():
         write(f"{RP}/models/{folder}/{n}.geo.json", json.dumps({"format_version": "1.21.0", "minecraft:geometry": gs}, separators=(",", ":")) + "\n")
@@ -413,7 +423,7 @@ def bedrock_text(v):
     return v.replace("\n", "\\n").replace("\t", " ")
 
 
-EXTRA = {"pack.name": "Modern Industrialization Complete", "pack.description": "Unofficial Bedrock port by Daniel. Original mod by Azercoco & Technici4n (MIT)."}
+EXTRA = {"entity.modern_industrialization:industrialist.name": "Industrialist", "pack.name": "Modern Industrialization Complete", "pack.description": "Unofficial Bedrock port by Daniel. Original mod by Azercoco & Technici4n (MIT)."}
 # strings the Java screens show as icons or tooltips; English in every language
 EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "Working": "Working",
@@ -459,8 +469,62 @@ EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "ClearFluid": "Clear the network fluid",
     "InsertUpgrade": "Insert held motors",
     "LocksItems": "Click a slot to lock it or to change its capacity.",
-    "CasingOf": "Hatch casing",
-    "CasingOwn": "Own casing",
+    "PartOf": "Part of: %s",
+    "NotLinked": "Not part of a complete multiblock",
+    "ItemAutoBoth": "Move items to and from the block above",
+    "FluidAutoBoth": "Move fluids to and from the block above",
+    "Hatch_item_input": "Item input hatch",
+    "Hatch_item_output": "Item output hatch",
+    "Hatch_fluid_input": "Fluid input hatch",
+    "Hatch_fluid_output": "Fluid output hatch",
+    "Hatch_energy_input": "Energy input hatch",
+    "Hatch_energy_output": "Energy output hatch",
+    "Hatch_large_tank": "Large tank hatch",
+    "Hatch_nuclear_item": "Nuclear item hatch",
+    "Hatch_nuclear_fluid": "Nuclear fluid hatch",
+    "MissingCount": "Blocks missing or wrong: %s",
+    "BuildList": "Materials and hatches",
+    "ShowMissing": "Show missing blocks for 30 s",
+    "BuildCreative": "Creative: place the missing casings",
+    "PutHere": "Here: %s",
+    "Buckets": "buckets",
+    "ReactorOverview": "Reactor overview",
+    "ReactorMode": "Show",
+    "ReactorLegend": "§a■§r fuel  §c■§r absorber  §6■§r heat exchanger  §9■§r coolant  §7■§3■§r empty",
+    "LowToHigh": "low to high",
+    "TooHot": "%s components are close to melting!",
+    "Column": "Column",
+    "Row": "Row",
+    "NoHatchHere": "No hatch here",
+    "OpenHatch": "Open this hatch",
+    "DrillEmpty": "The drill needs water and fuel. Use it to open its screen.",
+    "TakeOutStack": "Take out a stack",
+    "PutIn": "Put in: %s (%s)",
+    "NoFuelCarried": "You carry no furnace fuel.",
+    "NoBatteriesCarried": "You carry no batteries.",
+    "NoHammer": "No hammer carried: only the basic recipes work.",
+    "NothingToHammer": "You carry nothing that can be hammered.",
+    "Repeat": "How often",
+    "HammerWear": "tool -%s",
+    "OrOthers": " (or %s others)",
+    "MadeBy": "Recipes: %s",
+    "UsedFor": "Uses: %s",
+    "PageBack": "Previous page (%s / %s)",
+    "PageNext": "Next page (%s / %s)",
+    "RecipeSearch": "Recipe search",
+    "SearchFor": "Name (English) or id",
+    "Search": "Search",
+    "HeldItem": "Held item: %s",
+    "NothingFound": "Nothing found.",
+    "Advancements": "Advancements (%s / %s)",
+    "BuildInWorld": "Place the controller and use its screen for the materials.",
+    "LayerLegend": "§e■§r controller  §7■§r block  §b■§r block or hatch; seen from above, back row first",
+    "Layer": "Layer %s",
+    "Craft_crafting": "Crafting table",
+    "Craft_smelting": "Furnace",
+    "Craft_blasting": "Blast furnace (vanilla)",
+    "Craft_smithing": "Smithing table",
+    "Craft_forge_hammer": "Forge hammer",
     "NoPlain": "Barrels only take items without their own data.",
 }.items()})
 base = {bedrock_key(k): bedrock_text(v) for k, v in lang().items() if not k.startswith(DROP)}

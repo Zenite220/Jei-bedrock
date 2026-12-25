@@ -1,0 +1,51 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modern_industrialization:diesel_mining_drill_50",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": "mi.diesel_mining_drill",
+      "minecraft:max_stack_size": 1,
+      "minecraft:display_name": {
+        "value": "item.modern_industrialization:diesel_mining_drill.name"
+      },
+      "modern_industrialization:tool": {},
+      "minecraft:hand_equipped": true,
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_pickaxe",
+          "minecraft:is_shovel",
+          "minecraft:is_tool",
+          "minecraft:netherite_tier"
+        ]
+      },
+      "minecraft:digger": {
+        "use_efficiency": false,
+        "destroy_speeds": [
+          {
+            "block": {
+              "tags": "q.any_tag('minecraft:is_pickaxe_item_destructible', 'minecraft:is_shovel_item_destructible')"
+            },
+            "speed": 7
+          }
+        ]
+      },
+      "minecraft:damage": 1,
+      "minecraft:durability": {
+        "max_durability": 4000,
+        "damage_chance": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "minecraft:enchantable": {
+        "slot": "pickaxe",
+        "value": 1
+      }
+    }
+  }
+}

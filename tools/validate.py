@@ -24,6 +24,7 @@ def check(name, bad, total):
 D = {os.path.basename(f)[:-5]: load(f) for f in glob.glob(DATA + "/*.json")}
 R = {os.path.relpath(f, DATA + "/recipes")[:-5]: load(f) for f in glob.glob(DATA + "/recipes/**/*.json", recursive=True)}
 DUMPED = {n: load(f"{DUMP}/{n}.json") for n in ("blocks", "items", "fluids", "machines", "materials", "multiblock_shapes")}
+UNOBTAINABLE = {"modern_industrialization:creative_barrel", "modern_industrialization:creative_storage_unit", "modern_industrialization:creative_tank"}      # creative only in Java too
 b_items, b_blocks = bedrock_ids("item"), bedrock_ids("block")
 is_item = lambda i: (i.startswith(MI + ":") and short(i) in D["items"]) or i in b_items
 is_block = lambda i: (i.startswith(MI + ":") and short(i) in D["blocks"]) or i in b_blocks
@@ -218,19 +219,46 @@ for k, v in bfiles.items():
 check("block components, geometry, textures, loot tables", bad, len(bfiles))
 check(f"permutations ({total:,}) stay under a third of the 65,536 limit", [total] if total > 65536 / 3 or total != D["bp_report"]["total"] else [], total)
 check("item icons and components", [(k, c) for k, v in ifiles.items() for c, x in v["components"].items() if (c == "minecraft:icon" and x not in itemt) or (c.startswith(MI) and c not in registered)], len(ifiles))
-later = set(D["bp_report"]["laterBlocks"]) | set(D["bp_report"]["laterItems"])
 virtual = {k for k, v in D["blocks"].items() if v["class"] in ("MIFluidBlock", "PipeBlock")}
 have = set(bfiles) | set(ifiles)
-check("every block and item is in the pack or listed for Phase 3", [k for k in (set(D["items"]) | set(D["blocks"])) - virtual if (k in have) == (k in later)], len(D["items"]))
+check("every block and item is in the pack", [k for k in (set(D["items"]) | set(D["blocks"])) - virtual if k not in have], len(D["items"]))
+check("no recipe is left out", D["bp_report"]["crafting"]["skipped"] or ["machine recipes"] * D["bp_report"]["skippedRecipes"], sum(D["bp_report"]["recipes"].values()) + sum(D["bp_report"]["crafting"]["recipes"].values()))
+fits = lambda i: short(i) in have or short(i) in D["pipes"]["pipes"] if i.startswith(MI) else i in b_items
+bad, rfiles = [], glob.glob(BP + "/recipes/*.json")
+for f in rfiles:
+    r = load(f)
+    body = next(v for k, v in r.items() if k.startswith("minecraft:"))
+    if body["description"]["identifier"] != f"{MI}:{os.path.basename(f)[:-5]}":
+        bad.append((f, "identifier"))
+    parts = list(body.get("key", {}).values()) + body.get("ingredients", []) + [body[k] for k in ("input", "template", "base", "addition", "result") if k in body] + ([{"item": body["output"]}] if "output" in body else [])
+    bad += [(os.path.basename(f), x["item"]) for x in parts if not fits(x["item"])]
+    if "pattern" in body and (set("".join(body["pattern"])) - {" "} != set(body["key"]) or len({len(p) for p in body["pattern"]}) != 1 or len(body["pattern"]) > 3):
+        bad.append((f, "pattern"))
+check("crafting files use existing items and full patterns", bad, len(rfiles))
+bad = []
+for f in glob.glob(BP + "/feature_rules/*.json"):
+    r = load(f)["minecraft:feature_rules"]
+    g = f"{BP}/features/{short(r['description']['places_feature'])}.json"
+    if not os.path.exists(g):
+        bad.append(f)
+        continue
+    for x in load(g)["minecraft:ore_feature"]["replace_rules"]:
+        bad += [(f, i) for i in [x["places_block"]] + x["may_replace"] if not fits(i) and i not in b_blocks]
+check("ore rules, features and blocks agree with the worldgen data", bad if len(glob.glob(BP + "/feature_rules/*.json")) == len(D["worldgen"]) else ["count"], len(D["worldgen"]))
+trades = [x for t in load(BP + "/trading/industrialist.json")["tiers"] for g in t["groups"] for x in g["trades"]]
+check("trades use existing items", [i["item"] for x in trades for i in x["wants"] + x["gives"] if not fits(i["item"])] or ([] if len(trades) == sum(map(len, D["villager"]["trades"].values())) else ["count"]), len(trades))
+guides = {l: {k: v for k, v in x.items() if k.startswith("guide.mi.")} for l, x in langs.items()}
+check("guidebook texts exist in every language", [(l, k) for l, g in guides.items() for k in set(guides["en_US"]) ^ set(g)], sum(map(len, guides.values())))
 ents = {}
 for f in glob.glob(RP + "/entity/*.json"):
     e = load(f)["minecraft:client_entity"]["description"]
-    ents[e["identifier"]] = [g for g in e["geometry"].values() if g not in geos] + [x for x in e["textures"].values() if not exists(x)]
+    ents[e["identifier"]] = [g for g in e["geometry"].values() if g not in geos and g != "geometry.villager_v2"] + [x for x in e["textures"].values() if not exists(x) and not x.startswith("textures/entity/villager2/")]
 check("helper entities exist on both sides and resolve", [k for k, v in ents.items() if v or not os.path.exists(f"{BP}/entities/{short(k)}.json")], len(ents))
 used = set(re.findall(r'\btr\("([\w.]+)"', code)) | {"be." + k for k in re.findall(r'\bbe\("(\w+)"[,)]', code)}
 check("text keys used by scripts exist", [k for k in used if "text." + MI + "." + k not in en and k not in ("be.", "be.Side", "be.Dir")], len(used))
 strings = set(re.findall(r'["`](\w+|be\.\w+)["`]', code))
-check("no unused port-specific text", [k for k in en if (n := k.partition(f"text.{MI}.be.")[2]) and not {n, "be." + n, re.sub(r"\d$", "", n)} & strings], len(en))
+prefixes = tuple(re.findall(r"`(\w+)\$\{", code))
+check("no unused port-specific text", [k for k in en if (n := k.partition(f"text.{MI}.be.")[2]) and not {n, "be." + n, re.sub(r"\d$", "", n)} & strings and not n.startswith(prefixes)], len(en))
 check("scripts parse", [k for k in js if subprocess.run(["node", "--check", f"{BP}/scripts/{k}"], capture_output=True).returncode], len(js))
 bad, total = [], 0
 for t, rs in json.loads(re.search(r"export const RECIPES = (\{.*?\});?\n", js["data/recipes.js"] + "\n")[1]).items():
@@ -240,6 +268,46 @@ for t, rs in json.loads(re.search(r"export const RECIPES = (\{.*?\});?\n", js["d
         bad += [(r[0], i) for i in ids if not (short(i) in have or short(i) in D["pipes"]["pipes"] if i.startswith(MI) else i in b_items)]
         bad += [(r[0], x[0]) for x in r[5] + r[6] if not is_fluid(x[0])]
 check("machine recipes only use items that are in the pack", bad, total)
+
+# ---- can everything be made? Start with vanilla items, water, lava and the ores of the world; every machine recipe needs
+# its machine, every multiblock its controller, blocks and hatches.
+def grab(f, name):
+    return json.loads(re.search(rf"export const {name} = (.*?);?\n", js[f"data/{f}.js"] + "\n")[1])
+own = {i for i in b_items | b_blocks}
+own |= {load(f)["minecraft:ore_feature"]["replace_rules"][0]["places_block"] for f in glob.glob(BP + "/features/*.json")} | {f"{MI}:guidebook", "minecraft:water", "minecraft:lava"}
+drops = {k: v[1] for k, v in grab("misc", "ORES").items()}
+craft, hammers, shapes, stations = grab("book", "CRAFT"), grab("gear", "HAMMER_RECIPES"), grab("shapes", "SHAPES"), grab("book", "STATIONS")
+steps = [([x[0] if isinstance(x[0], list) else [x[0]] for x in r[1]], [r[2]], None) for rs in craft.values() for r in rs]
+steps += [([r[1]] + ([grab("gear", "HAMMERS")] if r[3] else []), [r[4]], "forge_hammer") for r in hammers]
+for t, rs in json.loads(re.search(r"export const RECIPES = (\{.*?\});?\n", js["data/recipes.js"] + "\n")[1]).items():
+    steps += [([x[0] if isinstance(x[0], list) else [x[0]] for x in r[3] + r[5]], [x[0] for x in r[4] + r[6]], t) for r in rs]
+steps += [([[k]], [v["product"]] if isinstance(v.get("product"), str) else [], "nuclear_reactor") for k, v in grab("nuclear", "NUCLEAR_ITEMS").items() for v in [v.get("fuel") or {}]]
+steps += [([[x]], [y] if isinstance(y, str) else [], "nuclear_reactor") for x, v in grab("nuclear", "NUCLEAR_FLUIDS").items() for y in [v.get("product") or v.get("to")]]
+for b, v in D["fluids"].items():
+    f = b if ":" in b else f"{MI}:{b}"
+    steps += [([[f]], [f"{f}_bucket"], None)] if f.startswith(MI) else []
+steps += [([["minecraft:water"], [f"{MI}:bronze_boiler", f"{MI}:steel_boiler"]], [f"{MI}:steam"], None)]
+def built(t):
+    """A working machine of the recipe type, or the finished multiblock."""
+    if t is None:
+        return True
+    for m in stations.get(t, [f"{MI}:{t}"]):
+        s = shapes.get(short(m))
+        if m in own and (not s or any(all(any(i in own for i in p) for p in x["p"]) for x in s)):
+            return True
+    return False
+while True:
+    before = len(own)
+    own |= {drops[i] for i in own if i in drops}
+    for need, out, t in steps:
+        if not set(out) <= own and all(any(i in own for i in n) for n in need) and built(t):
+            own |= set(out)
+    if len(own) == before:
+        break
+allids = {f"{MI}:{i}" for i in have if not D["items"].get(i, {}).get("class") is None} | {f"{MI}:{k}" for k in D["fluids"] if ":" not in k}
+lost = sorted(i for i in allids if i not in own)
+check("everything can be made from the resources of the world", [i for i in lost if i not in UNOBTAINABLE], len(allids))
+check("the list of items without a recipe is up to date", UNOBTAINABLE - set(lost), len(UNOBTAINABLE))
 man = {p: load(f"{p}/manifest.json") for p in (BP, RP)}
 check("manifests agree", [] if man[BP]["header"]["version"] == man[RP]["header"]["version"] and man[RP]["header"]["uuid"] in [d.get("uuid") for d in man[BP]["dependencies"]]
       and not any("beta" in d.get("version", "") for d in man[BP]["dependencies"] if isinstance(d.get("version"), str)) else ["version, uuid or beta module"], 2)

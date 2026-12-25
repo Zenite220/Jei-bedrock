@@ -1,7 +1,7 @@
 // Common part of every machine: slots with the Java slot flags, locks and capacities, fluid tanks, energy,
 // orientation, casing tier, upgrades and modules, automatic output, hoppers.
 import { ItemStack } from "@minecraft/server";
-import { MACHINES, HATCH_CASINGS } from "../data/machines.js";
+import { MACHINES } from "../data/machines.js";
 import { FLUIDS } from "../data/fluids.js";
 import { TIERS } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
@@ -19,12 +19,14 @@ export class Machine extends Inst {
     super(block);
     const d = (this.d = MACHINES[short(block.typeId)]);
     this.n = d.it.length;
+    this.ni = d.ni ?? 0;                         // how many slots and tanks are recipe inputs
+    this.nf = d.nf ?? 0;
     this.types = new Array(this.n).fill("");     // last known item per slot
     this.counts = new Array(this.n).fill(0);
     this.locks = {};                             // slot -> item id locked by a player ("" = kept empty)
     this.caps = {};                              // slot -> reduced capacity
     this.recipeLocks = {};                       // slot -> item id reserved by the running recipe
-    this.fluids = d.fl.map(() => ({ f: "", a: 0 }));
+    this.fluids = d.fl.map((_, i) => ({ f: "", a: 0, h: this, i }));   // tanks know their owner, so lists may span several blocks
     this.fluidLocks = {};
     this.fluidRecipeLocks = {};
     this.viewers = new Map();                    // players with the container open
@@ -66,7 +68,7 @@ export class Machine extends Inst {
     if (d.xi) this.autoItems = p.getState("mi:item_auto");
     if (d.xf) this.autoFluids = p.getState("mi:fluid_auto");
     if (d.act) this.active = p.getState("mi:active");
-    if (d.cas || d.in !== undefined) {
+    if (d.cas || d.hc) {
       const c = p.getState("mi:casing");
       if (c !== this.casing) this.setState("mi:casing", this.casing);
     }
@@ -83,17 +85,19 @@ export class Machine extends Inst {
     if (this.upgrade) o.u = [short(this.upgrade[0]), this.upgrade[1]];
     if (this.redstone) o.r = this.redstone;
     if (this.overdrive) o.o = 1;
+    if (this.owner) o.own = this.owner;
     const map = (m, key) => { const e = Object.entries(m); if (e.length) o[key] = Object.fromEntries(e.map(([k, v]) => [k, typeof v === "string" ? short(v) : v])); };
     map(this.locks, "l"); map(this.fluidLocks, "k"); map(this.caps, "m"); map(this.recipeLocks, "rl"); map(this.fluidRecipeLocks, "rk");
     return o;
   }
   deserialize(o) {
     this.eu = o.e ?? 0;
-    o.f?.forEach((x, i) => { if (x && this.fluids[i] && FLUIDS[full(x[0])]) this.fluids[i] = { f: full(x[0]), a: x[1] }; });
+    o.f?.forEach((x, i) => { if (x && this.fluids[i] && FLUIDS[full(x[0])]) { this.fluids[i].f = full(x[0]); this.fluids[i].a = x[1]; } });
     this.casing = o.c ?? 0;
     this.upgrade = o.u ? [full(o.u[0]), o.u[1]] : null;
     this.redstone = o.r ?? 0;
     this.overdrive = o.o ?? 0;
+    this.owner = o.own;
     const map = (m) => Object.fromEntries(Object.entries(m ?? {}).map(([k, v]) => [k, typeof v === "string" ? full(v) : v]));
     this.locks = map(o.l); this.fluidLocks = map(o.k); this.caps = map(o.m); this.recipeLocks = map(o.rl); this.fluidRecipeLocks = map(o.rk);
   }
@@ -111,6 +115,13 @@ export class Machine extends Inst {
   }
 
   // -------------------------------------------------------------- items
+  save() { flush(this); }
+  playerLock(i) { return this.locks[i]; }
+  recipeLock(i) { return this.recipeLocks[i]; }
+  reserve(i, id) { this.recipeLocks[i] = id; this.dirty = true; }
+  playerFluidLock(i) { return this.fluidLocks[i]; }
+  reserveTank(i, f) { this.fluidRecipeLocks[i] = f; this.dirty = true; }
+  clearReserved() { this.recipeLocks = {}; this.fluidRecipeLocks = {}; this.dirty = true; }
   flagsOf(i) { return this.d.it[i][0]; }
   lockOf(i) { return this.recipeLocks[i] ?? this.locks[i] ?? this.d.it[i][2]; }
   allows(i, id) { const l = this.lockOf(i); return l === undefined || l === id; }
@@ -196,44 +207,8 @@ export class Machine extends Inst {
   tankCap(i) { return this.d.fl[i][1]; }
   fluidLockOf(i) { return this.fluidRecipeLocks[i] ?? this.fluidLocks[i] ?? this.d.fl[i][2]; }
 
-  /** MIStorage.insert with one slot per fluid. `slots` limits the tanks used. */
-  fillTanks(fluid, max, simulate, slots) {
-    let left = max, contains = false;
-    for (let iter = 0; iter < 2 && left > 0; iter++) {
-      for (const i of slots) {
-        const t = this.fluids[i], lock = this.fluidLockOf(i);
-        let can;
-        if (t.a === 0 && lock === undefined) can = iter === 1 && !contains;
-        else if (t.a === 0) can = lock === fluid;
-        else can = t.f === fluid;
-        if (can && (iter === 0 || t.a === 0 || !contains)) {
-          const k = Math.min(left, this.tankCap(i) - t.a);
-          if (k > 0) {
-            if (!simulate) { t.f = fluid; t.a += k; }
-            left -= k;
-            if (iter === 1) contains = true;
-          }
-        }
-        if (t.a > 0 && t.f === fluid) contains = true;
-      }
-    }
-    if (left !== max && !simulate) this.fluidChanged();
-    return max - left;
-  }
-  drainTanks(fluid, max, simulate, slots) {
-    let left = max;
-    for (const i of slots) {
-      const t = this.fluids[i];
-      if (t.a > 0 && t.f === fluid) {
-        const k = Math.min(left, t.a);
-        if (!simulate) { t.a -= k; if (!t.a) t.f = ""; }
-        left -= k;
-        if (!left) break;
-      }
-    }
-    if (left !== max && !simulate) this.fluidChanged();
-    return max - left;
-  }
+  fillTanks(fluid, max, simulate, slots) { return fillList(slots.map((i) => this.fluids[i]), fluid, max, simulate); }
+  drainTanks(fluid, max, simulate, slots) { return drainList(slots.map((i) => this.fluids[i]), fluid, max, simulate); }
   fluidChanged() { this.dirty = true; this.changes++; }
   tanksWith(flag) {
     this.tankLists ??= {};
@@ -310,16 +285,18 @@ export class Machine extends Inst {
     }
   }
   /** Vanilla hoppers ignore custom containers, so the machine does their work: one item every 8 ticks. */
-  hoppers() {
+  hoppers(only) {
     for (let d = 1; d < 6; d++) {
+      if (only !== undefined && d !== only) continue;
       const n = neighbour(this, d);
       if (n?.typeId !== "minecraft:hopper" || !n.container.isValid) continue;
       const p = n.block.permutation;
       if (p.getState("facing_direction") !== OPP[d] || p.getState("toggle_bit")) continue;
-      moveOne({ c: n.container, ext: () => [0, 1, 2, 3, 4], done() {} }, this.itemHandler());
+      moveOne({ c: n.container, ext: () => [0, 1, 2, 3, 4], done() {} }, this.itemHandler(d));
     }
+    if (only !== undefined) return;
     const n = neighbour(this, 0);
-    if (n?.typeId === "minecraft:hopper" && n.container.isValid && !n.block.permutation.getState("toggle_bit")) moveOne(this.itemHandler(), itemHandler(this, 0) ?? undefined);
+    if (n?.typeId === "minecraft:hopper" && n.container.isValid && !n.block.permutation.getState("toggle_bit")) moveOne(this.itemHandler(0), itemHandler(this, 0) ?? undefined);
   }
 
   setActive(on) {
@@ -368,10 +345,10 @@ export class Machine extends Inst {
     const d = this.d;
     if (d.rs && id === NS + "redstone_control_module" && !this.redstone) return "redstone";
     if (d.cas) { const t = id === NS + "basic_machine_hull" ? -1 : TIERS.findIndex((x) => x.hull === id); if (t > 0 && t !== this.casing) return "casing"; }
-    if (d.k === "electric") {
+    if (d.up) {
       if (UPGRADES[id] && (!this.upgrade || (this.upgrade[0] === id && this.upgrade[1] < 64))) return "upgrade";
-      if (id === NS + "overdrive_module" && !this.overdrive) return "overdrive";
     }
+    if (d.od && id === NS + "overdrive_module" && !this.overdrive) return "overdrive";
     return undefined;
   }
   /** Installs a module. Returns how many items were used. */
@@ -407,8 +384,6 @@ export class Machine extends Inst {
     if (r) { this.dirty = true; flush(this); }
     return r;
   }
-  hatchCasing() { return this.d.in === undefined || !this.casing ? undefined : HATCH_CASINGS[this.casing - 1]; }
-
   // -------------------------------------------------------------- locks set by players
   lockItem(i, id) {
     if (!(this.flagsOf(i) & P_LOCK)) return false;
@@ -439,4 +414,40 @@ export class Machine extends Inst {
 function moveOne(src, dst) {
   if (!src || !dst || dst.sink) return;
   moveItems(src, dst, 1);
+}
+
+// ---------------------------------------------------------------- lists of tanks
+/** MIStorage.insert with one slot per fluid. */
+export function fillList(list, fluid, max, simulate) {
+  let left = max, contains = false, touched;
+  for (let iter = 0; iter < 2 && left > 0; iter++) {
+    for (const t of list) {
+      const lock = t.h.fluidLockOf(t.i);
+      let can;
+      if (t.a === 0 && lock === undefined) can = iter === 1 && !contains;
+      else if (t.a === 0) can = lock === fluid;
+      else can = t.f === fluid;
+      if (can && (iter === 0 || t.a === 0 || !contains)) {
+        const k = Math.min(left, t.h.tankCap(t.i) - t.a);
+        if (k > 0) {
+          if (!simulate) { t.f = fluid; t.a += k; if (touched !== t.h) (touched = t.h).fluidChanged(); }
+          left -= k;
+          if (iter === 1) contains = true;
+        }
+      }
+      if (t.a > 0 && t.f === fluid) contains = true;
+    }
+  }
+  return max - left;
+}
+export function drainList(list, fluid, max, simulate) {
+  let left = max, touched;
+  for (const t of list) {
+    if (!(t.a > 0) || t.f !== fluid) continue;
+    const k = Math.min(left, t.a);
+    if (!simulate) { t.a -= k; if (!t.a) t.f = ""; if (touched !== t.h) (touched = t.h).fluidChanged(); }
+    left -= k;
+    if (!left) break;
+  }
+  return max - left;
 }

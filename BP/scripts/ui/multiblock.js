@@ -3,6 +3,7 @@ import { system, world, MolangVariableMap } from "@minecraft/server";
 import { NS, short, tr, text, join, num, bar, fluidName, itemName, heldItem, isCreative, actionBar } from "../core/util.js";
 import { MACHINES } from "../data/machines.js";
 import { NUCLEAR, NUCLEAR_ITEMS } from "../data/nuclear.js";
+import { GHOSTS } from "../data/shapes.js";
 import { liveControllers, shapeCount, TANK_SIZES } from "../machines/multiblock.js";
 import { efficiencyFactor, FAST_IN, FAST_FLUX, SLOW_IN, SLOW_FLUX, MADE, HEAT } from "../machines/nuclear.js";
 import { show, near, be, fluidIcon, crafterLines, boilerLines, moduleLines, machineForm } from "./forms.js";
@@ -105,7 +106,7 @@ export function startGuide() {
         if (ht) { for (const c of m.cells) if (c.hatch?.includes(ht)) mark(player, c, 0.3, 0.9, 1); }
         else if (!m.matched && (NS + held === WRENCH || g?.m === m)) {
           const l = m.missing(200);
-          for (const c of l) c.empty ? mark(player, c, 1, 0.8, 0.2) : mark(player, c, 1, 0.15, 0.1);
+          for (const c of l) if (!c.empty) mark(player, c, 1, 0.15, 0.1); else if (!ghost(player, c)) mark(player, c, 1, 0.8, 0.2);
           const at = aim(player, l);
           if (at) actionBar(player, join(at.empty ? "§e" : "§c", be("PutHere", wanted(at))));
         }
@@ -118,6 +119,14 @@ function mark(player, c, r, g, b) {
   const v = new MolangVariableMap();
   v.setColorRGB("variable.color", { red: r, green: g, blue: b });
   try { player.spawnParticle(NS + "guide", { x: c.x + 0.5, y: c.y + 0.5, z: c.z + 0.5 }, v); } catch { /* chunk not loaded */ }
+}
+const GHOST = new Set(GHOSTS);
+/** A see-through picture of the missing block. */
+function ghost(player, c) {
+  const id = c.want.find((x) => GHOST.has(x));
+  if (!id) return false;
+  try { player.spawnParticle(`${NS}ghost_${short(id.replace("minecraft:", ""))}`, { x: c.x + 0.5, y: c.y + 0.5, z: c.z + 0.5 }); } catch { /* chunk not loaded */ }
+  return true;
 }
 /** The missing position the player looks at. */
 export function aim(player, l) {

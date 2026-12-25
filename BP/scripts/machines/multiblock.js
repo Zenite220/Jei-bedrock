@@ -2,8 +2,9 @@
 import { SHAPES, GLASS } from "../data/shapes.js";
 import { UPGRADES, LUBRICANT_MB } from "../data/misc.js";
 import { NS, short, DX } from "../core/util.js";
-import { flush, instAt, isManaged, lookup } from "../core/world.js";
+import { flush, instAt, isManaged, managedAt, lookup } from "../core/world.js";
 import { showEntity, hideEntity } from "../core/visual.js";
+import { updateComparator, fillSignal } from "../core/comparator.js";
 import { FLUID_INDEX } from "../data/fluids.js";
 import { Machine, fillList, drainList } from "./machine.js";
 import { Crafter, EU, consumeSteam } from "./crafter.js";
@@ -126,6 +127,9 @@ export const linked = (Base) => class extends Base {
 
 export class LargeTankHatch extends linked(Machine) {
   fluidHandler() { return this.ctrl?.fluidHandler() ?? null; }
+  activated() { super.activated(); this.readers = this.shownReaders = undefined; }
+  neighbourChanged() { this.forgetNeighbours(); this.readers = undefined; }
+  tick(t) { super.tick(t); updateComparator(this, t, this.signal ??= () => this.ctrl?.comparatorLevel?.() ?? 0); }
 }
 
 // ---------------------------------------------------------------- controllers
@@ -189,7 +193,7 @@ export class Multiblock extends Machine {
       const h = lookup(this.dim.id, c.x, c.y, c.z) ?? instAt(b);
       if (h?.live && h.d?.ht && c.hatch.includes(h.d.ht) && (!h.ctrl || h.ctrl === this)) return h;
     }
-    if (!c.want.includes(id)) return false;
+    if (!c.want.includes(id) || (!isManaged(id) && managedAt(b))) return false;      // a pipe dressed as this block does not count
     if (c.state) for (const [k, v] of Object.entries(c.state)) if (b.permutation.getState(k) !== v) return false;
     return true;
   }
@@ -387,6 +391,9 @@ export class LargeTank extends Multiblock {
     this.shown = undefined;
   }
   onRelease() { this.hide(); }
+  activated() { super.activated(); this.readers = this.shownReaders = undefined; }
+  neighbourChanged() { this.forgetNeighbours(); this.readers = undefined; }
+  comparatorLevel() { return this.matched ? fillSignal(this.fluids[0].a, this.volume) : 0; }
   removed(player) { super.removed(player); this.hide(); }
   hide() { if (this.shown !== undefined) { hideEntity(this.anchor(), "large_tank_fluid"); this.shown = undefined; } }
   fluidHandler() {
@@ -400,6 +407,7 @@ export class LargeTank extends Multiblock {
     return { dim: this.dim, x: this.x + w[0], y: this.y, z: this.z + w[2] };
   }
   run(t) {
+    updateComparator(this, t, this.signal ??= () => this.comparatorLevel());
     if (!this.matched || (t + this.phase) % 10) return;
     const { f, a } = this.fluids[0], level = a ? Math.max(1, Math.round((a / this.volume) * LEVELS)) : 0, s = f + level;
     if (s === this.shown) return;

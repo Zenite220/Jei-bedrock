@@ -45,6 +45,24 @@ test("large tank in several sizes: capacity, hatches, fluid shown", async (t) =>
     await wait(2);
   }
 });
+test("comparators read a large tank at its controller and at its hatches", async (t) => {
+  const [c, h] = await make(t, "large_tank", { "1,-1,0": "large_tank_hatch" }, { shape: 0 });
+  // in front of both, on a block to stand on, with dust that shows what comes out
+  const outside = (m, z, y = 0) => t.dim.getBlock({ x: m.x, y: m.y + y, z: m.z - z });
+  for (const m of [c, h]) {
+    for (const z of [1, 2]) if (outside(m, z, -1).isAir) outside(m, z, -1).setType("minecraft:stone");
+    outside(m, 1).setType("minecraft:unpowered_comparator");
+    outside(m, 1).setPermutation(outside(m, 1).permutation.withState("minecraft:cardinal_direction", "south"));
+    outside(m, 2).setType("minecraft:redstone_wire");
+  }
+  const shown = () => [c, h].map((m) => outside(m, 2).permutation.getState("redstone_signal"));
+  await wait(12);
+  t.eq(shown(), [0, 0], "empty");
+  h.fluidHandler(0).fill(WATER, c.volume / 2, false);
+  await wait(16);
+  t.eq(shown(), [8, 8], "half full");
+  t.ok(c.matched && c.fluids[0].a === c.volume / 2, "still complete");
+});
 test("hatches take the casing, lose it again; a hatch belongs to one multiblock; rolling check sees /setblock", async (t) => {
   const [c, h] = await make(t, "coke_oven", { "1,-1,0": "bronze_item_input_hatch" });
   const casing = () => h.block.permutation.getState("mi:casing");

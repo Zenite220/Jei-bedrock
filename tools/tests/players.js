@@ -190,6 +190,13 @@ test("screens: every machine kind, live values, locks, modules, sides", async (t
   g.control("Whitelist").setData(false);
   await wait(3);
   t.eq([k.f, k.m, k.w, g.s.update()], [["minecraft:apple"], 2, false, true], "pipe settings");
+  g.control("PriorityInsert").setData("2147483647");
+  g.control("PriorityExtract").setData("-99999999999");
+  await wait(3);
+  t.eq([k.ip, k.ep], [2147483647, -2147483648], "priorities over the whole range of Java");
+  g.control("PriorityInsert").setData("abc");
+  await wait(3);
+  t.eq(k.ip, 2147483647, "text is no priority");
   tool(b, "modern_industrialization:motor", 9);
   g.control("InsertUpgrade")();
   await wait(3);
@@ -311,7 +318,8 @@ test("barrel by hand", async (t) => {
   s.nameTag = "x";
   p.setItem(s, 0, true);
   await click(p, t, [3, 0, 3], "South");
-  t.eq(b.amount, 0, "named items are refused");
+  t.eq([b.amount, b.kept?.nameTag], [1, "x"], "a named item goes in with its name");
+  await click(p, t, [3, 0, 3], "South");
   const k = t.put(6, 0, 3, "bronze_barrel");
   k.put("minecraft:dirt", 100);
   const h = t.player(6, 0, 5, "Creative");

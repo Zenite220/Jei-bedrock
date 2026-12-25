@@ -1,8 +1,9 @@
 // The single-block machines. Each class mirrors the tick() of its Java block entity.
-import { ItemStack } from "@minecraft/server";
 import { UPGRADES, LUBRICANT_MB, REPLICATOR_BLACKLIST } from "../data/misc.js";
 import { NS } from "../core/util.js";
 import { neighbour } from "../core/neighbours.js";
+import { updateComparator, fillSignal, powerAround } from "../core/comparator.js";
+import { emptyBox } from "../core/itemstore.js";
 import { Machine } from "./machine.js";
 import { Crafter, consumeSteam } from "./crafter.js";
 import { SteamHeater, FuelBurner, FLUID_EU } from "./heat.js";
@@ -155,7 +156,13 @@ export class StorageUnit extends Machine {
   acceptsTier(t) { return t === this.d.frm; }
   givesTier(t) { return t === this.d.to && this.running(); }
   energyHandler(side) { return (side === this.out) !== !!this.d.rev ? this.output : this.input; }
-  work() {
+  activated() { super.activated(); this.readers = this.shownReaders = undefined; }
+  neighbourChanged() { this.forgetNeighbours(); this.readers = undefined; }
+  work(t) {
+    if (this.d.cmp) {                                         // StorageMachineBlockEntity.getComparatorOutput; not on transformers
+      updateComparator(this, t, this.signal ??= () => fillSignal(this.eu, this.capacity()));
+      if (this.redstone && (t + this.phase) % 2 === 0) this.power = powerAround(this);
+    }
     if (!this.eu) return;
     if (!this.d.rev) this.pushEnergy(this.out, this.d.to);
     else for (const s of ALL_SIDES) if (s !== this.out) this.pushEnergy(s, this.d.to);
@@ -173,6 +180,9 @@ export class Replicator extends Machine {
     const item = this.cont.getItem(0);
     const held = item.getComponent("minecraft:block_dynamic_properties")?.get("s");
     if (typeof held === "string" && held.includes("uu_matter")) return false;
+    if (this.types[0].includes("shulker_box")) {               // canReplicate: containers must be empty
+      if (!emptyBox(item, this)) return false;
+    }
     if (this.counts[1]) return item.maxAmount > this.counts[1] && this.counts[1] < this.capOf(1, item.maxAmount) && this.slots[1].isStackableWith(item);
     return this.allows(1, this.types[0]) && this.capOf(1, item.maxAmount) > 0;
   }
@@ -188,8 +198,7 @@ export class Replicator extends Machine {
     this.drainTanks(UU, 100, false, [0]);
     if (this.counts[1]) this.setSlot(1, this.types[1], this.counts[1] + 1);
     else {
-      const id = this.types[0];
-      const copy = id.includes("shulker_box") ? new ItemStack(id, 1) : this.cont.getItem(0);   // a script cannot see what a shulker box holds, so copies are empty
+      const copy = this.cont.getItem(0);
       copy.amount = 1;
       this.cont.setItem(1, copy);
       this.scan();

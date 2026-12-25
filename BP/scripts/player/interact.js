@@ -2,12 +2,14 @@
 // Decisions are made in the before-event (nothing may change there); the action runs right after it.
 import { EntityEquippableComponent, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { PIPES, TIERS } from "../data/pipes.js";
-import { NS, short, FACE, DX, DY, DZ, OPP, spawn, tr, join, text, num, fluidName, isCreative, heldItem, inventoryOf, takeHeld, exchangeHeld, actionBar } from "../core/util.js";
-import { instAt, lookup, discard, isManaged, clock } from "../core/world.js";
+import { NS, short, FACE, DX, DY, DZ, OPP, spawn, tr, join, text, num, fluidName, isCreative, heldItem, inventoryOf, takeHeld, exchangeHeld, give, actionBar } from "../core/util.js";
+import { instAt, lookup, discard, isManaged, managedAt, clock } from "../core/world.js";
 import { Machine } from "../machines/machine.js";
 import { blockChanged } from "../machines/multiblock.js";
-import { Tank, Barrel, isPlain } from "../storage/storage.js";
+import { Tank, Barrel } from "../storage/storage.js";
 import { PipeHost, FILTER_SLOTS } from "../pipes/host.js";
+import { coverable, coverOf, pickCover, applyCover, stripCover, breakCovered } from "../pipes/camouflage.js";
+import { sameItem } from "../core/itemstore.js";
 import { IN, link, unlink } from "../pipes/network.js";
 import { machineForm, pipeForm, machineBucket, useBucket, fluidInBucket, fetchItems, giveMany } from "../ui/forms.js";
 import { wantsLow } from "./modules.js";
@@ -34,13 +36,15 @@ export function hitSide(face, at) {
 }
 
 function plan(player, block, item, face, at) {
-  const id = item?.typeId, sneak = player.isSneaking, managed = isManaged(block.typeId), pipe = id?.startsWith(NS) ? PIPES[short(id)] && short(id) : undefined;
+  const id = item?.typeId, sneak = player.isSneaking, managed = managedAt(block), pipe = id?.startsWith(NS) ? PIPES[short(id)] && short(id) : undefined;
   const eye = player.getHeadLocation(), point = { x: block.x + at.x, y: block.y + at.y, z: block.z + at.z };
   const act = (fn) => () => { const i = instAt(block); if (i) fn(i); };
   if (block.typeId === HAMMER && !(sneak && item)) return () => hammerForm(player, { x: block.x, y: block.y, z: block.z, dim: block.dimension.id });
   if (managed) {
     const inst = lookup(block.dimension.id, block.x, block.y, block.z);
     if (!inst) return () => { instAt(block); };                       // not announced yet: load it, the next click works
+    if (inst.cover) return coveredUse(player, inst, block, item, face, sneak, pipe, act);
+    if (id === CARD && !sneak && inst instanceof PipeHost && readCard(item)?.k === "camo") return act((i) => applyCover(player, i, readCard(item)));
     if (id === WRENCH) return act((i) => wrench(player, i, face, at, i instanceof PipeHost ? i.hit(eye, point, face) : undefined, sneak, point));
     if (id && !sneak && baseOf(id)) {
       const tank = takesFluid(id) && tankOf(inst);
@@ -73,6 +77,7 @@ function plan(player, block, item, face, at) {
       return undefined;                                                // the engine opens the container
     }
   }
+  if (id === CARD && sneak && coverable(block)) return () => pickCover(player, coverOf(block));
   if (item && !managed) {
     const use = id === NS + "wax" ? wax(player, block) : id && baseOf(id) ? toolUse(player, block, item) : undefined;
     if (use) return use;
@@ -83,6 +88,19 @@ function plan(player, block, item, face, at) {
     if (lookup(block.dimension.id, beside.x, beside.y, beside.z) instanceof PipeHost) return placePipe(player, block, face, pipe);
   }
   return undefined;
+}
+
+/** A pipe behind another block: only the card, the wrench and further pipes reach it. */
+function coveredUse(player, inst, block, item, face, sneak, pipe, act) {
+  const id = item?.typeId, nothing = () => {};
+  if (id === CARD) {
+    if (sneak) return act((i) => i.cover && pickCover(player, i.cover));
+    const o = readCard(item);
+    return o?.k === "camo" ? act((i) => applyCover(player, i, o)) : nothing;
+  }
+  if (id === WRENCH) return sneak ? act(stripCover) : nothing;
+  if (pipe) return placePipe(player, block, face, pipe);
+  return !item || item.hasTag("minecraft:is_tool") || id === "minecraft:shears" || baseOf(id) ? nothing : undefined;       // no crafting table, no stripped logs; blocks can be placed against it
 }
 
 /** What gear fills up from: a tank, or the tanks of a machine (inputs take, outputs give). */
@@ -236,7 +254,7 @@ function tankUse(player, tank) {
 function heldBarrel(player) {
   const s = heldItem(player), c = s?.amount === 1 && s.getComponent("minecraft:block_dynamic_properties");
   if (!c || !/_barrel$/.test(s.typeId) || !s.typeId.startsWith(NS) || s.typeId === NS + "creative_barrel") return undefined;
-  const b = new Barrel({ typeId: s.typeId, dimension: undefined, x: 0, y: 0, z: 0 }), raw = c.get("s");
+  const b = new Barrel({ typeId: s.typeId, dimension: player.dimension, x: Math.floor(player.location.x), y: 0, z: Math.floor(player.location.z) }), raw = c.get("s");
   if (typeof raw === "string") b.deserialize(JSON.parse(raw));
   return { b, store: () => {
     const o = b.serialize(), n = new ItemStack(s.typeId, 1);
@@ -246,27 +264,27 @@ function heldBarrel(player) {
 }
 function pour(from, to) {
   if (!from.res || from.isEmpty()) return 0;
-  const n = to.put(from.res, Math.min(from.amount || Number.MAX_SAFE_INTEGER, to.capacity(from.res)), false);
+  const n = to.putStack(from.make(1), Math.min(from.amount || Number.MAX_SAFE_INTEGER, to.capacity(from.res)));
   if (n) from.pull(from.res, n, false);
   return n;
 }
 function barrelUse(player, barrel, item, sneak) {
   if (!item) return undefined;
   const id = item.typeId;
-  if (barrel.d.cr) return barrel.res ? undefined : () => { if (barrel.gone) return; if (isPlain(item)) { barrel.res = id; barrel.changed(); } else actionBar(player, tr("be.NoPlain")); };
+  if (barrel.d.cr) return barrel.res ? undefined : () => { if (barrel.gone) return; barrel.choose(item); barrel.changed(); };
   if (barrel.res ? barrel.res !== id && !/_barrel$/.test(id) : false) return undefined;
   return () => {
     if (barrel.gone) return;                               // taken down by someone else since the click
     const own = sneak ? undefined : heldBarrel(player);
     if (own?.b.res) { if (pour(own.b, barrel)) own.store(); return; }
-    const c = inventoryOf(player);
+    const c = inventoryOf(player), first = heldItem(player);
+    if (!first) return;
     let moved = 0;
     for (let i = 0; i < c.size; i++) {
       if (!sneak && i !== player.selectedSlotIndex) continue;
       const s = c.getItem(i);
-      if (!s || s.typeId !== id) continue;
-      if (!isPlain(s)) { if (i === player.selectedSlotIndex) actionBar(player, tr("be.NoPlain")); continue; }
-      const n = barrel.put(id, s.amount, false, true);
+      if (!s || s.typeId !== id || !sameItem(first, s, barrel)) continue;
+      const n = barrel.putStack(s, s.amount, true);
       if (!n) break;
       moved += n;
       if (n === s.amount) c.setItem(i, undefined);
@@ -279,9 +297,9 @@ function barrelTake(player, barrel) {
   if (barrel.gone || barrel.isEmpty()) return;
   const own = heldBarrel(player);
   if (own && pour(barrel, own.b)) { own.store(); return; }
-  const one = barrel.itemHandler().get().maxAmount, res = barrel.res;
-  const n = barrel.pull(res, player.isSneaking ? 1 : one, false);
-  if (n) { giveMany(player, res, n); player.playSound("random.pop"); }
+  const stack = barrel.make(64);
+  const n = barrel.pull(barrel.res, player.isSneaking ? 1 : stack.maxAmount, false);
+  if (n) { stack.amount = n; give(player, stack); player.playSound("random.pop"); }
 }
 
 function wearTool(player) {
@@ -326,6 +344,12 @@ export function registerEvents() {
   });
   // Java never lets a player mine a filled barrel from the side: use the top, the bottom or a wrench
   world.beforeEvents.playerBreakBlock.subscribe((e) => {
+    if (!isManaged(e.block.typeId) && managedAt(e.block)) {
+      e.cancel = true;
+      const { player, block } = e;
+      system.run(() => { breakCovered(player, block); if (player.isValid) wearTool(player); });
+      return;
+    }
     const barrel = barrelAhead(e.player, e.block);
     if (!barrel) {
       // silk touch makes the engine drop a second, empty block next to the scripted drop, so such blocks are taken down by script
@@ -371,7 +395,7 @@ export function registerEvents() {
   system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
       const hit = player.getBlockFromViewDirection({ maxDistance: 6 });
-      if (!hit || !isManaged(hit.block.typeId)) continue;
+      if (!hit || !managedAt(hit.block)) continue;
       const inst = lookup(hit.block.dimension.id, hit.block.x, hit.block.y, hit.block.z);
       if (inst instanceof Tank || inst instanceof Barrel) actionBar(player, join(inst.res ? inst.resName() : tr("Empty"), inst.d.cr || !inst.res ? "" : `: ${inst.amountText()}`, inst.locked ? join(" - ", tr("Locked")) : ""));
       else if (inst instanceof PipeHost && heldItem(player)?.typeId === WRENCH) actionBar(player, netInfo(inst));

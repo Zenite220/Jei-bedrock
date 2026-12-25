@@ -1,6 +1,6 @@
 // What a block sees on each side, cached until the neighbour changes (or 40 ticks at most).
 import { NS, DX, DY, DZ, OPP } from "./util.js";
-import { clock, instAt, isManaged } from "./world.js";
+import { clock, instAt, managedAt } from "./world.js";
 import { vanillaHandler } from "./items.js";
 
 /** The trash can accepts everything. */
@@ -22,9 +22,9 @@ export function neighbour(inst, d) {
   if (b) {
     const id = b.typeId;
     if (id === NS + "trash_can") n = { trash: true, block: b };
-    else if (isManaged(id)) {
+    else if (managedAt(b)) {
       const other = instAt(b);
-      if (other.live) n = { inst: other, block: b };
+      if (other?.live) n = { inst: other, block: b };
     }
     else if (!b.isAir) {
       const container = b.getComponent("minecraft:inventory")?.container;

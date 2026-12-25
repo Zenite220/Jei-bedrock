@@ -6,7 +6,8 @@ import { FLUIDS } from "../data/fluids.js";
 import { TIERS, PIPE_UPGRADES } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
 import { RP_UUID } from "../data/pack.js";
-import { NS, short, tr, text, join, num, bar, fluidName, itemName, heldItem, inventoryOf, exchangeHeld, isCreative, give, takeHeld, relToAbs, absToRel, maxStack, actionBar } from "../core/util.js";
+import { NS, tr, text, join, num, bar, fluidName, itemName, heldItem, inventoryOf, exchangeHeld, isCreative, give, takeHeld, relToAbs, absToRel, maxStack, actionBar } from "../core/util.js";
+import { entryMatches, entryName, entryOf } from "../core/itemstore.js";
 import { IO } from "../machines/crafter.js";
 import { P_IN, P_OUT, P_LOCK } from "../machines/machine.js";
 import { moduleStack } from "../player/modules.js";
@@ -56,6 +57,17 @@ export function show(player, title, valid, build) {
       o.subscribe((v) => { v = Math.round(v); if (valid() && v !== get()) set(v); });
       live.push(() => { if (Math.round(o.getData()) !== get()) o.setData(get()); });
       form.slider(ui.text(label), o, min, max, { step: 1 });
+    },
+    /** A whole number of any size, typed in. */
+    number: (label, get, set) => {
+      let shown = get();
+      const o = new ObservableString(String(shown), { clientWritable: true });
+      o.subscribe((s) => {
+        const v = Math.max(-2147483648, Math.min(2147483647, Math.round(Number(s.trim().replace(",", ".")))));
+        if (s.trim() && Number.isFinite(v) && valid() && v !== get()) set((shown = v));
+      });
+      live.push(() => { const v = get(); if (v !== shown) o.setData(String((shown = v))); });          // changed by someone else
+      form.textField(ui.text(label), o);
     },
     input: (label, get, set) => {
       const o = new ObservableString(get(), { clientWritable: true });
@@ -229,7 +241,6 @@ function slotForm(player, m, i) {
 }
 
 // ------------------------------------------------------------------ pipes
-const PRIORITY = 128;
 export function pipeForm(player, host, node, dir) {
   const conn = () => node.conns[dir], c = conn();
   const valid = () => near(player, host) && host.nodes.includes(node) && conn() === c;
@@ -237,7 +248,7 @@ export function pipeForm(player, host, node, dir) {
   show(player, itemName(NS + node.type), valid, (ui) => {
     ui.choose(be("ConnectionType"), [join(tr("PipeConnectionIn"), " - ", tr("PipeConnectionTooltipInsertOnly")), join(tr("PipeConnectionIO"), " - ", tr("PipeConnectionTooltipInsertOrExtract")), join(tr("PipeConnectionOut"), " - ", tr("PipeConnectionTooltipExtractOnly"))], () => c.m, (v) => { c.m = v; touch(); });
     if (node.kind === "fluid") {
-      ui.slide(() => tr("PriorityTransfer", c.p), -PRIORITY, PRIORITY, () => c.p, (v) => { c.p = v; touch(); });
+      ui.number(() => tr("PriorityTransfer", c.p), () => c.p, (v) => { c.p = v; touch(); });
       ui.label(tr("PriorityTransferHelp"));
       ui.line();
       const f = () => node.net?.fluid ?? "";
@@ -247,8 +258,8 @@ export function pipeForm(player, host, node, dir) {
       ui.button(be("ClearFluid"), () => node.net?.setFluid("") || player.playSound("note.bass"), () => f() !== "");
       return;
     }
-    ui.slide(() => tr("PriorityInsert", c.ip), -PRIORITY, PRIORITY, () => c.ip, (v) => { c.ip = v; touch(); });
-    ui.slide(() => tr("PriorityExtract", c.ep), -PRIORITY, PRIORITY, () => c.ep, (v) => { c.ep = v; touch(); });
+    ui.number(() => tr("PriorityInsert", c.ip), () => c.ip, (v) => { c.ip = v; touch(); });
+    ui.number(() => tr("PriorityExtract", c.ep), () => c.ep, (v) => { c.ep = v; touch(); });
     ui.label(tr("PriorityItemHelp", tr("PipeConnectionOut"), tr("PipeConnectionIn")));
     ui.line();
     ui.toggle(() => tr(c.w ? "Whitelist" : "Blacklist"), () => c.w, (v) => { c.w = v; touch(); });
@@ -256,11 +267,11 @@ export function pipeForm(player, host, node, dir) {
     ui.label(() => be("Filter", c.f.filter(Boolean).length, 21));
     ui.button(be("FilterAdd"), () => {
       const h = heldItem(player);
-      if (!h || c.f.includes(h.typeId) || c.f.length >= 21) { player.playSound("note.bass"); return; }
-      c.f.push(h.typeId);
+      if (!h || c.f.length >= 21 || c.f.some((e) => entryMatches(e, h, host))) { player.playSound("note.bass"); return; }
+      c.f.push(entryOf(h, host));
       touch();
     }, () => c.f.length < 21);
-    for (let i = 0; i < 21; i++) ui.button(() => (c.f[i] ? be("FilterRemove", itemName(c.f[i])) : ""), () => { c.f.splice(i, 1); touch(); }, () => !!c.f[i]);
+    for (let i = 0; i < 21; i++) ui.button(() => (c.f[i] ? be("FilterRemove", entryName(c.f[i], host)) : ""), () => { c.f.splice(i, 1); touch(); }, () => !!c.f[i]);
     ui.line();
     ui.label(() => (c.u ? join(itemName(c.u[0]), ` x${c.u[1]}`) : tr("PutMotorToUpgrade")));
     ui.button(be("InsertUpgrade"), () => insertMotors(player, c) ? touch() : player.playSound("note.bass"));

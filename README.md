@@ -13,7 +13,7 @@ On a dedicated server, unpack the file (it is a zip archive), put `MI_BP` into `
 
 ## Status
 
-Version 1.0.0. All four phases are done: assets, core systems, machines and progression, final tests and release. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
+Version 1.1.0. All four phases are done: assets, core systems, machines and progression, final tests and release. Version 1.1.0 adds comparators, disguised pipes, items with data in barrels and filters, search in every language, marks on pipes and pictures of missing multiblock blocks. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
 
 Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated players. It has **not been seen in a game client yet**: how things look, sound and feel is unconfirmed. [LIMITATIONS.md](LIMITATIONS.md) has a short list of what to look at first.
 
@@ -31,6 +31,8 @@ Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated play
 | New item pipe connection | Lets nothing through until you list items or switch it from whitelist to blacklist on the pipe screen, as in the Java mod |
 | Use a pipe with another kind of pipe | Up to three kinds share one block |
 | Sneak and use the configuration card on a pipe arm | Copies its settings; use without sneaking pastes them |
+| Sneak and use the configuration card on a full block, then use it on a pipe | Disguises the pipe as that block (costs one). Sneak and use the wrench to take it off |
+| Comparator next to a tank, barrel, storage unit or large tank | Signal from 0 to 15 by how full it is |
 | Use a barrel, or hit it | Puts items in, takes a stack out (sneak: one) |
 | Use a multiblock controller | Its screen: shape, missing blocks, material list, contents. The wrench shows what to build where |
 | Use a forge hammer | Choose a material and what to make of it |

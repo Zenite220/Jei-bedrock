@@ -8,7 +8,7 @@ import { NS, FACE, tr, join, num, fluidName, itemName, heldItem, inventoryOf, is
 import { FLUID_EU } from "../machines/heat.js";
 import { fluidInBucket } from "../ui/forms.js";
 import { oreDrops } from "./ores.js";
-import { isManaged } from "../core/world.js";
+import { managedAt } from "../core/world.js";
 
 const PROP = "mi:d";
 /** Base id of a gear item or of one of its variants. */
@@ -164,7 +164,7 @@ const pickaxe = (o) => {
   if (!o.x) s.getComponent("minecraft:enchantable").addEnchantment({ type: SILK(), level: 1 });
   return s;
 };
-const mineable = (b) => b && !b.isAir && !b.isLiquid && (b.hasTag("minecraft:is_pickaxe_item_destructible") || b.hasTag("minecraft:is_shovel_item_destructible")) && !isManaged(b.typeId) && !b.getComponent("minecraft:inventory");
+const mineable = (b) => b && !b.isAir && !b.isLiquid && (b.hasTag("minecraft:is_pickaxe_item_destructible") || b.hasTag("minecraft:is_shovel_item_destructible")) && !managedAt(b) && !b.getComponent("minecraft:inventory");
 /** Experience of blocks that Java lets drop some: [least, most] */
 const XP = { coal: [0, 2], diamond: [3, 7], emerald: [3, 7], lapis: [2, 5], redstone: [1, 5], quartz: [2, 5], nether_gold: [0, 1] };
 const xpOf = (id) => { const m = /^minecraft:(?:deepslate_|lit_|lit_deepslate_)?(\w+?)_ore$/.exec(id); return m && XP[m[1]]; };

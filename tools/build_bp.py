@@ -7,13 +7,15 @@ import collections
 import re
 import shutil
 
+from PIL import Image
+
 from common import *
 import geometry as geo
 from build_world import build_world
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 0, 0]
+VERSION = [1, 1, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -95,9 +97,24 @@ def block(s, desc, comp, ps=None, count=1, kind="cube"):
 
 
 # ---------------------------------------------------------------- plain blocks, tanks, barrels
+# A comparator reads any redstone source behind it: mi:signal is the strength, mi:read says which faces have a comparator (core/comparator.js)
+READ_FACES = [[], ["north"], ["south"], ["west"], ["east"], ["north", "south"], ["west", "east"], ["north", "south", "west", "east"]]
+
+
+def comparator_source(states, comp, ps):
+    """Returns how many times more permutations the block has."""
+    states.update({"mi:signal": {"values": {"min": 0, "max": 15}}, "mi:read": {"values": {"min": 0, "max": len(READ_FACES) - 1}}})
+    comp["minecraft:redstone_producer"] = {"power": 0, "connected_faces": ["north"]}
+    for i, faces in enumerate(READ_FACES):
+        for n in range(1, 16 if faces else 1):
+            ps.append({"condition": cond("mi:read", i) + " && " + cond("mi:signal", n), "components": {"minecraft:redstone_producer": {"power": n, "connected_faces": faces}}})
+    return 16 * len(READ_FACES)
+
+
 CATEGORY = {"category": "construction"}
 STATEFUL = {"TankBlock": "storage", "BarrelBlock": "storage", "CreativeStorageUnitBlock": "machine"}
 storage = {}
+plain_cubes = []                                             # blocks of the mod that can stand in front of a pipe
 for s, b in B.items():
     r = R.get("block:" + s)
     if not r or r["kind"] in ("pipe", "machine"):
@@ -117,7 +134,13 @@ for s, b in B.items():
             storage[s] = {"k": "tank" if "capacityMb" in b else "barrel", "cap": 0 if cap == "creative" else cap, "cr": int(cap == "creative")}
         if b["class"] == "TankBlock":
             comp["minecraft:light_dampening"] = 0
-    block(s, {"menu_category": CATEGORY}, comp)
+    if b["class"] not in STATEFUL and b["class"] != "ForgeHammerBlock":
+        plain_cubes.append(f"{MI}:{s}")
+    desc, ps, count = {"menu_category": CATEGORY}, [], 1
+    if s in storage and not storage[s]["cr"]:
+        desc["states"] = {}
+        count = comparator_source(desc["states"], comp, ps)
+    block(s, desc, comp, ps, count)
 
 # ---------------------------------------------------------------- machines
 FLAG = {"playerInsert": 1, "playerExtract": 2, "playerLockable": 4, "pipesInsert": 8, "pipesExtract": 16}
@@ -206,7 +229,11 @@ def machine_block(s):
             "minecraft:tick": {"interval_range": [10, 10], "looping": True}, "minecraft:movable": {"movement_type": "immovable"}, f"{MI}:machine": {}}
     if not items:
         comp[f"{MI}:screen"] = {}                     # no container to open, so a click opens the script screen
-    if m.get("redstoneControl"):
+    reads = kind in ("storage_unit", "large_tank_hatch", "mb_tank") or s == "large_tank"
+    if reads:
+        count *= comparator_source(states, comp, ps)     # a source cannot be a consumer as well; the script reads the power around storage units
+        desc["states"] = states
+    elif m.get("redstoneControl"):
         comp["minecraft:redstone_consumer"] = {"min_power": 0, "propagates_power": False}
         comp[f"{MI}:redstone"] = {}
     block(s, desc, comp, ps, count, "hatch" if hatch else "machine")
@@ -239,6 +266,8 @@ def machine_block(s):
         e.update(eu=m["energyCapacity"], frm=a, to=z, rev=int(kind == "transformer" and a > z))
     if kind == "energy_hatch":
         e.update(eu=m["energyCapacity"], tier=CABLE.index(m["tier"]))
+    if kind == "storage_unit":
+        e["cmp"] = 1
     if hatch:
         e.update({"in": int(m["hatchInput"]), "hc": 1, "ht": kind[:-5] + ("input" if m["hatchInput"] else "output"), "st": int(bool(m.get("upgradesToSteel")))})
     elif kind in HATCH_KINDS:
@@ -321,9 +350,9 @@ dump_pretty(f"{RP}/models/blocks/empty.geo.json", {"format_version": "1.12.0", "
     "bones": [{"name": "root", "pivot": [0, 0, 0]}]}]})
 
 # ---------------------------------------------------------------- helper entities
-fluids = {rid(f, MI): {"b": f"{MI}:{v['bucket']}" if ":" not in v["bucket"] else v["bucket"], **({"eu": v["euPerMb"]} if "euPerMb" in v else {}), **({"g": 1} if v.get("isGas") else {})}
+fluids = {rid(f, MI): {"b": f"{MI}:{v['bucket']}" if ":" not in v["bucket"] else v["bucket"], **({"eu": v["euPerMb"]} if "euPerMb" in v else {}), **({"g": 1} if v.get("isGas") else {}), "c": int(v["color"][1:], 16)}
           for f, v in F.items() if v.get("bucket") and ":" not in f}
-fluids = {"minecraft:water": {"b": "minecraft:water_bucket"}, "minecraft:lava": {"b": "minecraft:lava_bucket"}, **fluids}
+fluids = {"minecraft:water": {"b": "minecraft:water_bucket", "c": 0x3F76E4}, "minecraft:lava": {"b": "minecraft:lava_bucket", "c": 0xFF6A00}, **fluids}
 FLUID_IDS, PIPE_IDS = list(fluids), list(P["pipes"])
 
 
@@ -382,13 +411,23 @@ for i in range(3):
 dump_pretty(f"{RP}/render_controllers/mi.render_controllers.json", {"format_version": "1.10.0", "render_controllers": rc})
 
 # ---------------------------------------------------------------- particles
-dump_pretty(f"{RP}/particles/guide.particle.json", {"format_version": "1.10.0", "particle_effect": {
-    "description": {"identifier": f"{MI}:guide", "basic_render_parameters": {"material": "particles_alpha", "texture": "textures/mi/particle/guide"}},
-    "components": {
-        "minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_lifetime_once": {"active_time": 0.1}, "minecraft:emitter_shape_point": {},
-        "minecraft:particle_lifetime_expression": {"max_lifetime": 0.6}, "minecraft:particle_initial_speed": 0,
-        "minecraft:particle_appearance_billboard": {"size": [0.3, 0.3], "facing_camera_mode": "rotate_xyz", "uv": {"texture_width": 16, "texture_height": 16, "uv": [0, 0], "uv_size": [16, 16]}},
-        "minecraft:particle_appearance_tinting": {"color": ["variable.color.r", "variable.color.g", "variable.color.b", 1]}}}})
+def particle(name, texture, size, life, tint=("variable.color.r", "variable.color.g", "variable.color.b", 1), facing=None, material="particles_alpha", texture_size=(16, 16), motion={}):
+    dump_pretty(f"{RP}/particles/{name}.particle.json", {"format_version": "1.10.0", "particle_effect": {
+        "description": {"identifier": f"{MI}:{name}", "basic_render_parameters": {"material": material, "texture": texture}},
+        "components": {
+            "minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_lifetime_once": {"active_time": 0.1}, "minecraft:emitter_shape_point": {},
+            "minecraft:particle_lifetime_expression": {"max_lifetime": life}, "minecraft:particle_initial_speed": 0,
+            "minecraft:particle_appearance_billboard": {"size": [size, size], **(facing or {"facing_camera_mode": "rotate_xyz"}), "uv": {"texture_width": texture_size[0], "texture_height": texture_size[1], "uv": [0, 0], "uv_size": [texture_size[0]] * 2}},
+            "minecraft:particle_appearance_tinting": {"color": list(tint)}, **motion}}})
+
+
+for old in os.listdir(f"{RP}/particles"):
+    os.remove(f"{RP}/particles/{old}")
+particle("guide", "textures/mi/particle/guide", 0.3, 0.6)
+# the y axis of the picture follows the slow movement along the arm, the picture turns around it towards the camera
+particle("pipe_arrow", "textures/mi/particle/arrow", 0.16, 1.05, facing={"facing_camera_mode": "lookat_direction", "direction": {"mode": "derive_from_velocity", "min_speed_threshold": 0.01}},
+         motion={"minecraft:emitter_shape_point": {"direction": [f"variable.dir.{a}" for a in "xyz"]}, "minecraft:particle_initial_speed": 0.05, "minecraft:particle_motion_dynamic": {}})
+particle("pipe_fluid", "textures/mi/particle/ring", 0.18, 1.05, material="particles_blend")
 
 # ---------------------------------------------------------------- items
 registered = {s[:-5] for s in os.listdir(f"{BP}/blocks")}
@@ -538,7 +577,17 @@ for m in MB:
 SHAPES = {k: list(v.values()) for k, v in SHAPES.items()}
 assert [len(SHAPES[k]) for k in ("electric_blast_furnace", "distillation_tower", "nuclear_reactor")] == [2, 9, 4]
 GLASS = [i["id"] if isinstance(i, dict) else i for m in MB if m["machine"] == "large_tank" for p in m["palette"] if "tag" in p for i in TAGS[p["tag"]]]
-module("shapes", SHAPES=SHAPES, GLASS=sorted(set(GLASS)))
+# missing blocks of a multiblock appear as a see-through picture of the block; the chain uses the plain mark
+GHOSTS = []
+for b in sorted({"minecraft:glass"} | {w for l in SHAPES.values() for x in l for p in x["p"] for w in p if isinstance(w, str)}):
+    path = {"minecraft:brick_block": "textures/blocks/brick", "minecraft:glass": "textures/blocks/glass"}.get(b)
+    if b.startswith(MI + ":"):
+        r = R["block:" + short(b)]["materials"]
+        path = terrain[r.get("north") or r.get("side") or r["*"]]["textures"]
+    if path:
+        particle("ghost_" + b.split(":")[1], path, 0.33, 0.6, tint=(1, 1, 1, 0.75), material="particles_blend", texture_size=Image.open(f"{RP}/{path}.png").size if path.startswith("textures/mi/") else (16, 16))
+        GHOSTS.append(b)
+module("shapes", SHAPES=SHAPES, GLASS=sorted(set(GLASS)), GHOSTS=GHOSTS)
 NUC = load(f"{DATA}/nuclear.json")
 SLOW = {"ULTRA_LIGHT": 0.95, "LIGHT": 0.8, "MEDIUM": 0.5, "HEAVY": 0.15}      # NuclearConstant.ScatteringType.slowFraction
 
@@ -598,6 +647,15 @@ def shapes(slot):
 
 module("pipe_shapes", SHAPES={i: shapes(i) for i in range(3)})
 bl = ["minecraft:bundle", *(f"minecraft:{c}_bundle" for c in DYES), f"{MI}:portable_storage_unit", f"{MI}:uu_matter_bucket", *(f"{MI}:{s}" for s, v in storage.items() if v["k"] == "barrel")]
+# CamouflageHelper.isReasonableCamouflage: full cubes that conduct redstone and have no block entity, plus the tag transparent_pipe_camouflage.
+# data/full_blocks.json was measured in the game; what is left out here is a full cube on Bedrock only, no conductor in Java, a block entity, or not obtainable.
+NOT_COVER = re.compile(r"sign$|^element|^(compound_creator|lab_table|material_reducer|chemical_heat|allow|deny|border_block|barrier|camera|unknown|reserved6|netherreactor|glowingobsidian)$|^info_update|^deprecated|^hard_"
+                       r"|^(flowering_)?azalea$|copper_grate|^(suspicious_|chiseled_bookshelf|creaking_heart|crafter$|bee_nest|beehive|mob_spawner|trial_spawner|vault$|sculk_catalyst)"
+                       r"|^(cauldron|composter|scaffolding|web|vine|kelp|glow_lichen|firefly_bush|red_shrub|small_dripleaf_block|dragon_egg|powder_snow|chorus_flower|stonecutter|respawn_anchor)$"
+                       r"|^(ice|brittle_ice|glowstone|sea_lantern|tnt|redstone_block|observer)$")
+full = [b for b in load(f"{DATA}/full_blocks.json") if not NOT_COVER.search(b)] + ["honey_block"]
+clear = [b for b in full if re.search(r"glass$|leaves|^(mangrove_roots|slime|honey_block)$", b)]
+module("camouflage", FULL_BLOCKS=full + sorted(plain_cubes), SEE_THROUGH=clear)
 module("misc", TOOL_LOOT=sorted(TOOL_LOOT), ORES={f"{MI}:{k}": v for k, v in ORES.items()}, FUELS={**MISC["vanillaFurnaceFuels"], **{k: v for k, v in MISC["furnaceFuels"].items() if ok(k)}}, UPGRADES={f"{MI}:{k}": v for k, v in MISC["machineUpgrades"].items()},
        STEAM_PER_WATER=MISC["code"]["MIServerConfig"]["steamPerWater"], LUBRICANT_MB=MISC["lubricantMbPerTick"], REPLICATOR_BLACKLIST=bl)
 

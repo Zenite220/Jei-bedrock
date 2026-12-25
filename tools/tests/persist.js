@@ -1,6 +1,7 @@
 // Run twice on one world: the first run builds, the second run finds everything again after a server restart.
 import { system, world } from "@minecraft/server";
 import { test, wait, stack } from "./kit.js";
+import { entryMatches, entryOf } from "../core/itemstore.js";
 import { flush, liveCount, lookup } from "../core/world.js";
 
 const NS = "modern_industrialization:", W = "minecraft:water";
@@ -35,6 +36,15 @@ test("state survives a server restart", async (t) => {
     for (const n of h.nodes) if (n.kind === "item") for (const d of [1, 3]) Object.assign(n.connect(d), { m: 2, ip: 7, ep: -4, w: false, f: Array.from({ length: 21 }, (_, i) => "minecraft:" + ["weathered_cut_copper_stairs", "polished_blackstone_brick_wall", "light_blue_glazed_terracotta"][i % 3]) });
     h.connectionsChanged();
     t.box(5, 0, 7).setItem(0, stack("minecraft:diamond_sword")); t.box(5, 0, 7).setItem(1, stack("steel_tank"));
+    // a disguised pipe between two others, and a barrel and a filter that keep an item with data
+    for (const x of [9, 10, 11]) t.set(x, 0, 4, "item_pipe");
+    await wait(2);
+    t.inst(10, 0, 4).dress({ n: "minecraft:oak_log", s: { pillar_axis: "z" } });
+    const s = stack("minecraft:diamond_sword"); s.nameTag = "Excalibur";
+    t.put(9, 0, 1, "steel_barrel").putStack(s, 1);
+    t.set(10, 0, 5, "minecraft:chest"); await wait(1);
+    t.inst(10, 0, 4).nodes[0].connect(3).f = [entryOf(s, t.inst(10, 0, 4))];
+    t.inst(10, 0, 4).connectionsChanged();
     m.scan();                                            // nothing but a script puts items there unseen
     await wait(45);
     t.ok(h.overflow, "large state uses the world store");
@@ -47,6 +57,9 @@ test("state survives a server restart", async (t) => {
     t.eq(got.m, want.m, "macerator");
     t.eq(got.chest, want.chest, "chest items");
     for (const k of Object.keys(want.data)) t.eq(got.data[k], want.data[k], "data of " + k);
+    const hid = t.inst(10, 0, 4), sw = t.inst(9, 0, 1).itemHandler().get(0);
+    t.eq([t.block(10, 0, 4).typeId, t.block(10, 0, 4).permutation.getState("pillar_axis"), hid?.live, hid?.nodes[0].net?.nodes.size], ["minecraft:oak_log", "z", true, 3], "disguised pipe still works");
+    t.eq([sw.typeId, sw.nameTag, entryMatches(hid.nodes[0].conns[3].f[0], sw, hid)], ["minecraft:diamond_sword", "Excalibur", true], "item with data");
     const l = t.inst(7, 0, 1);                           // was cooling down and boiling its last water meanwhile
     t.ok(l.temp < 321 && l.temp > 100 && l.fluids[0].f === W && l.fluids[0].a > 1150 && l.fluids[1].a > 0, `boiler ${l.temp} ${l.fluids.map((v) => v.a)}`);
     const f = t.inst(1, 0, 4).nodes[0].net;

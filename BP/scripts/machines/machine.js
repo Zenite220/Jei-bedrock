@@ -7,8 +7,9 @@ import { TIERS } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
 import { NS, short, full, relToAbs, absToRel, OPP, maxStack, drop, give, spawn } from "../core/util.js";
 import { Inst, flush } from "../core/world.js";
+import { powerAround } from "../core/comparator.js";
 import { neighbour, itemHandler, fluidHandler, energyHandler } from "../core/neighbours.js";
-import { insert, take, moveItems } from "../core/items.js";
+import { moveItems } from "../core/items.js";
 
 export const P_IN = 1, P_OUT = 2, P_LOCK = 4, PIPE_IN = 8, PIPE_OUT = 16;
 const FACING = ["down", "up", "north", "south", "west", "east"];
@@ -58,7 +59,7 @@ export class Machine extends Inst {
   }
   activated() {
     this.readStates();
-    if (this.d.rs) this.power = this.block.getRedstonePower() ?? 0;
+    if (this.d.rs) this.power = (this.d.cmp ? powerAround(this) : this.block.getRedstonePower()) ?? 0;
     if (this.n) this.scan();
   }
   readStates() {

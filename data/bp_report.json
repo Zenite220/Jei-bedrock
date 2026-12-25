@@ -1,11 +1,11 @@
 {
   "permutations": {
-    "cube": 125,
-    "machine": 11671,
+    "cube": 1903,
+    "machine": 16116,
     "hatch": 3300,
     "pipe": 2817
   },
-  "total": 17913,
+  "total": 24136,
   "blocks": 278,
   "items": 574,
   "machineTypes": 109,

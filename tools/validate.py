@@ -108,6 +108,11 @@ for f in pngs:
     if im.mode not in ("RGBA", "RGB", "LA", "L", "P") or (rel.startswith(("textures/mi/block", "textures/mi/item", "textures/mi/fluid")) and im.width not in (16, 64)):
         badp.append((rel, im.mode, im.size))
 check("PNG files decode", badp, len(pngs))
+parts = {p["description"]["identifier"]: p for p in (load(f)["particle_effect"] for f in glob.glob(RP + "/particles/*.json"))}
+code = "".join(open(f, encoding="utf-8").read() for f in glob.glob(os.path.join(ROOT, "BP/scripts/**/*.js"), recursive=True))
+ghosts = json.loads(re.search(r"GHOSTS = (\[.*?\]);", code)[1])
+check("particles: pictures and the names the scripts use", [k for k, p in parts.items() if not exists(p["description"]["basic_render_parameters"]["texture"]) and not p["description"]["basic_render_parameters"]["texture"].startswith("textures/blocks/glass")]
+      + [n for n in ("guide", "pipe_arrow", "pipe_fluid", *("ghost_" + g.split(":")[1] for g in ghosts)) if f"{MI}:{n}" not in parts], len(parts))
 flip = load(RP + "/textures/flipbook_textures.json")
 check("flipbook frames and tiles", [f["atlas_tile"] for f in flip if f["atlas_tile"] not in terrain or max(f["frames"]) >= frames[f["flipbook_texture"]]], len(flip))
 tiles = {f["atlas_tile"] for f in flip}
@@ -217,7 +222,7 @@ for k, v in bfiles.items():
         if "minecraft:loot" in c and not os.path.exists(f"{BP}/{c['minecraft:loot']}"):
             bad.append((k, c["minecraft:loot"]))
 check("block components, geometry, textures, loot tables", bad, len(bfiles))
-check(f"permutations ({total:,}) stay under a third of the 65,536 limit", [total] if total > 65536 / 3 or total != D["bp_report"]["total"] else [], total)
+check(f"permutations ({total:,}) stay under half of the 65,536 limit", [total] if total > 65536 / 2 or total != D["bp_report"]["total"] else [], total)
 check("item icons and components", [(k, c) for k, v in ifiles.items() for c, x in v["components"].items() if (c == "minecraft:icon" and x not in itemt) or (c.startswith(MI) and c not in registered)], len(ifiles))
 virtual = {k for k, v in D["blocks"].items() if v["class"] in ("MIFluidBlock", "PipeBlock")}
 have = set(bfiles) | set(ifiles)

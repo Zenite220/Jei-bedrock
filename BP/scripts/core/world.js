@@ -15,9 +15,42 @@ export const stats = { ticks: 0, ms: 0, worst: 0 };
 const MAX_BLOCK_DATA = 900; // measured limit is 1 KB per block and pack
 let seq = 0;
 
+// Pipes hidden behind another block: the game holds the real block there, so the pipe lives in a world property instead of
+// a block property, and this map is its heartbeat. Key -> {i: hidden block id, n: covering block id, s: its states, d: pipe data}
+export const covers = new Map();
+export const COVER = "mi:c:";
+export const coverKey = (dimId, x, y, z) => `${dimId}|${x},${y},${z}`;
+const keyOfCover = (inst) => coverKey(inst.dim.id, inst.x, inst.y, inst.z);
+const saveCover = (inst) => {
+  const rec = { i: inst.id, ...inst.cover, d: inst.serialize() }, s = JSON.stringify(rec);
+  covers.set(keyOfCover(inst), rec);
+  if (s !== inst.saved) world.setDynamicProperty(COVER + keyOfCover(inst), (inst.saved = s));
+};
+/** Puts `cover` ({n, s}) in front of the block, or takes it away (undefined). The caller changes the block itself. */
+export function setCover(inst, cover) {
+  if (inst.overflow) world.setDynamicProperty(overflowKey(inst), undefined);
+  inst.overflow = false;
+  inst.saved = undefined;
+  inst.cover = cover;
+  if (cover) saveCover(inst);
+  else { covers.delete(keyOfCover(inst)); world.setDynamicProperty(COVER + keyOfCover(inst), undefined); }
+}
+let coversLoaded = false;
+/** Must be known before the first pipe looks at its neighbours. */
+export function loadCovers() {
+  if (coversLoaded) return;
+  coversLoaded = true;
+  for (const id of world.getDynamicPropertyIds()) {
+    if (!id.startsWith(COVER)) continue;
+    try { covers.set(id.slice(COVER.length), JSON.parse(world.getDynamicProperty(id))); } catch (e) { console.error(`[MI] unreadable ${id}: ${e}`); }
+  }
+}
+
 export const keyOf = (x, y, z) => x + "," + y + "," + z;
 export const register = (id, make) => types.set(id, make);
 export const isManaged = (id) => types.has(id);
+/** Like isManaged, but also true for a pipe hidden behind another block. */
+export const managedAt = (block) => types.has(block.typeId) || (covers.size > 0 && covers.has(coverKey(block.dimension.id, block.x, block.y, block.z)));
 export const onNetworkPhase = (fn) => afterMachines.push(fn);
 export const liveCount = () => live.size;
 
@@ -45,6 +78,7 @@ export class Inst {
     this.dirty = false;
     this.saved = undefined;
     this.overflow = false;
+    this.cover = undefined;                      // {n, s}: the block standing in front of this one
     this.nb = [undefined, undefined, undefined, undefined, undefined, undefined];
     this.nbT = [0, 0, 0, 0, 0, 0];
   }
@@ -66,6 +100,7 @@ const storeOf = (inst) => inst.block.getComponent("minecraft:dynamic_properties"
 
 export function flush(inst) {
   if (!inst.dirty) return;
+  if (inst.cover) { saveCover(inst); inst.dirty = false; return; }
   const s = JSON.stringify(inst.serialize());
   if (s !== inst.saved) {
     if (s.length > MAX_BLOCK_DATA) {
@@ -96,17 +131,25 @@ function load(inst) {
 /** The instance for a block, created on first contact. */
 export function instAt(block) {
   if (!block) return undefined;
-  const id = block.typeId;
-  const make = types.get(id);
-  if (!make) return undefined;
+  loadCovers();
+  const { typeId } = block, hidden = covers.size ? covers.get(coverKey(block.dimension.id, block.x, block.y, block.z)) : undefined;
+  if (!hidden && !types.has(typeId)) return undefined;
   const m = dimMap(block.dimension.id);
   const key = keyOf(block.x, block.y, block.z);
   let inst = m.get(key);
   if (inst) {
-    if (inst.id === id) return inst;
-    discard(inst, undefined, false);
+    if (inst.cover ? !types.has(typeId) : inst.id === typeId) return inst;
+    discard(inst, undefined, !!inst.cover);
+  } else if (hidden && !types.has(typeId)) {
+    inst = types.get(hidden.i)(block);
+    inst.id = hidden.i;
+    inst.cover = { n: hidden.n, s: hidden.s };
+    m.set(key, inst);
+    try { inst.deserialize(hidden.d); } catch (e) { console.error(`[MI] unreadable data behind ${typeId} at ${key}: ${e}`); }
+    activate(inst, block);
+    return inst;
   }
-  inst = make(block);
+  inst = types.get(typeId)(block);
   m.set(key, inst);
   load(inst);
   activate(inst, block);
@@ -137,7 +180,7 @@ function park(inst) {
   inst.live = false;
   live.delete(inst);
   inst.parked();
-  try { if (inst.dirty && inst.block.isValid && inst.block.typeId === inst.id) flush(inst); } catch { /* kept dirty */ }
+  try { if (inst.dirty && (inst.cover || (inst.block.isValid && inst.block.typeId === inst.id))) flush(inst); } catch { /* kept dirty */ }
 }
 
 export function discard(inst, player, drops = true) {
@@ -147,13 +190,14 @@ export function discard(inst, player, drops = true) {
   const m = dims.get(inst.dim.id);
   if (m?.get(inst.key) === inst) m.delete(inst.key);
   if (inst.overflow) world.setDynamicProperty(overflowKey(inst), undefined);
+  if (inst.cover) setCover(inst, undefined);
   inst.removed(player, drops);
 }
 
 /** onBreak also fires (later) when a script swaps one MI block for another; then the instance already matches the new block. */
 export function blockBroken(block, player) {
   const inst = lookup(block.dimension.id, block.x, block.y, block.z);
-  if (!inst) return;
+  if (!inst || inst.cover) return;                 // the hidden pipe's own block just made room for the cover
   let now;
   try { now = block.typeId; } catch { now = undefined; }
   if (now !== inst.id) discard(inst, player);
@@ -162,6 +206,7 @@ export function blockBroken(block, player) {
 /** Changes the block type while keeping the instance and its data. */
 export function swapType(inst, id) {
   inst.id = id;
+  if (inst.cover) { inst.dirty = true; flush(inst); return; }
   inst.block.setType(id);
   if (inst.overflow) world.setDynamicProperty(overflowKey(inst), undefined);
   inst.overflow = false;
@@ -189,7 +234,7 @@ function mainLoop() {
     } catch (e) {
       let id;
       try { id = inst.block.typeId; } catch { /* unloaded this very tick */ }
-      if (id === inst.id) report(inst, "tick", e);          // otherwise the block was just replaced; onBreak follows
+      if (id === inst.id || inst.cover) report(inst, "tick", e);          // otherwise the block was just replaced; onBreak follows
     }
   }
   for (const fn of afterMachines) {

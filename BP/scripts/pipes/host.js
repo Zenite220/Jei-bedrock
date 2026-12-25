@@ -1,17 +1,21 @@
 // A block with one to three pipes (PipeBlockEntity). One pipe is an ordinary block with a state per side;
 // two or three pipes share the invisible block pipe_bundle and are drawn by an entity.
+import { BlockPermutation } from "@minecraft/server";
 import { PIPES } from "../data/pipes.js";
 import { SHAPES } from "../data/pipe_shapes.js";
 import { NS, short, full, DX, DY, DZ, OPP, drop, isCreative } from "../core/util.js";
-import { Inst, clock, swapType, instAt, isManaged } from "../core/world.js";
+import { Inst, clock, swapType, instAt, isManaged, managedAt, setCover, flush } from "../core/world.js";
 import { neighbour, energyHandler, fluidHandler, itemHandler } from "../core/neighbours.js";
 import { showEntity, hideEntity } from "../core/visual.js";
+import { seeThrough } from "./camouflage.js";
 import { IN, OUT, queue, link, unlink, resolve } from "./network.js";
 
 const ORDER = new Map(Object.keys(PIPES).map((k, i) => [k, i]));
 const STATES = ["mi:down", "mi:up", "mi:north", "mi:south", "mi:west", "mi:east"];
 export const BUNDLE = NS + "pipe_bundle";
 export const FILTER_SLOTS = 21;
+/** All pipe blocks at work. */
+export const hosts = new Set();
 
 export class Node {
   constructor(host, type) {
@@ -84,6 +88,7 @@ export class PipeHost extends Inst {
     this.nodes = o.p.filter((x) => PIPES[x[0]]).map((x) => { const n = new Node(this, x[0]); n.load(x); return n; });
   }
   activated() {
+    hosts.add(this);
     for (const n of this.nodes) queue(n);
     if (this.fresh) {
       this.fresh = false;
@@ -94,19 +99,19 @@ export class PipeHost extends Inst {
       for (const n of this.nodes) for (let d = 0; d < 6; d++) {
         if (!(n.links & (1 << d))) continue;
         const b = this.blockAt(d);
-        if (b && !(isManaged(b.typeId) && (PIPES[short(b.typeId)] || b.typeId === BUNDLE))) { n.links &= ~(1 << d); this.dirty = true; }
+        if (b && !(isManaged(b.typeId) ? PIPES[short(b.typeId)] || b.typeId === BUNDLE : managedAt(b))) { n.links &= ~(1 << d); this.dirty = true; }
       }
     }
     this.nextLook = clock.t + 10;
     this.shown = undefined;
     this.refresh();
   }
-  parked() { for (const n of this.nodes) n.net?.dissolve(); }
+  parked() { hosts.delete(this); for (const n of this.nodes) n.net?.dissolve(); }
   blockAt(d) { try { return this.dim.getBlock({ x: this.x + DX[d], y: this.y + DY[d], z: this.z + DZ[d] }); } catch { return undefined; } }
   initNode(n) {
     for (let d = 0; d < 6; d++) {
       const b = this.blockAt(d);
-      if (b && isManaged(b.typeId)) instAt(b);           // a pipe placed in the same tick may not have announced itself yet
+      if (b && managedAt(b)) instAt(b);           // a pipe placed in the same tick may not have announced itself yet
       link(n, d, false);
       if (n.kind === "electricity") n.connect(d);
     }
@@ -145,7 +150,7 @@ export class PipeHost extends Inst {
       const d = +k;
       if (n.kind === "electricity") {
         const b = this.blockAt(d);
-        if (!b || n.canConnect(d) || (isManaged(b.typeId) && !instAt(b).live)) continue;
+        if (!b || n.canConnect(d) || (managedAt(b) && !instAt(b)?.live)) continue;
       } else if (!(linked & (1 << d))) continue;
       n.disconnect(d);
       changed = true;
@@ -167,6 +172,17 @@ export class PipeHost extends Inst {
   }
 
   // ------------------------------------------------------------ appearance
+  /** Hides the pipes behind another block, or shows them again (undefined). */
+  dress(cover) {
+    if (cover ? !seeThrough(cover) : this.nodes.length < 2) hideEntity(this, "pipe_bundle");
+    setCover(this, cover);
+    if (cover) this.block.setPermutation(BlockPermutation.resolve(cover.n, cover.s));
+    else { this.block.setType(this.id); this.dirty = true; flush(this); }
+    this.shown = undefined;
+    this.refresh();
+  }
+  /** Bundles and pipes behind glass are drawn by an entity. */
+  byEntity() { return this.cover ? seeThrough(this.cover) : this.nodes.length > 1; }
   mask(n) { let m = n.links; for (const d in n.conns) m |= 1 << d; return m; }
   /** PipePartBuilder.getRenderType */
   renderType(slot, d) {
@@ -181,7 +197,7 @@ export class PipeHost extends Inst {
     return 1;
   }
   refresh() {
-    if (this.nodes.length === 1) {
+    if (this.nodes.length === 1 && !this.cover) {
       const m = this.mask(this.nodes[0]);
       if (m === this.shown) return;
       let p = this.block.permutation;
@@ -191,7 +207,7 @@ export class PipeHost extends Inst {
     } else this.nextLook = Math.min(this.nextLook, clock.t + 1);
   }
   tick(t) {
-    if (this.nodes.length < 2 || t < this.nextLook) return;
+    if (t < this.nextLook || !this.byEntity()) return;
     this.nextLook = t + 100;
     const p = {};
     for (let i = 0; i < 3; i++) {

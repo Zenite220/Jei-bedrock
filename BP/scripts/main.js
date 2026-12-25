@@ -7,6 +7,7 @@ import { NS, FACE, short, absToRel, horizontalDirection, viewDirection, OPP, DIR
 import { register, instAt, heartbeat, blockBroken, startLoop, lookup } from "./core/world.js";
 import { KINDS } from "./machines/registry.js";
 import { Tank, Barrel } from "./storage/storage.js";
+import { startCamouflage } from "./pipes/camouflage.js";
 import { PipeHost, BUNDLE } from "./pipes/host.js";
 import { registerEvents, useEmptyHanded, clearCard, usedBlockJustNow } from "./player/interact.js";
 import { registerOres } from "./player/ores.js";
@@ -17,6 +18,7 @@ import { gearForm } from "./ui/gear.js";
 import { bookForm } from "./ui/guide.js";
 import { toggleModule, REDSTONE_MODULE } from "./player/modules.js";
 import { startForms } from "./ui/forms.js";
+import { startMarks } from "./player/marks.js";
 import { startGuide } from "./ui/multiblock.js";
 
 for (const [id, d] of Object.entries(MACHINES)) register(NS + id, (b) => new KINDS[d.k](b));
@@ -67,4 +69,6 @@ registerGear();
 registerProgress();
 startForms();
 startGuide();
+startCamouflage();
+startMarks();
 startLoop();

@@ -4,6 +4,7 @@ import { TIERS, FLUID_NODE_MB, ITEM_BASE, ITEM_INTERVAL, PIPE_UPGRADES } from ".
 import { DX, DY, DZ, OPP, shuffle } from "../core/util.js";
 import { lookup, onNetworkPhase } from "../core/world.js";
 import { energyHandler, fluidHandler, itemHandler } from "../core/neighbours.js";
+import { entryMatches, isPlain } from "../core/itemstore.js";
 import { insert, take } from "../core/items.js";
 
 export const IN = 0, IN_OUT = 1, OUT = 2;          // BLOCK_IN: the pipe puts into the block
@@ -194,12 +195,13 @@ export class Net {
       for (const i of s.h.ext()) {
         if (left <= 0) break;
         const stack = s.h.get ? s.h.get(i) : s.h.c.getItem(i);
-        if (!stack || !passes(s.e.c, stack.typeId)) continue;
+        if (!stack || !passes(s.e, stack)) continue;
+        const kind = isPlain(stack, s.e.host) ? stack.typeId : undefined;
         let have = Math.min(stack.amount, left);
         for (const g of targets) {
-          if (g.e.c === s.e.c || g.refused.has(stack.typeId) || !passes(g.e.c, stack.typeId)) continue;
+          if (g.e.c === s.e.c || (kind && g.refused.has(kind)) || !passes(g.e, stack)) continue;
           const n = insert(g.h, stack, have);
-          if (n < have && stack.maxAmount > 1) g.refused.add(stack.typeId);   // full for this item: do not look again this round
+          if (n < have && kind && stack.maxAmount > 1) g.refused.add(kind);   // full for this item: do not look again this round
           if (!n) continue;
           take(s.h, i, n);
           this.moved += n;
@@ -211,7 +213,7 @@ export class Net {
     }
   }
 }
-const passes = (c, id) => c.f.includes(id) === c.w;
+const passes = ({ c, host }, stack) => c.f.some((e) => e && entryMatches(e, stack, host)) === c.w;
 
 const EXTRACT_EU = (h, m, s) => h.extract(m, s), RECEIVE_EU = (h, m, s) => (h.ins ? h.receive(m, s) : 0);
 /** transferForTargets: whoever can take least is served first, the rest is shared equally. */

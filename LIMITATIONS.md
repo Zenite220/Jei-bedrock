@@ -2,7 +2,7 @@
 
 What Bedrock can and cannot do for this port, and what is built instead. Target: Bedrock **1.26.70 or newer**, stable Script API only (`@minecraft/server` 2.12.0, `@minecraft/server-ui` 2.4.0), no experiments.
 
-Everything below describes version 1.0.0 as it works now.
+Everything below describes version 1.1.0 as it works now.
 
 ## Verification
 
@@ -24,6 +24,7 @@ Everything below describes version 1.0.0 as it works now.
 | Vanilla hoppers neither fill nor empty custom containers | Measured (same test with a chest worked) | Hopper transfer is scripted, for hoppers next to loaded machines |
 | Block ticks every tick work | Measured | Machines can run at 20 ticks per second as in Java |
 | The server warns above 65,536 custom block permutations; the total is shared by all add-ons in the world | Measured | See the budget below |
+| A vanilla comparator reads a custom block behind it that is a redstone source | Measured | Comparators can read tanks, barrels and storage units, see below |
 | No custom liquid blocks | Documented | Fluids are virtual, see below |
 | The connection trait covers horizontal directions only | Documented | Pipe connections are block states set by script |
 | Container screens cannot be redesigned by packs, and the old UI format is being phased out | Documented | Split interface, see below |
@@ -31,7 +32,7 @@ Everything below describes version 1.0.0 as it works now.
 
 ### Permutation budget
 
-The behaviour pack registers **17,913** block permutations, 27 % of the server's warning limit. A hatch offers its own casing and the 11 casings that finished multiblocks give to hatches, instead of every casing of the mod, and has no facing (as in Java). That is what keeps the number low.
+The behaviour pack registers **24,136** block permutations, 37 % of the server's warning limit. A hatch offers its own casing and the 11 casings that finished multiblocks give to hatches, instead of every casing of the mod, and has no facing (as in Java). That is what keeps the number low. Tanks, barrels and storage units have extra states for comparators (6,000 of the total).
 
 ## Features and their alternatives
 
@@ -42,7 +43,7 @@ The behaviour pack registers **17,913** block permutations, 27 % of the server's
 | One screen per machine with slots, gauges and buttons | Items: the native container screen. Gauges, fluids, progress, settings: a form with live values and the original artwork | Two screens instead of one; slots appear in the standard grid, not at their original positions |
 | Side configuration, slot locking, capacity limits, pipe filters | Forms opened with the wrench or from the machine form | Buttons and sliders instead of clicking on slots |
 | Nuclear reactor grid | Form with an 8x8 overview | Refreshes live, no hover tooltips |
-| JEI/REI recipe pages | Recipe viewer in the guidebook: recipes and uses of every item and fluid, search by name | Search uses English names and ids, because scripts cannot read translated names. "The item in your hand" works in every language |
+| JEI/REI recipe pages | Recipe viewer in the guidebook: recipes and uses of every item and fluid, search by name | Finds items of the mod by their name in all 13 languages, with or without accents. Items of the base game are found by English id only, because scripts cannot read translated names. "The item in your hand" works for everything |
 | Forge hammer screen with a slot for the material and one for the hammer | Form: choose the material, how often, and the result | Uses the hammer in your hand or the first one you carry; without a hammer only the plain recipes are listed, as in Java |
 | GuideME guidebook | Forms with the original text, pictures and recipes | The 21 interactive 3D scenes become a block list with a plan of each layer. Some pages still name JEI; the viewer in the book does that job. A translated page whose sections differ from the English one can have a paragraph above the recipe instead of below it |
 | Key binding that switches the flight device or 3x3 mining | Sneak twice quickly | Bedrock add-ons cannot register keys. It switches the steam drill in the hand, otherwise the device on the back |
@@ -52,21 +53,19 @@ The behaviour pack registers **17,913** block permutations, 27 % of the server's
 
 | Java | Bedrock alternative | Difference |
 |---|---|---|
-| 72 fluid blocks | Virtual fluids in machines, tanks, pipes and buckets | Mod fluids cannot be poured into the world |
+| 72 fluid blocks | Virtual fluids in machines, tanks, pipes and buckets | None in survival: the buckets of the Java mod cannot be poured out either. Commands cannot place the fluids |
 | Tank shows its contents | Helper entity `geometry.mi.tank_fluid` with a stepped fill level | Level moves in steps |
-| Fluid visible inside pipes | Not shown; the wrench displays contents and flow | Visual only |
+| Fluid visible inside pipes | The arrows on fluid pipes take the colour of the fluid; with a wrench, configuration card or pipe in the hand, a coloured ring appears around the pipe as well | Particles near the player instead of a filled pipe. Looking at a pipe with the wrench shows the amount and flow |
 | Up to 3 pipes in one block | Single pipes are normal blocks; mixed ones become a bundle block drawn by an entity | Bundles cost more to render; the centre piece uses one common shape |
 | Pipes tinted at run time | 190 pre-tinted textures | None visible |
-| Pipes disguised as any block | Not possible | Feature dropped |
-| Arrows on pipe ends show in, out or both | Shown on the pipe screen and above the hotbar when the wrench changes it | Not drawn on the pipe itself |
-| Pipe priorities from -2,147,483,648 to 2,147,483,647 | Sliders from -128 to 128 | Smaller range |
-| Item pipe filters can compare item data | Filters compare the item type only | Enchanted and plain swords count as the same item |
+| Pipes disguised as any block | Sneak and use the configuration card on a block, then use the card on a pipe. Sneak and use the wrench to take it off. 719 full blocks of the base game and the plain blocks of the mod | The game holds the real block there and the pipe works behind it. So sand and gravel can fall, grass can turn to dirt (the pipe stays disguised), and a crafting table still opens. Java offers a key to make all disguises see-through; here a mark shows on them while you hold the wrench, the card or a pipe |
+| Arrows on pipe ends show in, out or both | Same, drawn as particles that turn towards you | Shown for the pipes nearest to you: within 8 blocks, or 16 with a wrench, configuration card or pipe in the hand. At most about 48 or 128 marks at once |
 
 ### Machines and world
 
 | Java | Bedrock alternative | Difference |
 |---|---|---|
-| Multiblock hologram in the world | Particles at missing blocks, the name of the block needed where you look, a material list, and a build button in creative mode | Less detailed than ghost blocks |
+| Multiblock hologram in the world | See-through pictures of the missing blocks, red marks at wrong ones, the name of the block needed where you look, a material list, and a build button in creative mode | Flat pictures that face you instead of whole ghost blocks |
 | Hatches take the look of the finished multiblock | Block state per casing | Same result |
 | Machines work in loaded chunks | Same; script-made ticking areas are capped (300 chunks by server default) | No chunk loading beyond Bedrock's rules |
 | Barrel holding thousands of items | Count stored as script data, one visible slot | Same capacity |
@@ -80,18 +79,16 @@ The behaviour pack registers **17,913** block permutations, 27 % of the server's
 
 | Java | Bedrock alternative | Difference |
 |---|---|---|
-| Comparators read machines, tanks and barrels | Not possible with stable add-on features | Feature dropped |
+| Comparators read tanks, barrels, storage units and large tanks | Same signal strength from 0 to 15 | The comparator must touch the block; Java also reads through one solid block. With two comparators on neighbouring sides, redstone dust on the other sides sees the signal too. As in Java, transformers and machines give none |
 | Hoppers use the block's inventory directly | Script moves 1 item every 8 ticks, the hopper's normal speed | Works only for vanilla hoppers directly next to the block |
 | Machines look for a recipe as soon as their inventory changes | Idle machines read their inventory every 4 ticks | A recipe can start up to 0.2 s later |
 | Automatic output and input every tick | Every 4 ticks | Same amounts in practice |
-| Barrels store any item | Items with their own data are refused: enchanted, damaged or named items, potions, beds, banners, filled shulker boxes | The script interface cannot store that data by type and amount |
 | Tank level drawn exactly | 32 steps | Visual only |
 | Contents of tanks and barrels drawn on the block or shown by Jade | Text above the hotbar while looking at the block | Text only |
 | Mining a block with the wrong tool takes 100 ticks per hardness point | 60 ticks, the only base Bedrock offers | Faster without the right tool; nothing drops, as in Java |
 | Explosions drop blocks by the loot rules, with some loss | Every block of the mod drops itself, ore drops raw metal | No loss, no experience |
 | `/setblock … destroy` drops the block | Blocks that need a pickaxe drop nothing | Bedrock gives the command no tool. Mining and explosions are not affected |
 | The mod has the only copper nugget | Bedrock has its own by now, and its recipe wins: a copper ingot gives the vanilla nugget | The mod's recipes accept both kinds |
-| Replicator copies the exact item | Copies items without contents | A copied shulker box is empty |
 
 ### Tools, armour and attributes
 
@@ -124,6 +121,7 @@ All state lives on the server, so every player sees the same machine. Bedrock-sp
 - Recipes and textures for AE2, Create and Mekanism: 232 recipes and 4 optional outputs. Those mods do not exist on Bedrock.
 - One packer recipe for the furnace minecart, an item Bedrock does not have.
 - Shaders.
+- Animated item icons and entries in the controls menu: packs cannot add either.
 - The `en_AU` translation; Bedrock has no such language.
 - The nuke and industrial TNT are ordinary blocks in the original mod as well. They do not explode in either version.
 
@@ -132,7 +130,7 @@ All state lives on the server, so every player sees the same machine. Bedrock-sp
 - Active machine faces are pre-composited: in Java the glowing layer is drawn over the idle one, here they are one texture (26 textures).
 - Java does not rotate the active top overlay with the machine. The port rotates it.
 - Generated furnace recipes follow the Java 1.21.1 smelting list. Smelting recipes that only Bedrock has are not added to the machines.
-- Missing translations use English text.
+- Missing translations use English text. The texts this port adds are in English and Brazilian Portuguese.
 
 ## Still to be checked in the game client
 
@@ -149,4 +147,6 @@ No game client could run here, and the free client library for tests cannot use 
 9. How flying with the jetpack, gravichestplate and quantum chestplate feels, and the fuel bar on tools.
 10. Guidebook pictures and long pages on small screens.
 11. Container window titles and slot layout, and whether items pushed back out of an output slot feel right with real network delay.
-12. Several real players over a real network connection: joining, downloading the resource pack, and two people at one machine.
+12. Particles: arrows and rings on pipes (position, direction, size) and the pictures of missing multiblock blocks.
+13. Pipes disguised as see-through blocks such as glass: the pipe is drawn by an entity inside the block.
+14. Several real players over a real network connection: joining, downloading the resource pack, and two people at one machine.

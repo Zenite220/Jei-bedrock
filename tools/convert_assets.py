@@ -162,6 +162,17 @@ for i in range(6, 10):
     for j in range(6, 10):
         guide.putpixel((i, j), (255, 255, 255, 200))
 save(guide, "mi/particle/guide")
+# marks on pipes: an arrow head whose wings stick out beside the arm, a frame around a pipe filled with fluid
+arrow, ring = Image.new("RGBA", (16, 16)), Image.new("RGBA", (16, 16))
+for x in range(16):
+    tip = 2 + abs(2 * x - 15) // 2
+    for y in range(tip, min(16, tip + 6)):
+        arrow.putpixel((x, y), (255, 255, 255, 255) if tip < y < tip + 5 else (40, 40, 40, 255))
+    for y in range(16):
+        if min(x, y, 15 - x, 15 - y) < 3:
+            ring.putpixel((x, y), (255, 255, 255, 200))
+save(arrow, "mi/particle/arrow")
+save(ring, "mi/particle/ring")
 
 # ------------------------------------------------------------------ geometry
 java = {n: load(f"{ASSETS}/models/{p}.json") for n, p in (("tank", "base/tank"), ("forge_hammer", "block/forge_hammer"))}
@@ -424,7 +435,7 @@ def bedrock_text(v):
 
 
 EXTRA = {"entity.modern_industrialization:industrialist.name": "Industrialist", "pack.name": "Modern Industrialization Complete", "pack.description": "Unofficial Bedrock port by Daniel. Original mod by Azercoco & Technici4n (MIT)."}
-# strings the Java screens show as icons or tooltips; English in every language
+# strings the Java screens show as icons or tooltips; translations in data/texts, else English
 EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "Working": "Working",
     "Idle": "Idle",
@@ -512,7 +523,7 @@ EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "PageBack": "Previous page (%s / %s)",
     "PageNext": "Next page (%s / %s)",
     "RecipeSearch": "Recipe search",
-    "SearchFor": "Name (English) or id",
+    "SearchFor": "Name or id",
     "Search": "Search",
     "HeldItem": "Held item: %s",
     "NothingFound": "Nothing found.",
@@ -525,7 +536,6 @@ EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "Craft_blasting": "Blast furnace (vanilla)",
     "Craft_smithing": "Smithing table",
     "Craft_forge_hammer": "Forge hammer",
-    "NoPlain": "Barrels only take items without their own data.",
 }.items()})
 base = {bedrock_key(k): bedrock_text(v) for k, v in lang().items() if not k.startswith(DROP)}
 coverage = {}
@@ -534,6 +544,12 @@ for j, b in LOCALES.items():
     for k, v in d.items():
         assert k in base, k
     coverage[b] = [len(d), len(base)]
+    own = load(f"{DATA}/texts/{b}.json") if os.path.exists(f"{DATA}/texts/{b}.json") else {}
+    for k, v in own.items():
+        k = {"entity": "entity.modern_industrialization:industrialist.name"}.get(k, k if k.startswith(("pack.", "_")) else "text.modern_industrialization.be." + k)
+        if k != "_note":
+            assert k in EXTRA and v.count("%s") == EXTRA[k].count("%s"), k
+            d[k] = v
     write(f"{RP}/texts/{b}.lang", "".join(f"{k}={v}\n" for k, v in {**EXTRA, **base, **d}.items()))
 dump_pretty(RP + "/texts/languages.json", sorted(LOCALES.values()))
 report["languages"] = len(LOCALES)

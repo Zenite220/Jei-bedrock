@@ -2,20 +2,11 @@
 import { ItemStack } from "@minecraft/server";
 import { STORAGE } from "../data/machines.js";
 import { FLUIDS } from "../data/fluids.js";
-import { short, full, maxStack, spawn, num, tr, join, fluidName, itemName, isCreative } from "../core/util.js";
+import { short, full, maxStack, spawn, num, tr, join, fluidName, isCreative } from "../core/util.js";
 import { showEntity, hideEntity } from "../core/visual.js";
 import { Inst, clock } from "../core/world.js";
-
-const PLAIN_ONLY = /shulker_box|bundle|potion|banner$|_bed$|:bed$|goat_horn|filled_map|written_book|suspicious_stew|tipped_arrow|crossbow|spawner|:shield$/;
-/** Barrels remember an item id and a count, so items with their own data are refused instead of being flattened. */
-export function isPlain(stack) {
-  if (PLAIN_ONLY.test(stack.typeId)) return false;
-  if (stack.maxAmount > 1) return stack.isStackableWith(new ItemStack(stack.typeId, 1));
-  if (stack.nameTag || stack.getLore().length || stack.getDynamicPropertyIds().length) return false;
-  const d = stack.getComponent("minecraft:durability");
-  if (d && d.damage > 0) return false;
-  return !stack.getComponent("minecraft:enchantable")?.getEnchantments().length;
-}
+import { isPlain, sameItem, keepItem, keptItem, dropItem, nameWithData } from "../core/itemstore.js";
+import { updateComparator, fillSignal } from "../core/comparator.js";
 
 class Storage extends Inst {
   constructor(block) {
@@ -46,6 +37,9 @@ class Storage extends Inst {
     return n;
   }
   changed() { this.dirty = true; }
+  activated() { this.readers = this.shownReaders = undefined; }
+  neighbourChanged() { this.forgetNeighbours(); this.readers = undefined; }
+  tick(t) { if (!this.d.cr) updateComparator(this, t, this.signal ??= () => fillSignal(this.amount, this.capacity(this.res))); }
   isEmpty() { return this.d.cr ? !this.res : !this.amount; }
   toStack() {
     const stack = new ItemStack(this.id, 1);
@@ -78,6 +72,7 @@ export class Tank extends Storage {
     return (this.h ??= { tank: this, fill: (f, m, s) => (this.claimed ? 0 : this.put(f, m, s)), drain: (f, m, s) => (this.claimed ? 0 : this.pull(f, m, s)), peek: () => (this.isEmpty() ? "" : this.res) });
   }
   tick(t) {
+    super.tick(t);
     if (t < this.nextLook) return;
     this.nextLook = t + 5;
     const level = this.isEmpty() ? 0 : this.d.cr ? LEVELS : Math.max(1, Math.round((this.amount / this.d.cap) * LEVELS));
@@ -85,7 +80,7 @@ export class Tank extends Storage {
     if (want === this.shown && t % 100 >= 5) return;
     this.show(want, level);
   }
-  activated() { this.nextLook = clock.t + 10; this.shown = undefined; }   // entities load a little after their chunk
+  activated() { super.activated(); this.nextLook = clock.t + 10; this.shown = undefined; }   // entities load a little after their chunk
   show(want, level) {
     if (want) showEntity(this, "tank_fluid", { "mi:fluid": FLUID_INDEX.get(this.res), "mi:level": level });
     else hideEntity(this, "tank_fluid");
@@ -94,16 +89,53 @@ export class Tank extends Storage {
   clearVisual() { hideEntity(this, "tank_fluid"); }
 }
 
+/** canFitInsideContainerItems */
+const REFUSED = /shulker_box$/;
 export class Barrel extends Storage {
+  constructor(block) { super(block); this.dataKey = 0; }                   // key: where the item's own data is kept, see core/itemstore.js
+  serialize() { return { ...super.serialize(), ...(this.dataKey ? { k: this.dataKey } : {}) }; }
+  deserialize(o) { super.deserialize(o); this.dataKey = o.k ?? 0; }
+  get kept() { return this.dataKey ? keptItem(this.dataKey, this) : undefined; }
   capacity(res) { return this.d.cr ? Infinity : this.d.cap * (res || this.res ? maxStack(res || this.res) : 64); }
-  resName() { return itemName(this.res); }
+  resName() { return nameWithData(this.kept, this.res); }
   amountText() { return `${num(this.amount)} / ${num(this.capacity())}`; }
+  changed() {
+    super.changed();
+    if (!this.res && this.dataKey) { dropItem(this.dataKey); this.dataKey = 0; }
+  }
+  holds(stack) {
+    if (this.res !== stack.typeId) return false;
+    if (!this.dataKey) return isPlain(stack, this);
+    const { kept } = this;
+    return !!kept && sameItem(kept, stack, this);
+  }
+  /** Remembers what to store; for an empty barrel. */
+  choose(stack) {
+    const key = isPlain(stack, this) ? 0 : keepItem(stack, this);
+    this.res = stack.typeId;
+    this.dataKey = key;
+  }
+  putStack(stack, n, ignoreLock = false) {
+    const id = stack.typeId;
+    if (n <= 0 || REFUSED.test(id) || !this.accepts(id, ignoreLock) || (this.res && !this.holds(stack))) return 0;
+    if (!this.res) this.choose(stack);
+    return this.put(id, n, false, ignoreLock);
+  }
+  make(n) {
+    const s = this.kept?.clone() ?? new ItemStack(this.res, 1);
+    s.amount = Math.min(n, s.maxAmount);
+    return s;
+  }
   itemHandler() {
     return (this.h ??= {
-      put: (stack, n) => (isPlain(stack) ? this.put(stack.typeId, n, false) : 0),
+      put: (stack, n) => this.putStack(stack, n),
       ext: () => (this.isEmpty() ? [] : [0]),
-      get: () => new ItemStack(this.res, this.d.cr ? maxStack(this.res) : Math.min(maxStack(this.res), this.amount)),
+      get: () => this.make(this.d.cr ? 64 : this.amount),
       take: (_i, n) => this.pull(this.res, n, false),
     });
+  }
+  removed(player, drops) {
+    super.removed(player, drops);
+    if (this.dataKey && drops && player && isCreative(player)) dropItem(this.dataKey);      // nobody gets the barrel
   }
 }

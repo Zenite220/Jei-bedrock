@@ -1,5 +1,6 @@
 // The guidebook: Java pages, the advancement tree and a recipe viewer that takes the place of JEI/REI.
 import { BOOK, ADVANCEMENTS, CRAFT, TOOLTIPS, NAMES, STATIONS } from "../data/book.js";
+import { WORDS } from "../data/names.js";
 import { HAMMER_RECIPES } from "../data/gear.js";
 import { RECIPES } from "../data/recipes.js";
 import { SHAPES } from "../data/shapes.js";
@@ -71,12 +72,13 @@ export function itemForm(player, id, use = false, page = 0, back) {
     ui.button(be("Back"), back ?? (() => searchForm(player)));
   });
 }
-/** Ids whose English name or id contains every word. */
+const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+/** Ids whose name (in any language of the mod) or id contains every word. Names of vanilla items: English ids only, scripts cannot read translations. */
 export function search(query) {
   build();
-  const words = query.toLowerCase().split(/[\s_]+/).filter(Boolean);
+  const words = fold(query).split(/[\s_]+/).filter(Boolean);
   const known = new Set([...makes.keys(), ...uses.keys()]);
-  return [...known].filter((id) => { const s = `${(NAMES[id] ?? id.split(":")[1]).toLowerCase()} ${id.replaceAll("_", " ")}`; return words.every((w) => s.includes(w)); }).sort((a, b) => a.length - b.length || (a < b ? -1 : 1));
+  return [...known].filter((id) => { const s = `${WORDS[id] ?? ""} ${(NAMES[id] ?? id.split(":")[1]).toLowerCase()} ${id.replaceAll("_", " ")}`; return words.every((w) => s.includes(w)); }).sort((a, b) => a.length - b.length || (a < b ? -1 : 1));
 }
 export function searchForm(player, query = "", page = 0) {
   const list = query ? search(query) : [], held = heldItem(player)?.typeId;

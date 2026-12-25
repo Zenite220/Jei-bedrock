@@ -227,7 +227,7 @@ export class CreativeEnergy extends Machine {
   energyHandler() { return this.output; }
   work() {
     for (const s of ALL_SIDES) {
-      const h = neighbour(this, s)?.inst?.energyHandler?.(s ^ 1);
+      const n = neighbour(this, s), h = n?.inst ? n.inst.energyHandler?.(s ^ 1) : n?.machine?.energy;
       if (h?.ins) h.receive(Number.MAX_SAFE_INTEGER, false);
     }
   }

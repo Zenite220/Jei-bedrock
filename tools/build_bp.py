@@ -16,7 +16,7 @@ from ui_layout import SCRIPT_TEXTS, layouts, display_items, screen_texts
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 5, 0]
+VERSION = [1, 6, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -371,7 +371,7 @@ def helper(name, props):
 STEPS = 32
 helper("tank_fluid", {"mi:fluid": len(FLUID_IDS) - 1, "mi:level": STEPS})
 helper("large_tank_fluid", {"mi:fluid": len(FLUID_IDS) - 1, "mi:level": STEPS, "mi:x": 5, "mi:y": 5, "mi:z": 5})
-helper("energy_link", {})                               # invisible: hands energy to the cables of other add-ons, see scripts/compat/mekanism.js
+helper("energy_link", {})                               # invisible: hands energy to the cables of other add-ons, see scripts/compat/energy.js
 helper("pipe_bundle", {**{f"mi:t{i}": len(PIPE_IDS) for i in range(3)}, **{f"mi:a{i}": 5 ** 6 - 1 for i in range(3)}})
 
 

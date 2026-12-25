@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.5.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.6.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -23,11 +23,19 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 | Advancements | 72 | shown in the guidebook |
 | Tools and armour | hammers, drills, chainsaw, wrench, jetpack, gravichestplate, rubber and quantum armour, quantum sword | |
 | Villager | industrialist | 5 levels, 23 trades |
-| Languages | 13 | texts the mod does not translate are in English |
+| Languages | 14 | English and Portuguese complete (`pt_BR`, `pt_PT`); texts the mod does not translate into the others are in English |
 
 **Assets:** all block, item, fluid and interface textures of the mod, 111 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Forms cover machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook and the recipe viewer.
+
+## New in 1.6.0
+
+- **Energy is BE**, the unit Bedrock add-ons share, on every screen, tooltip and page. 10 BE stand for 1 EU of Java, the rate at which Java shares its energy, so the balance stays the same.
+- Energy goes both ways: generators, energy cubes and cables of Mekanism and of other add-ons with the same scoreboards run the machines of this port.
+- **The guidebook looks and works like the one of Java:** list of pages, back and forward, search, 79 recipes and 21 structures drawn on the pages, links to recipes and materials.
+- **English and Portuguese are complete** and chosen by the language of the game, for each player. Texts the mod had left in English are translated. The recipe search finds vanilla items by their Portuguese names.
+- Pipes and cables have their names in lists and in the inventory. Before, the game was only given a name for the item, not for the block.
 
 ## New in 1.5.0
 
@@ -91,7 +99,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 
 ## Gameplay tests
 
-155 tests with about 8,750 checks in 19 suites (including `multiplayer` and `mekanism`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
+166 tests with about 9,060 checks in 21 suites (including `multiplayer` and `mekanism`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
 
 | Suite | What it does | Result |
 |---|---|---|
@@ -103,8 +111,10 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `factory` | One line from cold coal, water and raw iron over boiler, turbine, cable, pipes and three machines to plates in a chest | passed |
 | `machines`, `pipes`, `players`, `gear`, `world`, `terrain` | Energy costs, filters, wrench, screens, tools, flight, trades, ores in fresh chunks | passed |
 | `screens` | Every machine screen is opened; gauges, clicks, buckets, modules, lock editing, reactor views, two viewers; nothing of a screen stays behind when it is closed, broken or blown up | passed |
-| `mekanism` | Together with the Mekanism add-on, in a copy with its script error corrected: shared recipes, energy, cables, pipes and transporters both ways, all 135 crafting recipes of the extra pack | passed |
-| `upgrade` | Worlds made with 1.3.2 and 1.4.0 opened with 1.5.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `mekanism` | Together with the Mekanism add-on, in a copy with its script error corrected: shared recipes, energy both ways, cables, pipes and transporters both ways, all 135 crafting recipes of the extra pack | passed |
+| `energy` | Blocks that share energy the way other add-ons do: what gives, what takes, exact amounts | passed |
+| `guide` | Every row, picture and link of the 39 pages, the way back and forward | passed |
+| `upgrade` | Worlds made with 1.4.0 and 1.5.0 opened with 1.6.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
 | `perf` | 200 running machines and 600 pipes: 5.7 to 6.1 ms per tick on average, 9 to 12 ms at worst, of 50 available; 1.3.2 took 5.9 ms on the same computer. The same with 200 of the pipes disguised | passed |

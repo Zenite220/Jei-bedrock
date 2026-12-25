@@ -34,44 +34,44 @@ P1 = data, block textures and screen converted. P2 = runs on the machine framewo
 
 | P1 | P2 | P3 | P4 | Machine | Id | Slots | Function |
 |:-:|:-:|:-:|:-:|---|---|---|---|
-| [x] | [x] | [x] | [x] | Assembler | `assembler` | 12 items + 2 fluids | recipes: `assembler` (300); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
-| [x] | [x] | [x] | [x] | Centrifuge | `centrifuge` | 5 items + 5 fluids | recipes: `centrifuge` (122); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
-| [x] | [x] | [x] | [x] | Chemical Reactor | `chemical_reactor` | 6 items + 6 fluids | recipes: `chemical_reactor` (144); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Assembler | `assembler` | 12 items + 2 fluids | recipes: `assembler` (300); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Centrifuge | `centrifuge` | 5 items + 5 fluids | recipes: `centrifuge` (122); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Chemical Reactor | `chemical_reactor` | 6 items + 6 fluids | recipes: `chemical_reactor` (144); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
 | [x] | [x] | [x] | [x] | Bronze Compressor | `bronze_compressor` | 2 items + 1 fluids | recipes: `bronze_compressor` (87); tier BRONZE |
 | [x] | [x] | [x] | [x] | Steel Compressor | `steel_compressor` | 2 items + 1 fluids | recipes: `bronze_compressor` (87), `steel_compressor` (87); tier STEEL |
-| [x] | [x] | [x] | [x] | Electric Compressor | `electric_compressor` | 2 items | recipes: `bronze_compressor` (87), `steel_compressor` (87), `electric_compressor` (87); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Electric Compressor | `electric_compressor` | 2 items | recipes: `bronze_compressor` (87), `steel_compressor` (87), `electric_compressor` (87); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
 | [x] | [x] | [x] | [x] | Bronze Cutting Machine | `bronze_cutting_machine` | 2 items + 2 fluids | recipes: `bronze_cutting_machine` (362); tier BRONZE |
 | [x] | [x] | [x] | [x] | Steel Cutting Machine | `steel_cutting_machine` | 2 items + 2 fluids | recipes: `bronze_cutting_machine` (362), `steel_cutting_machine` (362); tier STEEL |
-| [x] | [x] | [x] | [x] | Electric Cutting Machine | `electric_cutting_machine` | 2 items + 1 fluids | recipes: `bronze_cutting_machine` (362), `steel_cutting_machine` (362), `electric_cutting_machine` (362); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
-| [x] | [x] | [x] | [x] | Distillery | `distillery` | 2 fluids | recipes: `distillery` (24); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
-| [x] | [x] | [x] | [x] | Electrolyzer | `electrolyzer` | 5 items + 5 fluids | recipes: `electrolyzer` (11); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Electric Cutting Machine | `electric_cutting_machine` | 2 items + 1 fluids | recipes: `bronze_cutting_machine` (362), `steel_cutting_machine` (362), `electric_cutting_machine` (362); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Distillery | `distillery` | 2 fluids | recipes: `distillery` (24); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Electrolyzer | `electrolyzer` | 5 items + 5 fluids | recipes: `electrolyzer` (11); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
 | [x] | [x] | [x] | [x] | Bronze Furnace | `bronze_furnace` | 2 items + 1 fluids | recipes: `bronze_furnace` (126); tier BRONZE |
 | [x] | [x] | [x] | [x] | Steel Furnace | `steel_furnace` | 2 items + 1 fluids | recipes: `bronze_furnace` (126), `steel_furnace` (126); tier STEEL |
-| [x] | [x] | [x] | [x] | Electric Furnace | `electric_furnace` | 2 items | recipes: `bronze_furnace` (126), `steel_furnace` (126), `electric_furnace` (126); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Electric Furnace | `electric_furnace` | 2 items | recipes: `bronze_furnace` (126), `steel_furnace` (126), `electric_furnace` (126); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
 | [x] | [x] | [x] | [x] | Bronze Macerator | `bronze_macerator` | 5 items + 1 fluids | recipes: `bronze_macerator` (308); tier BRONZE |
 | [x] | [x] | [x] | [x] | Steel Macerator | `steel_macerator` | 5 items + 1 fluids | recipes: `bronze_macerator` (308), `steel_macerator` (308); tier STEEL |
-| [x] | [x] | [x] | [x] | Electric Macerator | `electric_macerator` | 5 items | recipes: `bronze_macerator` (308), `steel_macerator` (308), `electric_macerator` (308); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Electric Macerator | `electric_macerator` | 5 items | recipes: `bronze_macerator` (308), `steel_macerator` (308), `electric_macerator` (308); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
 | [x] | [x] | [x] | [x] | Bronze Mixer | `bronze_mixer` | 6 items + 5 fluids | recipes: `bronze_mixer` (300); tier BRONZE |
 | [x] | [x] | [x] | [x] | Steel Mixer | `steel_mixer` | 6 items + 5 fluids | recipes: `bronze_mixer` (300), `steel_mixer` (300); tier STEEL |
-| [x] | [x] | [x] | [x] | Electric Mixer | `electric_mixer` | 6 items + 4 fluids | recipes: `bronze_mixer` (300), `steel_mixer` (300), `electric_mixer` (300); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Electric Mixer | `electric_mixer` | 6 items + 4 fluids | recipes: `bronze_mixer` (300), `steel_mixer` (300), `electric_mixer` (300); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
 | [x] | [x] | [x] | [x] | Steel Packer | `steel_packer` | 4 items + 1 fluids | recipes: `steel_packer` (285); tier STEEL |
-| [x] | [x] | [x] | [x] | Electric Packer | `electric_packer` | 4 items | recipes: `steel_packer` (285), `electric_packer` (285); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
-| [x] | [x] | [x] | [x] | Polarizer | `polarizer` | 3 items | recipes: `polarizer` (3); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Electric Packer | `electric_packer` | 4 items | recipes: `steel_packer` (285), `electric_packer` (285); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Polarizer | `polarizer` | 3 items | recipes: `polarizer` (3); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
 | [x] | [x] | [x] | [x] | Steel Wiremill | `steel_wiremill` | 2 items + 1 fluids | recipes: `steel_wiremill` (13); tier STEEL |
-| [x] | [x] | [x] | [x] | Electric Wiremill | `electric_wiremill` | 2 items | recipes: `steel_wiremill` (13), `electric_wiremill` (13); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Electric Wiremill | `electric_wiremill` | 2 items | recipes: `steel_wiremill` (13), `electric_wiremill` (13); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
 | [x] | [x] | [x] | [x] | Steel Unpacker | `steel_unpacker` | 3 items + 1 fluids | recipes: `steel_unpacker` (187); tier STEEL |
-| [x] | [x] | [x] | [x] | Electric Unpacker | `electric_unpacker` | 3 items | recipes: `steel_unpacker` (187), `electric_unpacker` (187); tier LV; buffer 3,200 EU; upgrades; overdrive; casing tiers; redstone module |
-| [x] | [x] | [x] | [x] | Bronze Boiler | `bronze_boiler` | 1 items + 2 fluids | boiler, 8 EU/t of steam |
-| [x] | [x] | [x] | [x] | Steel Boiler | `steel_boiler` | 1 items + 2 fluids | boiler, 16 EU/t of steam |
+| [x] | [x] | [x] | [x] | Electric Unpacker | `electric_unpacker` | 3 items | recipes: `steel_unpacker` (187), `electric_unpacker` (187); tier LV; buffer 32,000 BE; upgrades; overdrive; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | Bronze Boiler | `bronze_boiler` | 1 items + 2 fluids | boiler, 80 BE/t of steam |
+| [x] | [x] | [x] | [x] | Steel Boiler | `steel_boiler` | 1 items + 2 fluids | boiler, 160 BE/t of steam |
 | [x] | [x] | [x] | [x] | Bronze Water Pump | `bronze_water_pump` | 2 fluids | - |
 | [x] | [x] | [x] | [x] | Steel Water Pump | `steel_water_pump` | 2 fluids | - |
-| [x] | [x] | [x] | [x] | Electric Water Pump | `electric_water_pump` | 1 fluids | buffer 3,200 EU; casing tiers; redstone module |
-| [x] | [x] | [x] | [x] | LV Steam Turbine | `lv_steam_turbine` | 1 fluids | up to 32 EU/t; buffer 3,200 EU; redstone module |
-| [x] | [x] | [x] | [x] | MV Steam Turbine | `mv_steam_turbine` | 1 fluids | up to 128 EU/t; buffer 12,800 EU; redstone module |
-| [x] | [x] | [x] | [x] | HV Steam Turbine | `hv_steam_turbine` | 1 fluids | up to 512 EU/t; buffer 51,200 EU; redstone module |
-| [x] | [x] | [x] | [x] | LV Diesel Generator | `lv_diesel_generator` | 1 fluids | up to 64 EU/t; buffer 4,000 EU; redstone module |
-| [x] | [x] | [x] | [x] | MV Diesel Generator | `mv_diesel_generator` | 1 fluids | up to 256 EU/t; buffer 12,000 EU; redstone module |
-| [x] | [x] | [x] | [x] | HV Diesel Generator | `hv_diesel_generator` | 1 fluids | up to 1,024 EU/t; buffer 60,000 EU; redstone module |
+| [x] | [x] | [x] | [x] | Electric Water Pump | `electric_water_pump` | 1 fluids | buffer 32,000 BE; casing tiers; redstone module |
+| [x] | [x] | [x] | [x] | LV Steam Turbine | `lv_steam_turbine` | 1 fluids | up to 320 BE/t; buffer 32,000 BE; redstone module |
+| [x] | [x] | [x] | [x] | MV Steam Turbine | `mv_steam_turbine` | 1 fluids | up to 1,280 BE/t; buffer 128,000 BE; redstone module |
+| [x] | [x] | [x] | [x] | HV Steam Turbine | `hv_steam_turbine` | 1 fluids | up to 5,120 BE/t; buffer 512,000 BE; redstone module |
+| [x] | [x] | [x] | [x] | LV Diesel Generator | `lv_diesel_generator` | 1 fluids | up to 640 BE/t; buffer 40,000 BE; redstone module |
+| [x] | [x] | [x] | [x] | MV Diesel Generator | `mv_diesel_generator` | 1 fluids | up to 2,560 BE/t; buffer 120,000 BE; redstone module |
+| [x] | [x] | [x] | [x] | HV Diesel Generator | `hv_diesel_generator` | 1 fluids | up to 10,240 BE/t; buffer 600,000 BE; redstone module |
 | [x] | [x] | [x] | [x] | Configurable Chest | `configurable_chest` | 27 items | - |
 | [x] | [x] | [x] | [x] | Configurable Tank | `configurable_tank` | 9 fluids | - |
 | [x] | [x] | [x] | [x] | Replicator | `replicator` | 2 items + 1 fluids | redstone module |
@@ -82,19 +82,19 @@ P1 = data, block textures and screen converted. P2 = runs on the machine framewo
 
 | P1 | P2 | P3 | P4 | Machine | Id | Slots | Function |
 |:-:|:-:|:-:|:-:|---|---|---|---|
-| [x] | [x] | [x] | [x] | LV to MV Transformer | `lv_mv_transformer` | - | buffer 6,400 EU; LV -> MV; redstone module |
-| [x] | [x] | [x] | [x] | MV to LV Transformer | `mv_lv_transformer` | - | buffer 6,400 EU; MV -> LV; redstone module |
-| [x] | [x] | [x] | [x] | MV to HV Transformer | `mv_hv_transformer` | - | buffer 25,600 EU; MV -> HV; redstone module |
-| [x] | [x] | [x] | [x] | HV to MV Transformer | `hv_mv_transformer` | - | buffer 25,600 EU; HV -> MV; redstone module |
-| [x] | [x] | [x] | [x] | HV to EV Transformer | `hv_ev_transformer` | - | buffer 204,800 EU; HV -> EV; redstone module |
-| [x] | [x] | [x] | [x] | EV to HV Transformer | `ev_hv_transformer` | - | buffer 204,800 EU; EV -> HV; redstone module |
-| [x] | [x] | [x] | [x] | EV to SV Transformer | `ev_superconductor_transformer` | - | buffer 1,638,400 EU; EV -> SUPERCONDUCTOR; redstone module |
-| [x] | [x] | [x] | [x] | SV to EV Transformer | `superconductor_ev_transformer` | - | buffer 1,638,400 EU; SUPERCONDUCTOR -> EV; redstone module |
-| [x] | [x] | [x] | [x] | LV Storage Unit | `lv_storage_unit` | - | buffer 3,200,000 EU; LV -> LV; redstone module |
-| [x] | [x] | [x] | [x] | MV Storage Unit | `mv_storage_unit` | - | buffer 12,800,000 EU; MV -> MV; redstone module |
-| [x] | [x] | [x] | [x] | HV Storage Unit | `hv_storage_unit` | - | buffer 102,400,000 EU; HV -> HV; redstone module |
-| [x] | [x] | [x] | [x] | EV Storage Unit | `ev_storage_unit` | - | buffer 819,200,000 EU; EV -> EV; redstone module |
-| [x] | [x] | [x] | [x] | SV Storage Unit | `superconductor_storage_unit` | - | buffer 12,800,000,000,000 EU; SUPERCONDUCTOR -> SUPERCONDUCTOR; redstone module |
+| [x] | [x] | [x] | [x] | LV to MV Transformer | `lv_mv_transformer` | - | buffer 64,000 BE; LV -> MV; redstone module |
+| [x] | [x] | [x] | [x] | MV to LV Transformer | `mv_lv_transformer` | - | buffer 64,000 BE; MV -> LV; redstone module |
+| [x] | [x] | [x] | [x] | MV to HV Transformer | `mv_hv_transformer` | - | buffer 256,000 BE; MV -> HV; redstone module |
+| [x] | [x] | [x] | [x] | HV to MV Transformer | `hv_mv_transformer` | - | buffer 256,000 BE; HV -> MV; redstone module |
+| [x] | [x] | [x] | [x] | HV to EV Transformer | `hv_ev_transformer` | - | buffer 2,048,000 BE; HV -> EV; redstone module |
+| [x] | [x] | [x] | [x] | EV to HV Transformer | `ev_hv_transformer` | - | buffer 2,048,000 BE; EV -> HV; redstone module |
+| [x] | [x] | [x] | [x] | EV to SV Transformer | `ev_superconductor_transformer` | - | buffer 16,384,000 BE; EV -> SUPERCONDUCTOR; redstone module |
+| [x] | [x] | [x] | [x] | SV to EV Transformer | `superconductor_ev_transformer` | - | buffer 16,384,000 BE; SUPERCONDUCTOR -> EV; redstone module |
+| [x] | [x] | [x] | [x] | LV Storage Unit | `lv_storage_unit` | - | buffer 32,000,000 BE; LV -> LV; redstone module |
+| [x] | [x] | [x] | [x] | MV Storage Unit | `mv_storage_unit` | - | buffer 128,000,000 BE; MV -> MV; redstone module |
+| [x] | [x] | [x] | [x] | HV Storage Unit | `hv_storage_unit` | - | buffer 1,024,000,000 BE; HV -> HV; redstone module |
+| [x] | [x] | [x] | [x] | EV Storage Unit | `ev_storage_unit` | - | buffer 8,192,000,000 BE; EV -> EV; redstone module |
+| [x] | [x] | [x] | [x] | SV Storage Unit | `superconductor_storage_unit` | - | buffer 128,000,000,000,000 BE; SUPERCONDUCTOR -> SUPERCONDUCTOR; redstone module |
 
 ## Multiblock hatches (33)
 
@@ -122,18 +122,18 @@ P1 = data, block textures and screen converted. P2 = runs on the machine framewo
 | [x] | [x] | [x] | [x] | Turbo Fluid Output Hatch | `turbo_fluid_output_hatch` | 1 fluids | output hatch |
 | [x] | [x] | [x] | [x] | Highly Advanced Fluid Input Hatch | `highly_advanced_fluid_input_hatch` | 1 fluids | input hatch |
 | [x] | [x] | [x] | [x] | Highly Advanced Fluid Output Hatch | `highly_advanced_fluid_output_hatch` | 1 fluids | output hatch |
-| [x] | [x] | [x] | [x] | LV Energy Input Hatch | `lv_energy_input_hatch` | - | tier lv; buffer 19,200 EU; input hatch |
-| [x] | [x] | [x] | [x] | LV Energy Output Hatch | `lv_energy_output_hatch` | - | tier lv; buffer 19,200 EU; output hatch |
-| [x] | [x] | [x] | [x] | MV Energy Input Hatch | `mv_energy_input_hatch` | - | tier mv; buffer 76,800 EU; input hatch |
-| [x] | [x] | [x] | [x] | MV Energy Output Hatch | `mv_energy_output_hatch` | - | tier mv; buffer 76,800 EU; output hatch |
-| [x] | [x] | [x] | [x] | HV Energy Input Hatch | `hv_energy_input_hatch` | - | tier hv; buffer 614,400 EU; input hatch |
-| [x] | [x] | [x] | [x] | HV Energy Output Hatch | `hv_energy_output_hatch` | - | tier hv; buffer 614,400 EU; output hatch |
-| [x] | [x] | [x] | [x] | EV Energy Input Hatch | `ev_energy_input_hatch` | - | tier ev; buffer 4,915,200 EU; input hatch |
-| [x] | [x] | [x] | [x] | EV Energy Output Hatch | `ev_energy_output_hatch` | - | tier ev; buffer 4,915,200 EU; output hatch |
-| [x] | [x] | [x] | [x] | SV Energy Input Hatch | `superconductor_energy_input_hatch` | - | tier superconductor; buffer 76,800,000,000 EU; input hatch |
-| [x] | [x] | [x] | [x] | SV Energy Output Hatch | `superconductor_energy_output_hatch` | - | tier superconductor; buffer 76,800,000,000 EU; output hatch |
+| [x] | [x] | [x] | [x] | LV Energy Input Hatch | `lv_energy_input_hatch` | - | tier lv; buffer 192,000 BE; input hatch |
+| [x] | [x] | [x] | [x] | LV Energy Output Hatch | `lv_energy_output_hatch` | - | tier lv; buffer 192,000 BE; output hatch |
+| [x] | [x] | [x] | [x] | MV Energy Input Hatch | `mv_energy_input_hatch` | - | tier mv; buffer 768,000 BE; input hatch |
+| [x] | [x] | [x] | [x] | MV Energy Output Hatch | `mv_energy_output_hatch` | - | tier mv; buffer 768,000 BE; output hatch |
+| [x] | [x] | [x] | [x] | HV Energy Input Hatch | `hv_energy_input_hatch` | - | tier hv; buffer 6,144,000 BE; input hatch |
+| [x] | [x] | [x] | [x] | HV Energy Output Hatch | `hv_energy_output_hatch` | - | tier hv; buffer 6,144,000 BE; output hatch |
+| [x] | [x] | [x] | [x] | EV Energy Input Hatch | `ev_energy_input_hatch` | - | tier ev; buffer 49,152,000 BE; input hatch |
+| [x] | [x] | [x] | [x] | EV Energy Output Hatch | `ev_energy_output_hatch` | - | tier ev; buffer 49,152,000 BE; output hatch |
+| [x] | [x] | [x] | [x] | SV Energy Input Hatch | `superconductor_energy_input_hatch` | - | tier superconductor; buffer 768,000,000,000 BE; input hatch |
+| [x] | [x] | [x] | [x] | SV Energy Output Hatch | `superconductor_energy_output_hatch` | - | tier superconductor; buffer 768,000,000,000 BE; output hatch |
 | [x] | [x] | [x] | [x] | Nuclear Item Hatch | `nuclear_item_hatch` | 3 items | - |
-| [x] | [x] | [x] | [x] | Nuclear Fluid Hatch | `nuclear_fluid_hatch` | 3 fluids | boiler, 8,192 EU/t of steam |
+| [x] | [x] | [x] | [x] | Nuclear Fluid Hatch | `nuclear_fluid_hatch` | 3 fluids | boiler, 81,920 BE/t of steam |
 | [x] | [x] | [x] | [x] | Large Tank Hatch | `large_tank_hatch` | - | - |
 
 ## Multiblock controllers (21)
@@ -145,24 +145,24 @@ P1 = data, block textures and screen converted. P2 = runs on the machine framewo
 | [x] | [x] | [x] | [x] | Coke Oven | `coke_oven` | - | recipes: `coke_oven` (2); 1 shape(s) |
 | [x] | [x] | [x] | [x] | Steam Blast Furnace | `steam_blast_furnace` | - | recipes: `steam_blast_furnace` (40); 1 shape(s) |
 | [x] | [x] | [x] | [x] | Electric Blast Furnace | `electric_blast_furnace` | - | recipes: `steam_blast_furnace` (40), `electric_blast_furnace_cupronickel_coil` (40), `electric_blast_furnace_kanthal_coil` (40); 2 shape(s); upgrades; overdrive; redstone module |
-| [x] | [x] | [x] | [x] | Large Steam Boiler | `large_steam_boiler` | - | boiler, 256 EU/t of steam; 1 shape(s); redstone module |
-| [x] | [x] | [x] | [x] | Advanced Large Steam Boiler | `advanced_large_steam_boiler` | - | boiler, 1,024 EU/t of steam; 1 shape(s); redstone module |
-| [x] | [x] | [x] | [x] | High Pressure Large Steam Boiler | `high_pressure_large_steam_boiler` | - | boiler, 2,048 EU/t of steam; 1 shape(s); redstone module |
-| [x] | [x] | [x] | [x] | High Pressure Advanced Large Steam Boiler | `high_pressure_advanced_large_steam_boiler` | - | boiler, 8,192 EU/t of steam; 1 shape(s); redstone module |
+| [x] | [x] | [x] | [x] | Large Steam Boiler | `large_steam_boiler` | - | boiler, 2,560 BE/t of steam; 1 shape(s); redstone module |
+| [x] | [x] | [x] | [x] | Advanced Large Steam Boiler | `advanced_large_steam_boiler` | - | boiler, 10,240 BE/t of steam; 1 shape(s); redstone module |
+| [x] | [x] | [x] | [x] | High Pressure Large Steam Boiler | `high_pressure_large_steam_boiler` | - | boiler, 20,480 BE/t of steam; 1 shape(s); redstone module |
+| [x] | [x] | [x] | [x] | High Pressure Advanced Large Steam Boiler | `high_pressure_advanced_large_steam_boiler` | - | boiler, 81,920 BE/t of steam; 1 shape(s); redstone module |
 | [x] | [x] | [x] | [x] | Steam Quarry | `steam_quarry` | - | recipes: `steam_quarry` (6); 1 shape(s) |
 | [x] | [x] | [x] | [x] | Electric Quarry | `electric_quarry` | - | recipes: `steam_quarry` (6), `electric_quarry` (6); 1 shape(s); upgrades; overdrive; redstone module |
 | [x] | [x] | [x] | [x] | Oil Drilling Rig | `oil_drilling_rig` | - | recipes: `oil_drilling_rig` (3); 1 shape(s); upgrades; overdrive; redstone module |
 | [x] | [x] | [x] | [x] | Vacuum Freezer | `vacuum_freezer` | - | recipes: `vacuum_freezer` (13); 1 shape(s); upgrades; overdrive; redstone module |
 | [x] | [x] | [x] | [x] | Distillation Tower | `distillation_tower` | - | recipes: `distillation_tower` (5); 9 shape(s); upgrades; overdrive; redstone module |
-| [x] | [x] | [x] | [x] | Large Diesel Generator | `large_diesel_generator` | - | up to 16,384 EU/t; 1 shape(s); redstone module |
-| [x] | [x] | [x] | [x] | Large Steam Turbine | `large_steam_turbine` | - | up to 16,384 EU/t; 1 shape(s); redstone module |
+| [x] | [x] | [x] | [x] | Large Diesel Generator | `large_diesel_generator` | - | up to 163,840 BE/t; 1 shape(s); redstone module |
+| [x] | [x] | [x] | [x] | Large Steam Turbine | `large_steam_turbine` | - | up to 163,840 BE/t; 1 shape(s); redstone module |
 | [x] | [x] | [x] | [x] | Heat Exchanger | `heat_exchanger` | - | recipes: `heat_exchanger` (20); 1 shape(s); upgrades; overdrive; redstone module |
 | [x] | [x] | [x] | [x] | Pressurizer | `pressurizer` | - | recipes: `pressurizer` (9); 1 shape(s); upgrades; overdrive; redstone module |
 | [x] | [x] | [x] | [x] | Implosion Compressor | `implosion_compressor` | - | recipes: `implosion_compressor` (10); 1 shape(s); upgrades; overdrive; redstone module |
 | [x] | [x] | [x] | [x] | Nuclear Reactor | `nuclear_reactor` | - | 4 shape(s); redstone module |
 | [x] | [x] | [x] | [x] | Large Tank | `large_tank` | - | 75 shape(s) |
 | [x] | [x] | [x] | [x] | Fusion Reactor | `fusion_reactor` | - | recipes: `fusion_reactor` (4); 1 shape(s); redstone module |
-| [x] | [x] | [x] | [x] | Plasma Turbine | `plasma_turbine` | - | up to 1,048,576 EU/t; 1 shape(s); redstone module |
+| [x] | [x] | [x] | [x] | Plasma Turbine | `plasma_turbine` | - | up to 10,485,760 BE/t; 1 shape(s); redstone module |
 
 ## Multiblock shapes (33)
 
@@ -208,16 +208,16 @@ P1 = data, block textures and screen converted. P2 = runs on the machine framewo
 
 | P1 | P2 | P4 | Pipe | Id | Kind | Tier |
 |:-:|:-:|:-:|---|---|---|---|
-| [x] | [x] | [x] | Copper Cable | `copper_cable` | electricity | Low Voltage, up to 256 EU/t |
-| [x] | [x] | [x] | Silver Cable | `silver_cable` | electricity | Low Voltage, up to 256 EU/t |
-| [x] | [x] | [x] | Tin Cable | `tin_cable` | electricity | Low Voltage, up to 256 EU/t |
-| [x] | [x] | [x] | Cupronickel Cable | `cupronickel_cable` | electricity | Medium Voltage, up to 1,024 EU/t |
-| [x] | [x] | [x] | Electrum Cable | `electrum_cable` | electricity | Medium Voltage, up to 1,024 EU/t |
-| [x] | [x] | [x] | Aluminum Cable | `aluminum_cable` | electricity | High Voltage, up to 8,192 EU/t |
-| [x] | [x] | [x] | Kanthal Cable | `kanthal_cable` | electricity | High Voltage, up to 8,192 EU/t |
-| [x] | [x] | [x] | Annealed Copper Cable | `annealed_copper_cable` | electricity | Extreme Voltage, up to 65,536 EU/t |
-| [x] | [x] | [x] | Platinum Cable | `platinum_cable` | electricity | Extreme Voltage, up to 65,536 EU/t |
-| [x] | [x] | [x] | Superconductor Cable | `superconductor_cable` | electricity | Superconductor, up to 1,024,000,000 EU/t |
+| [x] | [x] | [x] | Copper Cable | `copper_cable` | electricity | Low Voltage, up to 2,560 BE/t |
+| [x] | [x] | [x] | Silver Cable | `silver_cable` | electricity | Low Voltage, up to 2,560 BE/t |
+| [x] | [x] | [x] | Tin Cable | `tin_cable` | electricity | Low Voltage, up to 2,560 BE/t |
+| [x] | [x] | [x] | Cupronickel Cable | `cupronickel_cable` | electricity | Medium Voltage, up to 10,240 BE/t |
+| [x] | [x] | [x] | Electrum Cable | `electrum_cable` | electricity | Medium Voltage, up to 10,240 BE/t |
+| [x] | [x] | [x] | Aluminum Cable | `aluminum_cable` | electricity | High Voltage, up to 81,920 BE/t |
+| [x] | [x] | [x] | Kanthal Cable | `kanthal_cable` | electricity | High Voltage, up to 81,920 BE/t |
+| [x] | [x] | [x] | Annealed Copper Cable | `annealed_copper_cable` | electricity | Extreme Voltage, up to 655,360 BE/t |
+| [x] | [x] | [x] | Platinum Cable | `platinum_cable` | electricity | Extreme Voltage, up to 655,360 BE/t |
+| [x] | [x] | [x] | Superconductor Cable | `superconductor_cable` | electricity | Superconductor, up to 10,240,000,000 BE/t |
 | [x] | [x] | [x] | Fluid Pipe | `fluid_pipe` | fluid | - |
 | [x] | [x] | [x] | Item Pipe | `item_pipe` | item | - |
 | [x] | [x] | [x] | White Fluid Pipe | `white_fluid_pipe` | fluid | - |

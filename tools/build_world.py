@@ -146,11 +146,9 @@ def trader(known):
 
 def guide(known, crafted):
     """Text goes to the language files, so every player reads their own language; the structure is that of the English pages.
-    Translations have other paragraph counts: their text is joined between the same recipes and pictures."""
+    Translations have other paragraph counts: their text is joined between the same headings, recipes and pictures."""
     def clean(b):
-        if "h" in b:
-            return "§l" + b["t"] + "§r"
-        t = b.get("p") or "• " + b["li"]
+        t = b.get("t") or b.get("p") or "• " + b["li"]
         t = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"§o\1§r", t)
         return re.sub(r"\*\*(.+?)\*\*", r"§l\1§r", t).replace("\n", " ")
 
@@ -161,53 +159,71 @@ def guide(known, crafted):
         if t == "ItemImage":
             return {"i": rid(b["id"], MI)}
         if "img" in b:
-            return {"img": f"textures/ui/mi/guidebook/{b['img'][:-4]}"}
+            return {"img": b["img"][:-4]}
         if "scene" in b:
-            return {"m": short(next(x["controller"] for x in b["scene"] if "controller" in x))}
+            return {"m": short(next(x["controller"] for x in b["scene"] if "controller" in x)), **({"big": 1} if sum("controller" in x for x in b["scene"]) > 1 else {})}
         return None                                       # SubPages: the list of pages below is always shown
 
     def parts(page):
-        out = [[]]                                        # texts and anchors in turn
+        """-> anchors, and [heading level or 0, text] in turn; paragraphs without anything between them are one text"""
+        out = []
         for b in page["body"]:
-            if "h" in b or "p" in b or "li" in b:
-                out[-1].append(clean(b))
+            if "h" in b:
+                out.append([b["h"], clean(b)])
+            elif "p" in b or "li" in b:
+                if out and isinstance(out[-1], list) and not out[-1][0]:
+                    out[-1][1] += "\\n\\n" + clean(b)
+                else:
+                    out.append([0, clean(b)])
             elif anchor(b):
-                out += [anchor(b), []]
+                out.append(anchor(b))
         return out
     pages = {l: load(p) for p in sorted(glob.glob(f"{DATA}/guidebook/*.json")) for l in [os.path.basename(p)[:-5]]}
     en, key = pages["en_US"], lambda p: p.replace("/", ".")
     book, texts = {}, collections.defaultdict(dict)
     for p, page in en.items():
-        base, body = parts(page), []
-        for x in base:
+        body = []
+        for x in parts(page):
             if isinstance(x, dict):
                 assert "r" not in x or x["r"] in crafted, (p, x)
                 body.append(x)
-            elif x:
-                texts["en_US"][f"{key(p)}.{len(body)}"] = "\\n\\n".join(x)
-                body.append(0)
+            else:
+                texts["en_US"][f"{key(p)}.{len(body)}"] = x[1]
+                body.append({"h": x[0]} if x[0] else 0)
         up = page.get("parent")
         up = key(short(up)[:-3]) if up else (key(os.path.dirname(p)) if os.path.dirname(p) in en else None)
-        book[key(p)] = {"body": body, **({"up": up} if up and up != key(p) and up in {key(k) for k in en} else {})}
+        icon = page.get("icon")
+        book[key(p)] = {"body": body, **({"icon": rid(icon, MI)} if icon else {}), **({"up": up} if up and up != key(p) and up in {key(k) for k in en} else {})}
         texts["en_US"][key(p)] = page["title"]
+        level = lambda x: x["h"] if isinstance(x, dict) and "h" in x else 0 if x == 0 else None
         for l, d in pages.items():
             if l == "en_US" or p not in d:
                 continue
             texts[l][key(p)] = d[p].get("title", page["title"])
-            slots = [n for n, x in enumerate(body) if x == 0]
+            slots = [n for n, x in enumerate(body) if level(x) is not None]
             got, at = collections.defaultdict(list), 0
             for x in parts(d[p]):
                 if isinstance(x, dict):
                     at = next((n + 1 for n in range(at, len(body)) if body[n] == x), at)
-                elif x and slots:
-                    got[next((n for n in slots if n >= at), slots[-1])] += x
+                    continue
+                stop = next((n for n in range(at, len(body)) if n in slots and level(body[n]) is None), len(body))
+                like = [n for n in slots if at <= n < stop and bool(level(body[n])) == bool(x[0])]
+                if like:                                  # the next text of the same kind
+                    got[like[0]].append(x[1])
+                    at = like[0] + (1 if x[0] else 0)
+                elif slots:                               # a heading without a counterpart becomes a line of the text
+                    plain = [n for n in slots if not level(body[n])] or slots
+                    got[next((n for n in plain if n >= at), plain[-1])].append(f"§l{x[1]}§r" if x[0] else x[1])
             for n in slots:
                 texts[l][f"{key(p)}.{n}"] = "\\n\\n".join(got[n]) if n in got else " "
     langs = load(f"{RP}/texts/languages.json")
     for l in langs:
         f = f"{RP}/texts/{l}.lang"
         old = [x for x in open(f, encoding="utf-8") if not x.startswith("guide.mi.")]
-        new = {**texts["en_US"], **texts.get(l, {})}
+        lang = ALIASES.get(l, l)
+        new = {k: port_text(v, l) for k, v in {**texts["en_US"], **texts.get(lang, {})}.items()}
+        own = f"{DATA}/texts/mod/guide_{lang}.json"
+        new.update(load(own) if os.path.exists(own) else {})
         # a page is shown in one language: the English text only stands in for pages without a translation
         write(f, "".join(old) + "".join(f"guide.mi.{k}={v}\n" for k, v in new.items()))
     order = sorted(book, key=lambda k: (float(en[next(p for p in en if key(p) == k)].get("position", 1000)), k))
@@ -259,6 +275,7 @@ def build_world(module, known, tags, misc, fluids, gear, variants):
             m = re.match(rf"(?:item\.|tile\.)?({MI}:[a-z0-9_/]+)(?:\.name)?=(.*)", line.rstrip("\n"))
             if m:
                 words[m[1]][fold(re.sub("\u00a7.", "", m[2]))] = 1
-    module("names", WORDS={k: "|".join(v) for k, v in sorted(words.items()) if k in names})
+    vanilla = load(f"{DATA}/texts/vanilla_pt_BR.json") if os.path.exists(f"{DATA}/texts/vanilla_pt_BR.json") else {}
+    module("names", WORDS={**{k: "|".join(v) for k, v in sorted(words.items()) if k in names}, **{k: fold(v) for k, v in vanilla.items()}})
     module("book", BOOK=guide(known, crafted), ADVANCEMENTS=adv, CRAFT={k: v for k, v in rows.items() if k != "hammer"}, TOOLTIPS=misc["itemTooltips"], NAMES=names, STATIONS=stations)
     return {"files": files, "recipes": {k: len(v) for k, v in rows.items()}, "skipped": skipped}

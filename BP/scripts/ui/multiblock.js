@@ -1,6 +1,6 @@
 // Screens of the multiblock controllers, and the guide that shows where blocks are missing.
 import { system, world, MolangVariableMap } from "@minecraft/server";
-import { NS, short, tr, text, join, num, bar, fluidName, itemName, heldItem, isCreative, actionBar } from "../core/util.js";
+import { NS, short, tr, text, join, num, energy, BE, bar, fluidName, itemName, heldItem, isCreative, actionBar } from "../core/util.js";
 import { MACHINES } from "../data/machines.js";
 import { NUCLEAR, NUCLEAR_ITEMS } from "../data/nuclear.js";
 import { GHOSTS } from "../data/shapes.js";
@@ -14,7 +14,7 @@ const hatchName = (t) => be(`Hatch_${t}`);
 const comma = (l) => l.flatMap((x, i) => (i ? [", ", x] : [x]));
 const wanted = (c) => join(blockName(c.want[0]), ...(c.hatch ? [" / ", ...comma(c.hatch.map(hatchName))] : []));
 
-const euT = (v) => tr("EuT", num(v), "");
+const euT = (v) => tr("EuT", energy(v), "");
 
 /** Names for the shapes: coils, heights, sizes. */
 function shapeLines(ui, m) {
@@ -26,7 +26,7 @@ function shapeLines(ui, m) {
   }
   const n = shapeCount(m.kind);
   if (n < 2) return;
-  const names = m.kind === "electric_blast_furnace" ? ["cupronickel_coil", "kanthal_coil"].map((c, i) => join({ translate: `ebf_tier.modern_industrialization.${c}` }, " - ", tr("EbfMaxEu", m.d.coils[i])))
+  const names = m.kind === "electric_blast_furnace" ? ["cupronickel_coil", "kanthal_coil"].map((c, i) => join({ translate: `ebf_tier.modern_industrialization.${c}` }, " - ", tr("EbfMaxEu", m.d.coils[i] * BE)))
     : m.kind === "nuclear_reactor" ? ["Small", "Medium", "Large", "Extreme"].map((k) => tr(`ShapeText${k}`))
     : Array.from({ length: n }, (_, i) => tr("ShapeTextHeight", i + 1));
   ui.choose(tr("ShapeSelectionTitle"), names, () => m.shape, set);
@@ -40,7 +40,7 @@ export function multiblockForm(player, m) {
     if (m.crafter) crafterLines(ui, m);
     if (m.burner) boilerLines(ui, m);
     if (m.d.prod) ui.label(() => join(tr("GeneratorCurrentEu", euT(m.produced)), "\n", tr("GeneratorMaxEu", euT(m.d.prod))));
-    if (m.storedEu) ui.label(() => { const [e, c] = m.storedEu(); return join(tr("EnergyStored", tr("EuMaxed", num(e), num(c), "")), "\n", bar(e, c)); }, () => m.matched);
+    if (m.storedEu) ui.label(() => { const [e, c] = m.storedEu(); return join(tr("EnergyStored", tr("EuMaxed", energy(e), energy(c), "")), "\n", bar(e, c)); }, () => m.matched);
     if (m.kind === "large_tank") {
       const t = m.fluids[0];
       ui.icon(() => fluidIcon(t.f));

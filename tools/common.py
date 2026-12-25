@@ -64,6 +64,40 @@ def dump_lines(path, obj):
         write(path, "[\n" + ",\n".join(c(v) for v in obj) + "\n]\n")
 
 
+BE = 10                                                # Java gives 10 units of its shared energy for 1 EU; BE is what Bedrock add-ons share
+ALIASES = {"pt_PT": "pt_BR"}                           # languages of the game the mod has no texts for, and the closest one it has
+AND = r"(?:\s*(?:and|or|e|et|ve|і|и|та|~|-|あるいは|和|및)\s*)"
+
+
+def energy_text(v):
+    """Java texts count in EU. This port shows BE: the numbers grow with the unit."""
+    def times(n):
+        d = re.sub(r"\D", "", n)
+        out = str(int(d) * BE)
+        m = re.search(r"\d([.,\u00a0 ])\d{3}$", n)      # 16.384 -> 163.840
+        return re.sub(r"(?<=\d)(?=(\d{3})+$)", m[1], out) if m else out
+    num = r"\d+(?:[.,]\d{3})*"
+    v = v.replace("Energy Units per Tick", "EU per tick").replace("Unidades de Energia por Tick", "EU por tick")
+    v = re.sub(rf"({num})(?={AND}{num}\s?[kM]?EU(?![A-Za-z]))", lambda m: times(m[1]), v)
+    v = re.sub(rf"({num})(\s?[kM]?)EU(?![A-Za-z])", lambda m: times(m[1]) + m[2] + "BE", v)
+    return re.sub(r"((?<![A-Za-z])|(?<=%s)|(?<=\$s))([kM]?)EU(?![A-Za-z])", r"\2BE", v)
+
+
+def port_text(v, code):
+    """What a text of the Java mod says here: BE for EU, and the guidebook's search where Java sends the player to a recipe viewer mod."""
+    v = energy_text(v)
+    if code.startswith("en"):
+        v = v.replace("every REI recipe", "every recipe")
+        v = re.sub(r"\b[RJ]EI\b", "the recipe search", v)
+        v = re.sub(r"(^|[.!?(] ?|\\n)the recipe search", lambda m: m[1] + "The recipe search", v)
+    elif code.startswith("pt"):
+        for a, b in (("no", "na"), ("do", "da"), ("o", "a"), ("ao", "à")):
+            v = re.sub(rf"\b{a} [RJ]EI\b", b + " busca de receitas", v)
+        v = re.sub(r"\bà (Diesel|Vácuo)", r"a \1", v)
+        v = v.replace("todas as receitas na busca de receitas", "todas as receitas na busca do livro")
+    return v
+
+
 def bedrock_ids(kind):
     text = open(os.path.join(BEDROCK, f"mojang-{kind}.d.ts"), encoding="utf-8").read()
     return set(re.findall(r'"(minecraft:[a-z0-9_.]+)"', text))

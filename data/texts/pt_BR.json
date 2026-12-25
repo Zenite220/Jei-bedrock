@@ -8,7 +8,7 @@
 "LockedTo": "Travado: %s", "Capacity": "Capacidade", "OutputSide": "Lado de saída", "InputSide": "Lado de entrada",
 "Side0": "Frente", "Side1": "Trás", "Side2": "Esquerda", "Side3": "Direita", "Side4": "Cima", "Side5": "Baixo",
 "Dir0": "Para baixo", "Dir1": "Para cima", "Dir2": "Norte", "Dir3": "Sul", "Dir4": "Oeste", "Dir5": "Leste",
-"TakeOut": "Retirar: %s", "Modules": "Melhorias e módulos", "Back": "Voltar", "WaterSources": "Blocos de fonte de água: %s", "ConnectionType": "Conexão",
+"TakeOut": "Retirar: %s", "Modules": "Melhorias e módulos", "Back": "Voltar", "Forward": "Avançar", "Goals": "Progressos", "WaterSources": "Blocos de fonte de água: %s", "ConnectionType": "Conexão",
 "Filter": "Filtro (%s / %s)", "FilterAdd": "Adicionar item da mão", "FilterRemove": "Remover %s", "SetFluidHeld": "Definir como o fluido do balde na mão",
 "ClearFluid": "Limpar o fluido da rede", "InsertUpgrade": "Inserir motores da mão", "LocksItems": "Clique em um espaço para travá-lo ou mudar a capacidade.",
 "PartOf": "Parte de: %s", "NotLinked": "Não faz parte de um multibloco completo", "ItemAutoBoth": "Mover itens de e para o bloco acima", "FluidAutoBoth": "Mover fluidos de e para o bloco acima",

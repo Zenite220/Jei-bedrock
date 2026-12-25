@@ -12,5 +12,8 @@ the port to them. It is also not an official Minecraft product and is not approv
 The technique of drawing machine screens with items in container slots was learned from **Bedrock Energistics Core** by
 Fluffyalien (ISC License). No file of that project is included.
 
+The recipe pictures of the guidebook show items and blocks of Minecraft next to those of the mod, as a screenshot would. Those small pictures are the property of Mojang.
+Portuguese names of Minecraft's items in the recipe search come from the game's own translation.
+
 The optional pack for worlds with **Mekanism for Bedrock** by NYX77BR names items of that add-on and repeats the patterns of some of its crafting recipes. No file of it is included. Mekanism is a
 mod by its own authors; they have no part in this port.

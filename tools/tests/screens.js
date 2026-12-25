@@ -75,7 +75,7 @@ test("gauges follow the machine, closing empties the slots", async (t) => {
   t.box(5, 0, 5).setItem(0, stack("minecraft:cobblestone", 20));
   await open(t, p, 5, 0, 5);
   t.eq(seen(t, m, "energy"), "energy_9", "half full");
-  t.ok(/^§r\d+ \/ 3200 EU/.test(tip(m, "energy")), "energy tooltip " + tip(m, "energy"));
+  t.ok(/^§r\d+ \/ 32000 BE/.test(tip(m, "energy")), "energy tooltip " + tip(m, "energy"));
   m.eu = m.capacity();
   await wait(30);
   t.ok(/^macerate_[1-9]/.test(seen(t, m, "progress", "macerate", 0)), "progress " + seen(t, m, "progress", "macerate", 0));

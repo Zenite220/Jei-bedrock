@@ -6,7 +6,7 @@ import { FLUIDS } from "../data/fluids.js";
 import { TIERS, PIPE_UPGRADES } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
 import { RP_UUID } from "../data/pack.js";
-import { NS, tr, text, join, num, bar, fluidName, itemName, heldItem, inventoryOf, exchangeHeld, isCreative, give, takeHeld, relToAbs, absToRel, maxStack, actionBar } from "../core/util.js";
+import { NS, tr, text, join, num, energy, bar, fluidName, itemName, heldItem, inventoryOf, exchangeHeld, isCreative, give, takeHeld, relToAbs, absToRel, maxStack, actionBar } from "../core/util.js";
 import { entryMatches, entryName, entryOf } from "../core/itemstore.js";
 import { IO } from "../machines/crafter.js";
 import { P_IN, P_OUT, P_LOCK } from "../machines/machine.js";
@@ -85,6 +85,8 @@ export function show(player, title, valid, build) {
   form.show().catch((e) => { if (e?.name !== "PlayerLeftError" && !String(e).includes("player left")) console.warn(`[MI] form: ${e}`); }).finally(() => { if (open.get(player.id)?.form === form) open.delete(player.id); });
   return form;
 }
+/** Another kind of screen is about to open. */
+export const closeForm = (player) => { close(open.get(player.id)?.form); open.delete(player.id); };
 export const formOf = (player) => open.get(player.id)?.form;
 
 export function startForms() {
@@ -140,9 +142,9 @@ export function crafterLines(ui, m) {
   ui.label(() => join(m.active ? "§a" : "§7", be(m.active ? "Working" : "Idle")));
   ui.label(() => (c.recipe ? be("Making", join(...outputs(c.recipe))) : ""));
   ui.label(() => join(tr("Progress", `${Math.floor(c.progress() * 100)} %`), "\n", bar(c.progress(), 1)));
-  ui.label(() => tr("EfficiencyEu", num(c.lastEu)));
+  ui.label(() => tr("EfficiencyEu", energy(c.lastEu)));
   if (m.addGunpowder) ui.label(() => tr("GunpowderTime", `${Math.ceil(m.boost / 20)} s`), () => m.boost > 0);
-  else ui.label(() => join(tr("EfficiencyTicks", c.eff, c.maxEff), "\n", tr("EfficiencyMaxOverclock", num(m.maxRecipeEu()))));
+  else ui.label(() => join(tr("EfficiencyTicks", c.eff, c.maxEff), "\n", tr("EfficiencyMaxOverclock", energy(m.maxRecipeEu()))));
   ui.label(() => join("§e", tr("MachineMultipleRecipes1"), "\n", tr("MachineMultipleRecipes2")), () => c.multiple);
 }
 export function boilerLines(ui, m) {
@@ -163,7 +165,7 @@ export function moduleLines(ui, player, m) {
   for (const kind of ["redstone", "casing", "upgrade", "overdrive"]) {
     if (!{ redstone: d.rs, casing: d.cas, upgrade: d.up, overdrive: d.od }[kind]) continue;
     const has = () => (kind === "redstone" ? m.redstone > 0 : kind === "casing" ? m.casing > 0 : kind === "upgrade" ? !!m.upgrade : m.overdrive > 0);
-    const name = () => (kind === "redstone" ? itemName(NS + "redstone_control_module") : kind === "casing" ? itemName(TIERS[m.casing].hull ?? NS + "basic_machine_hull") : kind === "upgrade" ? join(itemName(m.upgrade?.[0] ?? NS + "basic_upgrade"), ` x${m.upgrade?.[1] ?? 0} (+${num(m.upgrade ? UPGRADES[m.upgrade[0]] * m.upgrade[1] : 0)} EU/t)`) : itemName(NS + "overdrive_module"));
+    const name = () => (kind === "redstone" ? itemName(NS + "redstone_control_module") : kind === "casing" ? itemName(TIERS[m.casing].hull ?? NS + "basic_machine_hull") : kind === "upgrade" ? join(itemName(m.upgrade?.[0] ?? NS + "basic_upgrade"), ` x${m.upgrade?.[1] ?? 0} (+${energy(m.upgrade ? UPGRADES[m.upgrade[0]] * m.upgrade[1] : 0)} BE/t)`) : itemName(NS + "overdrive_module"));
     ui.button(() => be("TakeOut", name()), () => { const low = m.redstone === 2, r = m.uninstall(kind); if (r) for (const s of moduleStack(r[0], r[1], kind === "redstone" && low)) give(player, s); }, has);
   }
 }
@@ -181,10 +183,10 @@ export function machineForm(player, m) {
     if (d.ht) ui.label(() => (m.ctrl ? be("PartOf", { translate: `tile.${m.ctrl.id}.name` }) : be("NotLinked")));
     if (d.k === "boiler" || m.history) boilerLines(ui, m);
     if (m.left !== undefined) ui.label(() => tr("RemAbsorption", num(m.left), num(m.component()?.max ?? 0)), () => m.left > 0);
-    if (d.k === "generator") ui.label(() => tr("GeneratorCurrentEu", tr("EuT", num(m.produced), "")));
+    if (d.k === "generator") ui.label(() => tr("GeneratorCurrentEu", tr("EuT", energy(m.produced), "")));
     if (m.countSources) ui.label(() => join(be("WaterSources", m.sources), "\n", tr("Progress", `${m.pumped} %`)));
     if (d.k === "replicator") ui.label(() => join(tr("Progress", `${Math.floor(m.progress() * 100)} %`), "\n", bar(m.progress(), 1)));
-    if (m.capacity() > 0) ui.label(() => join(tr("EnergyStored", tr("EuMaxed", num(m.eu), num(m.capacity()), "")), "\n", bar(m.eu, m.capacity())));
+    if (m.capacity() > 0) ui.label(() => join(tr("EnergyStored", tr("EuMaxed", energy(m.eu), energy(m.capacity()), "")), "\n", bar(m.eu, m.capacity())));
 
     m.fluids.forEach((_, i) => {
       ui.line();

@@ -7,6 +7,7 @@ import { CRAFT } from "../data/book.js";
 import { recipeBook } from "../machines/crafter.js";
 import { hammer, hammerRecipes } from "../ui/gear.js";
 import { machineAt } from "../compat/mekanism.js";
+import { storeOf } from "../compat/energy.js";
 import { NS, isShown } from "../core/util.js";
 
 layout.W = 20; layout.COLS = 4;
@@ -64,7 +65,7 @@ test("the forge hammer takes Mekanism's ingots", async (t) => {
   t.eq([count(p, r[4]), count(p, from)], [r[5], 0], "result");
 });
 
-test("cables feed machines and cubes, not generators, and nothing comes back", async (t) => {
+test("cables feed machines and cubes, and nothing comes back", async (t) => {
   const a = t.put(0, 0, 1, "lv_storage_unit");
   line(t, "copper_cable", 1, 3, 1);
   t.set(4, 0, 1, MEK + "crusher"); t.set(3, 0, 2, MEK + "basic_energy_cube"); t.set(3, 0, 0, "mekanismgenerators:heat_generator");
@@ -74,7 +75,8 @@ test("cables feed machines and cubes, not generators, and nothing comes back", a
   src.connect(4);
   await wait(12);
   for (const d of [2, 3, 5]) end.connect(d);
-  t.eq(Object.keys(end.conns), ["3", "5"], "crusher and cube connect, the generator does not");
+  t.eq(Object.keys(end.conns), ["2", "3", "5"], "crusher, cube and generator connect");
+  end.disconnect ? end.disconnect(2) : delete end.conns[2]; end.net.ends = null;
   const m = entityAt(t, 4, 0, 1), c = entityAt(t, 3, 0, 2), e0 = de(m) + de(c);
   a.setState("mi:output", [0, 1, 2, 3, 4, 5].find((v) => { a.setState("mi:output", v); a.readStates(); return a.out === 5; })); a.readStates();
   src.net.ends = null; a.eu = 5000;
@@ -148,22 +150,22 @@ test("Mekanism's machines take this mod's ingots and dusts, from pipes and by ha
 
 test("a store that counts in millions gets every bit", async (t) => {
   t.set(2, 0, 2, MEK + "ultimate_energy_cube");
-  t.ok(await until(() => machineAt(t.block(2, 0, 2))?.entity), "cube");
+  t.ok(await until(() => machineAt(t.block(2, 0, 2), undefined, 0)?.entity), "cube");
   await wait(10);
-  const e = machineAt(t.block(2, 0, 2)).entity, id = e.scoreboardIdentity, set = (n, v) => world.scoreboard.getObjective(n).setScore(id, v);
+  const e = machineAt(t.block(2, 0, 2), undefined, 0).entity, id = e.scoreboardIdentity, set = (n, v) => world.scoreboard.getObjective(n).setScore(id, v);
   set("energyCap", 4000000); set("energyCapExp", 6); set("energy", 1234); set("energyExp", 6);
   let sent = 0;
-  for (let i = 0; i < 2500; i++) sent += machineAt(t.block(2, 0, 2)).energy.receive(77, false);
+  for (let i = 0; i < 2500; i++) sent += machineAt(t.block(2, 0, 2), undefined, 0).energy.receive(77, false);
   t.eq([sent, de(e)], [2500 * 77, 1234e6 + 1e6], "little by little");
-  sent = machineAt(t.block(2, 0, 2)).energy.receive(7500, false);
+  sent = machineAt(t.block(2, 0, 2), undefined, 0).energy.receive(7500, false);
   t.eq([sent, de(e)], [7500, 1234e6 + 2e6], "the rest is remembered");
   set("energy", 999999999); set("energyExp", 0);
-  machineAt(t.block(2, 0, 2)).energy.receive(1000, false);
+  machineAt(t.block(2, 0, 2), undefined, 0).energy.receive(1000, false);
   t.eq([score(e, "energyExp"), de(e)], [3, 1000009000], "changes its unit");
   set("energy", 3999999); set("energyExp", 6);
-  const k = machineAt(t.block(2, 0, 2)).energy.receive(1e9, false);
+  const k = machineAt(t.block(2, 0, 2), undefined, 0).energy.receive(1e9, false);
   t.ok(k > 0 && k <= 1e5, "stops when full");
-  t.eq(machineAt(t.block(2, 0, 2)).energy.receive(1000, false), 0, "full");
+  t.eq(machineAt(t.block(2, 0, 2), undefined, 0).energy.receive(1000, false), 0, "full");
 });
 
 test("item pipes serve a crusher: into the input, out of the output", async (t) => {
@@ -243,3 +245,55 @@ test("a transporter takes a crusher's output into a machine", async (t) => {
   t.eq(got, 5, "nothing lost");
 });
 
+
+const give = (e, n) => { world.scoreboard.getObjective("be").setScore(e.scoreboardIdentity, n); };
+test("a generator of Mekanism feeds a cable and a machine of this mod, 10 BE for 1 EU", async (t) => {
+  t.set(1, 0, 1, "mekanismgenerators:heat_generator"); t.set(2, 0, 1, "copper_cable"); const far = t.put(3, 0, 1, "lv_storage_unit");
+  const near = t.put(1, 0, 2, "lv_storage_unit");
+  near.setState("mi:output", [0, 1, 2, 3, 4, 5].find((v) => { near.setState("mi:output", v); near.readStates(); return near.out === 3; })); near.readStates();
+  t.ok(await until(() => entityAt(t, 1, 0, 1)), "generator");
+  await wait(15);
+  const g = entityAt(t, 1, 0, 1), n = node(t, 2, 1);
+  n.connect(4); n.connect(5); n.net.ends = null;
+  t.eq([storeOf(g, t.block(1, 0, 1), 5)].map((x) => [x.ext, x.ins]), [[true, false]], "it gives, it does not take");
+  far.eu = near.eu = 0;
+  let sent = 0;
+  for (let i = 0; i < 6; i++) { const was = score(g, "be"); give(g, Math.min(score(g, "beCap"), was + 5000)); sent += score(g, "be") - was; await wait(15); }
+  await wait(20);
+  const got = (far.eu + near.eu + n.net.amount) * 10;
+  t.ok(near.eu > 0, `straight into the block beside it: ${near.eu}`);
+  t.ok(far.eu > 0, `through the cable: ${far.eu}`);
+  t.ok(got <= sent && got >= sent - score(g, "beCap") - 20, `nothing appears or disappears: ${got} of ${sent}, ${score(g, "be")} left`);
+});
+
+test("a side of an energy cube set to output gives, the others take", async (t) => {
+  t.set(2, 0, 2, MEK + "basic_energy_cube");
+  const a = t.put(3, 0, 2, "lv_storage_unit"); a.eu = 0;
+  t.ok(await until(() => entityAt(t, 2, 0, 2)), "cube");
+  await wait(15);
+  const e = entityAt(t, 2, 0, 2);
+  world.scoreboard.getObjective("energy").setScore(e.scoreboardIdentity, 50000);
+  await wait(30);
+  t.eq(a.eu, 0, "no output on this side");
+  t.block(2, 0, 2).setPermutation(t.block(2, 0, 2).permutation.withState("mekanism:pe", "out"));
+  t.ok(await until(() => a.eu > 0, 60), `energy arrives: ${a.eu}`);
+  await wait(20);
+  t.eq(de(entityAt(t, 2, 0, 2)) + a.eu * 10, 50000, "same amount");
+});
+
+test("Mekanism's cable brings energy into a machine of this mod", async (t) => {
+  t.set(1, 0, 2, MEK + "basic_energy_cube"); t.set(2, 0, 2, MEK + "basic_universal_cable"); t.set(3, 0, 2, MEK + "basic_universal_cable");
+  const m = t.put(4, 0, 2, "electric_macerator"); m.eu = 0;
+  t.ok(await until(() => entityAt(t, 1, 0, 2)), "cube");
+  await wait(15);
+  t.block(1, 0, 2).setPermutation(t.block(1, 0, 2).permutation.withState("mekanism:pe", "out"));
+  await wait(5);
+  const e = entityAt(t, 1, 0, 2), start = score(e, "energyCap") * 10 ** score(e, "energyCapExp") >= 100000 ? 100000 : 20000;
+  world.scoreboard.getObjective("energy").setScore(e.scoreboardIdentity, start);
+  t.ok(await until(() => m.eu > 100, 400), `arrives: ${m.eu}, cube ${de(e)}`);
+  t.ok(m.eu * 10 <= start - de(e) + 20, `none is made up: ${m.eu * 10} of ${start - de(e)}`);
+  t.eq(links(t, 4, 0, 2).length, 1, "one helper");
+  await until(() => m.eu >= m.capacity() - 1, 400);
+  const at = de(e); await wait(60);
+  t.ok(m.eu <= m.capacity() && at - de(e) <= 40000, "stops when full");
+});

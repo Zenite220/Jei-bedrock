@@ -115,7 +115,7 @@ Differences from Java that are known without a client:
 
 | Java | Here |
 |---|---|
-| Texts in each player's language | The same, except short lines with a number in them, such as "8 EU/t" or "Temperature: 640": these use the language of the player who opened the machine first |
+| Texts in each player's language | The same, except short lines with a number in them, such as "80 BE/t" or "Temperature: 640": these use the language of the player who opened the machine first |
 | The reactor map of the size Extreme in one piece | Two halves: a container has at most 54 slots, and the map needs one for each of its 69 cells |
 | Real buttons | One tap or click. Under each button lies a hidden item, because a container screen cannot tell the server about a click in any other way. The click drops that item; the script removes it at once, acts, and lays a new one under the button. Nothing goes through the inventory, so the buttons also work when it is full |
 | Lock mode: one click on a slot | The same: while it is on, a button lies over every slot and tank that can be locked to its content or unlocked. Slots that are empty and not locked stay ordinary slots, so that an item can be put there to lock them to it |
@@ -141,6 +141,30 @@ All state lives on the server, so every player sees the same machine. Bedrock-sp
 | Two players change the same setting | The last change counts, and both screens show it |
 | The player who placed a multiblock is offline when it forms | Nobody gets the advancement |
 
+## Energy
+
+Java shows EU and changes them into the shared energy of its loader, 1 EU = 10 FE. Bedrock add-ons share BE instead, on scoreboards of the entity in a block. This port shows only BE and hands over the number it shows: 10 BE here are 10 BE in Mekanism (its screens write J for the same number), PneumaticCraft or Pipez.
+
+| Java | Here |
+|---|---|
+| EU | BE, always ten times the number: a low voltage cable carries 2,560 BE/t instead of 256 EU/t. Costs, speeds and the ratio to other mods stay those of Java. Worlds of older versions keep their energy |
+| Gives energy to other mods, never takes it | Takes it as well: cables and machines draw from generators, output sides of energy cubes and cables of other add-ons |
+| Every block with the energy capability | Every block with an entity that uses the scoreboards `be` and `beCap`, or `energy`, `energyExp`, `energyCap` and `energyCapExp` with the family `dorios:energy_container`. Tags of the entity tell generators (`if:generator`, `pipez:out`) from machines |
+| Batteries of other mods | Only take, unless a side is set to output, or energy would run in circles |
+| A block between two cables of another mod | Either feeds them or takes from them, not both at once |
+
+## Guidebook
+
+| GuideME in Java | Here |
+|---|---|
+| Structures can be turned and looked into layer by layer | A picture; clicking it lists the materials and hatches, and the wrench shows the structure in the world |
+| Recipes are drawn live, and tags change their item | Pictures with the first item that fits; clicking one shows the recipe with all its items |
+| Links inside a sentence | In italics; the pages are in the list and below the text |
+| Text search over the pages | The search finds items and recipes |
+| Pages open where they were scrolled to | Pages open at the top |
+
+It is a form of the game that `RP/ui/mi/guide.json` draws. `RP/ui/server_form.json` changes nothing about other forms, but another add-on that changes the same file can take its place; the book is then a readable plain list. Sneaking while using the book opens a list that needs neither file.
+
 ## Together with the Mekanism add-on
 
 Works with Mekanism for Bedrock 3.0.0 by NYX77BR in the same world, in any order; no file of Mekanism is changed. Without it nothing changes. Two add-ons cannot call each other's scripts, so the port uses what both can reach: items, containers, entities and scoreboards.
@@ -150,7 +174,7 @@ Works with Mekanism for Bedrock 3.0.0 by NYX77BR in the same world, in any order
 | 4 recipes for osmium and the digital miner | The same |
 | Common tags: ingots, dusts, nuggets, raw ores, ores and blocks of both mods are equal | The same in all machines of this port, on the forge hammer and in the recipe viewer. For the crafting table, install `Modern_Industrialization_Mekanism.mcaddon` as well. It is separate because recipes that name missing items are errors in a world without Mekanism |
 | Mekanism's machines take this mod's ingots, dusts, ores... | The same, though its item lists are fixed inside that add-on: the item becomes Mekanism's equal one when a pipe or machine of this port hands it over, or up to half a second after a player puts it in. Its 103 crafting recipes with such items take this port's too, with the extra pack. The extra pack also swaps equal items one to one in the stonecutter |
-| Cables, generators and storage units push energy into Mekanism's machines, 1 EU = 10 FE, never the other way | The same, 1 EU = 10 of its energy units: machines, factories, energy cubes, induction ports and other devices that keep their energy in an entity |
+| Cables, generators and storage units push energy into Mekanism's machines, 1 EU = 10 FE, never the other way | Both ways, in BE, see [Energy](#energy). Into its machines, factories, energy cubes, induction ports and other devices that keep their energy in an entity |
 | Cables, generators and storage units connect to universal cables | The same. An invisible entity in the block of this port holds the energy the cable is about to take, at most some seconds' worth. A universal cable at any other side of that block draws from it as well |
 | Pipes and automatic output serve its machines | The same for the machines and factories: into the slot meant for the item, out of the output slot |
 | Its transporters respect slot rules | They treat a machine of this port as a chest and fill any slot. The machine moves such items to its inputs or keeps them waiting in hidden slots, where the player who opens it gets them. It also carries items of this port only to chests and to machines that know them by name, and one set to pull can take inputs out; use an item pipe of this port for that, or pull from a chest |
@@ -170,7 +194,7 @@ Works with Mekanism for Bedrock 3.0.0 by NYX77BR in the same world, in any order
 - Active machine faces are pre-composited: in Java the glowing layer is drawn over the idle one, here they are one texture (26 textures).
 - Java does not rotate the active top overlay with the machine. The port rotates it.
 - Generated furnace recipes follow the Java 1.21.1 smelting list. Smelting recipes that only Bedrock has are not added to the machines.
-- Missing translations use English text. The texts this port adds are in English and Brazilian Portuguese.
+- Missing translations use English text. English and Portuguese are complete, also where the mod itself left texts untranslated. Portugal gets the Brazilian texts.
 
 ## Still to be checked in the game client
 
@@ -185,7 +209,7 @@ No game client could run here, and the free client library for tests cannot use 
 7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.
 8. The industrialist: it uses the model, animations and clothes of the game's own villager by name, and those names are only in the client's files.
 9. How flying with the jetpack, gravichestplate and quantum chestplate feels, and the fuel bar on tools.
-10. Guidebook pictures and long pages on small screens.
+10. The guidebook: whether the client draws `guide.json` as intended (it was drawn off-line from the same file), scrolling, and long pages on small screens.
 11. Whether items pushed back out of an output slot feel right with real network delay.
 12. Particles: arrows and rings on pipes (position, direction, size) and the pictures of missing multiblock blocks.
 13. Pipes disguised as see-through blocks such as glass: the pipe is drawn by an entity inside the block.

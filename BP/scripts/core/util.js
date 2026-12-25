@@ -132,6 +132,9 @@ export function num(v) {
   while (v >= 1000 && u < UNITS.length - 1) { v /= 1000; u++; }
   return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + UNITS[u];
 }
+/** Inside, the mod counts in the units of the Java recipes (EU). Players and other add-ons see BE: Java gives 10 units of its shared energy for 1 EU. */
+export const BE = 10;
+export const energy = (eu) => num(eu * BE);
 export function bar(value, max, width = 20) {
   const n = max > 0 ? Math.max(0, Math.min(width, Math.round((value / max) * width))) : 0;
   return "§a" + "|".repeat(n) + "§8" + "|".repeat(width - n) + "§r";

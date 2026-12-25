@@ -9,6 +9,7 @@ import { NS, short, full, relToAbs, absToRel, OPP, maxStack, drop, give, spawn, 
 import { Inst, flush, clock } from "../core/world.js";
 import { powerAround } from "../core/comparator.js";
 import { neighbour, itemHandler, fluidHandler, energyHandler } from "../core/neighbours.js";
+import { drawEnergy } from "../compat/energy.js";
 import { insert, moveItems } from "../core/items.js";
 
 export const P_IN = 1, P_OUT = 2, P_LOCK = 4, PIPE_IN = 8, PIPE_OUT = 16;
@@ -313,6 +314,8 @@ export class Machine extends Inst {
   }
   acceptsTier(t) { return this.d.cas ? t === this.casing : false; }
   givesTier() { return false; }
+  /** Whether any side takes energy in. */
+  get takesEu() { const d = this.d; return !!d.cas || d.k === "storage_unit" || d.k === "transformer" || (d.k === "energy_hatch" && d.in === 1); }
   energyHandler() { return this.d.cas ? this.input : null; }
   /** EnergyHelper.autoOutput */
   pushEnergy(side, tier) {
@@ -377,6 +380,7 @@ export class Machine extends Inst {
 
   tick(t) {
     if (this.n && this.viewers.size && t % 2 === 0) this.scan();
+    if (this.takesEu) drawEnergy(this, t, neighbour);
     this.work(t);
     this.autoTransfer(t);
   }

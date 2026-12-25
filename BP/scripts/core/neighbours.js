@@ -28,7 +28,7 @@ export function neighbour(inst, d) {
       if (other?.live) n = { inst: other, block: b };
     }
     else if (!b.isAir) {
-      const container = b.getComponent("minecraft:inventory")?.container, machine = container ? undefined : machineAt(b, inst);
+      const container = b.getComponent("minecraft:inventory")?.container, machine = container ? undefined : machineAt(b, inst, d);
       if (container) n = { container, typeId: id, block: b };
       else if (machine) { n = { machine, block: b }; if (machine.wait) again = 10; }
     }

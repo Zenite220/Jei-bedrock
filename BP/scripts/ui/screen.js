@@ -6,7 +6,7 @@ import { SCREENS, SCREEN_TEXT } from "../data/screens.js";
 import { TIERS } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
 import { NUCLEAR, NUCLEAR_ITEMS } from "../data/nuclear.js";
-import { NS, DX, DY, DZ, short, tr, join, give, itemName, inventoryOf, isShown, SHOWN as MARK, UI } from "../core/util.js";
+import { NS, DX, DY, DZ, short, tr, join, give, itemName, inventoryOf, isShown, BE, SHOWN as MARK, UI } from "../core/util.js";
 import { flush } from "../core/world.js";
 import { EU } from "../machines/crafter.js";
 import { P_IN, P_OUT, P_LOCK } from "../machines/machine.js";
@@ -64,7 +64,7 @@ const SHOW = {
   problem: (m) => m.crafter?.multiple && { id: "problem" },
   energy: (m, s) => {
     const max = m.capacity(), f = max ? m.eu / max : 0;
-    return { id: `energy_${f > 0.95 ? 18 : Math.floor(f * 18 * 0.9 + 1.8)}`, name: s.say("EuMaxed", ...maxed(m.eu, max)) };
+    return { id: `energy_${f > 0.95 ? 18 : Math.floor(f * 18 * 0.9 + 1.8)}`, name: s.say("EuMaxed", ...maxed(m.eu * BE, max * BE)) };
   },
   progress: (m, _s, type, part) => {
     const p = Math.min(1, Math.max(0, (m.crafter ? m.crafter.progress() : m.progress()) ?? 0));
@@ -73,10 +73,10 @@ const SHOW = {
   },
   gunpowder: (m, s) => m.boost > 0 && { id: "gunpowder", name: s.say("GunpowderTime", clockText(m.boost)) },
   efficiency: (m, s, part) => {
-    const c = m.crafter, max = tr("EfficiencyMaxOverclock", m.maxRecipeEu());
+    const c = m.crafter, max = tr("EfficiencyMaxOverclock", m.maxRecipeEu() * BE);
     if (!c.recipe) return { id: "bar_none", lore: [max] };
     return { id: segment(part, Math.floor((c.eff / (c.maxEff || 1)) * 100)).slice(UI.length), name: s.say("EfficiencyTicks", c.eff, c.maxEff),
-      lore: [tr("EfficiencyFactor", String(Math.round((c.lastEu / c.recipe[EU]) * 10) / 10)), tr("EfficiencyEu", c.lastEu), max] };
+      lore: [tr("EfficiencyFactor", String(Math.round((c.lastEu / c.recipe[EU]) * 10) / 10)), tr("EfficiencyEu", c.lastEu * BE), max] };
   },
   temperature: (m, s, part, max) => ({ id: segment(part, Math.floor((m.temp / max) * 100)).slice(UI.length), name: s.say("Temperature", Math.floor(m.temp)) }),
 
@@ -107,12 +107,12 @@ const SHOW = {
   info: (m) => {
     const valid = m.matched, c = m.crafter, l = [];
     if (valid) l.push(tr("MultiblockStatusActive"));
-    if (!c && valid) l.push(" ", tr("GeneratorCurrentEu", tr("EuT", ...amount(m.produced))), tr("GeneratorMaxEu", tr("EuT", ...amount(m.d.prod))));
+    if (!c && valid) l.push(" ", tr("GeneratorCurrentEu", tr("EuT", ...amount(m.produced * BE))), tr("GeneratorMaxEu", tr("EuT", ...amount(m.d.prod * BE))));
     if (c?.multiple) l.push(join("§c", tr("MachineMultipleRecipes1")));
     if (c && valid && c.recipe) {
       l.push(tr("Progress", `${one(c.progress() * 100)} %`));
       if (c.eff || c.maxEff) l.push(tr("EfficiencyTicks", c.eff, c.maxEff));
-      l.push(tr("BaseEuRecipe", tr("EuT", ...amount(c.recipe[EU]))), tr("CurrentEuRecipe", tr("EuT", ...amount(c.lastEu))));
+      l.push(tr("BaseEuRecipe", tr("EuT", ...amount(c.recipe[EU] * BE))), tr("CurrentEuRecipe", tr("EuT", ...amount(c.lastEu * BE))));
     }
     if (m.boost > 0) l.push(tr("GunpowderTime", clockText(m.boost)));
     return { id: valid ? "text_valid" : "text_invalid", lore: l };
@@ -171,7 +171,7 @@ function cell(m, s, c, r) {
       if (part?.fuel) d.lore.push(join("§e", tr("ThermalEfficiency", one(efficiencyFactor(part.fuel, h.temp) * 100))));
       return d;
     }
-    case 5: return { id, n: heat(a[HEAT] / 16384), name: s.say("EuT", ...decimal(a[HEAT])) };
+    case 5: return { id, n: heat(a[HEAT] / 16384), name: s.say("EuT", ...decimal(a[HEAT] * BE)) };
     default: return { id, lore: fluid ? [`${t.a} / ${h.tankCap(0)} mB`] : what && !part ? [itemName(what)] : h.left ? [join("§7", tr("RemAbsorption", h.left, part?.max ?? 0))] : [] };
   }
 }

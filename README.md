@@ -15,7 +15,7 @@ On a dedicated server, unpack the file (it is a zip archive), put `MI_BP` into `
 
 ## Status
 
-Version 1.5.0. All four phases are done: assets, core systems, machines and progression, final tests and release. Since version 1.4.0 it works together with the Mekanism add-on for Bedrock by NYX77BR. Version 1.3.0 brings those screens closer to Java: locked items in the configurable chest, tanks that take every fluid container, shift clicks, hints, the screen of the large tank hatch. Version 1.2.0 gave the machines the screens of the Java mod, in one window with slots, gauges, tanks and buttons. Version 1.1.0 added comparators, disguised pipes, items with data in barrels and filters, search in every language, marks on pipes and pictures of missing multiblock blocks. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
+Version 1.6.0. All four phases are done: assets, core systems, machines and progression, final tests and release. Version 1.6.0 counts energy in BE, the unit Bedrock add-ons share, and has the guidebook of the Java mod with its recipes and structures drawn on the pages. Since version 1.4.0 it works together with the Mekanism add-on for Bedrock by NYX77BR. Version 1.3.0 brings those screens closer to Java: locked items in the configurable chest, tanks that take every fluid container, shift clicks, hints, the screen of the large tank hatch. Version 1.2.0 gave the machines the screens of the Java mod, in one window with slots, gauges, tanks and buttons. Version 1.1.0 added comparators, disguised pipes, items with data in barrels and filters, search in every language, marks on pipes and pictures of missing multiblock blocks. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
 
 Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated players. It has **not been seen in a game client yet**: how things look, sound and feel is unconfirmed. [LIMITATIONS.md](LIMITATIONS.md) has a short list of what to look at first.
 
@@ -41,7 +41,8 @@ Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated play
 | Use a barrel, or hit it | Puts items in, takes a stack out (sneak: one) |
 | Use a multiblock controller | Its screen: status, shape, upgrades. The details form lists the missing blocks and the materials, the wrench shows what to build where |
 | Use a forge hammer | Choose a material and what to make of it |
-| Use the guidebook (you get one on your first spawn) | Pages, advancements, and recipes and uses of every item |
+| Use the guidebook (you get one on your first spawn) | The book of the Java mod: list of pages on the left, text, recipes and structures on the right. Click a recipe for its details, a structure for its materials, the loupe to search all recipes. Sneak and use: the same as a plain list |
+| Play in English or Portuguese | Everything follows the language of the game by itself, for each player; 11 more languages are included |
 | Use a drill or storage unit | Its screen: fuel, water, batteries, modes |
 | Sneak and use a drill | Changes between silk touch and fortune (steam drill: no silk touch) |
 | Sneak twice quickly | Switches 3x3 mining of the steam drill in your hand, else the jetpack or gravichestplate you wear |

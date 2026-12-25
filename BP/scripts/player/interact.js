@@ -2,7 +2,7 @@
 // Decisions are made in the before-event (nothing may change there); the action runs right after it.
 import { EntityEquippableComponent, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { PIPES, TIERS } from "../data/pipes.js";
-import { NS, short, FACE, DX, DY, DZ, OPP, spawn, tr, join, text, num, fluidName, isCreative, heldItem, inventoryOf, takeHeld, exchangeHeld, give, actionBar } from "../core/util.js";
+import { NS, short, FACE, DX, DY, DZ, OPP, spawn, tr, join, text, num, energy, fluidName, isCreative, heldItem, inventoryOf, takeHeld, exchangeHeld, give, actionBar } from "../core/util.js";
 import { instAt, lookup, discard, isManaged, managedAt, clock } from "../core/world.js";
 import { Machine } from "../machines/machine.js";
 import { blockChanged } from "../machines/multiblock.js";
@@ -408,7 +408,7 @@ function netInfo(host) {
   return join(...host.nodes.flatMap((n, i) => {
     const net = n.net, l = [i ? "\n" : "", { translate: `tile.${NS}${n.type}.name` }, ": "];
     if (!net) return l;
-    if (n.kind === "electricity") l.push(`${num(net.amount)} / ${num(net.capacity())} EU, ${num(net.rate)} EU/t (`, text(TIERS[net.tier].name), ")");
+    if (n.kind === "electricity") l.push(`${energy(net.amount)} / ${energy(net.capacity())} BE, ${energy(net.rate)} BE/t (`, text(TIERS[net.tier].name), ")");
     else if (n.kind === "fluid") l.push(fluidName(net.fluid), ` ${num(net.amount)} / ${num(net.capacity())} mB, ${num(net.rate)} mB/t`);
     else l.push(tr("NetworkMovedItems"), ` ${net.moved}`);
     return l;

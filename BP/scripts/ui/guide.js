@@ -1,10 +1,11 @@
-// The guidebook: Java pages, the advancement tree and a recipe viewer that takes the place of JEI/REI.
+// The recipe viewer that takes the place of JEI/REI, the advancement tree, and the guidebook as a plain list (ui/book.js is the book itself).
 import { BOOK, ADVANCEMENTS, CRAFT, TOOLTIPS, NAMES, STATIONS } from "../data/book.js";
 import { WORDS } from "../data/names.js";
+import { PICTURES } from "../data/guide.js";
 import { HAMMER_RECIPES } from "../data/gear.js";
 import { RECIPES } from "../data/recipes.js";
 import { SHAPES } from "../data/shapes.js";
-import { NS, short, tr, join, num, itemName, fluidName, heldItem } from "../core/util.js";
+import { NS, short, tr, join, num, energy, itemName, fluidName, heldItem } from "../core/util.js";
 import { FLUIDS } from "../data/fluids.js";
 import { joinRecipes } from "../compat/mekanism.js";
 import { done, advancementTitle } from "../player/progress.js";
@@ -49,7 +50,7 @@ function recipeText(r) {
     r.in.forEach((x, i) => l.push(`§7${letters[i]}§r = `, one([x[0], x[1], x[2]]), "\n"));
   } else r.in.forEach((x) => l.push("§c-§r ", one(x), "\n"));
   r.out.forEach(([id, a, c]) => l.push("§a+§r ", one([[id], a, c]), "\n"));
-  if (r.eu) l.push(`§8${num(r.eu)} EU/t, ${+(r.time / 20).toFixed(2)} s, ${num(r.eu * r.time)} EU`);
+  if (r.eu) l.push(`§8${energy(r.eu)} BE/t, ${+(r.time / 20).toFixed(2)} s, ${energy(r.eu * r.time)} BE`);
   if (r.wear) l.push("§8", be("HammerWear", r.wear));
   return join(...l);
 }
@@ -59,6 +60,7 @@ export function itemForm(player, id, use = false, page = 0, back) {
   const list = recipesFor(id, use), count = Math.max(1, Math.ceil(list.length / 8)), go = (u, p) => itemForm(player, id, u, p, back);
   show(player, nameOf(id), always(player), (ui) => {
     if (FLUIDS[id]) ui.icon(() => fluidIcon(id));
+    if (FLUIDS[id]?.eu) ui.label(tr("EuInDieselGenerator", energy(FLUIDS[id].eu)));
     for (const k of TOOLTIPS[short(id)] ?? []) ui.label(join("§7", { translate: k }));
     ui.button(() => join(use ? "" : "§l", be("MadeBy", recipesFor(id).length)), () => go(false, 0));
     ui.button(() => join(use ? "§l" : "", be("UsedFor", recipesFor(id, true).length)), () => go(true, 0));
@@ -75,32 +77,32 @@ export function itemForm(player, id, use = false, page = 0, back) {
   });
 }
 const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
-/** Ids whose name (in any language of the mod) or id contains every word. Names of vanilla items: English ids only, scripts cannot read translations. */
+/** Ids whose name (in any language of the mod) or id contains every word. Vanilla items are found by their id and their Portuguese name: scripts cannot read the translations of the game. */
 export function search(query) {
   build();
   const words = fold(query).split(/[\s_]+/).filter(Boolean);
   const known = new Set([...makes.keys(), ...uses.keys()]);
   return [...known].filter((id) => { const s = `${WORDS[id] ?? ""} ${(NAMES[id] ?? id.split(":")[1]).toLowerCase()} ${id.replaceAll("_", " ")}`; return words.every((w) => s.includes(w)); }).sort((a, b) => a.length - b.length || (a < b ? -1 : 1));
 }
-export function searchForm(player, query = "", page = 0) {
+export function searchForm(player, query = "", page = 0, back = () => listForm(player)) {
   const list = query ? search(query) : [], held = heldItem(player)?.typeId;
   let typed = query;
   show(player, be("RecipeSearch"), always(player), (ui) => {
     ui.input(be("SearchFor"), () => typed, (v) => { typed = v; });
-    ui.button(be("Search"), () => searchForm(player, typed));
-    if (held) ui.button(be("HeldItem", itemName(held)), () => itemForm(player, held));
+    ui.button(be("Search"), () => searchForm(player, typed, 0, back));
+    if (held) ui.button(be("HeldItem", itemName(held)), () => itemForm(player, held, false, 0, () => searchForm(player, query, page, back)));
     ui.line();
     if (query && !list.length) ui.label(be("NothingFound"));
-    for (const id of list.slice(page * PAGE, (page + 1) * PAGE)) ui.button(nameOf(id), () => itemForm(player, id, false, 0, () => searchForm(player, query, page)));
-    if (page) ui.button(be("PageBack", page, Math.ceil(list.length / PAGE)), () => searchForm(player, query, page - 1));
-    if (list.length > (page + 1) * PAGE) ui.button(be("PageNext", page + 2, Math.ceil(list.length / PAGE)), () => searchForm(player, query, page + 1));
-    ui.button(be("Back"), () => bookForm(player));
+    for (const id of list.slice(page * PAGE, (page + 1) * PAGE)) ui.button(nameOf(id), () => itemForm(player, id, false, 0, () => searchForm(player, query, page, back)));
+    if (page) ui.button(be("PageBack", page, Math.ceil(list.length / PAGE)), () => searchForm(player, query, page - 1, back));
+    if (list.length > (page + 1) * PAGE) ui.button(be("PageNext", page + 2, Math.ceil(list.length / PAGE)), () => searchForm(player, query, page + 1, back));
+    ui.button(be("Back"), back);
   });
 }
 
 // ------------------------------------------------------------------ pages
-const title = (id) => ({ translate: `guide.mi.${id}` });
-export function bookForm(player) {
+export const title = (id) => ({ translate: `guide.mi.${id}` });
+export function listForm(player) {
   show(player, { translate: "text.modern_industrialization.ModernIndustrialization" }, always(player), (ui) => {
     ui.label(join("§7", tr("BookSubtitle")));
     ui.button(title("index"), () => pageForm(player, "index"));
@@ -115,17 +117,18 @@ export function pageForm(player, id) {
   show(player, title(id), always(player), (ui) => {
     p.body.forEach((b, i) => {
       if (b === 0) ui.label({ translate: `guide.mi.${id}.${i}` });
+      else if (b.h) ui.header({ translate: `guide.mi.${id}.${i}` });
       else if (b.r) { const r = recipeById(b.r); if (r) { ui.label(recipeText(r)); ui.button(join("§7> ", nameOf(r.out[0][0])), () => itemForm(player, r.out[0][0], false, 0, () => pageForm(player, id))); } }
       else if (b.i) ui.button(join("§7> ", itemName(b.i)), () => itemForm(player, b.i, false, 0, () => pageForm(player, id)));
       else if (b.m) ui.button(join("§7> ", be("BuildList"), ": ", { translate: `tile.${NS}${b.m}.name` }), () => shapeForm(player, b.m, () => pageForm(player, id)));
-      else if (b.img) ui.picture(b.img, 200);
+      else if (b.img) ui.picture(PICTURES.images[b.img], 200);
     });
     for (const [k, c] of Object.entries(BOOK)) if (c.up === id) ui.button(title(k), () => pageForm(player, k));
-    ui.button(be("Back"), () => (p.up ? pageForm(player, p.up) : bookForm(player)));
+    ui.button(be("Back"), () => (p.up ? pageForm(player, p.up) : listForm(player)));
   });
 }
 /** Blocks of the first shape of a multiblock, by layer. */
-function shapeForm(player, m, back) {
+export function shapeForm(player, m, back) {
   const s = SHAPES[m]?.[0];
   show(player, { translate: `tile.${NS}${m}.name` }, always(player), (ui) => {
     if (!s) ui.label(be("BuildInWorld"));
@@ -146,13 +149,13 @@ function shapeForm(player, m, back) {
 }
 
 // ------------------------------------------------------------------ advancements
-export function advancementForm(player, id = "guidebook") {
+export function advancementForm(player, id = "guidebook", back = () => listForm(player)) {
   const have = done(player), a = ADVANCEMENTS[id], kids = Object.keys(ADVANCEMENTS).filter((k) => ADVANCEMENTS[k].p === id && (!ADVANCEMENTS[k].hidden || have.has(k)));
   show(player, advancementTitle(id), always(player), (ui) => {
     ui.label(join(have.has(id) ? "§a" : "§7", { translate: a.d }));
-    if (a.icon) ui.button(join("§7> ", itemName(a.icon)), () => itemForm(player, a.icon, false, 0, () => advancementForm(player, id)));
+    if (a.icon) ui.button(join("§7> ", itemName(a.icon)), () => itemForm(player, a.icon, false, 0, () => advancementForm(player, id, back)));
     ui.line();
-    for (const k of kids) ui.button(join(have.has(k) ? "§a✔ " : "§7", advancementTitle(k)), () => advancementForm(player, k));
-    ui.button(be("Back"), () => (a.p ? advancementForm(player, a.p) : bookForm(player)));
+    for (const k of kids) ui.button(join(have.has(k) ? "§a✔ " : "§7", advancementTitle(k)), () => advancementForm(player, k, back));
+    ui.button(be("Back"), () => (a.p ? advancementForm(player, a.p, back) : back()));
   });
 }

@@ -474,6 +474,8 @@ EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "TakeOut": "Take out: %s",
     "Modules": "Upgrades and modules",
     "Back": "Back",
+    "Forward": "Forward",
+    "Goals": "Advancements",
     "WaterSources": "Water source blocks: %s",
     "ConnectionType": "Connection",
     "Filter": "Filter (%s / %s)",
@@ -540,10 +542,10 @@ EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "Craft_smithing": "Smithing table",
     "Craft_forge_hammer": "Forge hammer",
 }.items()})
-base = {bedrock_key(k): bedrock_text(v) for k, v in lang().items() if not k.startswith(DROP)}
+base = {bedrock_key(k): port_text(bedrock_text(v), "en_US") for k, v in lang().items() if not k.startswith(DROP)}
 coverage = {}
 for j, b in LOCALES.items():
-    d = {bedrock_key(k): bedrock_text(v) for k, v in lang(j).items() if not k.startswith(DROP)}
+    d = {bedrock_key(k): port_text(bedrock_text(v), b) for k, v in lang(j).items() if not k.startswith(DROP)}
     for k, v in d.items():
         assert k in base, k
     coverage[b] = [len(d), len(base)]
@@ -553,8 +555,16 @@ for j, b in LOCALES.items():
         if k != "_note":
             assert k in EXTRA and v.count("%s") == EXTRA[k].count("%s"), k
             d[k] = v
-    write(f"{RP}/texts/{b}.lang", "".join(f"{k}={v}\n" for k, v in {**EXTRA, **base, **d}.items()))
-dump_pretty(RP + "/texts/languages.json", sorted(LOCALES.values()))
+    mod = load(f"{DATA}/texts/mod/{b}.json") if os.path.exists(f"{DATA}/texts/mod/{b}.json") else {}       # what the mod itself left untranslated
+    for k, v in mod.items():
+        assert k in base and v.count("%s") == base[k].count("%s"), k
+        d[k] = v
+    for n in load(f"{DATA}/render.json")["pipes"]:          # items in Java, but the game names a block that is an item after the block
+        if f"item.{MI}:{n}.name" in base:
+            d[f"tile.{MI}:{n}.name"] = {**base, **d}[f"item.{MI}:{n}.name"]
+    for c in [b] + [c for c, like in ALIASES.items() if like == b]:
+        write(f"{RP}/texts/{c}.lang", "".join(f"{k}={v}\n" for k, v in {**EXTRA, **base, **d}.items()))
+dump_pretty(RP + "/texts/languages.json", sorted([*LOCALES.values(), *ALIASES]))
 report["languages"] = len(LOCALES)
 
 # ----------------------------------------------------------------- guidebook

@@ -4,7 +4,7 @@
 import { BlockTypes, EnchantmentTypes, EquipmentSlot, InputButton, ButtonState, ItemStack, system, world } from "@minecraft/server";
 import { GEAR, VARIANTS, BATTERIES, STRIP, PATHS } from "../data/gear.js";
 import { FUELS, ORES } from "../data/misc.js";
-import { NS, FACE, tr, join, num, fluidName, itemName, heldItem, inventoryOf, isCreative, actionBar, maxStack, give } from "../core/util.js";
+import { NS, FACE, tr, join, energy, fluidName, itemName, heldItem, inventoryOf, isCreative, actionBar, maxStack, give } from "../core/util.js";
 import { FLUID_EU } from "../machines/heat.js";
 import { fluidInBucket } from "../ui/forms.js";
 import { oreDrops } from "./ores.js";
@@ -50,8 +50,8 @@ function lore(d, o) {
       grey(tr("MiningArea", tr(o.one ? "MiningArea1x1" : "MiningArea3x3"))),
       grey(tr("SilkTouchState", onOff(!o.x)))];
     case "jetpack": return [...fuel(), onOff(o.on)].map((l) => (typeof l === "string" ? l : join("§r", l)));
-    case "gravi": return [`§r§7${num(o.e ?? 0)} / ${num(d.eu)} EU`, join("§r", onOff(o.on))];
-    default: return o.n ? [grey(itemName(o.r), ` x${o.n} / ${d.max}`), `§r§7${num(o.e ?? 0)} / ${num(unitCapacity(o))} EU`] : [grey(tr("Empty"))];
+    case "gravi": return [`§r§7${energy(o.e ?? 0)} / ${energy(d.eu)} BE`, join("§r", onOff(o.on))];
+    default: return o.n ? [grey(itemName(o.r), ` x${o.n} / ${d.max}`), `§r§7${energy(o.e ?? 0)} / ${energy(unitCapacity(o))} BE`] : [grey(tr("Empty"))];
   }
 }
 export function make(base, o, old, sneaking = false) {

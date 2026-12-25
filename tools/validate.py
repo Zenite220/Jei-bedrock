@@ -173,6 +173,11 @@ for f in glob.glob(RP + "/texts/*.lang"):
 check("lang files parse, no duplicate or empty keys", lb, len(langs))
 check("languages.json matches files", set(load(RP + "/texts/languages.json")) ^ set(langs), len(langs))
 en = langs["en_US"]
+ids = [load(f)["minecraft:block"]["description"]["identifier"] for f in glob.glob(ROOT + "/BP/blocks/*.json")]
+check("every block that can be held has a name", [i for i in ids if f"tile.{i}.name" not in en and not i.endswith(":pipe_bundle")], len(ids))
+check("energy is called BE everywhere", [(l, k) for l, d in langs.items() for k, v in d.items() if re.search(r"(?:\b|%s|\$s|[kM])EU\b|\d ?FE\b", v)]
+      + [os.path.basename(f) for f in glob.glob(ROOT + "/BP/scripts/ui/*.js") + glob.glob(ROOT + "/BP/scripts/player/*.js") + [ROOT + "/BP/scripts/data/screens.js"] if re.search(r"(?:s| |\})EU(?:/t|[`\"])", open(f, encoding="utf-8").read())], len(langs))
+check("Portuguese is complete", [k for k in en if k not in langs["pt_BR"]] + [k for k in langs["pt_BR"] if langs["pt_PT"].get(k) != langs["pt_BR"][k]], len(en))
 names = [f"{'tile' if v.get('block') else 'item'}.{MI}:{k}.name" for k, v in D["items"].items()]
 check("every item and block is named", [k for k in names if k not in en], len(names))
 ph = lambda v: sorted(re.findall(r"%(?:\d+\$)?s", v))

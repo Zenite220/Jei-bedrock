@@ -60,11 +60,11 @@ def machine_note(k, v):
     a = []
     if v.get("recipeCategories"):
         a.append("recipes: " + ", ".join(f"`{c}` ({cat_rec(c)})" for c in v["recipeCategories"]))
-    for key, txt in (("tier", "tier {}"), ("maxEuProduction", "up to {} EU/t"), ("energyCapacity", "buffer {} EU")):
+    for key, txt in (("tier", "tier {}"), ("maxEuProduction", "up to {} BE/t"), ("energyCapacity", "buffer {} BE")):
         if v.get(key):
-            a.append(txt.format(n(v[key]) if isinstance(v[key], int) else v[key]))
+            a.append(txt.format(n(v[key] * BE) if isinstance(v[key], int) else v[key]))
     if "steamHeater" in v:
-        a.append(f"boiler, {n(v['steamHeater']['maxEuProduction'])} EU/t of steam")
+        a.append(f"boiler, {n(v['steamHeater']['maxEuProduction'] * BE)} BE/t of steam")
     if v.get("from"):
         a.append(f"{v['from'].upper()} -> {v['to'].upper()}")
     if "hatchInput" in v:
@@ -105,7 +105,7 @@ section("multiblocks", "Multiblock shapes", rows, ["Multiblock", "Shape", "Varia
         f"{len(D['multiblocks'])} shapes in total; the {len(tank)} sizes of the large tank share one row. Every block position is in `data/multiblocks.json`.")
 
 # ---- pipes, fluids, materials
-section("pipes", "Pipes and cables", [(k, k in REN["pipes"], [I[k]["name"], f"`{k}`", v["kind"], ("{name}, up to {maxTransfer:,} EU/t".format(**TIERS[v["tier"]]) if v.get("tier") else "-")]) for k, v in P.items()],
+section("pipes", "Pipes and cables", [(k, k in REN["pipes"], [I[k]["name"], f"`{k}`", v["kind"], ("{}, up to {:,} BE/t".format(TIERS[v["tier"]]["name"], TIERS[v["tier"]]["maxTransfer"] * BE) if v.get("tier") else "-")]) for k, v in P.items()],
         ["Pipe", "Id", "Kind", "Tier"], ["P2", "P4"])
 fl = {k: v for k, v in F.items() if ":" not in k}
 section("fluids", "Fluids", [(k, os.path.exists(f"{RP}/textures/ui/mi/fluid/{k}.png") and drawn(v["bucket"]), [v["name"], f"`{k}`", "gas" if v.get("isGas") else "liquid", f"`{v['color']}`", f"`{v['bucket']}`"]) for k, v in fl.items()],

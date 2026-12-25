@@ -1,5 +1,6 @@
 {
   "ui_defs": [
-    "ui/mi/machine_screens.json"
+    "ui/mi/machine_screens.json",
+    "ui/mi/guide.json"
   ]
 }

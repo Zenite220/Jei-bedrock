@@ -2,7 +2,7 @@
 import { GEAR, BATTERIES, HAMMERS, HAMMER_RECIPES } from "../data/gear.js";
 import { FUELS } from "../data/misc.js";
 import { joinRecipes } from "../compat/mekanism.js";
-import { tr, join, num, bar, itemName, heldItem, inventoryOf, isCreative, maxStack } from "../core/util.js";
+import { tr, join, energy, bar, itemName, heldItem, inventoryOf, isCreative, maxStack } from "../core/util.js";
 import { baseOf, read, editHeld, unitCapacity } from "../player/gear.js";
 import { award } from "../player/progress.js";
 import { show, be, fetchItems, giveMany } from "./forms.js";
@@ -51,7 +51,7 @@ export function gearForm(player, base) {
       ui.label(() => tr("SecondsLeft", Math.ceil((get().b ?? 0) / 100)), () => get().b > 0);
       ui.toggle(tr("MiningArea", tr("MiningArea3x3")), () => !get().one, (v) => editHeld(player, (o) => { if (v) delete o.one; else o.one = 1; }));
       ui.toggle(tr("ToolSwitchedSilkTouch"), () => !get().x, (v) => editHeld(player, (o) => { if (v) delete o.x; else o.x = 1; }));
-    } else ui.label(() => { const o = get(); return join(tr("EnergyStored", tr("EuMaxed", num(o.e ?? 0), num(unitCapacity(o)), "")), "\n", bar(o.e ?? 0, unitCapacity(o))); });
+    } else ui.label(() => { const o = get(); return join(tr("EnergyStored", tr("EuMaxed", energy(o.e ?? 0), energy(unitCapacity(o)), "")), "\n", bar(o.e ?? 0, unitCapacity(o))); });
     ui.label(() => { const o = get(); return o.n ? join(itemName(o.r), `  ${o.n} / ${max(o.r)}`) : tr("Empty"); });
     ui.button(be("TakeOutStack"), take, () => get().n > 0);
     const o = get(), list = isCreative(player) && !drill ? new Map(Object.keys(BATTERIES).map((k) => [k, d.max])) : owned(player, fits);

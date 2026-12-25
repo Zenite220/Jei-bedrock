@@ -1,6 +1,6 @@
 // Modern Industrialization Complete, unofficial Bedrock port by Daniel.
 // Original mod (c) Azercoco & Technici4n, MIT License: see LICENSE and NOTICE.md.
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { MACHINES, STORAGE } from "./data/machines.js";
 import { PIPES } from "./data/pipes.js";
 import { NS, FACE, short, absToRel, horizontalDirection, viewDirection, OPP, DIR_NAME } from "./core/util.js";
@@ -15,7 +15,7 @@ import { registerGear, setGearForm, useGear } from "./player/gear.js";
 import { registerProgress } from "./player/progress.js";
 import { hireAt } from "./player/industrialist.js";
 import { gearForm } from "./ui/gear.js";
-import { bookForm } from "./ui/guide.js";
+import { openBook, forgetReader } from "./ui/book.js";
 import { toggleModule, REDSTONE_MODULE } from "./player/modules.js";
 import { startForms } from "./ui/forms.js";
 import { startMarks } from "./player/marks.js";
@@ -58,7 +58,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRe
     onUse: ({ source, itemStack }) => {
       if (itemStack?.typeId === REDSTONE_MODULE) { if (!usedBlockJustNow(source)) toggleModule(source); }
       else if (itemStack?.typeId === NS + "config_card") clearCard(source);
-      else if (itemStack?.typeId === NS + "guidebook") bookForm(source);
+      else if (itemStack?.typeId === NS + "guidebook") openBook(source);
       else if (!usedBlockJustNow(source)) useGear(source, itemStack);
     },
   });
@@ -71,6 +71,7 @@ setGearForm(gearForm);
 registerGear();
 registerProgress();
 startForms();
+world.beforeEvents.playerLeave.subscribe(({ player }) => forgetReader(player.id));
 startGuide();
 startScreens();
 startCamouflage();

@@ -323,7 +323,7 @@ for f in glob.glob(f"{RP}/texts/*.lang"):
     old = [l for l in open(f, encoding="utf-8").read().splitlines() if not l.startswith("mi.ui.")]
     extra = lang_lines(dict(l.split("=", 1) for l in old if "=" in l and not l.startswith("#")))
     write(f, "\n".join(old + [f"{k}={v}" for k, v in extra.items()]) + "\n")
-dump_pretty(f"{RP}/ui/_ui_defs.json", {"ui_defs": ["ui/mi/machine_screens.json"]})
+dump_pretty(f"{RP}/ui/_ui_defs.json", {"ui_defs": ["ui/mi/machine_screens.json", "ui/mi/guide.json"]})
 # The game's own file for block containers, extended: only containers of this add-on (told by their title) get another screen.
 dump_lines(f"{RP}/ui/data_driven_container_screen.json", {
     "namespace": "data_driven_container",

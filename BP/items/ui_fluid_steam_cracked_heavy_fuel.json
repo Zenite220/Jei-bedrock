@@ -1,0 +1,19 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modern_industrialization:ui_fluid_steam_cracked_heavy_fuel",
+      "menu_category": {
+        "category": "none",
+        "is_hidden_in_commands": true
+      }
+    },
+    "components": {
+      "minecraft:icon": "mi.ui.fluid_steam_cracked_heavy_fuel",
+      "minecraft:max_stack_size": 64,
+      "minecraft:display_name": {
+        "value": "tile.modern_industrialization:steam_cracked_heavy_fuel.name"
+      }
+    }
+  }
+}

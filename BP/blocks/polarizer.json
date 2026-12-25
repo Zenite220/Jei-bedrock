@@ -138,8 +138,8 @@
       "minecraft:loot": "loot_tables/blocks/polarizer.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 3,
-          "title": "tile.modern_industrialization:polarizer.name",
+          "slot_count": 22,
+          "title": "mi:polarizer",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

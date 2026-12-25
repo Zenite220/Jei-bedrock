@@ -138,8 +138,8 @@
       "minecraft:loot": "loot_tables/blocks/electric_furnace.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 2,
-          "title": "tile.modern_industrialization:electric_furnace.name",
+          "slot_count": 19,
+          "title": "mi:electric_furnace",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

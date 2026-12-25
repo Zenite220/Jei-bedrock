@@ -142,8 +142,8 @@
       "minecraft:loot": "loot_tables/blocks/centrifuge.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 5,
-          "title": "tile.modern_industrialization:centrifuge.name",
+          "slot_count": 39,
+          "title": "mi:centrifuge",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

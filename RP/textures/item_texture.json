@@ -1660,6 +1660,1410 @@
   },
   "mi.yttrium_tiny_dust": {
    "textures": "textures/mi/item/yttrium_tiny_dust"
+  },
+  "mi.ui.none": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.slot": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.text": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.fluid_none": {
+   "textures": "textures/ui/mi/display/none"
+  },
+  "mi.ui.problem": {
+   "textures": "textures/ui/mi/display/problem"
+  },
+  "mi.ui.gunpowder": {
+   "textures": "textures/ui/mi/display/gunpowder"
+  },
+  "mi.ui.item_player": {
+   "textures": "textures/ui/mi/display/item_player"
+  },
+  "mi.ui.item_machine": {
+   "textures": "textures/ui/mi/display/item_machine"
+  },
+  "mi.ui.fluid_player": {
+   "textures": "textures/ui/mi/display/fluid_player"
+  },
+  "mi.ui.fluid_machine": {
+   "textures": "textures/ui/mi/display/fluid_machine"
+  },
+  "mi.ui.frames_1": {
+   "textures": "textures/ui/mi/display/frames_1"
+  },
+  "mi.ui.frames_2": {
+   "textures": "textures/ui/mi/display/frames_2"
+  },
+  "mi.ui.frames_3": {
+   "textures": "textures/ui/mi/display/frames_3"
+  },
+  "mi.ui.frames_4": {
+   "textures": "textures/ui/mi/display/frames_4"
+  },
+  "mi.ui.frames_5": {
+   "textures": "textures/ui/mi/display/frames_5"
+  },
+  "mi.ui.frames_6": {
+   "textures": "textures/ui/mi/display/frames_6"
+  },
+  "mi.ui.frames_7": {
+   "textures": "textures/ui/mi/display/frames_7"
+  },
+  "mi.ui.energy_0": {
+   "textures": "textures/ui/mi/display/energy_0"
+  },
+  "mi.ui.energy_1": {
+   "textures": "textures/ui/mi/display/energy_1"
+  },
+  "mi.ui.energy_2": {
+   "textures": "textures/ui/mi/display/energy_2"
+  },
+  "mi.ui.energy_3": {
+   "textures": "textures/ui/mi/display/energy_3"
+  },
+  "mi.ui.energy_4": {
+   "textures": "textures/ui/mi/display/energy_4"
+  },
+  "mi.ui.energy_5": {
+   "textures": "textures/ui/mi/display/energy_5"
+  },
+  "mi.ui.energy_6": {
+   "textures": "textures/ui/mi/display/energy_6"
+  },
+  "mi.ui.energy_7": {
+   "textures": "textures/ui/mi/display/energy_7"
+  },
+  "mi.ui.energy_8": {
+   "textures": "textures/ui/mi/display/energy_8"
+  },
+  "mi.ui.energy_9": {
+   "textures": "textures/ui/mi/display/energy_9"
+  },
+  "mi.ui.energy_10": {
+   "textures": "textures/ui/mi/display/energy_10"
+  },
+  "mi.ui.energy_11": {
+   "textures": "textures/ui/mi/display/energy_11"
+  },
+  "mi.ui.energy_12": {
+   "textures": "textures/ui/mi/display/energy_12"
+  },
+  "mi.ui.energy_13": {
+   "textures": "textures/ui/mi/display/energy_13"
+  },
+  "mi.ui.energy_14": {
+   "textures": "textures/ui/mi/display/energy_14"
+  },
+  "mi.ui.energy_15": {
+   "textures": "textures/ui/mi/display/energy_15"
+  },
+  "mi.ui.energy_16": {
+   "textures": "textures/ui/mi/display/energy_16"
+  },
+  "mi.ui.energy_17": {
+   "textures": "textures/ui/mi/display/energy_17"
+  },
+  "mi.ui.energy_18": {
+   "textures": "textures/ui/mi/display/energy_18"
+  },
+  "mi.ui.arrow_0": {
+   "textures": "textures/ui/mi/display/arrow_0"
+  },
+  "mi.ui.arrow_1": {
+   "textures": "textures/ui/mi/display/arrow_1"
+  },
+  "mi.ui.arrow_2": {
+   "textures": "textures/ui/mi/display/arrow_2"
+  },
+  "mi.ui.arrow_3": {
+   "textures": "textures/ui/mi/display/arrow_3"
+  },
+  "mi.ui.arrow_4": {
+   "textures": "textures/ui/mi/display/arrow_4"
+  },
+  "mi.ui.arrow_5": {
+   "textures": "textures/ui/mi/display/arrow_5"
+  },
+  "mi.ui.arrow_6": {
+   "textures": "textures/ui/mi/display/arrow_6"
+  },
+  "mi.ui.arrow_7": {
+   "textures": "textures/ui/mi/display/arrow_7"
+  },
+  "mi.ui.arrow_8": {
+   "textures": "textures/ui/mi/display/arrow_8"
+  },
+  "mi.ui.arrow_9": {
+   "textures": "textures/ui/mi/display/arrow_9"
+  },
+  "mi.ui.arrow_10": {
+   "textures": "textures/ui/mi/display/arrow_10"
+  },
+  "mi.ui.arrow_11": {
+   "textures": "textures/ui/mi/display/arrow_11"
+  },
+  "mi.ui.arrow_12": {
+   "textures": "textures/ui/mi/display/arrow_12"
+  },
+  "mi.ui.arrow_13": {
+   "textures": "textures/ui/mi/display/arrow_13"
+  },
+  "mi.ui.arrow_14": {
+   "textures": "textures/ui/mi/display/arrow_14"
+  },
+  "mi.ui.arrow_15": {
+   "textures": "textures/ui/mi/display/arrow_15"
+  },
+  "mi.ui.arrow_16": {
+   "textures": "textures/ui/mi/display/arrow_16"
+  },
+  "mi.ui.arrow_17": {
+   "textures": "textures/ui/mi/display/arrow_17"
+  },
+  "mi.ui.arrow_18": {
+   "textures": "textures/ui/mi/display/arrow_18"
+  },
+  "mi.ui.arrow_19": {
+   "textures": "textures/ui/mi/display/arrow_19"
+  },
+  "mi.ui.arrow_20": {
+   "textures": "textures/ui/mi/display/arrow_20"
+  },
+  "mi.ui.centrifuge_0": {
+   "textures": "textures/ui/mi/display/centrifuge_0"
+  },
+  "mi.ui.centrifuge_1": {
+   "textures": "textures/ui/mi/display/centrifuge_0"
+  },
+  "mi.ui.centrifuge_2": {
+   "textures": "textures/ui/mi/display/centrifuge_2"
+  },
+  "mi.ui.centrifuge_3": {
+   "textures": "textures/ui/mi/display/centrifuge_3"
+  },
+  "mi.ui.centrifuge_4": {
+   "textures": "textures/ui/mi/display/centrifuge_4"
+  },
+  "mi.ui.centrifuge_5": {
+   "textures": "textures/ui/mi/display/centrifuge_5"
+  },
+  "mi.ui.centrifuge_6": {
+   "textures": "textures/ui/mi/display/centrifuge_6"
+  },
+  "mi.ui.centrifuge_7": {
+   "textures": "textures/ui/mi/display/centrifuge_7"
+  },
+  "mi.ui.centrifuge_8": {
+   "textures": "textures/ui/mi/display/centrifuge_8"
+  },
+  "mi.ui.centrifuge_9": {
+   "textures": "textures/ui/mi/display/centrifuge_9"
+  },
+  "mi.ui.centrifuge_10": {
+   "textures": "textures/ui/mi/display/centrifuge_10"
+  },
+  "mi.ui.centrifuge_11": {
+   "textures": "textures/ui/mi/display/centrifuge_11"
+  },
+  "mi.ui.centrifuge_12": {
+   "textures": "textures/ui/mi/display/centrifuge_12"
+  },
+  "mi.ui.centrifuge_13": {
+   "textures": "textures/ui/mi/display/centrifuge_13"
+  },
+  "mi.ui.centrifuge_14": {
+   "textures": "textures/ui/mi/display/centrifuge_14"
+  },
+  "mi.ui.centrifuge_15": {
+   "textures": "textures/ui/mi/display/centrifuge_15"
+  },
+  "mi.ui.centrifuge_16": {
+   "textures": "textures/ui/mi/display/centrifuge_16"
+  },
+  "mi.ui.centrifuge_17": {
+   "textures": "textures/ui/mi/display/centrifuge_17"
+  },
+  "mi.ui.centrifuge_18": {
+   "textures": "textures/ui/mi/display/centrifuge_18"
+  },
+  "mi.ui.centrifuge_19": {
+   "textures": "textures/ui/mi/display/centrifuge_19"
+  },
+  "mi.ui.centrifuge_20": {
+   "textures": "textures/ui/mi/display/centrifuge_19"
+  },
+  "mi.ui.circuit_0": {
+   "textures": "textures/ui/mi/display/circuit_0"
+  },
+  "mi.ui.circuit_1": {
+   "textures": "textures/ui/mi/display/circuit_0"
+  },
+  "mi.ui.circuit_2": {
+   "textures": "textures/ui/mi/display/circuit_2"
+  },
+  "mi.ui.circuit_3": {
+   "textures": "textures/ui/mi/display/circuit_3"
+  },
+  "mi.ui.circuit_4": {
+   "textures": "textures/ui/mi/display/circuit_4"
+  },
+  "mi.ui.circuit_5": {
+   "textures": "textures/ui/mi/display/circuit_5"
+  },
+  "mi.ui.circuit_6": {
+   "textures": "textures/ui/mi/display/circuit_6"
+  },
+  "mi.ui.circuit_7": {
+   "textures": "textures/ui/mi/display/circuit_7"
+  },
+  "mi.ui.circuit_8": {
+   "textures": "textures/ui/mi/display/circuit_8"
+  },
+  "mi.ui.circuit_9": {
+   "textures": "textures/ui/mi/display/circuit_9"
+  },
+  "mi.ui.circuit_10": {
+   "textures": "textures/ui/mi/display/circuit_10"
+  },
+  "mi.ui.circuit_11": {
+   "textures": "textures/ui/mi/display/circuit_11"
+  },
+  "mi.ui.circuit_12": {
+   "textures": "textures/ui/mi/display/circuit_12"
+  },
+  "mi.ui.circuit_13": {
+   "textures": "textures/ui/mi/display/circuit_13"
+  },
+  "mi.ui.circuit_14": {
+   "textures": "textures/ui/mi/display/circuit_14"
+  },
+  "mi.ui.circuit_15": {
+   "textures": "textures/ui/mi/display/circuit_15"
+  },
+  "mi.ui.circuit_16": {
+   "textures": "textures/ui/mi/display/circuit_16"
+  },
+  "mi.ui.circuit_17": {
+   "textures": "textures/ui/mi/display/circuit_17"
+  },
+  "mi.ui.circuit_18": {
+   "textures": "textures/ui/mi/display/circuit_18"
+  },
+  "mi.ui.circuit_19": {
+   "textures": "textures/ui/mi/display/circuit_19"
+  },
+  "mi.ui.circuit_20": {
+   "textures": "textures/ui/mi/display/circuit_20"
+  },
+  "mi.ui.compress_0": {
+   "textures": "textures/ui/mi/display/compress_0"
+  },
+  "mi.ui.compress_1": {
+   "textures": "textures/ui/mi/display/compress_1"
+  },
+  "mi.ui.compress_2": {
+   "textures": "textures/ui/mi/display/compress_2"
+  },
+  "mi.ui.compress_3": {
+   "textures": "textures/ui/mi/display/compress_3"
+  },
+  "mi.ui.compress_4": {
+   "textures": "textures/ui/mi/display/compress_4"
+  },
+  "mi.ui.compress_5": {
+   "textures": "textures/ui/mi/display/compress_5"
+  },
+  "mi.ui.compress_6": {
+   "textures": "textures/ui/mi/display/compress_6"
+  },
+  "mi.ui.compress_7": {
+   "textures": "textures/ui/mi/display/compress_7"
+  },
+  "mi.ui.compress_8": {
+   "textures": "textures/ui/mi/display/compress_8"
+  },
+  "mi.ui.compress_9": {
+   "textures": "textures/ui/mi/display/compress_9"
+  },
+  "mi.ui.compress_10": {
+   "textures": "textures/ui/mi/display/compress_10"
+  },
+  "mi.ui.compress_11": {
+   "textures": "textures/ui/mi/display/compress_11"
+  },
+  "mi.ui.compress_12": {
+   "textures": "textures/ui/mi/display/compress_12"
+  },
+  "mi.ui.compress_13": {
+   "textures": "textures/ui/mi/display/compress_13"
+  },
+  "mi.ui.compress_14": {
+   "textures": "textures/ui/mi/display/compress_14"
+  },
+  "mi.ui.compress_15": {
+   "textures": "textures/ui/mi/display/compress_15"
+  },
+  "mi.ui.compress_16": {
+   "textures": "textures/ui/mi/display/compress_16"
+  },
+  "mi.ui.compress_17": {
+   "textures": "textures/ui/mi/display/compress_17"
+  },
+  "mi.ui.compress_18": {
+   "textures": "textures/ui/mi/display/compress_18"
+  },
+  "mi.ui.compress_19": {
+   "textures": "textures/ui/mi/display/compress_19"
+  },
+  "mi.ui.compress_20": {
+   "textures": "textures/ui/mi/display/compress_20"
+  },
+  "mi.ui.extract_0": {
+   "textures": "textures/ui/mi/display/extract_0"
+  },
+  "mi.ui.extract_1": {
+   "textures": "textures/ui/mi/display/extract_1"
+  },
+  "mi.ui.extract_2": {
+   "textures": "textures/ui/mi/display/extract_2"
+  },
+  "mi.ui.extract_3": {
+   "textures": "textures/ui/mi/display/extract_3"
+  },
+  "mi.ui.extract_4": {
+   "textures": "textures/ui/mi/display/extract_4"
+  },
+  "mi.ui.extract_5": {
+   "textures": "textures/ui/mi/display/extract_5"
+  },
+  "mi.ui.extract_6": {
+   "textures": "textures/ui/mi/display/extract_6"
+  },
+  "mi.ui.extract_7": {
+   "textures": "textures/ui/mi/display/extract_7"
+  },
+  "mi.ui.extract_8": {
+   "textures": "textures/ui/mi/display/extract_8"
+  },
+  "mi.ui.extract_9": {
+   "textures": "textures/ui/mi/display/extract_9"
+  },
+  "mi.ui.extract_10": {
+   "textures": "textures/ui/mi/display/extract_10"
+  },
+  "mi.ui.extract_11": {
+   "textures": "textures/ui/mi/display/extract_11"
+  },
+  "mi.ui.extract_12": {
+   "textures": "textures/ui/mi/display/extract_12"
+  },
+  "mi.ui.extract_13": {
+   "textures": "textures/ui/mi/display/extract_13"
+  },
+  "mi.ui.extract_14": {
+   "textures": "textures/ui/mi/display/extract_14"
+  },
+  "mi.ui.extract_15": {
+   "textures": "textures/ui/mi/display/extract_15"
+  },
+  "mi.ui.extract_16": {
+   "textures": "textures/ui/mi/display/extract_16"
+  },
+  "mi.ui.extract_17": {
+   "textures": "textures/ui/mi/display/extract_17"
+  },
+  "mi.ui.extract_18": {
+   "textures": "textures/ui/mi/display/extract_18"
+  },
+  "mi.ui.extract_19": {
+   "textures": "textures/ui/mi/display/extract_19"
+  },
+  "mi.ui.extract_20": {
+   "textures": "textures/ui/mi/display/extract_20"
+  },
+  "mi.ui.furnace_0": {
+   "textures": "textures/ui/mi/display/furnace_0"
+  },
+  "mi.ui.furnace_1": {
+   "textures": "textures/ui/mi/display/furnace_0"
+  },
+  "mi.ui.furnace_2": {
+   "textures": "textures/ui/mi/display/furnace_2"
+  },
+  "mi.ui.furnace_3": {
+   "textures": "textures/ui/mi/display/furnace_3"
+  },
+  "mi.ui.furnace_4": {
+   "textures": "textures/ui/mi/display/furnace_4"
+  },
+  "mi.ui.furnace_5": {
+   "textures": "textures/ui/mi/display/furnace_5"
+  },
+  "mi.ui.furnace_6": {
+   "textures": "textures/ui/mi/display/furnace_6"
+  },
+  "mi.ui.furnace_7": {
+   "textures": "textures/ui/mi/display/furnace_7"
+  },
+  "mi.ui.furnace_8": {
+   "textures": "textures/ui/mi/display/furnace_8"
+  },
+  "mi.ui.furnace_9": {
+   "textures": "textures/ui/mi/display/furnace_9"
+  },
+  "mi.ui.furnace_10": {
+   "textures": "textures/ui/mi/display/furnace_10"
+  },
+  "mi.ui.furnace_11": {
+   "textures": "textures/ui/mi/display/furnace_11"
+  },
+  "mi.ui.furnace_12": {
+   "textures": "textures/ui/mi/display/furnace_12"
+  },
+  "mi.ui.furnace_13": {
+   "textures": "textures/ui/mi/display/furnace_13"
+  },
+  "mi.ui.furnace_14": {
+   "textures": "textures/ui/mi/display/furnace_14"
+  },
+  "mi.ui.long_arrow_0": {
+   "textures": "textures/ui/mi/display/long_arrow_0"
+  },
+  "mi.ui.long_arrow_1": {
+   "textures": "textures/ui/mi/display/long_arrow_1"
+  },
+  "mi.ui.long_arrow_2": {
+   "textures": "textures/ui/mi/display/long_arrow_2"
+  },
+  "mi.ui.long_arrow_3": {
+   "textures": "textures/ui/mi/display/long_arrow_3"
+  },
+  "mi.ui.long_arrow_4": {
+   "textures": "textures/ui/mi/display/long_arrow_4"
+  },
+  "mi.ui.long_arrow_5": {
+   "textures": "textures/ui/mi/display/long_arrow_5"
+  },
+  "mi.ui.long_arrow_6": {
+   "textures": "textures/ui/mi/display/long_arrow_6"
+  },
+  "mi.ui.long_arrow_7": {
+   "textures": "textures/ui/mi/display/long_arrow_7"
+  },
+  "mi.ui.long_arrow_8": {
+   "textures": "textures/ui/mi/display/long_arrow_8"
+  },
+  "mi.ui.long_arrow_9": {
+   "textures": "textures/ui/mi/display/long_arrow_9"
+  },
+  "mi.ui.long_arrow_10": {
+   "textures": "textures/ui/mi/display/long_arrow_10"
+  },
+  "mi.ui.long_arrow_11": {
+   "textures": "textures/ui/mi/display/long_arrow_11"
+  },
+  "mi.ui.long_arrow_12": {
+   "textures": "textures/ui/mi/display/long_arrow_12"
+  },
+  "mi.ui.long_arrow_13": {
+   "textures": "textures/ui/mi/display/long_arrow_13"
+  },
+  "mi.ui.long_arrow_14": {
+   "textures": "textures/ui/mi/display/long_arrow_14"
+  },
+  "mi.ui.long_arrow_15": {
+   "textures": "textures/ui/mi/display/long_arrow_15"
+  },
+  "mi.ui.long_arrow_16": {
+   "textures": "textures/ui/mi/display/long_arrow_16"
+  },
+  "mi.ui.long_arrow_17": {
+   "textures": "textures/ui/mi/display/long_arrow_17"
+  },
+  "mi.ui.long_arrow_18": {
+   "textures": "textures/ui/mi/display/long_arrow_18"
+  },
+  "mi.ui.long_arrow_19": {
+   "textures": "textures/ui/mi/display/long_arrow_19"
+  },
+  "mi.ui.long_arrow_20": {
+   "textures": "textures/ui/mi/display/long_arrow_20"
+  },
+  "mi.ui.long_arrow1_0": {
+   "textures": "textures/ui/mi/display/long_arrow1_0"
+  },
+  "mi.ui.long_arrow1_1": {
+   "textures": "textures/ui/mi/display/arrow_1"
+  },
+  "mi.ui.long_arrow1_2": {
+   "textures": "textures/ui/mi/display/arrow_2"
+  },
+  "mi.ui.long_arrow1_3": {
+   "textures": "textures/ui/mi/display/arrow_3"
+  },
+  "mi.ui.long_arrow1_4": {
+   "textures": "textures/ui/mi/display/arrow_4"
+  },
+  "mi.ui.long_arrow1_5": {
+   "textures": "textures/ui/mi/display/arrow_5"
+  },
+  "mi.ui.long_arrow1_6": {
+   "textures": "textures/ui/mi/display/arrow_6"
+  },
+  "mi.ui.long_arrow1_7": {
+   "textures": "textures/ui/mi/display/arrow_7"
+  },
+  "mi.ui.long_arrow1_8": {
+   "textures": "textures/ui/mi/display/arrow_8"
+  },
+  "mi.ui.long_arrow1_9": {
+   "textures": "textures/ui/mi/display/arrow_9"
+  },
+  "mi.ui.long_arrow1_10": {
+   "textures": "textures/ui/mi/display/arrow_10"
+  },
+  "mi.ui.long_arrow1_11": {
+   "textures": "textures/ui/mi/display/arrow_11"
+  },
+  "mi.ui.long_arrow1_12": {
+   "textures": "textures/ui/mi/display/arrow_12"
+  },
+  "mi.ui.long_arrow1_13": {
+   "textures": "textures/ui/mi/display/arrow_13"
+  },
+  "mi.ui.long_arrow1_14": {
+   "textures": "textures/ui/mi/display/arrow_14"
+  },
+  "mi.ui.long_arrow1_15": {
+   "textures": "textures/ui/mi/display/arrow_15"
+  },
+  "mi.ui.long_arrow1_16": {
+   "textures": "textures/ui/mi/display/arrow_16"
+  },
+  "mi.ui.long_arrow1_17": {
+   "textures": "textures/ui/mi/display/arrow_17"
+  },
+  "mi.ui.long_arrow1_18": {
+   "textures": "textures/ui/mi/display/arrow_18"
+  },
+  "mi.ui.long_arrow1_19": {
+   "textures": "textures/ui/mi/display/arrow_19"
+  },
+  "mi.ui.long_arrow1_20": {
+   "textures": "textures/ui/mi/display/arrow_20"
+  },
+  "mi.ui.macerate_0": {
+   "textures": "textures/ui/mi/display/macerate_0"
+  },
+  "mi.ui.macerate_1": {
+   "textures": "textures/ui/mi/display/macerate_1"
+  },
+  "mi.ui.macerate_2": {
+   "textures": "textures/ui/mi/display/macerate_2"
+  },
+  "mi.ui.macerate_3": {
+   "textures": "textures/ui/mi/display/macerate_3"
+  },
+  "mi.ui.macerate_4": {
+   "textures": "textures/ui/mi/display/macerate_4"
+  },
+  "mi.ui.macerate_5": {
+   "textures": "textures/ui/mi/display/macerate_5"
+  },
+  "mi.ui.macerate_6": {
+   "textures": "textures/ui/mi/display/macerate_6"
+  },
+  "mi.ui.macerate_7": {
+   "textures": "textures/ui/mi/display/macerate_7"
+  },
+  "mi.ui.macerate_8": {
+   "textures": "textures/ui/mi/display/macerate_8"
+  },
+  "mi.ui.macerate_9": {
+   "textures": "textures/ui/mi/display/macerate_9"
+  },
+  "mi.ui.macerate_10": {
+   "textures": "textures/ui/mi/display/macerate_9"
+  },
+  "mi.ui.macerate_11": {
+   "textures": "textures/ui/mi/display/macerate_9"
+  },
+  "mi.ui.macerate_12": {
+   "textures": "textures/ui/mi/display/macerate_12"
+  },
+  "mi.ui.macerate_13": {
+   "textures": "textures/ui/mi/display/macerate_13"
+  },
+  "mi.ui.macerate_14": {
+   "textures": "textures/ui/mi/display/macerate_14"
+  },
+  "mi.ui.macerate_15": {
+   "textures": "textures/ui/mi/display/macerate_15"
+  },
+  "mi.ui.macerate_16": {
+   "textures": "textures/ui/mi/display/macerate_16"
+  },
+  "mi.ui.macerate_17": {
+   "textures": "textures/ui/mi/display/macerate_17"
+  },
+  "mi.ui.macerate_18": {
+   "textures": "textures/ui/mi/display/macerate_18"
+  },
+  "mi.ui.macerate_19": {
+   "textures": "textures/ui/mi/display/macerate_19"
+  },
+  "mi.ui.macerate_20": {
+   "textures": "textures/ui/mi/display/macerate_20"
+  },
+  "mi.ui.magnet_0": {
+   "textures": "textures/ui/mi/display/magnet_0"
+  },
+  "mi.ui.magnet_1": {
+   "textures": "textures/ui/mi/display/magnet_1"
+  },
+  "mi.ui.magnet_2": {
+   "textures": "textures/ui/mi/display/magnet_2"
+  },
+  "mi.ui.magnet_3": {
+   "textures": "textures/ui/mi/display/magnet_3"
+  },
+  "mi.ui.magnet_4": {
+   "textures": "textures/ui/mi/display/magnet_4"
+  },
+  "mi.ui.magnet_5": {
+   "textures": "textures/ui/mi/display/magnet_5"
+  },
+  "mi.ui.magnet_6": {
+   "textures": "textures/ui/mi/display/magnet_6"
+  },
+  "mi.ui.magnet_7": {
+   "textures": "textures/ui/mi/display/magnet_7"
+  },
+  "mi.ui.magnet_8": {
+   "textures": "textures/ui/mi/display/magnet_8"
+  },
+  "mi.ui.magnet_9": {
+   "textures": "textures/ui/mi/display/magnet_9"
+  },
+  "mi.ui.magnet_10": {
+   "textures": "textures/ui/mi/display/magnet_10"
+  },
+  "mi.ui.magnet_11": {
+   "textures": "textures/ui/mi/display/magnet_11"
+  },
+  "mi.ui.magnet_12": {
+   "textures": "textures/ui/mi/display/magnet_12"
+  },
+  "mi.ui.magnet_13": {
+   "textures": "textures/ui/mi/display/magnet_13"
+  },
+  "mi.ui.magnet_14": {
+   "textures": "textures/ui/mi/display/magnet_14"
+  },
+  "mi.ui.magnet_15": {
+   "textures": "textures/ui/mi/display/magnet_15"
+  },
+  "mi.ui.magnet_16": {
+   "textures": "textures/ui/mi/display/magnet_16"
+  },
+  "mi.ui.magnet_17": {
+   "textures": "textures/ui/mi/display/magnet_17"
+  },
+  "mi.ui.magnet_18": {
+   "textures": "textures/ui/mi/display/magnet_18"
+  },
+  "mi.ui.magnet_19": {
+   "textures": "textures/ui/mi/display/magnet_19"
+  },
+  "mi.ui.magnet_20": {
+   "textures": "textures/ui/mi/display/magnet_20"
+  },
+  "mi.ui.slice_0": {
+   "textures": "textures/ui/mi/display/slice_0"
+  },
+  "mi.ui.slice_1": {
+   "textures": "textures/ui/mi/display/slice_0"
+  },
+  "mi.ui.slice_2": {
+   "textures": "textures/ui/mi/display/slice_2"
+  },
+  "mi.ui.slice_3": {
+   "textures": "textures/ui/mi/display/slice_3"
+  },
+  "mi.ui.slice_4": {
+   "textures": "textures/ui/mi/display/slice_4"
+  },
+  "mi.ui.slice_5": {
+   "textures": "textures/ui/mi/display/slice_5"
+  },
+  "mi.ui.slice_6": {
+   "textures": "textures/ui/mi/display/slice_6"
+  },
+  "mi.ui.slice_7": {
+   "textures": "textures/ui/mi/display/slice_7"
+  },
+  "mi.ui.slice_8": {
+   "textures": "textures/ui/mi/display/slice_8"
+  },
+  "mi.ui.slice_9": {
+   "textures": "textures/ui/mi/display/slice_9"
+  },
+  "mi.ui.slice_10": {
+   "textures": "textures/ui/mi/display/slice_10"
+  },
+  "mi.ui.slice_11": {
+   "textures": "textures/ui/mi/display/slice_11"
+  },
+  "mi.ui.slice_12": {
+   "textures": "textures/ui/mi/display/slice_12"
+  },
+  "mi.ui.slice_13": {
+   "textures": "textures/ui/mi/display/slice_13"
+  },
+  "mi.ui.slice_14": {
+   "textures": "textures/ui/mi/display/slice_14"
+  },
+  "mi.ui.slice_15": {
+   "textures": "textures/ui/mi/display/slice_15"
+  },
+  "mi.ui.slice_16": {
+   "textures": "textures/ui/mi/display/slice_16"
+  },
+  "mi.ui.slice_17": {
+   "textures": "textures/ui/mi/display/slice_17"
+  },
+  "mi.ui.slice_18": {
+   "textures": "textures/ui/mi/display/slice_18"
+  },
+  "mi.ui.slice_19": {
+   "textures": "textures/ui/mi/display/slice_19"
+  },
+  "mi.ui.slice_20": {
+   "textures": "textures/ui/mi/display/slice_20"
+  },
+  "mi.ui.triple_arrow_0": {
+   "textures": "textures/ui/mi/display/triple_arrow_0"
+  },
+  "mi.ui.triple_arrow_1": {
+   "textures": "textures/ui/mi/display/triple_arrow_1"
+  },
+  "mi.ui.triple_arrow_2": {
+   "textures": "textures/ui/mi/display/triple_arrow_2"
+  },
+  "mi.ui.triple_arrow_3": {
+   "textures": "textures/ui/mi/display/triple_arrow_3"
+  },
+  "mi.ui.triple_arrow_4": {
+   "textures": "textures/ui/mi/display/triple_arrow_4"
+  },
+  "mi.ui.triple_arrow_5": {
+   "textures": "textures/ui/mi/display/triple_arrow_5"
+  },
+  "mi.ui.triple_arrow_6": {
+   "textures": "textures/ui/mi/display/triple_arrow_6"
+  },
+  "mi.ui.triple_arrow_7": {
+   "textures": "textures/ui/mi/display/triple_arrow_7"
+  },
+  "mi.ui.triple_arrow_8": {
+   "textures": "textures/ui/mi/display/triple_arrow_8"
+  },
+  "mi.ui.triple_arrow_9": {
+   "textures": "textures/ui/mi/display/triple_arrow_9"
+  },
+  "mi.ui.triple_arrow_10": {
+   "textures": "textures/ui/mi/display/triple_arrow_10"
+  },
+  "mi.ui.triple_arrow_11": {
+   "textures": "textures/ui/mi/display/triple_arrow_11"
+  },
+  "mi.ui.triple_arrow_12": {
+   "textures": "textures/ui/mi/display/triple_arrow_12"
+  },
+  "mi.ui.triple_arrow_13": {
+   "textures": "textures/ui/mi/display/triple_arrow_13"
+  },
+  "mi.ui.triple_arrow_14": {
+   "textures": "textures/ui/mi/display/triple_arrow_14"
+  },
+  "mi.ui.triple_arrow_15": {
+   "textures": "textures/ui/mi/display/triple_arrow_15"
+  },
+  "mi.ui.triple_arrow_16": {
+   "textures": "textures/ui/mi/display/triple_arrow_16"
+  },
+  "mi.ui.triple_arrow_17": {
+   "textures": "textures/ui/mi/display/triple_arrow_17"
+  },
+  "mi.ui.triple_arrow_18": {
+   "textures": "textures/ui/mi/display/triple_arrow_18"
+  },
+  "mi.ui.triple_arrow_19": {
+   "textures": "textures/ui/mi/display/triple_arrow_19"
+  },
+  "mi.ui.triple_arrow_20": {
+   "textures": "textures/ui/mi/display/triple_arrow_20"
+  },
+  "mi.ui.wiremill_0": {
+   "textures": "textures/ui/mi/display/wiremill_0"
+  },
+  "mi.ui.wiremill_1": {
+   "textures": "textures/ui/mi/display/wiremill_1"
+  },
+  "mi.ui.wiremill_2": {
+   "textures": "textures/ui/mi/display/wiremill_2"
+  },
+  "mi.ui.wiremill_3": {
+   "textures": "textures/ui/mi/display/wiremill_3"
+  },
+  "mi.ui.wiremill_4": {
+   "textures": "textures/ui/mi/display/wiremill_4"
+  },
+  "mi.ui.wiremill_5": {
+   "textures": "textures/ui/mi/display/wiremill_5"
+  },
+  "mi.ui.wiremill_6": {
+   "textures": "textures/ui/mi/display/wiremill_6"
+  },
+  "mi.ui.wiremill_7": {
+   "textures": "textures/ui/mi/display/wiremill_7"
+  },
+  "mi.ui.wiremill_8": {
+   "textures": "textures/ui/mi/display/wiremill_8"
+  },
+  "mi.ui.wiremill_9": {
+   "textures": "textures/ui/mi/display/wiremill_9"
+  },
+  "mi.ui.wiremill_10": {
+   "textures": "textures/ui/mi/display/wiremill_10"
+  },
+  "mi.ui.wiremill_11": {
+   "textures": "textures/ui/mi/display/wiremill_11"
+  },
+  "mi.ui.wiremill_12": {
+   "textures": "textures/ui/mi/display/wiremill_12"
+  },
+  "mi.ui.wiremill_13": {
+   "textures": "textures/ui/mi/display/wiremill_13"
+  },
+  "mi.ui.wiremill_14": {
+   "textures": "textures/ui/mi/display/wiremill_14"
+  },
+  "mi.ui.wiremill_15": {
+   "textures": "textures/ui/mi/display/wiremill_15"
+  },
+  "mi.ui.wiremill_16": {
+   "textures": "textures/ui/mi/display/wiremill_16"
+  },
+  "mi.ui.wiremill_17": {
+   "textures": "textures/ui/mi/display/wiremill_17"
+  },
+  "mi.ui.wiremill_18": {
+   "textures": "textures/ui/mi/display/wiremill_18"
+  },
+  "mi.ui.wiremill_19": {
+   "textures": "textures/ui/mi/display/wiremill_19"
+  },
+  "mi.ui.wiremill_20": {
+   "textures": "textures/ui/mi/display/wiremill_20"
+  },
+  "mi.ui.bar_0": {
+   "textures": "textures/ui/mi/display/bar_0"
+  },
+  "mi.ui.bar_1": {
+   "textures": "textures/ui/mi/display/bar_1"
+  },
+  "mi.ui.bar_2": {
+   "textures": "textures/ui/mi/display/bar_2"
+  },
+  "mi.ui.bar_3": {
+   "textures": "textures/ui/mi/display/bar_3"
+  },
+  "mi.ui.bar_4": {
+   "textures": "textures/ui/mi/display/bar_4"
+  },
+  "mi.ui.bar_5": {
+   "textures": "textures/ui/mi/display/bar_5"
+  },
+  "mi.ui.bar_6": {
+   "textures": "textures/ui/mi/display/bar_6"
+  },
+  "mi.ui.bar_7": {
+   "textures": "textures/ui/mi/display/bar_7"
+  },
+  "mi.ui.bar_8": {
+   "textures": "textures/ui/mi/display/bar_8"
+  },
+  "mi.ui.bar_9": {
+   "textures": "textures/ui/mi/display/bar_9"
+  },
+  "mi.ui.bar_10": {
+   "textures": "textures/ui/mi/display/bar_10"
+  },
+  "mi.ui.bar_11": {
+   "textures": "textures/ui/mi/display/bar_11"
+  },
+  "mi.ui.bar_12": {
+   "textures": "textures/ui/mi/display/bar_12"
+  },
+  "mi.ui.bar_13": {
+   "textures": "textures/ui/mi/display/bar_13"
+  },
+  "mi.ui.bar_14": {
+   "textures": "textures/ui/mi/display/bar_14"
+  },
+  "mi.ui.bar_15": {
+   "textures": "textures/ui/mi/display/bar_15"
+  },
+  "mi.ui.bar_16": {
+   "textures": "textures/ui/mi/display/bar_16"
+  },
+  "mi.ui.bar_17": {
+   "textures": "textures/ui/mi/display/bar_17"
+  },
+  "mi.ui.bar_18": {
+   "textures": "textures/ui/mi/display/bar_18"
+  },
+  "mi.ui.bar_19": {
+   "textures": "textures/ui/mi/display/bar_19"
+  },
+  "mi.ui.bar_20": {
+   "textures": "textures/ui/mi/display/bar_20"
+  },
+  "mi.ui.bar_21": {
+   "textures": "textures/ui/mi/display/bar_21"
+  },
+  "mi.ui.bar_22": {
+   "textures": "textures/ui/mi/display/bar_22"
+  },
+  "mi.ui.bar_23": {
+   "textures": "textures/ui/mi/display/bar_23"
+  },
+  "mi.ui.bar_24": {
+   "textures": "textures/ui/mi/display/bar_24"
+  },
+  "mi.ui.bar_25": {
+   "textures": "textures/ui/mi/display/bar_25"
+  },
+  "mi.ui.lock_on": {
+   "textures": "textures/ui/mi/display/lock_on"
+  },
+  "mi.ui.lock_off": {
+   "textures": "textures/ui/mi/display/lock_off"
+  },
+  "mi.ui.item_auto_on": {
+   "textures": "textures/ui/mi/display/item_auto_on"
+  },
+  "mi.ui.item_auto_off": {
+   "textures": "textures/ui/mi/display/item_auto_off"
+  },
+  "mi.ui.fluid_auto_on": {
+   "textures": "textures/ui/mi/display/fluid_auto_on"
+  },
+  "mi.ui.fluid_auto_off": {
+   "textures": "textures/ui/mi/display/fluid_auto_off"
+  },
+  "mi.ui.previous_on": {
+   "textures": "textures/ui/mi/display/previous_on"
+  },
+  "mi.ui.previous_off": {
+   "textures": "textures/ui/mi/display/previous_off"
+  },
+  "mi.ui.next_on": {
+   "textures": "textures/ui/mi/display/next_on"
+  },
+  "mi.ui.next_off": {
+   "textures": "textures/ui/mi/display/next_off"
+  },
+  "mi.ui.minus_on": {
+   "textures": "textures/ui/mi/display/minus_on"
+  },
+  "mi.ui.minus_off": {
+   "textures": "textures/ui/mi/display/minus_off"
+  },
+  "mi.ui.plus_on": {
+   "textures": "textures/ui/mi/display/plus_on"
+  },
+  "mi.ui.plus_off": {
+   "textures": "textures/ui/mi/display/plus_off"
+  },
+  "mi.ui.fluid_acetylene": {
+   "textures": "textures/ui/mi/display/fluid_acetylene"
+  },
+  "mi.ui.fluid_acrylic_acid": {
+   "textures": "textures/ui/mi/display/fluid_acrylic_acid"
+  },
+  "mi.ui.fluid_acrylic_glue": {
+   "textures": "textures/ui/mi/display/fluid_acrylic_glue"
+  },
+  "mi.ui.fluid_argon": {
+   "textures": "textures/ui/mi/display/fluid_argon"
+  },
+  "mi.ui.fluid_benzene": {
+   "textures": "textures/ui/mi/display/fluid_benzene"
+  },
+  "mi.ui.fluid_biodiesel": {
+   "textures": "textures/ui/mi/display/fluid_biodiesel"
+  },
+  "mi.ui.fluid_boosted_diesel": {
+   "textures": "textures/ui/mi/display/fluid_boosted_diesel"
+  },
+  "mi.ui.fluid_butadiene": {
+   "textures": "textures/ui/mi/display/fluid_butadiene"
+  },
+  "mi.ui.fluid_caprolactam": {
+   "textures": "textures/ui/mi/display/fluid_caprolactam"
+  },
+  "mi.ui.fluid_chlorine": {
+   "textures": "textures/ui/mi/display/fluid_chlorine"
+  },
+  "mi.ui.fluid_chromium_hydrochloric_solution": {
+   "textures": "textures/ui/mi/display/fluid_chromium_hydrochloric_solution"
+  },
+  "mi.ui.fluid_creosote": {
+   "textures": "textures/ui/mi/display/fluid_creosote"
+  },
+  "mi.ui.fluid_crude_oil": {
+   "textures": "textures/ui/mi/display/fluid_crude_oil"
+  },
+  "mi.ui.fluid_cryofluid": {
+   "textures": "textures/ui/mi/display/fluid_cryofluid"
+  },
+  "mi.ui.fluid_deuterium": {
+   "textures": "textures/ui/mi/display/fluid_deuterium"
+  },
+  "mi.ui.fluid_diesel": {
+   "textures": "textures/ui/mi/display/fluid_diesel"
+  },
+  "mi.ui.fluid_diethyl_ether": {
+   "textures": "textures/ui/mi/display/fluid_diethyl_ether"
+  },
+  "mi.ui.fluid_ethanol": {
+   "textures": "textures/ui/mi/display/fluid_ethanol"
+  },
+  "mi.ui.fluid_ethylbenzene": {
+   "textures": "textures/ui/mi/display/fluid_ethylbenzene"
+  },
+  "mi.ui.fluid_ethylene": {
+   "textures": "textures/ui/mi/display/fluid_ethylene"
+  },
+  "mi.ui.fluid_heavy_fuel": {
+   "textures": "textures/ui/mi/display/fluid_heavy_fuel"
+  },
+  "mi.ui.fluid_heavy_water": {
+   "textures": "textures/ui/mi/display/fluid_heavy_water"
+  },
+  "mi.ui.fluid_heavy_water_steam": {
+   "textures": "textures/ui/mi/display/fluid_heavy_water_steam"
+  },
+  "mi.ui.fluid_helium": {
+   "textures": "textures/ui/mi/display/fluid_helium"
+  },
+  "mi.ui.fluid_helium_3": {
+   "textures": "textures/ui/mi/display/fluid_helium_3"
+  },
+  "mi.ui.fluid_helium_plasma": {
+   "textures": "textures/ui/mi/display/fluid_helium_plasma"
+  },
+  "mi.ui.fluid_high_pressure_heavy_water": {
+   "textures": "textures/ui/mi/display/fluid_high_pressure_heavy_water"
+  },
+  "mi.ui.fluid_high_pressure_heavy_water_steam": {
+   "textures": "textures/ui/mi/display/fluid_high_pressure_heavy_water_steam"
+  },
+  "mi.ui.fluid_high_pressure_steam": {
+   "textures": "textures/ui/mi/display/fluid_high_pressure_steam"
+  },
+  "mi.ui.fluid_high_pressure_water": {
+   "textures": "textures/ui/mi/display/fluid_high_pressure_water"
+  },
+  "mi.ui.fluid_hydrochloric_acid": {
+   "textures": "textures/ui/mi/display/fluid_hydrochloric_acid"
+  },
+  "mi.ui.fluid_hydrogen": {
+   "textures": "textures/ui/mi/display/fluid_hydrogen"
+  },
+  "mi.ui.fluid_light_fuel": {
+   "textures": "textures/ui/mi/display/fluid_light_fuel"
+  },
+  "mi.ui.fluid_liquid_air": {
+   "textures": "textures/ui/mi/display/fluid_liquid_air"
+  },
+  "mi.ui.fluid_lubricant": {
+   "textures": "textures/ui/mi/display/fluid_lubricant"
+  },
+  "mi.ui.fluid_manganese_sulfuric_solution": {
+   "textures": "textures/ui/mi/display/fluid_manganese_sulfuric_solution"
+  },
+  "mi.ui.fluid_methane": {
+   "textures": "textures/ui/mi/display/fluid_methane"
+  },
+  "mi.ui.fluid_molten_redstone": {
+   "textures": "textures/ui/mi/display/fluid_molten_redstone"
+  },
+  "mi.ui.fluid_naphtha": {
+   "textures": "textures/ui/mi/display/fluid_naphtha"
+  },
+  "mi.ui.fluid_nitrogen": {
+   "textures": "textures/ui/mi/display/fluid_nitrogen"
+  },
+  "mi.ui.fluid_nylon": {
+   "textures": "textures/ui/mi/display/fluid_nylon"
+  },
+  "mi.ui.fluid_oxygen": {
+   "textures": "textures/ui/mi/display/fluid_oxygen"
+  },
+  "mi.ui.fluid_plant_oil": {
+   "textures": "textures/ui/mi/display/fluid_plant_oil"
+  },
+  "mi.ui.fluid_platinum_sulfuric_solution": {
+   "textures": "textures/ui/mi/display/fluid_platinum_sulfuric_solution"
+  },
+  "mi.ui.fluid_polyethylene": {
+   "textures": "textures/ui/mi/display/fluid_polyethylene"
+  },
+  "mi.ui.fluid_polyvinyl_chloride": {
+   "textures": "textures/ui/mi/display/fluid_polyvinyl_chloride"
+  },
+  "mi.ui.fluid_propene": {
+   "textures": "textures/ui/mi/display/fluid_propene"
+  },
+  "mi.ui.fluid_purified_platinum_sulfuric_solution": {
+   "textures": "textures/ui/mi/display/fluid_purified_platinum_sulfuric_solution"
+  },
+  "mi.ui.fluid_raw_biodiesel": {
+   "textures": "textures/ui/mi/display/fluid_raw_biodiesel"
+  },
+  "mi.ui.fluid_raw_synthetic_oil": {
+   "textures": "textures/ui/mi/display/fluid_raw_synthetic_oil"
+  },
+  "mi.ui.fluid_shale_oil": {
+   "textures": "textures/ui/mi/display/fluid_shale_oil"
+  },
+  "mi.ui.fluid_sodium_hydroxide": {
+   "textures": "textures/ui/mi/display/fluid_sodium_hydroxide"
+  },
+  "mi.ui.fluid_soldering_alloy": {
+   "textures": "textures/ui/mi/display/fluid_soldering_alloy"
+  },
+  "mi.ui.fluid_steam": {
+   "textures": "textures/ui/mi/display/fluid_steam"
+  },
+  "mi.ui.fluid_steam_cracked_heavy_fuel": {
+   "textures": "textures/ui/mi/display/fluid_steam_cracked_heavy_fuel"
+  },
+  "mi.ui.fluid_steam_cracked_light_fuel": {
+   "textures": "textures/ui/mi/display/fluid_steam_cracked_light_fuel"
+  },
+  "mi.ui.fluid_steam_cracked_naphtha": {
+   "textures": "textures/ui/mi/display/fluid_steam_cracked_naphtha"
+  },
+  "mi.ui.fluid_styrene": {
+   "textures": "textures/ui/mi/display/fluid_styrene"
+  },
+  "mi.ui.fluid_styrene_butadiene": {
+   "textures": "textures/ui/mi/display/fluid_styrene_butadiene"
+  },
+  "mi.ui.fluid_styrene_butadiene_rubber": {
+   "textures": "textures/ui/mi/display/fluid_styrene_butadiene_rubber"
+  },
+  "mi.ui.fluid_sugar_solution": {
+   "textures": "textures/ui/mi/display/fluid_sugar_solution"
+  },
+  "mi.ui.fluid_sulfuric_acid": {
+   "textures": "textures/ui/mi/display/fluid_sulfuric_acid"
+  },
+  "mi.ui.fluid_sulfuric_crude_oil": {
+   "textures": "textures/ui/mi/display/fluid_sulfuric_crude_oil"
+  },
+  "mi.ui.fluid_sulfuric_heavy_fuel": {
+   "textures": "textures/ui/mi/display/fluid_sulfuric_heavy_fuel"
+  },
+  "mi.ui.fluid_sulfuric_light_fuel": {
+   "textures": "textures/ui/mi/display/fluid_sulfuric_light_fuel"
+  },
+  "mi.ui.fluid_sulfuric_naphtha": {
+   "textures": "textures/ui/mi/display/fluid_sulfuric_naphtha"
+  },
+  "mi.ui.fluid_synthetic_oil": {
+   "textures": "textures/ui/mi/display/fluid_synthetic_oil"
+  },
+  "mi.ui.fluid_synthetic_rubber": {
+   "textures": "textures/ui/mi/display/fluid_synthetic_rubber"
+  },
+  "mi.ui.fluid_toluene": {
+   "textures": "textures/ui/mi/display/fluid_toluene"
+  },
+  "mi.ui.fluid_tritium": {
+   "textures": "textures/ui/mi/display/fluid_tritium"
+  },
+  "mi.ui.fluid_uu_matter": {
+   "textures": "textures/ui/mi/display/fluid_uu_matter"
+  },
+  "mi.ui.fluid_vinyl_chloride": {
+   "textures": "textures/ui/mi/display/fluid_vinyl_chloride"
+  },
+  "mi.ui.fluid_water": {
+   "textures": "textures/ui/mi/display/fluid_water"
+  },
+  "mi.ui.fluid_lava": {
+   "textures": "textures/ui/mi/display/fluid_lava"
+  },
+  "mi.ui.empty_1": {
+   "textures": "textures/ui/mi/display/empty_1"
+  },
+  "mi.ui.empty_2": {
+   "textures": "textures/ui/mi/display/empty_2"
+  },
+  "mi.ui.empty_3": {
+   "textures": "textures/ui/mi/display/empty_3"
+  },
+  "mi.ui.empty_4": {
+   "textures": "textures/ui/mi/display/empty_4"
+  },
+  "mi.ui.empty_5": {
+   "textures": "textures/ui/mi/display/empty_5"
+  },
+  "mi.ui.empty_6": {
+   "textures": "textures/ui/mi/display/empty_6"
+  },
+  "mi.ui.empty_7": {
+   "textures": "textures/ui/mi/display/empty_7"
+  },
+  "mi.ui.empty_8": {
+   "textures": "textures/ui/mi/display/empty_8"
+  },
+  "mi.ui.empty_9": {
+   "textures": "textures/ui/mi/display/empty_9"
+  },
+  "mi.ui.empty_10": {
+   "textures": "textures/ui/mi/display/empty_10"
+  },
+  "mi.ui.empty_11": {
+   "textures": "textures/ui/mi/display/empty_11"
+  },
+  "mi.ui.empty_12": {
+   "textures": "textures/ui/mi/display/empty_12"
+  },
+  "mi.ui.empty_13": {
+   "textures": "textures/ui/mi/display/empty_13"
+  },
+  "mi.ui.empty_14": {
+   "textures": "textures/ui/mi/display/empty_14"
+  },
+  "mi.ui.empty_15": {
+   "textures": "textures/ui/mi/display/empty_15"
+  },
+  "mi.ui.empty_16": {
+   "textures": "textures/ui/mi/display/empty_16"
+  },
+  "mi.ui.cell_item": {
+   "textures": "textures/ui/mi/display/cell_item"
+  },
+  "mi.ui.cell_he_mox_fuel_rod": {
+   "textures": "textures/ui/mi/display/cell_he_mox_fuel_rod"
+  },
+  "mi.ui.cell_he_mox_fuel_rod_double": {
+   "textures": "textures/ui/mi/display/cell_he_mox_fuel_rod_double"
+  },
+  "mi.ui.cell_he_mox_fuel_rod_quad": {
+   "textures": "textures/ui/mi/display/cell_he_mox_fuel_rod_quad"
+  },
+  "mi.ui.cell_he_uranium_fuel_rod": {
+   "textures": "textures/ui/mi/display/cell_he_uranium_fuel_rod"
+  },
+  "mi.ui.cell_he_uranium_fuel_rod_double": {
+   "textures": "textures/ui/mi/display/cell_he_uranium_fuel_rod_double"
+  },
+  "mi.ui.cell_he_uranium_fuel_rod_quad": {
+   "textures": "textures/ui/mi/display/cell_he_uranium_fuel_rod_quad"
+  },
+  "mi.ui.cell_le_mox_fuel_rod": {
+   "textures": "textures/ui/mi/display/cell_le_mox_fuel_rod"
+  },
+  "mi.ui.cell_le_mox_fuel_rod_double": {
+   "textures": "textures/ui/mi/display/cell_le_mox_fuel_rod_double"
+  },
+  "mi.ui.cell_le_mox_fuel_rod_quad": {
+   "textures": "textures/ui/mi/display/cell_le_mox_fuel_rod_quad"
+  },
+  "mi.ui.cell_le_uranium_fuel_rod": {
+   "textures": "textures/ui/mi/display/cell_le_uranium_fuel_rod"
+  },
+  "mi.ui.cell_le_uranium_fuel_rod_double": {
+   "textures": "textures/ui/mi/display/cell_le_uranium_fuel_rod_double"
+  },
+  "mi.ui.cell_le_uranium_fuel_rod_quad": {
+   "textures": "textures/ui/mi/display/cell_le_uranium_fuel_rod_quad"
+  },
+  "mi.ui.cell_uranium_fuel_rod": {
+   "textures": "textures/ui/mi/display/cell_uranium_fuel_rod"
+  },
+  "mi.ui.cell_uranium_fuel_rod_double": {
+   "textures": "textures/ui/mi/display/cell_uranium_fuel_rod_double"
+  },
+  "mi.ui.cell_uranium_fuel_rod_quad": {
+   "textures": "textures/ui/mi/display/cell_uranium_fuel_rod_quad"
+  },
+  "mi.ui.cell_small_heat_exchanger": {
+   "textures": "textures/ui/mi/display/cell_small_heat_exchanger"
+  },
+  "mi.ui.cell_large_heat_exchanger": {
+   "textures": "textures/ui/mi/display/cell_large_heat_exchanger"
+  },
+  "mi.ui.cell_carbon_large_plate": {
+   "textures": "textures/ui/mi/display/cell_carbon_large_plate"
+  },
+  "mi.ui.cell_invar_large_plate": {
+   "textures": "textures/ui/mi/display/cell_invar_large_plate"
+  },
+  "mi.ui.cell_cadmium_control_rod": {
+   "textures": "textures/ui/mi/display/cell_cadmium_control_rod"
+  },
+  "mi.ui.cell_fluid": {
+   "textures": "textures/ui/mi/display/cell_fluid"
+  },
+  "mi.ui.cell_water": {
+   "textures": "textures/ui/mi/display/cell_water"
+  },
+  "mi.ui.cell_high_pressure_water": {
+   "textures": "textures/ui/mi/display/cell_high_pressure_water"
+  },
+  "mi.ui.cell_heavy_water": {
+   "textures": "textures/ui/mi/display/cell_heavy_water"
+  },
+  "mi.ui.cell_high_pressure_heavy_water": {
+   "textures": "textures/ui/mi/display/cell_high_pressure_heavy_water"
+  },
+  "mi.ui.mode_0": {
+   "textures": "textures/ui/mi/display/mode_0"
+  },
+  "mi.ui.mode_1": {
+   "textures": "textures/ui/mi/display/mode_1"
+  },
+  "mi.ui.mode_2": {
+   "textures": "textures/ui/mi/display/mode_2"
+  },
+  "mi.ui.mode_3": {
+   "textures": "textures/ui/mi/display/mode_3"
+  },
+  "mi.ui.mode_4": {
+   "textures": "textures/ui/mi/display/mode_4"
+  },
+  "mi.ui.mode_5": {
+   "textures": "textures/ui/mi/display/mode_5"
+  },
+  "mi.ui.neutrons_0": {
+   "textures": "textures/ui/mi/display/neutrons_0"
+  },
+  "mi.ui.neutrons_1": {
+   "textures": "textures/ui/mi/display/neutrons_1"
+  },
+  "mi.ui.neutrons_2": {
+   "textures": "textures/ui/mi/display/neutrons_2"
   }
  }
 }

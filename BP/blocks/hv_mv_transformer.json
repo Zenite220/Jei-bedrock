@@ -106,6 +106,11 @@
       },
       "minecraft:loot": "loot_tables/blocks/hv_mv_transformer.json",
       "minecraft:block_entity": {
+        "container": {
+          "slot_count": 2,
+          "title": "mi:hv_mv_transformer",
+          "show_ui_on_interaction": true
+        },
         "dynamic_properties": true
       },
       "minecraft:tick": {
@@ -119,7 +124,6 @@
         "movement_type": "immovable"
       },
       "modern_industrialization:machine": {},
-      "modern_industrialization:screen": {},
       "minecraft:redstone_consumer": {
         "min_power": 0,
         "propagates_power": false

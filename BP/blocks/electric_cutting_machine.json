@@ -138,8 +138,8 @@
       "minecraft:loot": "loot_tables/blocks/electric_cutting_machine.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 2,
-          "title": "tile.modern_industrialization:electric_cutting_machine.name",
+          "slot_count": 21,
+          "title": "mi:electric_cutting_machine",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

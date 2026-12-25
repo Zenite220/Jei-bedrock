@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.1.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.2.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -27,7 +27,11 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 
 **Assets:** all block, item, fluid and interface textures of the mod, 111 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
-**Interfaces:** machine contents use the native container screen. Forms cover energy, tanks, progress, output sides, slot locks, capacity limits, upgrades and modules, pipes, multiblock shapes and missing blocks, the reactor, the forge hammer, tools, the guidebook and the recipe viewer.
+**Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Forms cover machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook and the recipe viewer.
+
+## New in 1.2.0
+
+Every machine has one screen, laid out as in Java: item slots at their places, energy bar, progress, efficiency and temperature bars, tanks that take buckets, buttons for automatic output and slot locks, the panels for upgrades and multiblock shapes, the status display of multiblocks and the reactor map with its six views. Before, a machine had the game's plain container window and a separate form. Worlds made with 1.1.0 keep their machines, items and modules (tested).
 
 ## New in 1.1.0
 
@@ -46,7 +50,7 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 
 ## Gameplay tests
 
-124 tests with about 5,700 checks in 16 suites (including `multiplayer`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
+137 tests with about 7,400 checks in 17 suites (including `multiplayer`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
 
 | Suite | What it does | Result |
 |---|---|---|
@@ -57,11 +61,13 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 | `coverage` | Every item, block, explosion drop, steam machine, storage unit, transformer, hatch, pipe, tank, barrel, bucket and advancement | passed |
 | `factory` | One line from cold coal, water and raw iron over boiler, turbine, cable, pipes and three machines to plates in a chest | passed |
 | `machines`, `pipes`, `players`, `gear`, `world`, `terrain` | Energy costs, filters, wrench, screens, tools, flight, trades, ores in fresh chunks | passed |
+| `screens` | Every machine screen is opened; gauges, clicks, buckets, modules, lock editing, reactor views, two viewers; nothing of a screen stays behind when it is closed, broken or blown up | passed |
+| `upgrade` | A world made with 1.1.0 opened with 1.2.0 (run by `upgrade_bds.py`) | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
-| `perf` | 200 running machines and 600 pipes: 4.6 ms per tick on average, 8 ms at worst, of 50 available. The same with 200 of the pipes disguised | passed |
+| `perf` | 200 running machines and 600 pipes: 4.5 ms per tick on average, 10 ms at worst, of 50 available. The same with 200 of the pipes disguised | passed |
 
-A separate check (`tools/validate.py`, 56 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
+A separate check (`tools/validate.py`, 61 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
 
 Not run by a test: the one smithing recipe (netherite hammer), because simulated players cannot use a smithing table. Multiblock recipes ran on a stand-in block without energy limits; in the real structures, up to three recipes per controller ran.
 
@@ -79,10 +85,12 @@ With up to six simulated players on one server (`multiplayer` suite, passed):
 
 ## Faults found and fixed by the tests
 
-The first one existed only while 1.1.0 was being made, the others before 1.0.0.
+The first existed only while 1.2.0 was being made. The second was in 1.0.0 and 1.1.0. The third existed only while 1.1.0 was being made, the others before 1.0.0.
 
 | Fault | Effect |
 |---|---|
+| A machine broken while its screen was open dropped its modules twice | Items were doubled |
+| A block whose state changes can miss its update for 20 to 30 ticks, and machines were paused after 25 | On a busy server a multiblock could show "Shape Invalid" for a moment. The limit is now 45 |
 | A barrel put where another had been taken away received its contents again | Items were doubled |
 | Explosions destroyed machines, hatches, casings and metal blocks without a drop | A creeper could delete a machine. 189 block types were affected |
 | Bedrock's own copper nugget replaced the mod's | Copper nuggets made by hand did not work in the mod's recipes, including the guidebook |
@@ -93,7 +101,7 @@ The first one existed only while 1.1.0 was being made, the others before 1.0.0.
 
 [LIMITATIONS.md](LIMITATIONS.md) has the full list. The ones players notice most:
 
-- A machine has two screens, the container and a form, because packs cannot redesign container screens.
+- The machine screens rely on JSON UI, which Mojang may change. They have not been seen in a client. The Extreme reactor map scrolls.
 - Creative flight is moved by the server and less smooth on a slow connection.
 - The recipe search finds items of the base game by English id only.
 - Recipes for AE2, Create and Mekanism are left out, because those mods do not exist on Bedrock.

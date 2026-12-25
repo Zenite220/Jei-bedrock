@@ -11,6 +11,7 @@ import sys
 from PIL import Image
 
 from common import *
+from ui_layout import TEXTS, display_items, layouts, screen_texts
 
 fails, passed = [], []
 
@@ -316,6 +317,55 @@ check("the list of items without a recipe is up to date", UNOBTAINABLE - set(los
 man = {p: load(f"{p}/manifest.json") for p in (BP, RP)}
 check("manifests agree", [] if man[BP]["header"]["version"] == man[RP]["header"]["version"] and man[RP]["header"]["uuid"] in [d.get("uuid") for d in man[BP]["dependencies"]]
       and not any("beta" in d.get("version", "") for d in man[BP]["dependencies"] if isinstance(d.get("version"), str)) else ["version, uuid or beta module"], 2)
+
+# ---- machine screens
+LAY, uif = layouts(), load(RP + "/ui/mi/machine_screens.json")
+own = {k.partition("@")[0]: k.partition("@")[2] for k in uif if k != "namespace"}
+# controls of the game's ui_common.json these screens build on
+COMMON = {"container_item", "item_renderer", "hover_text", "empty_panel", "toggle", "container_gamepad_helpers", "selected_item_details_factory", "item_lock_notification_factory", "root_panel", "close_button",
+          "inventory_take_progress_icon_button", "flying_item_renderer", "inventory_selected_icon_button", "gamepad_cursor_button", "screen_background"}
+bad, total = [], 0
+
+
+def ui_walk(o, where, vars_):
+    """References, pictures, and slot numbers that fit the machine's container."""
+    global total
+    if isinstance(o, list):
+        for x in o:
+            ui_walk(x, where, vars_)
+    elif isinstance(o, dict):
+        for k, x in o.items():
+            refs = [k.partition("@")[2]] if "@" in k else []
+            if isinstance(x, str):
+                refs += [x] if re.fullmatch(r"(common|mi_machine)\.\w+", x) else []
+                if x.startswith("textures/") and not exists(x):
+                    bad.append((where, x))
+            for r in refs:
+                total += 1
+                ns, _, n = r.partition(".")
+                if not (r.startswith("$") or (ns == "mi_machine" and n in own) or (ns == "common" and n in COMMON)):
+                    bad.append((where, r))
+            if k == "$i" and where.endswith("_content") and not 0 <= x < LAY[where[:-8]]["slots"]:
+                bad.append((where, k, x))
+            ui_walk(x, where, vars_)
+
+
+for k, v in uif.items():
+    if k != "namespace":
+        ui_walk({k: v}, k.partition("@")[0], {})
+check("machine screens: controls, pictures and slot numbers exist", bad, total)
+vanilla_ui = os.environ.get("SAMPLES", "/home/user/mojang/bedrock-samples") + "/resource_pack/ui/ui_common.json"
+if os.path.exists(vanilla_ui):
+    raw = open(vanilla_ui, encoding="utf-8").read()
+    check("the game has the controls the screens build on", [c for c in COMMON if not re.search(rf'"{c}(@[\w.]+)?"\s*:', raw)], len(COMMON))
+hook = load(RP + "/ui/data_driven_container_screen.json")["screen"]["modifications"][0]["value"]
+titles = {re.search(r"'mi:(\w+)'", v["requires"])[1]: v["$screen_content"] for v in hook}
+box = lambda s: bfiles[s]["components"].get("minecraft:block_entity", {}).get("container") or bfiles[s]["components"].get("minecraft:container") or next((c["container"] for c in bfiles[s]["components"].values() if isinstance(c, dict) and "container" in c), {})
+check("every machine's container has the title and the slots of its screen", [s for s, l in LAY.items() if titles.get(s) != "mi_machine." + s or box(s).get("title") != "mi:" + s or box(s).get("slot_count") != l["slots"] or s + "_content" not in own]
+      + [s for s in D["machines"] if s != "large_tank_hatch" and s not in LAY], len(LAY))
+shown = display_items()
+check("display items exist and are hidden", [k for k in shown if k not in ifiles or not ifiles[k]["description"]["menu_category"].get("is_hidden_in_commands")] + [k for k in ifiles if k.startswith("ui_") and k not in shown], len(shown))
+check("screen texts exist in every language", [(l, k) for l, t in screen_texts().items() for k in TEXTS if not t.get(k)], len(TEXTS))
 
 # ---- official JSON schemas
 # Only the geometry schema is usable: the RP schemas of 1.26.70 reject formats the game itself ships (they want pack

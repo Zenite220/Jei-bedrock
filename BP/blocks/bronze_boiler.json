@@ -131,8 +131,8 @@
       "minecraft:loot": "loot_tables/blocks/bronze_boiler.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 1,
-          "title": "tile.modern_industrialization:bronze_boiler.name",
+          "slot_count": 14,
+          "title": "mi:bronze_boiler",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

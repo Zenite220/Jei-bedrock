@@ -138,8 +138,8 @@
       "minecraft:loot": "loot_tables/blocks/electric_macerator.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 5,
-          "title": "tile.modern_industrialization:electric_macerator.name",
+          "slot_count": 28,
+          "title": "mi:electric_macerator",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

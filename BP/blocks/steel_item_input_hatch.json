@@ -129,8 +129,8 @@
       "minecraft:loot": "loot_tables/blocks/steel_item_input_hatch.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 2,
-          "title": "tile.modern_industrialization:steel_item_input_hatch.name",
+          "slot_count": 8,
+          "title": "mi:steel_item_input_hatch",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

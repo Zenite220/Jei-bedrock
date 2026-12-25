@@ -127,8 +127,8 @@
       "minecraft:loot": "loot_tables/blocks/configurable_chest.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 27,
-          "title": "tile.modern_industrialization:configurable_chest.name",
+          "slot_count": 38,
+          "title": "mi:configurable_chest",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

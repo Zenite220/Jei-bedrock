@@ -4,12 +4,14 @@ import { MACHINES } from "../data/machines.js";
 import { NS, short, takeHeld } from "../core/util.js";
 import { discard, flush, instAt } from "../core/world.js";
 import { grant } from "./progress.js";
+import { closeScreen } from "../ui/screen.js";
 
 export function upgradeToSteel(player, m, simulate = false) {
   const now = short(m.id), to = now.replace("bronze_", "steel_");
   if (now === to || !["steam", "boiler", "steam_pump"].includes(m.d.k) || MACHINES[to]?.k !== m.d.k) return false;
   if (simulate) return true;
   if (!takeHeld(player, NS + "steel_upgrade")) return false;
+  closeScreen(m);
   const { block } = m, states = block.permutation.getAllStates(), data = m.serialize(), items = [];
   for (let i = 0; i < m.n; i++) { items.push(m.cont.getItem(i)); m.cont.setItem(i, undefined); }
   m.modules = () => [];                            // they travel with the data

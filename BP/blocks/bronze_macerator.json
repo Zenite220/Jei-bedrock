@@ -131,8 +131,8 @@
       "minecraft:loot": "loot_tables/blocks/bronze_macerator.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 5,
-          "title": "tile.modern_industrialization:bronze_macerator.name",
+          "slot_count": 22,
+          "title": "mi:bronze_macerator",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

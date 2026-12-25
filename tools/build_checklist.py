@@ -141,8 +141,8 @@ g += [("energy_bar", True, ["Energy bar", "`energy_bar`", f"{UI['energyFrames']}
 g += [(k, os.path.exists(f"{RP}/{UI['root']}{k}.png"), ["Sprite", f"`{k}`", "x".join(map(str, v))]) for k, v in UI["sprites"].items()]
 g += [("machine_screens", len(glob.glob(f"{RP}/{UI['root']}machine/*.png")) == len(M), ["Machine screens", "`machine/<machine id>`", f"{len(M)} backgrounds with slots drawn at the original positions"]),
       ("fluid_icons", True, ["Fluid icons", "`fluid/<fluid id>`", len(fl)])]
-for k, d in (("machine_screen", "slots, gauges, progress, tooltips"), ("side_config", "output side, item and fluid auto-extract"), ("slot_locking", "lock slots to an item or fluid"), ("adjustable_capacity", "limit how much a slot accepts"),
-             ("pipe_config", "in/out/both, priority, filter, upgrade"), ("shape_selection", "choose multiblock variant"), ("nuclear_reactor", "8x8 reactor grid with heat and neutron views"),
+for k, d in (("machine_screen", "107 screens in JSON UI: slots, gauges, tanks, buttons, tooltips"), ("side_config", "output side, item and fluid auto-extract"), ("slot_locking", "lock slots to an item or fluid"), ("adjustable_capacity", "limit how much a slot accepts"),
+             ("pipe_config", "in/out/both, priority, filter, upgrade"), ("shape_selection", "choose multiblock variant"), ("nuclear_reactor", "reactor map with six views"),
              ("recipe_viewer", f"replaces JEI/REI, {len(D['recipe_categories'])} categories"), ("guidebook", f"{len(load(DATA + '/guidebook/en_US.json'))} pages, {len(glob.glob(DATA + '/guidebook/*.json'))} languages")):
     g.append((k, True, ["Screen", f"`{k}`", d]))
 section("gui", "Interface", g, ["Kind", "Id", "Details"], ["P2", "P4"], "P1 = artwork and layout data ready. P2 = working screen. P4 = opened and operated by simulated players on the server; artwork can only be judged in the client.")

@@ -8,3 +8,6 @@ texts, translations and game data converted from it. Every copy of this port mus
 
 This port is not made, endorsed or supported by the authors of Modern Industrialization. Please do not report problems with
 the port to them. It is also not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.
+
+The technique of drawing machine screens with items in container slots was learned from **Bedrock Energistics Core** by
+Fluffyalien (ISC License). No file of that project is included.

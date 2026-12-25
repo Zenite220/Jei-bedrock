@@ -31,6 +31,8 @@ export class Machine extends Inst {
     this.fluidLocks = {};
     this.fluidRecipeLocks = {};
     this.viewers = new Map();                    // players with the container open
+    this.spilled = false;                        // broken with an open screen
+    this.screen = undefined;                     // ui/screen.js, while somebody looks at it
     this.changes = 0;
     this.eu = 0;
     this.active = false;
@@ -51,8 +53,11 @@ export class Machine extends Inst {
 
   // -------------------------------------------------------------- life cycle
   rebind() {
-    if (this.n && !this.cont?.isValid) {
-      this.cont = this.block.getComponent("minecraft:inventory").container;
+    if (!this.cont?.isValid) {
+      this.cont = this.block.getComponent("minecraft:inventory")?.container;
+      if (!this.cont) return;
+      // display items a crash or a server stop left behind; the slots behind the machine's own only live while the screen is open
+      if (this.cont.emptySlotsCount !== this.cont.size) for (let i = this.n; i < this.cont.size; i++) if (this.cont.getSlot(i).hasItem()) this.cont.setItem(i, undefined);
       this.slots = Array.from({ length: this.n }, (_, i) => this.cont.getSlot(i));
       this.handlers = undefined;
     }
@@ -103,7 +108,9 @@ export class Machine extends Inst {
     this.locks = map(o.l); this.fluidLocks = map(o.k); this.caps = map(o.m); this.recipeLocks = map(o.rl); this.fluidRecipeLocks = map(o.rk);
   }
   removed() {
-    // the engine drops the container contents itself; modules and hulls live in script data (MachineBlockEntity.dropExtra)
+    // the engine drops the container contents itself; modules and hulls live in script data (MachineBlockEntity.dropExtra),
+    // except while the screen is open: then they lie in the slots of its side panel
+    if (this.screen || this.spilled) return;
     for (const [id, n] of this.modules()) drop(this.dim, id, n, this.pos);
   }
   modules() {
@@ -132,7 +139,9 @@ export class Machine extends Inst {
   scan() {
     let changed = false;
     const guard = this.viewers.size > 0;
+    const editing = this.screen?.lock;           // ui/screen.js watches these slots then
     for (let i = 0; i < this.n; i++) {
+      if (editing && this.flagsOf(i) & P_LOCK) continue;
       const s = this.slots[i];
       let id = "", n = 0;
       if (s.hasItem()) { id = s.typeId; n = s.amount; }
@@ -186,7 +195,7 @@ export class Machine extends Inst {
   }
 
   itemHandler() {
-    if (!this.n || !this.cont?.isValid) return null;
+    if (!this.n || !this.cont?.isValid || this.screen?.lock) return null;      // no transport while a player edits the locks
     return (this.handlers ??= {
       c: this.cont,
       ins: (id) => { const l = []; for (let i = 0; i < this.n; i++) if (this.flagsOf(i) & PIPE_IN && this.allows(i, id) && this.acceptsItem(i, id)) l.push(i); return l; },

@@ -72,7 +72,7 @@ export class Inst {
     this.key = keyOf(this.x, this.y, this.z);
     this.phase = seq++;
     this.beat = clock.t;
-    this.limit = 25;
+    this.limit = 45;                             // ticks without a heartbeat until it is parked; a change of the block state can delay one by 20 to 30
     this.live = false;
     this.gone = false;
     this.dirty = false;

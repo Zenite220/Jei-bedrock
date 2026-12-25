@@ -135,8 +135,8 @@
       "minecraft:loot": "loot_tables/blocks/steel_mixer.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 6,
-          "title": "tile.modern_industrialization:steel_mixer.name",
+          "slot_count": 34,
+          "title": "mi:steel_mixer",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

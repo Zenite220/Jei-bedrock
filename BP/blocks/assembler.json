@@ -138,8 +138,8 @@
       "minecraft:loot": "loot_tables/blocks/assembler.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 12,
-          "title": "tile.modern_industrialization:assembler.name",
+          "slot_count": 53,
+          "title": "mi:assembler",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

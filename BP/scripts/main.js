@@ -20,6 +20,7 @@ import { toggleModule, REDSTONE_MODULE } from "./player/modules.js";
 import { startForms } from "./ui/forms.js";
 import { startMarks } from "./player/marks.js";
 import { startGuide } from "./ui/multiblock.js";
+import { startScreens } from "./ui/screen.js";
 
 for (const [id, d] of Object.entries(MACHINES)) register(NS + id, (b) => new KINDS[d.k](b));
 for (const [id, d] of Object.entries(STORAGE)) register(NS + id, d.k === "tank" ? (b) => new Tank(b) : (b) => new Barrel(b));
@@ -69,6 +70,7 @@ registerGear();
 registerProgress();
 startForms();
 startGuide();
+startScreens();
 startCamouflage();
 startMarks();
 startLoop();

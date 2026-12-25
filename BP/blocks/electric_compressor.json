@@ -138,8 +138,8 @@
       "minecraft:loot": "loot_tables/blocks/electric_compressor.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 2,
-          "title": "tile.modern_industrialization:electric_compressor.name",
+          "slot_count": 19,
+          "title": "mi:electric_compressor",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

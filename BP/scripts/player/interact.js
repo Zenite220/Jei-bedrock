@@ -15,6 +15,7 @@ import { machineForm, pipeForm, machineBucket, useBucket, fluidInBucket, fetchIt
 import { wantsLow } from "./modules.js";
 import { baseOf, gearAtStorage, gearAtTank, takesEnergy, takesFluid, toolUse } from "./gear.js";
 import { hammerForm } from "../ui/gear.js";
+import { openScreen, closeScreen } from "../ui/screen.js";
 import { upgradeToSteel, wax } from "./upgrade.js";
 
 const WRENCH = NS + "wrench", CARD = NS + "config_card", LUBRICANT = NS + "lubricant", HAMMER = NS + "forge_hammer";
@@ -73,8 +74,8 @@ function plan(player, block, item, face, at) {
         if ((fluidInBucket(id) || id === "minecraft:bucket") && bucketFits(inst, id)) return act((i) => machineBucket(player, i));
       }
       if (inst.d.k === "creative_eu") return undefined;
-      if (sneak || !inst.n) return act((i) => machineForm(player, i));
-      return undefined;                                                // the engine opens the container
+      if (sneak || !block.getComponent("minecraft:inventory")) return act((i) => machineForm(player, i));
+      return undefined;                                                // the engine opens the container, RP/ui draws the screen
     }
   }
   if (id === CARD && sneak && coverable(block)) return () => pickCover(player, coverOf(block));
@@ -381,13 +382,14 @@ export function registerEvents() {
     inst.scan();
     inst.viewers.set(player.id, player);
     watched.add(inst);
+    openScreen(inst);
   });
   world.afterEvents.blockContainerClosed.subscribe((e) => {
     const inst = lookup(e.block.dimension.id, e.block.x, e.block.y, e.block.z), player = e.closeSource.entity;
     if (!(inst instanceof Machine) || !player) return;
     if (!inst.gone) inst.scan();
     inst.viewers.delete(player.id);
-    if (!inst.viewers.size) watched.delete(inst);
+    if (!inst.viewers.size) { watched.delete(inst); closeScreen(inst); }
   });
   world.beforeEvents.playerLeave.subscribe(({ player }) => { lastUse.delete(player.id); lastClick.delete(player.id); const { id } = player; system.run(() => { for (const m of watched) m.viewers.delete(id); }); });
 

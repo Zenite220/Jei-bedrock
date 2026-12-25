@@ -126,6 +126,11 @@
       },
       "minecraft:loot": "loot_tables/blocks/configurable_tank.json",
       "minecraft:block_entity": {
+        "container": {
+          "slot_count": 20,
+          "title": "mi:configurable_tank",
+          "show_ui_on_interaction": true
+        },
         "dynamic_properties": true
       },
       "minecraft:tick": {
@@ -138,8 +143,7 @@
       "minecraft:movable": {
         "movement_type": "immovable"
       },
-      "modern_industrialization:machine": {},
-      "modern_industrialization:screen": {}
+      "modern_industrialization:machine": {}
     },
     "permutations": [
       {

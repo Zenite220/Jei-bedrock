@@ -142,8 +142,8 @@
       "minecraft:loot": "loot_tables/blocks/chemical_reactor.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 6,
-          "title": "tile.modern_industrialization:chemical_reactor.name",
+          "slot_count": 44,
+          "title": "mi:chemical_reactor",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

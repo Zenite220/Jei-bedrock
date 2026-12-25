@@ -2,7 +2,7 @@
 
 What Bedrock can and cannot do for this port, and what is built instead. Target: Bedrock **1.26.70 or newer**, stable Script API only (`@minecraft/server` 2.12.0, `@minecraft/server-ui` 2.4.0), no experiments.
 
-Everything below describes version 1.1.0 as it works now.
+Everything below describes version 1.2.0 as it works now.
 
 ## Verification
 
@@ -16,7 +16,7 @@ Everything below describes version 1.1.0 as it works now.
 
 | Fact | Source | Consequence |
 |---|---|---|
-| Custom blocks can have a real container of 1 to 54 slots (55 is rejected) | Measured | Machine inventories are native: real items, saved with the world, shared by all players. The largest machine needs 27 slots |
+| Custom blocks can have a real container of 1 to 54 slots (55 is rejected) | Measured | Machine inventories are native: real items, saved with the world, shared by all players. The largest machine uses 27 of them for items; the others draw the screen, see below |
 | Breaking a block drops its container contents | Measured | Items need no scripted drop, which avoids duplication bugs |
 | A block stores at most 1 KB of script data per add-on (900 characters fit, 2,000 fail) | Measured | Fluids, energy, progress and settings must be stored compactly per block |
 | Container and script data survive a change of block state | Measured | Switching active/inactive or rotating never loses contents |
@@ -27,7 +27,8 @@ Everything below describes version 1.1.0 as it works now.
 | A vanilla comparator reads a custom block behind it that is a redstone source | Measured | Comparators can read tanks, barrels and storage units, see below |
 | No custom liquid blocks | Documented | Fluids are virtual, see below |
 | The connection trait covers horizontal directions only | Documented | Pipe connections are block states set by script |
-| Container screens cannot be redesigned by packs, and the old UI format is being phased out | Documented | Split interface, see below |
+| A resource pack can give the containers of its own blocks another screen with JSON UI, but such a screen only knows the title and the items in the slots | Read in the game's UI files; **client check** | Gauges, tanks and buttons are hidden items in extra slots, see below. Mojang does not promise that these files stay as they are |
+| Scripts can neither open nor close a container, and do not see the pointer or clicks | Documented | A click on a button is noticed because its item is gone; it is put back in the same tick |
 | All faces of a block must use the same render method | Documented | Machine overlays use cut-out transparency; the original overlays have practically no half-transparent pixels, so nothing visible is lost |
 
 ### Permutation budget
@@ -40,9 +41,10 @@ The behaviour pack registers **24,136** block permutations, 37 % of the server's
 
 | Java | Bedrock alternative | Difference |
 |---|---|---|
-| One screen per machine with slots, gauges and buttons | Items: the native container screen. Gauges, fluids, progress, settings: a form with live values and the original artwork | Two screens instead of one; slots appear in the standard grid, not at their original positions |
-| Side configuration, slot locking, capacity limits, pipe filters | Forms opened with the wrench or from the machine form | Buttons and sliders instead of clicking on slots |
-| Nuclear reactor grid | Form with an 8x8 overview | Refreshes live, no hover tooltips |
+| One screen per machine with slots, gauges and buttons | The same screen for 107 machines, in JSON UI: the mod's backgrounds, slot positions, gauges, side panels, buttons and tooltips, taken from the Java screen classes. Opened by using the block; no helper entity is needed | See "Machine screens" below |
+| (no counterpart) | A form with details, by sneaking and using the machine with an empty hand: capacity limits, output side, missing blocks | Kept from the earlier versions; it also works if a game update breaks the screens |
+| Capacity limits (mouse wheel on a slot), pipe filters | Forms | Sliders and buttons; scripts do not see the mouse wheel. Slot locking works on the screen itself |
+| Nuclear reactor map with six views | The same map, colours, buttons and tooltips | The Extreme reactor has 69 cells, more than a container has room for: it shows four rows at a time, a click on the line under the title scrolls |
 | JEI/REI recipe pages | Recipe viewer in the guidebook: recipes and uses of every item and fluid, search by name | Finds items of the mod by their name in all 13 languages, with or without accents. Items of the base game are found by English id only, because scripts cannot read translated names. "The item in your hand" works for everything |
 | Forge hammer screen with a slot for the material and one for the hammer | Form: choose the material, how often, and the result | Uses the hammer in your hand or the first one you carry; without a hammer only the plain recipes are listed, as in Java |
 | GuideME guidebook | Forms with the original text, pictures and recipes | The 21 interactive 3D scenes become a block list with a plan of each layer. Some pages still name JEI; the viewer in the book does that job. A translated page whose sections differ from the English one can have a paragraph above the recipe instead of below it |
@@ -105,6 +107,28 @@ The behaviour pack registers **24,136** block permutations, 37 % of the server's
 | Rubber boots and helmet absorb falls and wall hits | Scripted | Same |
 | Singularity item animation | First frame only | Bedrock item icons cannot be animated |
 
+### Machine screens
+
+How it works: the title of the container (`mi:<machine>`) selects the screen, the slots behind the machine's own hold hidden items (`ui_...`) whose icons are the gauges and buttons, and the script changes them while somebody looks. They are removed when the last player closes the screen, and wherever else they turn up. In the tests no display item stayed behind in the world or in an inventory, also when the machine is broken or blown up while open.
+
+Differences from Java that are known without a client:
+
+| Java | Here |
+|---|---|
+| Bars change by one pixel per frame | The same steps, updated every second tick |
+| First line of a tooltip in each player's language | In the language of the player who opened the machine first; the other lines follow each player |
+| Locked empty slots show the item half transparent | The item is opaque, with the count 0 |
+| Configurable chest shows the locked item in every locked slot | Frames always, the items only while the lock button is on: no slots left |
+| The lock button is per player | It counts for everybody at that machine, and pipes and hoppers wait while it is on |
+| Clicking a tank with a container of any size | Buckets and the trash can |
+| Moving into a machine with shift fills the matching slots | The game picks the slot; what does not belong there comes back |
+| Hint on empty upgrade, hull and module slots | No hint |
+| Two buttons of the reactor use the game's own button picture | Drawn to look like it |
+| Closed with the keyboard | The same; with touch there is a close button |
+| Hatch of the large tank opens the tank's screen | Opens the tank's form |
+
+If the screens look wrong after a game update, the machines still work: details, tanks and settings are on the form.
+
 ### Multiplayer
 
 All state lives on the server, so every player sees the same machine. Bedrock-specific details:
@@ -141,12 +165,12 @@ No game client could run here, and the free client library for tests cannot use 
 3. Armour on the player (8 attachables).
 4. Five vanilla sound names that could not be confirmed on the server (marked in the checklist).
 5. Animation speed of the 111 animated block textures.
-6. Machine and pipe screens. On the server, every screen was opened, its live values and buttons were driven by script and the results checked, but how it looks and feels on keyboard, touch and controller was not.
+6. **Machine screens (new in 1.2.0), the first thing to look at.** The contents of all 107 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, whether a clicked button leaves its picture on the pointer for a moment, tooltips, touch and controller are unconfirmed. Pipe screens and other forms: opened and driven on the server, not seen.
 7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.
 8. The industrialist: it uses the model, animations and clothes of the game's own villager by name, and those names are only in the client's files.
 9. How flying with the jetpack, gravichestplate and quantum chestplate feels, and the fuel bar on tools.
 10. Guidebook pictures and long pages on small screens.
-11. Container window titles and slot layout, and whether items pushed back out of an output slot feel right with real network delay.
+11. Whether items pushed back out of an output slot feel right with real network delay.
 12. Particles: arrows and rings on pipes (position, direction, size) and the pictures of missing multiblock blocks.
 13. Pipes disguised as see-through blocks such as glass: the pipe is drawn by an entity inside the block.
 14. Several real players over a real network connection: joining, downloading the resource pack, and two people at one machine.

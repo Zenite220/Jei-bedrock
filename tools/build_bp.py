@@ -12,10 +12,11 @@ from PIL import Image
 from common import *
 import geometry as geo
 from build_world import build_world
+from ui_layout import layouts, display_items, screen_texts
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 1, 0]
+VERSION = [1, 2, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -223,11 +224,11 @@ def machine_block(s):
     if states:
         desc["states"] = states
     items = m.get("items", [])
-    title = f"tile.{MI}:{s}.name"
+    screen = LAYOUTS.get(s)                           # a container with the item slots and the slots that draw the screen; RP/ui knows it by its title
     comp = {**mining(s, b), "minecraft:geometry": {"identifier": r["geometry"], "bone_visibility": vis}, "minecraft:material_instances": materials(own, False), "minecraft:loot": loot(s, b),
-            "minecraft:block_entity": {**({"container": {"slot_count": len(items), "title": title, "show_ui_on_interaction": True}} if items else {}), "dynamic_properties": True},
+            "minecraft:block_entity": {**({"container": {"slot_count": screen["slots"], "title": f"mi:{s}", "show_ui_on_interaction": True}} if screen else {}), "dynamic_properties": True},
             "minecraft:tick": {"interval_range": [10, 10], "looping": True}, "minecraft:movable": {"movement_type": "immovable"}, f"{MI}:machine": {}}
-    if not items:
+    if not screen:
         comp[f"{MI}:screen"] = {}                     # no container to open, so a click opens the script screen
     reads = kind in ("storage_unit", "large_tank_hatch", "mb_tank") or s == "large_tank"
     if reads:
@@ -295,6 +296,7 @@ def machine_block(s):
     machines[s] = e
 
 
+LAYOUTS = layouts()
 for s in M:
     machine_block(s)
 machines["creative_storage_unit"] = {"k": "creative_eu", "it": [], "fl": [], "face": 0, "out": 0, "xi": 0, "xf": 0, "act": 0, "rs": 0}
@@ -587,6 +589,10 @@ for b in sorted({"minecraft:glass"} | {w for l in SHAPES.values() for x in l for
     if path:
         particle("ghost_" + b.split(":")[1], path, 0.33, 0.6, tint=(1, 1, 1, 0.75), material="particles_blend", texture_size=Image.open(f"{RP}/{path}.png").size if path.startswith("textures/mi/") else (16, 16))
         GHOSTS.append(b)
+for k, name in display_items().items():                      # what the machine screens are drawn with; never seen outside of them
+    dump_pretty(f"{BP}/items/{k}.json", {"format_version": FV, "minecraft:item": {"description": {"identifier": f"{MI}:{k}", "menu_category": {"category": "none", "is_hidden_in_commands": True}}, "components": {
+        "minecraft:icon": f"mi.ui.{k[3:]}", "minecraft:max_stack_size": 64, "minecraft:display_name": {"value": name or "\u00a7r"}}}})
+module("screens", SCREENS={s: {"n": l["n"], "mod": l["modules"], "spec": l["spec"]} for s, l in LAYOUTS.items()}, SCREEN_TEXT=screen_texts())
 module("shapes", SHAPES=SHAPES, GLASS=sorted(set(GLASS)), GHOSTS=GHOSTS)
 NUC = load(f"{DATA}/nuclear.json")
 SLOW = {"ULTRA_LIGHT": 0.95, "LIGHT": 0.8, "MEDIUM": 0.5, "HEAVY": 0.15}      # NuclearConstant.ScatteringType.slowFraction

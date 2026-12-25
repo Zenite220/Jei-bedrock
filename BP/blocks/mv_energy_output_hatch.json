@@ -120,6 +120,11 @@
       },
       "minecraft:loot": "loot_tables/blocks/mv_energy_output_hatch.json",
       "minecraft:block_entity": {
+        "container": {
+          "slot_count": 1,
+          "title": "mi:mv_energy_output_hatch",
+          "show_ui_on_interaction": true
+        },
         "dynamic_properties": true
       },
       "minecraft:tick": {
@@ -132,8 +137,7 @@
       "minecraft:movable": {
         "movement_type": "immovable"
       },
-      "modern_industrialization:machine": {},
-      "modern_industrialization:screen": {}
+      "modern_industrialization:machine": {}
     },
     "permutations": [
       {

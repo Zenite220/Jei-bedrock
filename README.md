@@ -13,7 +13,7 @@ On a dedicated server, unpack the file (it is a zip archive), put `MI_BP` into `
 
 ## Status
 
-Version 1.1.0. All four phases are done: assets, core systems, machines and progression, final tests and release. Version 1.1.0 adds comparators, disguised pipes, items with data in barrels and filters, search in every language, marks on pipes and pictures of missing multiblock blocks. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
+Version 1.2.0. All four phases are done: assets, core systems, machines and progression, final tests and release. Version 1.2.0 gives the machines the screens of the Java mod, in one window with slots, gauges, tanks and buttons. Version 1.1.0 added comparators, disguised pipes, items with data in barrels and filters, search in every language, marks on pipes and pictures of missing multiblock blocks. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
 
 Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated players. It has **not been seen in a game client yet**: how things look, sound and feel is unconfirmed. [LIMITATIONS.md](LIMITATIONS.md) has a short list of what to look at first.
 
@@ -21,8 +21,10 @@ Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated play
 
 | Action | Result |
 |---|---|
-| Use a machine | Opens its inventory (machines without item slots open their screen) |
-| Sneak and use a machine with an empty hand | Screen with energy, tanks, progress, output side, automatic output, slot locks and modules |
+| Use a machine | Opens its screen: slots, energy, tanks, progress, automatic output, locks, upgrades, shapes of multiblocks. Point at something for its values |
+| Click a tank on the screen with a bucket | Fills or empties it; the trash can empties the tank |
+| Click the lock on the screen, then a slot | Locks the slot to its content or to the item on the pointer, or unlocks it. Shift-click on the lock: all slots |
+| Sneak and use a machine with an empty hand | Details as a form: the same values, and output side, capacity limits, missing blocks of a multiblock |
 | Use a machine with a bucket, upgrade, machine hull, redstone module or overdrive module | Inserts it |
 | Wrench on a machine | Turns the front; sneaking sets the output side. The clicked zone (centre, edge, corner) chooses the direction |
 | Sneak with the wrench on a pipe, tank or barrel | Takes it down; tanks and barrels keep their contents |
@@ -34,7 +36,7 @@ Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated play
 | Sneak and use the configuration card on a full block, then use it on a pipe | Disguises the pipe as that block (costs one). Sneak and use the wrench to take it off |
 | Comparator next to a tank, barrel, storage unit or large tank | Signal from 0 to 15 by how full it is |
 | Use a barrel, or hit it | Puts items in, takes a stack out (sneak: one) |
-| Use a multiblock controller | Its screen: shape, missing blocks, material list, contents. The wrench shows what to build where |
+| Use a multiblock controller | Its screen: status, shape, upgrades. The details form lists the missing blocks and the materials, the wrench shows what to build where |
 | Use a forge hammer | Choose a material and what to make of it |
 | Use the guidebook (you get one on your first spawn) | Pages, advancements, and recipes and uses of every item |
 | Use a drill or storage unit | Its screen: fuel, water, batteries, modes |
@@ -65,6 +67,7 @@ Needs Python 3.11+ with Pillow (`jsonschema` optional), Node.js, curl and unzip.
 tools/fetch_inputs.sh            # unpack the jar, download vanilla data into .work/
 python3 tools/extract_data.py    # -> data/
 python3 tools/convert_assets.py  # -> RP/, data/render.json, data/ui.json
+python3 tools/build_ui.py        # -> RP/ui, pictures of the machine screens (always after convert_assets.py)
 python3 tools/build_bp.py        # -> BP/ definitions and BP/scripts/data/, RP/entity
 python3 tools/validate.py        # consistency checks
 python3 tools/build_checklist.py # -> CHECKLIST.md
@@ -76,6 +79,8 @@ The scripts in `BP/scripts/` outside `data/` are written by hand. Their tests ru
 ```sh
 BDS=/path/to/bedrock-server python3 tools/tests/run_bds.py            # all suites, in parallel
 BDS=/path/to/bedrock-server python3 tools/tests/run_bds.py perf.js    # load test, run it alone
+BDS=/path/to/bedrock-server python3 tools/tests/upgrade_bds.py OLD_BP OLD_RP   # a world made with an older release
+BDS=/path/to/bedrock-server python3 tools/tests/run_bds.py preview.js; python3 tools/preview_ui.py   # pictures of some screens, drawn without the game
 ```
 
 `tools/decompile.sh` decompiles the mod for reading its logic. `tools/smoke_pack.py` writes a throw-away behaviour pack that

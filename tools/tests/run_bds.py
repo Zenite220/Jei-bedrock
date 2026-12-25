@@ -111,6 +111,6 @@ def suite(job):
     return bad
 
 
-jobs = list(enumerate(sys.argv[1:] or ["extras.js", "multiblocks.js", "factory.js", "coverage.js", "controllers.js", "crafting.js", "multiplayer.js", "terrain.js", "machines.js", "recipes.js", "pipes.js", "players.js", "gear.js", "world.js", "persist.js:2", "shipped.js"]))
+jobs = list(enumerate(sys.argv[1:] or ["screens.js", "extras.js", "multiblocks.js", "factory.js", "coverage.js", "controllers.js", "crafting.js", "multiplayer.js", "terrain.js", "machines.js", "recipes.js", "pipes.js", "players.js", "gear.js", "world.js", "persist.js:2", "shipped.js"]))
 with ThreadPoolExecutor(max(1, min(3, (os.cpu_count() or 2) - 1))) as ex:
     sys.exit(any(list(ex.map(suite, jobs))))

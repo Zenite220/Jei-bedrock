@@ -138,8 +138,8 @@
       "minecraft:loot": "loot_tables/blocks/electric_unpacker.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 3,
-          "title": "tile.modern_industrialization:electric_unpacker.name",
+          "slot_count": 22,
+          "title": "mi:electric_unpacker",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

@@ -118,6 +118,11 @@
       },
       "minecraft:loot": "loot_tables/blocks/steam_blast_furnace.json",
       "minecraft:block_entity": {
+        "container": {
+          "slot_count": 1,
+          "title": "mi:steam_blast_furnace",
+          "show_ui_on_interaction": true
+        },
         "dynamic_properties": true
       },
       "minecraft:tick": {
@@ -130,8 +135,7 @@
       "minecraft:movable": {
         "movement_type": "immovable"
       },
-      "modern_industrialization:machine": {},
-      "modern_industrialization:screen": {}
+      "modern_industrialization:machine": {}
     },
     "permutations": [
       {

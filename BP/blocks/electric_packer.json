@@ -138,8 +138,8 @@
       "minecraft:loot": "loot_tables/blocks/electric_packer.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 4,
-          "title": "tile.modern_industrialization:electric_packer.name",
+          "slot_count": 25,
+          "title": "mi:electric_packer",
           "show_ui_on_interaction": true
         },
         "dynamic_properties": true

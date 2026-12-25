@@ -1,7 +1,7 @@
 import { EnchantmentTypes, ItemStack, system } from "@minecraft/server";
 import { CustomForm } from "@minecraft/server-ui";
 import { test, wait, stack, held, count, click } from "./kit.js";
-import { hitSide } from "../player/interact.js";
+import { hitSide, useEmptyHanded } from "../player/interact.js";
 import { open, formOf, machineForm, pipeForm, slotsForm } from "../ui/forms.js";
 import { recipeBook } from "../machines/crafter.js";
 
@@ -131,9 +131,13 @@ test("screens: every machine kind, live values, locks, modules, sides", async (t
   const u = t.put(9, 0, 9, "lv_storage_unit"), c = t.player(9, 0, 11);
   let shown = false;
   const spy = system.runInterval(() => { shown ||= !!formOf(c)?.isShowing(); });
-  await click(c, t, [9, 0, 9], "South");
+  c.isSneaking = true;
+  await wait(9);
+  c.getComponent("minecraft:inventory").container.setItem(c.selectedSlotIndex, undefined);          // the guide every player starts with
+  useEmptyHanded(c, t.block(9, 0, 9), 3, { x: 0.5, y: 0.5, z: 0.5 });      // simulated players send no event for an empty hand on a container
+  await wait(3);
   system.clearRun(spy);
-  t.ok(shown, "a click with an empty hand opens the screen of a block without slots");
+  t.ok(shown, "a sneaking click with an empty hand opens the details");
   void u;
   tool(a, "minecraft:stick");                       // simulated players send no event for an empty hand on a container
   await click(a, t, [3, 0, 3], "South");

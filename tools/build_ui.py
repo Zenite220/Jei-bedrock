@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""Writes the machine screens: RP/ui (JSON UI), their pictures and the icons of the display items. Runs after convert_assets.py."""
+import shutil
+
+from PIL import Image, ImageDraw
+
+from common import *
+from ui_layout import SEGMENT, layouts, display_items, fluid_items, nuclear_items, NUCLEAR_FLUIDS
+
+UI, NSP = "textures/ui/mi/", "mi_machine"
+TEX = f"{ASSETS}/textures/gui"
+rgba = lambda p: Image.open(p).convert("RGBA")
+art = lambda n: rgba(f"{RP}/{UI}{n}.png")
+item_art = lambda n: rgba(f"{RP}/textures/mi/item/{n}.png")
+
+
+def save(im, path):
+    os.makedirs(os.path.dirname(f"{RP}/{path}"), exist_ok=True)
+    im.save(f"{RP}/{path}.png", optimize=True)
+
+
+shutil.rmtree(f"{RP}/ui", ignore_errors=True)
+shutil.rmtree(f"{RP}/{UI}display", ignore_errors=True)
+shutil.rmtree(f"{RP}/{UI}heat", ignore_errors=True)
+L = layouts()
+
+# ------------------------------------------------------------------ static pictures
+bg = rgba(f"{TEX}/container/background.png")
+for e in {(e["w"], e["h"], e["tex"]) for l in L.values() for e in l["els"] if e.get("tex", "").startswith("panel_right")}:      # SlotPanelClient
+    im = Image.new("RGBA", e[:2])
+    im.paste(bg.crop((176 - 31, 0, 176, e[1] - 4)), (0, 0))
+    im.paste(bg.crop((176 - 31, 252, 176, 256)), (0, e[1] - 4))
+    save(im, UI + e[2])
+for w, h in {(31, 34)} | {(e["w"], e["h"]) for l in L.values() for e in l["els"] if e["t"] == "shapes"}:                          # ShapeSelectionClient
+    im = Image.new("RGBA", (w, h))
+    im.paste(bg.crop((0, 0, w, h - 4)), (0, 0))
+    im.paste(bg.crop((0, 252, w, 256)), (0, h - 4))
+    save(im, f"{UI}panel_left_{w}x{h}")
+
+save(Image.new("RGBA", (16, 16), (255, 255, 255, 128)), UI + "button/slot")         # Java's highlight of the slot under the pointer
+save(Image.new("RGBA", (16, 16)), UI + "button/none")
+
+# The colour over a reactor cell: the stack size of the cell's item picks the picture. 2-32 temperature and EU, 33-63 neutrons, 64 too hot.
+bar = art("bar/nuclear_colorbar")
+clear = Image.new("RGBA", (18, 18))
+save(clear, UI + "heat/h")
+save(clear, UI + "heat/h1")
+for k in range(31):
+    for first, v in ((2, 30), (33, 0)):
+        save(Image.new("RGBA", (18, 18), bar.getpixel((299 * k // 30, v))[:3] + (160,)), f"{UI}heat/h{first + k}")
+hot = Image.new("RGBA", (18, 18), bar.getpixel((299, 30))[:3] + (160,))
+hot.alpha_composite(art("icon/problem"), (1, 1))
+save(hot, UI + "heat/h64")
+
+# ------------------------------------------------------------------ icons of the display items
+# 32x32 (or 16, 64) with the picture in the top left corner, so that one texture pixel is one screen pixel
+
+
+def canvas(im, size=32, at=(0, 0)):
+    c = Image.new("RGBA", (size, size))
+    c.alpha_composite(im, at)
+    return c
+
+
+empty = Image.new("RGBA", (16, 16))
+icons = {k: empty for k in ("none", "slot", "text", "fluid_none")}
+problem = art("slot/problem")
+ImageDraw.Draw(problem).rectangle((1, 1, 18, 18), fill=(0, 0, 0, 0))
+icons["problem"] = canvas(problem)
+icons["gunpowder"] = canvas(art("icon/gunpowder_overclock"))
+for k in ("item", "fluid"):
+    for who in ("player", "machine"):
+        icons[f"{k}_{who}"] = canvas(art(f"slot/{k}_{who}_locked"))
+for k in range(1, 8):
+    c = Image.new("RGBA", (64, 64))
+    for b in range(3):
+        if k >> b & 1:
+            c.alpha_composite(art("slot/item_player_locked"), (18 * b, 0))
+    icons[f"frames_{k}"] = c
+for k in range(19):
+    icons[f"energy_{k}"] = canvas(art(f"energy/bar_{k:02d}"))
+for f in sorted(glob.glob(TEX + "/progress_bar/*.png")):                      # ProgressBarClient.renderProgress, one frame per pixel
+    p, im = os.path.basename(f)[:-4], rgba(f)
+    w, h = im.width, im.height // 2
+    for part in range(0, w, 20):
+        for k in range((h if p == "furnace" else 20) + 1):
+            c = im.crop((part, 0, min(part + 20, w), h))
+            if k and p == "furnace":
+                c.paste(im.crop((0, 2 * h - k, w, 2 * h)), (0, h - k))
+            elif k:
+                c.paste(im.crop((part, h, part + k, 2 * h)), (0, 0))
+            icons[f"{p}{part // 20 or ''}_{k}"] = canvas(c)
+fill = art("bar/efficiency_atlas")
+for k in range(SEGMENT + 1):
+    icons[f"bar_{k}"] = canvas(fill.crop((0, 0, k, 2))) if k else canvas(empty)
+for b in ("lock", "item_auto", "fluid_auto"):
+    for a in ("on", "off"):
+        icons[f"{b}_{a}"] = canvas(art(f"button/{b}_{a}"))
+for b in ("previous", "next", "minus", "plus"):
+    icons[f"{b}_on"], icons[f"{b}_off"] = canvas(art(f"button/{b}")), canvas(art(f"button/{b}_disabled"))
+for f in fluid_items():
+    icons["fluid_" + f] = art(f"fluid/{f}").crop((0, 0, 16, 16))
+for k in range(1, 17):                                                        # the empty upper part of the large tank, 32 px wide
+    icons[f"empty_{k}"] = canvas(Image.new("RGBA", (32, k), (139, 139, 139, 255)))
+for kind, names, pic in (("item", [short(k) for k in nuclear_items()], item_art), ("fluid", NUCLEAR_FLUIDS, lambda f: art(f"fluid/{f}"))):
+    icons[f"cell_{kind}"] = canvas(art(f"slot/{kind}"))
+    for n in names:
+        icons[f"cell_{n}"] = canvas(art(f"slot/{kind}"))
+        icons[f"cell_{n}"].alpha_composite(pic(n).crop((0, 0, 16, 16)), (1, 1))
+
+
+def vanilla_button():
+    """The mod draws these two with the button of the game itself; this one is drawn here to look alike."""
+    im = Image.new("RGBA", (20, 20), (0, 0, 0, 255))
+    d = ImageDraw.Draw(im)
+    d.rectangle((1, 1, 18, 18), fill=(111, 111, 111, 255))
+    d.line((1, 1, 18, 1), fill=(170, 170, 170, 255))
+    d.line((1, 1, 1, 17), fill=(170, 170, 170, 255))
+    d.rectangle((1, 17, 18, 18), fill=(86, 86, 86, 255))
+    return im
+
+
+atlas = rgba(f"{TEX}/container/slot_atlas.png")
+for k in range(6):                                                            # NuclearReactorGuiClient.addButtons
+    im = vanilla_button()
+    if k == 0:
+        im.alpha_composite(item_art("uranium_fuel_rod").crop((0, 0, 16, 16)), (1, 1))
+    elif k == 5:
+        im.alpha_composite(atlas.crop((243, 1, 256, 18)), (4, 2))
+    else:
+        im.alpha_composite(atlas.crop((124 + 20 * k, 0, 144 + 20 * k, 20)))
+    icons[f"mode_{k}"] = canvas(im)
+rei = rgba(next(f for f in glob.glob(f"{ASSETS}/textures/gui/**/*.png", recursive=True) if os.path.basename(f) == "texture_atlas.png"))
+for k, u in enumerate((0, 160, 80)):                                          # fast, thermal, both
+    im = vanilla_button()
+    im.alpha_composite(rei.crop((u, 240, u + 16, 256)), (2, 2))
+    icons[f"neutrons_{k}"] = canvas(im)
+
+assert {"ui_" + k for k in icons} == set(display_items()), {"ui_" + k for k in icons} ^ set(display_items())
+f = f"{RP}/textures/item_texture.json"
+tex = load(f)
+tex["texture_data"] = {k: v for k, v in tex["texture_data"].items() if not k.startswith("mi.ui.")}
+seen = {}
+for k, im in icons.items():
+    name = seen.setdefault((im.size, im.tobytes()), k)
+    if name == k:
+        save(im, f"{UI}display/{k}")
+    tex["texture_data"]["mi.ui." + k] = {"textures": f"{UI}display/{name}"}
+write(f, json.dumps(tex, indent=1) + "\n")
+
+# ------------------------------------------------------------------ JSON UI
+COLLECTION = "container_items"
+TL = {"anchor_from": "top_left", "anchor_to": "top_left"}
+details = {"binding_type": "collection_details", "binding_collection_name": COLLECTION}
+bound = lambda name: {"binding_type": "collection", "binding_name": name, "binding_collection_name": COLLECTION}
+to = lambda a, b, kind="pressed", **k: {"from_button_id": "button." + a, "to_button_id": "button." + b, "mapping_type": kind, **k}
+HOVERED = {"to_button_id": "button.container_slot_hovered", "mapping_type": "pressed"}
+SELECT = ("menu_select", "menu_ok", "controller_select", "menu_secondary_select")
+SHIFT = ("menu_auto_place", "controller_secondary_select")
+TAKE, AUTO, NOTHING = "container_take_all_place_all", "container_auto_place", "container_slot_hovered"
+DROP = [to(k, NOTHING) for k in ("menu_inventory_drop", "menu_inventory_drop_all")] + [to(k, NOTHING, "double_pressed") for k in ("menu_select", "menu_ok")]
+
+
+def mappings(click, shift):
+    return [to(k, click) for k in SELECT] + [to("controller_back", click, ignored="(not $is_ps4)")] + [to(k, shift) for k in SHIFT] + DROP + [HOVERED]
+
+
+def at_slot(child, **extra):
+    """A control for slot $i. Its parent names the collection, the way the game's own screens place single slots."""
+    return {"type": "stack_panel", "$i|default": 0, "$s|default": [18, 18], "size": "$s", **TL, "collection_name": COLLECTION, "$item_collection_name": COLLECTION, **extra, "controls": [child]}
+
+
+def button(maps):
+    return {"type": "button", "$hover|default": "none", "$tip|default": True, "size": "$s", "collection_index": "$i", "focus_enabled": True, "focus_magnet_enabled": True, "focus_wrap_enabled": False,
+            "default_focus_precedence": 1, "default_control": "default", "hover_control": "hover", "pressed_control": "hover", "button_mappings": maps, "bindings": [details],
+            "controls": [{"default": {"type": "panel"}},
+                         {"hover": {"type": "panel", "controls": [
+                             {"light": {"type": "image", "texture": f"('{UI}button/' + $hover)", "size": ["100%", "100%"], "layer": 3}},
+                             {"tip@common.hover_text": {"ignored": "(not $tip)", "layer": 29, "bindings": [{**bound("#hover_text"), "binding_name_override": "#hover_text"}]}}]}}]}
+
+
+controls = {
+    "namespace": NSP,
+    # an item slot; the background is part of the screen's picture
+    "slot": at_slot({"item@common.container_item": {"$background_images": "common.empty_panel", "collection_index": "$i"}}),
+    # a display item without anything to click
+    "pic": at_slot({"item": {"type": "panel", "size": "$s", "collection_index": "$i", "controls": [{"picture@common.item_renderer": {"size": "$s", "layer": 1}}]}}),
+    # its name and lore as text on the screen
+    "label": at_slot({"text": {"type": "label", "collection_index": "$i", "size": ["100%", "default"], "$color|default": [1, 1, 1], "$align|default": "left", "$pad|default": 0, "$shadow|default": False,
+                               "color": "$color", "text_alignment": "$align", "line_padding": "$pad", "shadow": "$shadow", "localize": False, "text": "#hover_text", "bindings": [details, bound("#hover_text")]}}),
+    # the area that shows the tooltip of a display item
+    "hint": at_slot({"area": button(mappings(NOTHING, NOTHING))}),
+    # buttons: a click takes the item away, the script notices and puts it back
+    "press": at_slot({"area": button(mappings(TAKE, TAKE))}),
+    "shift": at_slot({"area": button(mappings(TAKE, AUTO))}),
+    # colour of a reactor cell
+    "heat": at_slot({"cell": {"type": "panel", "size": "$s", "collection_index": "$i", "controls": [{"colour": {
+        "type": "image", "texture": "#texture", "size": "$s", "layer": 1, "bindings": [details, bound("#inventory_stack_count"),
+                                                                                        {"binding_type": "view", "source_property_name": f"('{UI}heat/h' + #inventory_stack_count)", "target_property_name": "#texture"}]}}]}}),
+    "player_item@common.container_item": {"$background_images": "common.empty_panel"},
+    "text": {"type": "label", **TL, "color": [0.251, 0.251, 0.251], "localize": True},
+    # the panel with the shapes of a multiblock; closed until its button is clicked
+    "shape_icon": {"type": "panel", "$light|default": False, "controls": [{"icon": {"type": "image", "texture": UI + "button/shape", "size": [20, 20], "layer": 1}},
+                                                                          {"light": {"type": "image", "texture": UI + "button/hover", "size": [20, 20], "layer": 2, "visible": "$light"}}]},
+    "shape_toggle@common.toggle": {"size": [20, 20], **TL, "offset": [-24, 17], "layer": 20, "$toggle_name": "mi_shapes", "$toggle_binding_type": "none",
+                                   **{f"${a}{b}{c}_control": f"{NSP}.shape_icon" for a in ("checked", "unchecked") for b in ("", "_locked") for c in ("", "_hover")}},
+    "shape_open": {"type": "panel", **TL, "bindings": [{"binding_type": "view", "source_control_name": "mi_shapes", "source_property_name": "#toggle_state", "target_property_name": "#visible"}]},
+    "shape_closed": {"type": "panel", **TL, "bindings": [{"binding_type": "view", "source_control_name": "mi_shapes", "source_property_name": "(not #toggle_state)", "target_property_name": "#visible"}]},
+    "window": {
+        "type": "panel",
+        "controls": [
+            {"container_gamepad_helpers@common.container_gamepad_helpers": {}},
+            {"selected_item_details_factory@common.selected_item_details_factory": {}},
+            {"item_lock_notification_factory@common.item_lock_notification_factory": {}},
+            {"root_panel@common.root_panel": {"size": "$size", "layer": 1, "controls": [
+                {"background": {"type": "image", "texture": "$background", "size": "$size", "layer": 1}},
+                # Java has no such button; without a keyboard there must be one
+                {"close@common.close_button": {"ignored": "(not $touch)", "anchor_from": "top_right", "anchor_to": "bottom_right", "$close_button_offset": [0, 0], "layer": 10}},
+                {"container_panel": {"type": "panel", "layer": 5, "controls": [
+                    {f"title@{NSP}.text": {"text": "$title", "offset": [8, 6], "max_size": "$title_size", "layer": 2}},
+                    {f"inventory_label@{NSP}.text": {"text": "container.inventory", "offset": "$label_at", "layer": 2}},
+                    {"machine@$content": {}},
+                    {"inventory_grid": {"type": "grid", "size": [162, 54], **TL, "offset": "$inventory_at", "grid_dimensions": [9, 3], "grid_item_template": f"{NSP}.player_item",
+                                        "collection_name": "inventory_items", "$item_collection_name": "inventory_items"}},
+                    {"hotbar_grid": {"type": "grid", "size": [162, 18], **TL, "offset": "$hotbar_at", "grid_dimensions": [9, 1], "grid_item_template": f"{NSP}.player_item",
+                                     "collection_name": "hotbar_items", "$item_collection_name": "hotbar_items"}},
+                    {"inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {}},
+                    {"flying_item_renderer@common.flying_item_renderer": {"layer": 15}}]}},
+                {"inventory_selected_icon_button@common.inventory_selected_icon_button": {}},
+                {"gamepad_cursor@common.gamepad_cursor_button": {}}]}}]},
+}
+# hovering decides which of the four pictures of a toggle is shown
+controls["shape_icon_hover@" + NSP + ".shape_icon"] = {"$light": True}
+for k in list(controls["shape_toggle@common.toggle"]):
+    if k.endswith("_hover_control"):
+        controls["shape_toggle@common.toggle"][k] = f"{NSP}.shape_icon_hover"
+COLOR = {"white": [1, 1, 1], "dark": [0.251, 0.251, 0.251]}
+
+
+def element(e):
+    t, name = e["t"], f"{e['t']}_{e.get('i', '')}_{e['x']}_{e['y']}".replace("-", "m") if "x" in e else e["t"]
+    o = {"offset": [e["x"], e["y"]]} if "x" in e else {}
+    if t == "slot":
+        return [{f"{name}@{NSP}.slot": {**o, "$i": e["i"], "layer": 10}}]
+    if t == "pic":
+        return [{f"{name}@{NSP}.pic": {**o, "$i": e["i"], "$s": [e["s"], e["s"]], "layer": e["l"]}}]
+    if t == "label":
+        return [{f"{name}@{NSP}.label": {**o, "$i": e["i"], "$s": [e["w"], 10], "$color": COLOR[e["color"]], "$align": e["align"], "$pad": e["pad"], "$shadow": e["shadow"], "layer": e["l"]}}]
+    if t == "image":
+        return [{f"{name}": {"type": "image", **TL, **o, "size": [e["w"], e["h"]], "texture": UI + e["tex"], "layer": e["l"]}}]
+    if t == "hint":
+        return [{f"{name}@{NSP}.hint": {**o, "$i": e["i"], "$s": [e["w"], e["h"]], "layer": 12}}]
+    if t in ("press", "shift"):
+        return [{f"{name}@{NSP}.{t}": {**o, "$i": e["i"], "$s": [e["w"], e.get("h", e["w"])], "$hover": e["name"], "$tip": e["tip"], "layer": 12}}]
+    if t == "heat":
+        return [{f"{name}@{NSP}.heat": {**o, "$i": e["i"], "layer": 8}}]
+    if t == "shapes":
+        inner = [c for x in e["els"] for c in element(x)]
+        return [{f"shapes_closed@{NSP}.shape_closed": {"offset": [-31, 10], "size": [31, 34], "layer": 1, "controls": [{"back": {"type": "image", "texture": UI + "panel_left_31x34", "size": [31, 34]}}]}},
+                {f"shapes_open@{NSP}.shape_open": {"size": ["100%", "100%"], "layer": 1, "controls": [
+                    {"back": {"type": "image", **TL, "offset": [-e["w"], 10], "texture": f"{UI}panel_left_{e['w']}x{e['h']}", "size": [e["w"], e["h"]], "layer": 0}}, *inner]}},
+                {f"mi_shapes@{NSP}.shape_toggle": {}}]
+    raise KeyError(t)
+
+
+for s, l in L.items():
+    inv = l["invY"]
+    controls[s + "_content"] = {"type": "panel", "size": [l["width"], l["height"]], **TL, "controls": [c for e in l["els"] for c in element(e)]}
+    controls[f"{s}@{NSP}.window"] = {"$size": [l["width"], l["height"]], "$background": f"{UI}machine/{s}", "$title": f"tile.{MI}:{s}.name", "$title_size": [l["titleWidth"], 10], "$content": f"{NSP}.{s}_content",
+                                     "$label_at": [8, l["height"] - 94], "$inventory_at": [7, inv - 1], "$hotbar_at": [7, inv + 57]}
+dump_lines(f"{RP}/ui/mi/machine_screens.json", controls)
+dump_pretty(f"{RP}/ui/_ui_defs.json", {"ui_defs": ["ui/mi/machine_screens.json"]})
+# The game's own file for block containers, extended: only containers of this add-on (told by their title) get another screen.
+dump_lines(f"{RP}/ui/data_driven_container_screen.json", {
+    "namespace": "data_driven_container",
+    "screen": {"$mi_title|default": "$container_title", "modifications": [{"array_name": "variables", "operation": "insert_back", "value": [
+        {"requires": f"($mi_title = 'mi:{s}')", "$screen_content": f"{NSP}.{s}", "$screen_bg_content": "common.screen_background", "$screen_background_alpha": 0.4} for s in L]}]}})
+print(f"{len(L)} machine screens, {len(display_items())} display items in {len(seen)} pictures, most slots: {max((l['slots'], s) for s, l in L.items())}")

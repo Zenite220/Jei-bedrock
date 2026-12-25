@@ -1,0 +1,19 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modern_industrialization:ui_cell_carbon_large_plate",
+      "menu_category": {
+        "category": "none",
+        "is_hidden_in_commands": true
+      }
+    },
+    "components": {
+      "minecraft:icon": "mi.ui.cell_carbon_large_plate",
+      "minecraft:max_stack_size": 64,
+      "minecraft:display_name": {
+        "value": "item.modern_industrialization:carbon_large_plate.name"
+      }
+    }
+  }
+}

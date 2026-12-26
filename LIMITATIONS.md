@@ -180,6 +180,23 @@ Works with Mekanism for Bedrock 3.0.0 by NYX77BR in the same world, in any order
 | Its transporters respect slot rules | They treat a machine of this port as a chest and fill any slot. The machine moves such items to its inputs or keeps them waiting in hidden slots, where the player who opens it gets them. It also carries items of this port only to chests and to machines that know them by name, and one set to pull can take inputs out; use an item pipe of this port for that, or pull from a chest |
 | Fluids | Stay separate: that add-on keeps them where other add-ons cannot read them |
 
+## Together with the PneumaticCraft add-on
+
+Works with PneumaticCraft for Bedrock (tested with 0.9.89) in the same world; no file of it is changed. Without it nothing changes. Java has no recipes for the two together, only common tags, energy, items and fluids.
+
+| Java | Here |
+|---|---|
+| Cables and generators of either mod feed the machines of the other | The same, see [Energy](#energy): flux compressor, electric compressor, pneumatic dynamo, pneumatic generator |
+| Pipes and automatic output serve its blocks | The same for its chests, tanks, hopper, compressors, processing plant, fluid mixer, pressure chamber interface, light box, etching tank, charging station, turret, gas lift, air cannon, assembly controller, spawner and trap: into the slot meant for the item, out of the output slot. Left out: aerial interface, security station, sensors, display and tag tables |
+| Slots closed and filters set in the smart chest are respected | They exist only inside its scripts. Pipes fill the slots from the first to the last and take from all of them |
+| Its hopper puts into any block | It only knows blocks with a container of the base game. A pipe can take from it |
+| Its crude oil, diesel, biodiesel, ethanol, lubricant and vegetable oil fit the tags of this mod's, which it accepts | The same liquids in both directions. Its buckets can be used on tanks, machines and tools of this mod. This mod's buckets become its own when a pipe hands them over; its machines do not take them from the hand |
+| Its kerosene, gasoline, LPG, plastic and acid | Only its own pipes and tanks carry them; no machine of either version of this mod uses them |
+| Liquid pipes reach every machine with a tank | Its tanks (4 sizes), liquid compressors and kerosene lamp. The contents exist only inside its scripts, so the pipe works through the bucket slots of the machine: up to one bucket every 4 ticks (250 mB/t), and a bucket marked "Modern Industrialization" can be seen in the slot. It belongs to the pipe; whoever takes it out loses it. For the refinery, processing plant, mixer or etching tank, put one of its tanks next to them, with a dispenser upgrade that points at the machine |
+| Copper nuggets of both mods are equal | The same in machines and on the forge hammer. On the crafting table, 9 nuggets from an ingot can be of either mod, because both have that recipe |
+| Its wrench works on this mod's blocks | It keeps the click for itself, so use the wrench of this mod |
+| No recipes for its materials | Four small ones added by this port: 16 iron ingots or 4 iron blocks with industrial TNT to compressed iron (implosion compressor), compressed iron gear (assembler), 250 mB of polyethylene to plastic (vacuum freezer) |
+
 ## Not portable
 
 - Recipes and textures for AE2 and Create: 228 recipes and 4 optional outputs. No add-on for them is known to this port yet.

@@ -6,7 +6,7 @@ import { HAMMER_RECIPES } from "../data/gear.js";
 import { CRAFT } from "../data/book.js";
 import { recipeBook } from "../machines/crafter.js";
 import { hammer, hammerRecipes } from "../ui/gear.js";
-import { machineAt } from "../compat/mekanism.js";
+import { machineAt } from "../core/neighbours.js";
 import { storeOf } from "../compat/energy.js";
 import { NS, isShown } from "../core/util.js";
 

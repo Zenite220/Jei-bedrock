@@ -391,6 +391,12 @@ check("the pack for Mekanism names existing items", [x for x in named if x[1].st
 check("and has the version of the main pack", [] if load(ROOT + "/compat/Mekanism_BP/manifest.json")["dependencies"][0] == {k: load(BP + "/manifest.json")["header"][k] for k in ("uuid", "version")} else ["manifest"], 1)
 check("no file of the main pack needs Mekanism", [f for d in ("recipes", "items", "blocks", "loot_tables") for f in glob.glob(f"{BP}/{d}/**/*.json", recursive=True) if "mekanism:" in open(f).read()], 1)
 
+# ---- the PneumaticCraft add-on
+PN = load(f"{DATA}/pneumatic.json")
+named = [x[0] for l in PN["recipes"].values() for r in l for k in r[3:7] for x in k] + list(PN["buckets"].values())
+check("the recipes and liquids for PneumaticCraft name things of this port that exist", [x for x in named if x.startswith("modern_industrialization:") and x.split(":")[1] not in {**ifiles, **bfiles, **D["fluids"]}], len(named))
+check("no file of the main pack needs PneumaticCraft", [f for d in ("recipes", "items", "blocks", "loot_tables") for f in glob.glob(f"{BP}/{d}/**/*.json", recursive=True) if "pneumaticcraft:" in open(f).read()], 1)
+
 # ---- official JSON schemas
 # Only the geometry schema is usable: the RP schemas of 1.26.70 reject formats the game itself ships (they want pack
 # versions as strings, while the vanilla manifest uses [0, 0, 1]). Their claim that visible_bounds_offset holds strings

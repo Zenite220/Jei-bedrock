@@ -6,7 +6,8 @@
 terrain.js runs in a normally generated world, all others in a flat one. shipped.js is no suite: it loads the packs exactly as they ship, in a world without experiments, and expects a clean log.
 suite.js:2 runs the suite twice on the same world (a real server stop and start in between). The server folder is
 only read; instances live in build/bds/. MEKANISM=/path/to/unpacked/addon (Mekanism_BP and Mekanism_RP) adds that add-on
-to the world of mekanism*.js, which needs it, and compat/Mekanism_BP; that add-on's own log errors do not count. Exits non-zero when a test fails, a suite does not finish, or the content
+to the world of mekanism*.js, which needs it, and compat/Mekanism_BP; that add-on's own log errors do not count.
+PNEUMATIC=/path/to/unpacked/addon (BP and RP) does the same for pneumatic.js and the PneumaticCraft add-on. Exits non-zero when a test fails, a suite does not finish, or the content
 log or the scripts report an error."""
 import json
 import os
@@ -64,6 +65,10 @@ def prepare(suite, port):
         json.dump(m, open(bp + "/manifest.json", "w"))
     shutil.copytree(ROOT + "/RP", rp)
     more = {"behavior": [], "resource": []}
+    if suite.startswith("pneumatic"):
+        for n, x in (("behavior", "BP"), ("resource", "RP")):
+            shutil.copytree(f"{os.environ['PNEUMATIC']}/{x}", f"{w}/{n}_packs/m")
+            more[n].append(f"{w}/{n}_packs/m")
     if suite.startswith("mekanism"):
         for n, x in (("behavior", "BP"), ("resource", "RP")):
             shutil.copytree(f"{os.environ['MEKANISM']}/Mekanism_{x}", f"{w}/{n}_packs/m")

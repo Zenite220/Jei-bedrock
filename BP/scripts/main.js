@@ -21,7 +21,10 @@ import { startForms } from "./ui/forms.js";
 import { startMarks } from "./player/marks.js";
 import { startGuide } from "./ui/multiblock.js";
 import { startScreens } from "./ui/screen.js";
-import { startCompat } from "./compat/mekanism.js";
+import { joinRecipes } from "./compat/join.js";
+import { startEnergy } from "./compat/energy.js";
+import { startMekanism } from "./compat/mekanism.js";
+import { startPneumatic } from "./compat/pneumatic.js";
 
 for (const [id, d] of Object.entries(MACHINES)) register(NS + id, (b) => new KINDS[d.k](b));
 for (const [id, d] of Object.entries(STORAGE)) register(NS + id, d.k === "tank" ? (b) => new Tank(b) : (b) => new Barrel(b));
@@ -64,7 +67,10 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRe
   });
 });
 
-startCompat();
+world.afterEvents.worldLoad.subscribe(joinRecipes);
+startEnergy();
+startMekanism();
+startPneumatic();
 registerEvents();
 registerOres();
 setGearForm(gearForm);

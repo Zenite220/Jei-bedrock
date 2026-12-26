@@ -3,6 +3,7 @@
 import { ItemStack, system } from "@minecraft/server";
 import { CustomForm, ObservableBoolean, ObservableNumber, ObservableString, ObservableUIRawMessage } from "@minecraft/server-ui";
 import { FLUIDS } from "../data/fluids.js";
+import { BUCKETS as PNEUMATIC } from "../data/pneumatic.js";
 import { TIERS, PIPE_UPGRADES } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
 import { RP_UUID } from "../data/pack.js";
@@ -15,7 +16,7 @@ import { multiblockForm } from "./multiblock.js";
 
 export const be = (k, ...a) => tr("be." + k, ...a);
 export const open = new Map();                          // player id -> {form, update, since}
-const BUCKETS = new Map(Object.entries(FLUIDS).map(([f, v]) => [v.b, f]));
+const BUCKETS = new Map([...Object.entries(FLUIDS).map(([f, v]) => [v.b, f]), ...Object.entries(PNEUMATIC)]);     // both mods have some liquids
 export const fluidInBucket = (id) => BUCKETS.get(id);
 export const bucketOf = (fluid) => FLUIDS[fluid]?.b;
 export const fluidIcon = (f) => (f ? `textures/ui/mi/fluid/${f.split(":")[1]}` : "textures/ui/mi/slot/fluid");

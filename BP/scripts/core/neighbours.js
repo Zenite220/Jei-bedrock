@@ -2,7 +2,18 @@
 import { NS, DX, DY, DZ, OPP } from "./util.js";
 import { clock, instAt, managedAt } from "./world.js";
 import { vanillaHandler } from "./items.js";
-import { machineAt } from "../compat/mekanism.js";
+import { CableEnd, cableRate } from "../compat/energy.js";
+import { machineOf } from "../compat/mekanism.js";
+import { pneumaticAt } from "../compat/pneumatic.js";
+
+/** A block of another add-on on the side `d` of `inst`. -> undefined (none that is known) | {entity, energy, items, fluids, wait: its entity is not there yet} */
+export function machineAt(block, inst, d) {
+  const id = block.typeId;
+  if (id.startsWith("minecraft:")) return undefined;
+  const rate = cableRate(id);
+  if (rate) return { energy: new CableEnd(inst, rate), items: null };
+  return id.startsWith("pneumaticcraft:") ? pneumaticAt(block, d) : machineOf(block, d);
+}
 
 /** The trash can accepts everything. */
 export const TRASH = {
@@ -50,7 +61,7 @@ export function itemHandler(inst, d) {
 export function fluidHandler(inst, d) {
   const n = neighbour(inst, d);
   if (!n) return null;
-  return n.inst ? n.inst.fluidHandler?.(OPP[d]) ?? null : n.trash ? TRASH.fluids : null;
+  return n.inst ? n.inst.fluidHandler?.(OPP[d]) ?? null : n.trash ? TRASH.fluids : n.machine?.fluids ?? null;
 }
 export function energyHandler(inst, d) {
   const n = neighbour(inst, d);

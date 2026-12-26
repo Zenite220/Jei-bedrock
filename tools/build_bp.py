@@ -16,7 +16,7 @@ from ui_layout import SCRIPT_TEXTS, layouts, display_items, screen_texts
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 6, 1]
+VERSION = [1, 7, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -541,7 +541,9 @@ def module(name, **exports):
 recipes, skipped = {}, 0
 MEK = load(f"{DATA}/mekanism.json")                     # the Mekanism add-on, see tools/extract_mekanism.py
 MEK_TAGS = list(MEK["tags"])
-mek_inputs = {}                                         # machine type -> [recipe, input, tag] where its items count as well
+PNC = load(f"{DATA}/pneumatic.json")                    # the PneumaticCraft add-on, see tools/extract_pneumatic.py
+PNC_TAGS = list(PNC["tags"])
+mek_inputs, pnc_inputs = {}, {}                         # machine type -> [recipe, input, tag] where its items count as well
 for t in sorted({e["type"] for e in machines.values() if "type" in e}):
     rows = load(f"{DATA}/recipes/{t}.json") if os.path.exists(f"{DATA}/recipes/{t}.json") else []
     if os.path.exists(f"{DATA}/recipes/generated/{t}.json"):
@@ -563,7 +565,8 @@ for t in sorted({e["type"] for e in machines.values() if "type" in e}):
             if len(x) == 3 and x[2] == 1:
                 x.pop()
         out.append([r["id"], r["eu"], r["duration"], ii, oo, fl("fluid_inputs"), fl("fluid_outputs")])
-        mek_inputs.setdefault(t, []).extend([r["id"], n, MEK_TAGS.index(x["tag"])] for n, x in enumerate(r.get("item_inputs", [])) if x.get("tag") in MEK["tags"])
+        for found, known_tags in ((mek_inputs, MEK_TAGS), (pnc_inputs, PNC_TAGS)):
+            found.setdefault(t, []).extend([r["id"], n, known_tags.index(x["tag"])] for n, x in enumerate(r.get("item_inputs", [])) if x.get("tag") in known_tags)
         assert all(x[0] in fluids for x in out[-1][5] + out[-1][6]), r
     recipes[t] = out
 module("recipes", RECIPES=recipes)
@@ -690,16 +693,27 @@ def mek_slots():
     return o
 
 
-mek_rows = lambda f, key: [[r["id"], n, MEK_TAGS.index(x["tag"])] for r in load(f"{DATA}/recipes/{f}.json") for n, x in key(r) if x.get("tag") in MEK["tags"]]
+tag_rows = lambda f, key, tags=MEK_TAGS: [[r["id"], n, tags.index(x["tag"])] for r in load(f"{DATA}/recipes/{f}.json") for n, x in key(r) if x.get("tag") in tags]
 by_cell = lambda r: list(enumerate(r["key"][k] for k in sorted(r["key"], key="".join(r["pattern"]).index)))
 unique = lambda r: list(enumerate(x for n, x in enumerate(r["ingredients"]) if x not in r["ingredients"][:n]))
-twins = {}                                               # an item of this mod -> the same item of Mekanism
-for t, l in MEK["tags"].items():
-    mine = [i for i in (x["id"] if isinstance(x, dict) else x for x in TAGS.get(t, [])) if i.startswith(MI + ":") and ok(i)]
-    twins.update({i: l[min(n, len(l) - 1)] for n, i in enumerate(mine)})
-module("mekanism", TWINS=twins, ALIKE=[MEK["tags"][t] for t in MEK_TAGS], INPUTS={k: v for k, v in mek_inputs.items() if v},
-       HAMMER=[[i, t] for i, _, t in mek_rows("forge_hammer", lambda r: [(0, r["ingredient"])])],
-       CRAFT_INPUTS={"crafting": mek_rows("crafting_shaped", by_cell) + mek_rows("crafting_shapeless", unique)}, EXTRA=MEK["recipes"], SLOTS=mek_slots())
+
+
+def twins(tags):
+    """an item of this mod -> the same item of the other add-on"""
+    o = {}
+    for t, l in tags.items():
+        mine = [i for i in (x["id"] if isinstance(x, dict) else x for x in TAGS.get(t, [])) if i.startswith(MI + ":") and ok(i)]
+        o.update({i: l[min(n, len(l) - 1)] for n, i in enumerate(mine)})
+    return o
+
+
+module("mekanism", TWINS=twins(MEK["tags"]), ALIKE=[MEK["tags"][t] for t in MEK_TAGS], INPUTS={k: v for k, v in mek_inputs.items() if v},
+       HAMMER=[[i, t] for i, _, t in tag_rows("forge_hammer", lambda r: [(0, r["ingredient"])])],
+       CRAFT_INPUTS={"crafting": tag_rows("crafting_shaped", by_cell) + tag_rows("crafting_shapeless", unique)}, EXTRA=MEK["recipes"], SLOTS=mek_slots())
+bucket = lambda i: f"{MI}:{F[short(i)]['bucket']}"
+module("pneumatic", TWINS={**twins(PNC["tags"]), **{bucket(f): b for b, f in PNC["buckets"].items()}}, ALIKE=[PNC["tags"][t] for t in PNC_TAGS], INPUTS={k: v for k, v in pnc_inputs.items() if v},
+       HAMMER=[[i, t] for i, _, t in tag_rows("forge_hammer", lambda r: [(0, r["ingredient"])], PNC_TAGS)], CRAFT_INPUTS={}, EXTRA=PNC["recipes"],
+       BUCKETS=PNC["buckets"], POWER=PNC["power"], SLOTS=PNC["machines"])
 
 rp = load(f"{RP}/manifest.json")
 rp["header"]["version"] = rp["modules"][0]["version"] = VERSION

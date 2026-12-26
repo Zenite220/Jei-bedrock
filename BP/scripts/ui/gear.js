@@ -1,7 +1,7 @@
 // Screens of the steam drill, the portable storage unit and the forge hammer.
 import { GEAR, BATTERIES, HAMMERS, HAMMER_RECIPES } from "../data/gear.js";
 import { FUELS } from "../data/misc.js";
-import { joinRecipes } from "../compat/mekanism.js";
+import { joinRecipes } from "../compat/join.js";
 import { tr, join, energy, bar, itemName, heldItem, inventoryOf, isCreative, maxStack } from "../core/util.js";
 import { baseOf, read, editHeld, unitCapacity } from "../player/gear.js";
 import { award } from "../player/progress.js";

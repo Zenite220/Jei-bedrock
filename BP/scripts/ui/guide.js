@@ -7,7 +7,7 @@ import { RECIPES } from "../data/recipes.js";
 import { SHAPES } from "../data/shapes.js";
 import { NS, short, tr, join, num, energy, itemName, fluidName, heldItem } from "../core/util.js";
 import { FLUIDS } from "../data/fluids.js";
-import { joinRecipes } from "../compat/mekanism.js";
+import { joinRecipes } from "../compat/join.js";
 import { done, advancementTitle } from "../player/progress.js";
 import { show, be, fluidIcon } from "./forms.js";
 

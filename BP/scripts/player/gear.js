@@ -4,7 +4,7 @@
 import { BlockTypes, EnchantmentTypes, EquipmentSlot, InputButton, ButtonState, ItemStack, system, world } from "@minecraft/server";
 import { GEAR, VARIANTS, BATTERIES, STRIP, PATHS } from "../data/gear.js";
 import { FUELS, ORES } from "../data/misc.js";
-import { NS, FACE, tr, join, energy, fluidName, itemName, heldItem, inventoryOf, isCreative, actionBar, maxStack, give } from "../core/util.js";
+import { BE, NS, FACE, tr, join, energy, fluidName, itemName, heldItem, inventoryOf, isCreative, actionBar, maxStack, give } from "../core/util.js";
 import { FLUID_EU } from "../machines/heat.js";
 import { fluidInBucket } from "../ui/forms.js";
 import { oreDrops } from "./ores.js";
@@ -16,8 +16,17 @@ export const baseOf = (id) => (GEAR[id] ? id : VARIANTS[id]);
 export const isGear = (id) => GEAR[id] !== undefined || VARIANTS[id] !== undefined;
 export function read(stack) {
   const s = stack.getDynamicProperty(PROP);
-  return typeof s === "string" ? JSON.parse(s) : {};
+  const o = typeof s === "string" ? JSON.parse(s) : {}, k = GEAR[baseOf(stack.typeId)]?.k;
+  if (k === "gravi" || (k === "unit" && o.n)) {
+    // chargers of other add-ons cannot reach the property: they raise the rounded number in the lore
+    const l = stack.getLore().find((x) => typeof x === "string" && CHARGE.test(x)), now = l && beIn(l);
+    if (now > beIn(charge(o.e ?? 0, 1))) o.e = Math.min(k === "gravi" ? GEAR[baseOf(stack.typeId)].eu : unitCapacity(o), Math.floor(now / BE));
+  }
+  return o;
 }
+const CHARGE = /^§r§7([\d.]+)([kMGTPE]?) BE \/ [\d.]+[kMGTPE]? BE$/;
+const charge = (e, max) => `§r§7${energy(e)} BE / ${energy(max)} BE`;
+const beIn = (l) => { const m = CHARGE.exec(l); return m ? Math.round(Number(m[1]) * 1000 ** " kMGTPE".indexOf(m[2] || " ")) : 0; };
 
 // ------------------------------------------------------------------ state -> item
 export const drillUsable = (o) => (o.w ?? 0) > 0 && ((o.b ?? 0) > 0 || (FUELS[o.r] ?? 0) > 0);
@@ -50,8 +59,8 @@ function lore(d, o) {
       grey(tr("MiningArea", tr(o.one ? "MiningArea1x1" : "MiningArea3x3"))),
       grey(tr("SilkTouchState", onOff(!o.x)))];
     case "jetpack": return [...fuel(), onOff(o.on)].map((l) => (typeof l === "string" ? l : join("§r", l)));
-    case "gravi": return [`§r§7${energy(o.e ?? 0)} / ${energy(d.eu)} BE`, join("§r", onOff(o.on))];
-    default: return o.n ? [grey(itemName(o.r), ` x${o.n} / ${d.max}`), `§r§7${energy(o.e ?? 0)} / ${energy(unitCapacity(o))} BE`] : [grey(tr("Empty"))];
+    case "gravi": return [charge(o.e ?? 0, d.eu), join("§r", onOff(o.on))];
+    default: return o.n ? [grey(itemName(o.r), ` x${o.n} / ${d.max}`), charge(o.e ?? 0, unitCapacity(o))] : [grey(tr("Empty"))];
   }
 }
 export function make(base, o, old, sneaking = false) {

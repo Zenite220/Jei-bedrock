@@ -2,7 +2,7 @@
 import { RECIPES } from "../data/recipes.js";
 import { NS, maxStack } from "../core/util.js";
 import { clock } from "../core/world.js";
-import { joinRecipes } from "../compat/mekanism.js";
+import { joinRecipes } from "../compat/join.js";
 
 // recipe rows: [id, eu, duration, item inputs, item outputs, fluid inputs, fluid outputs]
 export const ID = 0, EU = 1, TIME = 2, II = 3, IO = 4, FI = 5, FO = 6;

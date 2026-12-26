@@ -13,6 +13,9 @@
       "minecraft:display_name": {
         "value": "item.modern_industrialization:sulfuric_heavy_fuel_bucket.name"
       },
+      "minecraft:block_placer": {
+        "block": "modern_industrialization:sulfuric_heavy_fuel"
+      },
       "modern_industrialization:tool": {}
     }
   }

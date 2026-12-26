@@ -2,6 +2,7 @@
 import { system, world } from "@minecraft/server";
 import { test, wait, stack } from "./kit.js";
 import { entryMatches, entryOf } from "../core/itemstore.js";
+import { pending } from "../player/liquids.js";
 import { flush, liveCount, lookup } from "../core/world.js";
 
 const NS = "modern_industrialization:", W = "minecraft:water";
@@ -100,4 +101,23 @@ test("chunks that unload and come back: state, no work in between, networks spli
   t.eq([lookup(dim.id, X + 10, 100, 5).nodes[0].net.nodes.size, lookup(dim.id, X + 10, 100, 5).nodes[0].net.amount], [12, 6000], "one network with all of its fluid");
   await mgr.removeTickingArea("far0"); await mgr.removeTickingArea("far1");
   void n; void system; void flush;
+});
+
+test("a liquid that was still running when the server stopped goes on", async (t) => {
+  const at = (x) => t.block(x, 0, 3);
+  if (!isSecond()) {
+    for (let x = 0; x < 7; x++) for (const z of [2, 4]) t.set(x, 0, z, "minecraft:stone");
+    t.set(0, 0, 3, "minecraft:stone"); t.set(6, 0, 3, "minecraft:stone");
+    at(1).setType(NS + "crude_oil");
+    system.runInterval(() => pending.clear(), 1);          // the server stops before the oil moves
+    await wait(30);
+    t.eq(at(2).isAir, true, "not there yet");
+  } else {
+    t.eq([at(1).typeId, at(2).isAir], [NS + "crude_oil", true], "as it was");
+    world.gameRules.randomTickSpeed = 600;
+    let n = 0;
+    while (at(4).isAir && n++ < 300) await wait(1);
+    t.eq([2, 3, 4].map((x) => at(x).permutation.getState("mi:depth")), [1, 2, 3], "after " + n);
+    world.gameRules.randomTickSpeed = 1;
+  }
 });

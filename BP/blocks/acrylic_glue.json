@@ -1,0 +1,246 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "modern_industrialization:acrylic_glue",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "mi:depth": {
+          "values": {
+            "min": 0,
+            "max": 9
+          }
+        },
+        "mi:flow": {
+          "values": {
+            "min": 0,
+            "max": 4
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.modern_industrialization:acrylic_glue.name",
+      "minecraft:geometry": {
+        "identifier": "geometry.mi.liquid_8",
+        "culling": "modern_industrialization:culling.liquid",
+        "bone_visibility": {
+          "top_0": "query.block_state('mi:flow') == 0",
+          "top_1": "query.block_state('mi:flow') == 1",
+          "top_2": "query.block_state('mi:flow') == 2",
+          "top_3": "query.block_state('mi:flow') == 3",
+          "top_4": "query.block_state('mi:flow') == 4"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "mi.fluid.acrylic_glue_still",
+          "render_method": "blend",
+          "face_dimming": true,
+          "ambient_occlusion": 0.0
+        },
+        "flow": {
+          "texture": "mi.fluid.acrylic_glue_flow",
+          "render_method": "blend",
+          "face_dimming": true,
+          "ambient_occlusion": 0.0
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          14,
+          16
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 100
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 100
+      },
+      "minecraft:replaceable": {},
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:map_color": "#1bde54",
+      "minecraft:light_dampening": 2,
+      "minecraft:loot": "loot_tables/blocks/scripted.json",
+      "modern_industrialization:liquid": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('mi:depth') == 1",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.liquid_7",
+            "culling": "modern_industrialization:culling.liquid",
+            "bone_visibility": {
+              "top_0": "query.block_state('mi:flow') == 0",
+              "top_1": "query.block_state('mi:flow') == 1",
+              "top_2": "query.block_state('mi:flow') == 2",
+              "top_3": "query.block_state('mi:flow') == 3",
+              "top_4": "query.block_state('mi:flow') == 4"
+            }
+          },
+          "minecraft:selection_box": false
+        }
+      },
+      {
+        "condition": "query.block_state('mi:depth') == 2",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.liquid_6",
+            "culling": "modern_industrialization:culling.liquid",
+            "bone_visibility": {
+              "top_0": "query.block_state('mi:flow') == 0",
+              "top_1": "query.block_state('mi:flow') == 1",
+              "top_2": "query.block_state('mi:flow') == 2",
+              "top_3": "query.block_state('mi:flow') == 3",
+              "top_4": "query.block_state('mi:flow') == 4"
+            }
+          },
+          "minecraft:selection_box": false
+        }
+      },
+      {
+        "condition": "query.block_state('mi:depth') == 3",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.liquid_5",
+            "culling": "modern_industrialization:culling.liquid",
+            "bone_visibility": {
+              "top_0": "query.block_state('mi:flow') == 0",
+              "top_1": "query.block_state('mi:flow') == 1",
+              "top_2": "query.block_state('mi:flow') == 2",
+              "top_3": "query.block_state('mi:flow') == 3",
+              "top_4": "query.block_state('mi:flow') == 4"
+            }
+          },
+          "minecraft:selection_box": false
+        }
+      },
+      {
+        "condition": "query.block_state('mi:depth') == 4",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.liquid_4",
+            "culling": "modern_industrialization:culling.liquid",
+            "bone_visibility": {
+              "top_0": "query.block_state('mi:flow') == 0",
+              "top_1": "query.block_state('mi:flow') == 1",
+              "top_2": "query.block_state('mi:flow') == 2",
+              "top_3": "query.block_state('mi:flow') == 3",
+              "top_4": "query.block_state('mi:flow') == 4"
+            }
+          },
+          "minecraft:selection_box": false
+        }
+      },
+      {
+        "condition": "query.block_state('mi:depth') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.liquid_3",
+            "culling": "modern_industrialization:culling.liquid",
+            "bone_visibility": {
+              "top_0": "query.block_state('mi:flow') == 0",
+              "top_1": "query.block_state('mi:flow') == 1",
+              "top_2": "query.block_state('mi:flow') == 2",
+              "top_3": "query.block_state('mi:flow') == 3",
+              "top_4": "query.block_state('mi:flow') == 4"
+            }
+          },
+          "minecraft:selection_box": false
+        }
+      },
+      {
+        "condition": "query.block_state('mi:depth') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.liquid_2",
+            "culling": "modern_industrialization:culling.liquid",
+            "bone_visibility": {
+              "top_0": "query.block_state('mi:flow') == 0",
+              "top_1": "query.block_state('mi:flow') == 1",
+              "top_2": "query.block_state('mi:flow') == 2",
+              "top_3": "query.block_state('mi:flow') == 3",
+              "top_4": "query.block_state('mi:flow') == 4"
+            }
+          },
+          "minecraft:selection_box": false
+        }
+      },
+      {
+        "condition": "query.block_state('mi:depth') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.liquid_1",
+            "culling": "modern_industrialization:culling.liquid",
+            "bone_visibility": {
+              "top_0": "query.block_state('mi:flow') == 0",
+              "top_1": "query.block_state('mi:flow') == 1",
+              "top_2": "query.block_state('mi:flow') == 2",
+              "top_3": "query.block_state('mi:flow') == 3",
+              "top_4": "query.block_state('mi:flow') == 4"
+            }
+          },
+          "minecraft:selection_box": false
+        }
+      },
+      {
+        "condition": "query.block_state('mi:depth') == 8",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.liquid_9",
+            "culling": "modern_industrialization:culling.liquid",
+            "bone_visibility": {
+              "top_0": "query.block_state('mi:flow') == 0",
+              "top_1": "query.block_state('mi:flow') == 1",
+              "top_2": "query.block_state('mi:flow') == 2",
+              "top_3": "query.block_state('mi:flow') == 3",
+              "top_4": "query.block_state('mi:flow') == 4"
+            }
+          },
+          "minecraft:selection_box": false
+        }
+      },
+      {
+        "condition": "query.block_state('mi:depth') == 9",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.mi.liquid_9",
+            "culling": "modern_industrialization:culling.liquid",
+            "bone_visibility": {
+              "top_0": "query.block_state('mi:flow') == 0",
+              "top_1": "query.block_state('mi:flow') == 1",
+              "top_2": "query.block_state('mi:flow') == 2",
+              "top_3": "query.block_state('mi:flow') == 3",
+              "top_4": "query.block_state('mi:flow') == 4"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

@@ -13,6 +13,9 @@
       "minecraft:display_name": {
         "value": "item.modern_industrialization:liquid_air_bucket.name"
       },
+      "minecraft:block_placer": {
+        "block": "modern_industrialization:liquid_air"
+      },
       "modern_industrialization:tool": {}
     }
   }

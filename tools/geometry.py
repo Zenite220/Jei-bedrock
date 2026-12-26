@@ -258,6 +258,15 @@ def fluid_geometry():
     return geometry("geometry.mi.tank_fluid", [{"name": "fluid", "pivot": [0, n(a), 0], "cubes": [cube([a, a, a], [b, b, b], f)]}])
 
 
+def liquid_geometry(i):
+    """A block of poured liquid, i / 9 high. top_0 is still; top_1 to top_4 run south, west, north and east."""
+    h = 16 * i / 9
+    a, b = [0, 0, 0], [16, h, 16]
+    f = {k: face(k, default_uv(k, a, b), "flow" if k != "down" else None) for k in FACES if k != "up"}
+    top = lambda k: cube([0, h, 0], b, {"up": face("up", [0, 0, 16, 16], "flow" if k else None, 90 * max(k - 1, 0))})
+    return geometry(f"geometry.mi.liquid_{i}", [{"name": "body", "pivot": [0, 0, 0], "cubes": [cube(a, b, f)]}, *({"name": f"top_{k}", "pivot": [0, 0, 0], "cubes": [top(k)]} for k in range(5))])
+
+
 def large_fluid_geometry():
     """One block of fluid, scaled to the inside of a large tank; barely smaller than a block so it never touches the walls."""
     a, b = 0.02, 15.98

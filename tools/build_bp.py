@@ -16,7 +16,7 @@ from ui_layout import SCRIPT_TEXTS, layouts, display_items, screen_texts
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 7, 0]
+VERSION = [1, 8, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -327,7 +327,7 @@ def union(boxes, pad=0):
 
 pipe_common = {"minecraft:destructible_by_mining": {"base_time_to_destroy": PIPE_BLOCK["hardness"]}, "minecraft:destructible_by_explosion": {"explosion_resistance": PIPE_BLOCK["resistance"]},
                "minecraft:map_color": PIPE_BLOCK["mapColor"], "minecraft:light_dampening": 0, "minecraft:movable": {"movement_type": "immovable"},
-               "minecraft:liquid_detection": {"detection_rules": [{"liquid_type": "water", "can_contain_liquid": True, "on_liquid_touches": "no_reaction"}]},
+               "minecraft:liquid_detection": {"detection_rules": [{"liquid_type": "water", "can_contain_liquid": True, "on_liquid_touches": "blocking"}]},
                "minecraft:block_entity": {"dynamic_properties": True}, "minecraft:tick": {"interval_range": [20, 20], "looping": True}, f"{MI}:pipe": {}}
 if "mineable/pickaxe" in PIPE_BLOCK.get("tools", []):
     pipe_common["minecraft:tags"] = ["minecraft:is_pickaxe_item_destructible"]
@@ -356,6 +356,30 @@ fluids = {rid(f, MI): {"b": f"{MI}:{v['bucket']}" if ":" not in v["bucket"] else
           for f, v in F.items() if v.get("bucket") and ":" not in f}
 fluids = {"minecraft:water": {"b": "minecraft:water_bucket", "c": 0x3F76E4}, "minecraft:lava": {"b": "minecraft:lava_bucket", "c": 0xFF6A00}, **fluids}
 FLUID_IDS, PIPE_IDS = list(fluids), list(P["pipes"])
+
+# ---------------------------------------------------------------- liquids on the ground (player/liquids.js); gases stay in their buckets
+# ticks per block, as in the PneumaticCraft port: oils crawl, spirits run
+THICK = ("crude_oil", "sulfuric_crude_oil", "shale_oil", "heavy_fuel", "sulfuric_heavy_fuel", "steam_cracked_heavy_fuel", "creosote", "acrylic_glue", "soldering_alloy", "molten_redstone",
+         "nylon", "polyethylene", "polyvinyl_chloride", "styrene_butadiene_rubber", "synthetic_rubber")
+THIN = ("ethanol", "diethyl_ether", "liquid_air", "cryofluid", "naphtha", "sulfuric_naphtha", "steam_cracked_naphtha", "light_fuel", "sulfuric_light_fuel", "steam_cracked_light_fuel", "benzene", "toluene")
+LIQUIDS = {f: {"b": v["b"], "t": 20 if short(f) in THICK else 3 if short(f) in THIN else 5} for f, v in fluids.items() if f.startswith(MI) and not v.get("g")}
+assert {*THICK, *THIN} <= {short(f) for f in LIQUIDS}
+
+
+def liquid_block(s):
+    mat = lambda end: {"texture": f"mi.fluid.{s}_{end}", "render_method": "blend", "face_dimming": True, "ambient_occlusion": 0.0}
+    look = lambda i: {"minecraft:geometry": {"identifier": f"geometry.mi.liquid_{i}", "culling": f"{MI}:culling.liquid", "bone_visibility": {f"top_{k}": cond("mi:flow", k) for k in range(5)}}}
+    box = lambda h: {"origin": [-8, 0, -8], "size": [16, h, 16]}
+    # only sources can be aimed at, to take them up with a bucket
+    ps = [{"condition": cond("mi:depth", d), "components": {**look(9 if d > 7 else 8 - d), "minecraft:selection_box": box(16) if d == 9 else False}} for d in range(1, 10)]
+    block(s, {"menu_category": {"category": "none"}, "states": {"mi:depth": {"values": {"min": 0, "max": 9}}, "mi:flow": {"values": {"min": 0, "max": 4}}}},
+          {"minecraft:display_name": f"tile.{MI}:{s}.name", **look(8), "minecraft:material_instances": {"*": mat("still"), "flow": mat("flow")}, "minecraft:collision_box": False, "minecraft:selection_box": box(14),
+           "minecraft:destructible_by_mining": {"base_time_to_destroy": 100}, "minecraft:destructible_by_explosion": {"explosion_resistance": 100}, "minecraft:replaceable": {},
+           "minecraft:movable": {"movement_type": "popped"}, "minecraft:map_color": F[s]["color"], "minecraft:light_dampening": 2, "minecraft:loot": "loot_tables/blocks/scripted.json", f"{MI}:liquid": {}}, ps, 50, "liquid")
+
+
+for f in LIQUIDS:
+    liquid_block(short(f))
 
 
 def helper(name, props):
@@ -507,6 +531,8 @@ for i, v in I.items():
         comp["minecraft:hand_equipped"] = v["class"] == "WrenchItem"
     if v["class"] == "ConfigCardItem":
         comp["minecraft:allow_off_hand"] = {"value": True}    # held there while placing pipes, it sets them up
+    if i.endswith("_bucket") and f"{MI}:{i[:-7]}" in LIQUIDS:
+        comp["minecraft:block_placer"] = {"block": f"{MI}:{i[:-7]}"}
     if v["class"] in ("WrenchItem", "ConfigCardItem", "RedstoneControlModuleItem", "MIBucketItem"):
         comp[f"{MI}:tool"] = {}
     if "component:minecraft:food" in v:
@@ -626,6 +652,7 @@ for i, v in I.items():
                          "lo": n["tempLimitLow"], "hi": n["tempLimitHigh"], "product": n["depletedVersionId"]}
 module("nuclear", NUCLEAR={"maxTemp": NUC["constants"]["MAX_TEMPERATURE"], "euPerDegree": NUC["constants"]["EU_PER_DEGREE"], "fastEu": NUC["constants"]["EU_FOR_FAST_NEUTRON"]}, NUCLEAR_ITEMS=NUC_ITEMS,
        NUCLEAR_FLUIDS={k: {**nuclear(n), "product": n["product"], "amount": n["productAmount"], "prob": n["productProbability"]} for k, n in NUC["fluids"].items()})
+module("liquids", LIQUIDS=LIQUIDS)
 module("pack", RP_UUID=load(f"{RP}/manifest.json")["header"]["uuid"])
 module("pipes", PIPES={p: {"k": v["kind"], **({"tier": CABLE.index(v["tier"])} if "tier" in v else {})} for p, v in P["pipes"].items()},
        TIERS=[{"id": k, "name": v["name"], "short": v["short"], "eu": v["eu"], "max": v["maxTransfer"], "hull": f"{MI}:{v['hull']}" if v["hull"] else None} for k, v in P["cableTiers"].items()],

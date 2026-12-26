@@ -1435,8 +1435,14 @@
   "mi.fluid.acetylene_still": {
    "textures": "textures/mi/fluid/acetylene_still"
   },
+  "mi.fluid.acrylic_acid_flow": {
+   "textures": "textures/mi/fluid/acrylic_acid_flow"
+  },
   "mi.fluid.acrylic_acid_still": {
    "textures": "textures/mi/fluid/acrylic_acid_still"
+  },
+  "mi.fluid.acrylic_glue_flow": {
+   "textures": "textures/mi/fluid/acrylic_glue_flow"
   },
   "mi.fluid.acrylic_glue_still": {
    "textures": "textures/mi/fluid/acrylic_glue_still"
@@ -1444,17 +1450,32 @@
   "mi.fluid.argon_still": {
    "textures": "textures/mi/fluid/argon_still"
   },
+  "mi.fluid.benzene_flow": {
+   "textures": "textures/mi/fluid/benzene_flow"
+  },
   "mi.fluid.benzene_still": {
    "textures": "textures/mi/fluid/benzene_still"
+  },
+  "mi.fluid.biodiesel_flow": {
+   "textures": "textures/mi/fluid/biodiesel_flow"
   },
   "mi.fluid.biodiesel_still": {
    "textures": "textures/mi/fluid/biodiesel_still"
   },
+  "mi.fluid.boosted_diesel_flow": {
+   "textures": "textures/mi/fluid/boosted_diesel_flow"
+  },
   "mi.fluid.boosted_diesel_still": {
    "textures": "textures/mi/fluid/boosted_diesel_still"
   },
+  "mi.fluid.butadiene_flow": {
+   "textures": "textures/mi/fluid/butadiene_flow"
+  },
   "mi.fluid.butadiene_still": {
    "textures": "textures/mi/fluid/butadiene_still"
+  },
+  "mi.fluid.caprolactam_flow": {
+   "textures": "textures/mi/fluid/caprolactam_flow"
   },
   "mi.fluid.caprolactam_still": {
    "textures": "textures/mi/fluid/caprolactam_still"
@@ -1462,14 +1483,26 @@
   "mi.fluid.chlorine_still": {
    "textures": "textures/mi/fluid/chlorine_still"
   },
+  "mi.fluid.chromium_hydrochloric_solution_flow": {
+   "textures": "textures/mi/fluid/chromium_hydrochloric_solution_flow"
+  },
   "mi.fluid.chromium_hydrochloric_solution_still": {
    "textures": "textures/mi/fluid/chromium_hydrochloric_solution_still"
+  },
+  "mi.fluid.creosote_flow": {
+   "textures": "textures/mi/fluid/creosote_flow"
   },
   "mi.fluid.creosote_still": {
    "textures": "textures/mi/fluid/creosote_still"
   },
+  "mi.fluid.crude_oil_flow": {
+   "textures": "textures/mi/fluid/crude_oil_flow"
+  },
   "mi.fluid.crude_oil_still": {
    "textures": "textures/mi/fluid/crude_oil_still"
+  },
+  "mi.fluid.cryofluid_flow": {
+   "textures": "textures/mi/fluid/cryofluid_flow"
   },
   "mi.fluid.cryofluid_still": {
    "textures": "textures/mi/fluid/cryofluid_still"
@@ -1477,14 +1510,26 @@
   "mi.fluid.deuterium_still": {
    "textures": "textures/mi/fluid/deuterium_still"
   },
+  "mi.fluid.diesel_flow": {
+   "textures": "textures/mi/fluid/diesel_flow"
+  },
   "mi.fluid.diesel_still": {
    "textures": "textures/mi/fluid/diesel_still"
+  },
+  "mi.fluid.diethyl_ether_flow": {
+   "textures": "textures/mi/fluid/diethyl_ether_flow"
   },
   "mi.fluid.diethyl_ether_still": {
    "textures": "textures/mi/fluid/diethyl_ether_still"
   },
+  "mi.fluid.ethanol_flow": {
+   "textures": "textures/mi/fluid/ethanol_flow"
+  },
   "mi.fluid.ethanol_still": {
    "textures": "textures/mi/fluid/ethanol_still"
+  },
+  "mi.fluid.ethylbenzene_flow": {
+   "textures": "textures/mi/fluid/ethylbenzene_flow"
   },
   "mi.fluid.ethylbenzene_still": {
    "textures": "textures/mi/fluid/ethylbenzene_still"
@@ -1492,8 +1537,14 @@
   "mi.fluid.ethylene_still": {
    "textures": "textures/mi/fluid/ethylene_still"
   },
+  "mi.fluid.heavy_fuel_flow": {
+   "textures": "textures/mi/fluid/heavy_fuel_flow"
+  },
   "mi.fluid.heavy_fuel_still": {
    "textures": "textures/mi/fluid/heavy_fuel_still"
+  },
+  "mi.fluid.heavy_water_flow": {
+   "textures": "textures/mi/fluid/heavy_water_flow"
   },
   "mi.fluid.heavy_water_steam_still": {
    "textures": "textures/mi/fluid/heavy_water_steam_still"
@@ -1510,6 +1561,9 @@
   "mi.fluid.helium_still": {
    "textures": "textures/mi/fluid/helium_still"
   },
+  "mi.fluid.high_pressure_heavy_water_flow": {
+   "textures": "textures/mi/fluid/high_pressure_heavy_water_flow"
+  },
   "mi.fluid.high_pressure_heavy_water_steam_still": {
    "textures": "textures/mi/fluid/high_pressure_heavy_water_steam_still"
   },
@@ -1519,8 +1573,14 @@
   "mi.fluid.high_pressure_steam_still": {
    "textures": "textures/mi/fluid/high_pressure_steam_still"
   },
+  "mi.fluid.high_pressure_water_flow": {
+   "textures": "textures/mi/fluid/high_pressure_water_flow"
+  },
   "mi.fluid.high_pressure_water_still": {
    "textures": "textures/mi/fluid/high_pressure_water_still"
+  },
+  "mi.fluid.hydrochloric_acid_flow": {
+   "textures": "textures/mi/fluid/hydrochloric_acid_flow"
   },
   "mi.fluid.hydrochloric_acid_still": {
    "textures": "textures/mi/fluid/hydrochloric_acid_still"
@@ -1528,14 +1588,26 @@
   "mi.fluid.hydrogen_still": {
    "textures": "textures/mi/fluid/hydrogen_still"
   },
+  "mi.fluid.light_fuel_flow": {
+   "textures": "textures/mi/fluid/light_fuel_flow"
+  },
   "mi.fluid.light_fuel_still": {
    "textures": "textures/mi/fluid/light_fuel_still"
+  },
+  "mi.fluid.liquid_air_flow": {
+   "textures": "textures/mi/fluid/liquid_air_flow"
   },
   "mi.fluid.liquid_air_still": {
    "textures": "textures/mi/fluid/liquid_air_still"
   },
+  "mi.fluid.lubricant_flow": {
+   "textures": "textures/mi/fluid/lubricant_flow"
+  },
   "mi.fluid.lubricant_still": {
    "textures": "textures/mi/fluid/lubricant_still"
+  },
+  "mi.fluid.manganese_sulfuric_solution_flow": {
+   "textures": "textures/mi/fluid/manganese_sulfuric_solution_flow"
   },
   "mi.fluid.manganese_sulfuric_solution_still": {
    "textures": "textures/mi/fluid/manganese_sulfuric_solution_still"
@@ -1543,8 +1615,14 @@
   "mi.fluid.methane_still": {
    "textures": "textures/mi/fluid/methane_still"
   },
+  "mi.fluid.molten_redstone_flow": {
+   "textures": "textures/mi/fluid/molten_redstone_flow"
+  },
   "mi.fluid.molten_redstone_still": {
    "textures": "textures/mi/fluid/molten_redstone_still"
+  },
+  "mi.fluid.naphtha_flow": {
+   "textures": "textures/mi/fluid/naphtha_flow"
   },
   "mi.fluid.naphtha_still": {
    "textures": "textures/mi/fluid/naphtha_still"
@@ -1552,50 +1630,95 @@
   "mi.fluid.nitrogen_still": {
    "textures": "textures/mi/fluid/nitrogen_still"
   },
+  "mi.fluid.nylon_flow": {
+   "textures": "textures/mi/fluid/nylon_flow"
+  },
   "mi.fluid.nylon_still": {
    "textures": "textures/mi/fluid/nylon_still"
   },
   "mi.fluid.oxygen_still": {
    "textures": "textures/mi/fluid/oxygen_still"
   },
+  "mi.fluid.plant_oil_flow": {
+   "textures": "textures/mi/fluid/plant_oil_flow"
+  },
   "mi.fluid.plant_oil_still": {
    "textures": "textures/mi/fluid/plant_oil_still"
+  },
+  "mi.fluid.platinum_sulfuric_solution_flow": {
+   "textures": "textures/mi/fluid/platinum_sulfuric_solution_flow"
   },
   "mi.fluid.platinum_sulfuric_solution_still": {
    "textures": "textures/mi/fluid/platinum_sulfuric_solution_still"
   },
+  "mi.fluid.polyethylene_flow": {
+   "textures": "textures/mi/fluid/polyethylene_flow"
+  },
   "mi.fluid.polyethylene_still": {
    "textures": "textures/mi/fluid/polyethylene_still"
+  },
+  "mi.fluid.polyvinyl_chloride_flow": {
+   "textures": "textures/mi/fluid/polyvinyl_chloride_flow"
   },
   "mi.fluid.polyvinyl_chloride_still": {
    "textures": "textures/mi/fluid/polyvinyl_chloride_still"
   },
+  "mi.fluid.propene_flow": {
+   "textures": "textures/mi/fluid/propene_flow"
+  },
   "mi.fluid.propene_still": {
    "textures": "textures/mi/fluid/propene_still"
+  },
+  "mi.fluid.purified_platinum_sulfuric_solution_flow": {
+   "textures": "textures/mi/fluid/purified_platinum_sulfuric_solution_flow"
   },
   "mi.fluid.purified_platinum_sulfuric_solution_still": {
    "textures": "textures/mi/fluid/purified_platinum_sulfuric_solution_still"
   },
+  "mi.fluid.raw_biodiesel_flow": {
+   "textures": "textures/mi/fluid/raw_biodiesel_flow"
+  },
   "mi.fluid.raw_biodiesel_still": {
    "textures": "textures/mi/fluid/raw_biodiesel_still"
+  },
+  "mi.fluid.raw_synthetic_oil_flow": {
+   "textures": "textures/mi/fluid/raw_synthetic_oil_flow"
   },
   "mi.fluid.raw_synthetic_oil_still": {
    "textures": "textures/mi/fluid/raw_synthetic_oil_still"
   },
+  "mi.fluid.shale_oil_flow": {
+   "textures": "textures/mi/fluid/shale_oil_flow"
+  },
   "mi.fluid.shale_oil_still": {
    "textures": "textures/mi/fluid/shale_oil_still"
+  },
+  "mi.fluid.sodium_hydroxide_flow": {
+   "textures": "textures/mi/fluid/sodium_hydroxide_flow"
   },
   "mi.fluid.sodium_hydroxide_still": {
    "textures": "textures/mi/fluid/sodium_hydroxide_still"
   },
+  "mi.fluid.soldering_alloy_flow": {
+   "textures": "textures/mi/fluid/soldering_alloy_flow"
+  },
   "mi.fluid.soldering_alloy_still": {
    "textures": "textures/mi/fluid/soldering_alloy_still"
+  },
+  "mi.fluid.steam_cracked_heavy_fuel_flow": {
+   "textures": "textures/mi/fluid/steam_cracked_heavy_fuel_flow"
   },
   "mi.fluid.steam_cracked_heavy_fuel_still": {
    "textures": "textures/mi/fluid/steam_cracked_heavy_fuel_still"
   },
+  "mi.fluid.steam_cracked_light_fuel_flow": {
+   "textures": "textures/mi/fluid/steam_cracked_light_fuel_flow"
+  },
   "mi.fluid.steam_cracked_light_fuel_still": {
    "textures": "textures/mi/fluid/steam_cracked_light_fuel_still"
+  },
+  "mi.fluid.steam_cracked_naphtha_flow": {
+   "textures": "textures/mi/fluid/steam_cracked_naphtha_flow"
   },
   "mi.fluid.steam_cracked_naphtha_still": {
    "textures": "textures/mi/fluid/steam_cracked_naphtha_still"
@@ -1603,44 +1726,83 @@
   "mi.fluid.steam_still": {
    "textures": "textures/mi/fluid/steam_still"
   },
+  "mi.fluid.styrene_butadiene_flow": {
+   "textures": "textures/mi/fluid/styrene_butadiene_flow"
+  },
+  "mi.fluid.styrene_butadiene_rubber_flow": {
+   "textures": "textures/mi/fluid/styrene_butadiene_rubber_flow"
+  },
   "mi.fluid.styrene_butadiene_rubber_still": {
    "textures": "textures/mi/fluid/styrene_butadiene_rubber_still"
   },
   "mi.fluid.styrene_butadiene_still": {
    "textures": "textures/mi/fluid/styrene_butadiene_still"
   },
+  "mi.fluid.styrene_flow": {
+   "textures": "textures/mi/fluid/styrene_flow"
+  },
   "mi.fluid.styrene_still": {
    "textures": "textures/mi/fluid/styrene_still"
+  },
+  "mi.fluid.sugar_solution_flow": {
+   "textures": "textures/mi/fluid/sugar_solution_flow"
   },
   "mi.fluid.sugar_solution_still": {
    "textures": "textures/mi/fluid/sugar_solution_still"
   },
+  "mi.fluid.sulfuric_acid_flow": {
+   "textures": "textures/mi/fluid/sulfuric_acid_flow"
+  },
   "mi.fluid.sulfuric_acid_still": {
    "textures": "textures/mi/fluid/sulfuric_acid_still"
+  },
+  "mi.fluid.sulfuric_crude_oil_flow": {
+   "textures": "textures/mi/fluid/sulfuric_crude_oil_flow"
   },
   "mi.fluid.sulfuric_crude_oil_still": {
    "textures": "textures/mi/fluid/sulfuric_crude_oil_still"
   },
+  "mi.fluid.sulfuric_heavy_fuel_flow": {
+   "textures": "textures/mi/fluid/sulfuric_heavy_fuel_flow"
+  },
   "mi.fluid.sulfuric_heavy_fuel_still": {
    "textures": "textures/mi/fluid/sulfuric_heavy_fuel_still"
+  },
+  "mi.fluid.sulfuric_light_fuel_flow": {
+   "textures": "textures/mi/fluid/sulfuric_light_fuel_flow"
   },
   "mi.fluid.sulfuric_light_fuel_still": {
    "textures": "textures/mi/fluid/sulfuric_light_fuel_still"
   },
+  "mi.fluid.sulfuric_naphtha_flow": {
+   "textures": "textures/mi/fluid/sulfuric_naphtha_flow"
+  },
   "mi.fluid.sulfuric_naphtha_still": {
    "textures": "textures/mi/fluid/sulfuric_naphtha_still"
+  },
+  "mi.fluid.synthetic_oil_flow": {
+   "textures": "textures/mi/fluid/synthetic_oil_flow"
   },
   "mi.fluid.synthetic_oil_still": {
    "textures": "textures/mi/fluid/synthetic_oil_still"
   },
+  "mi.fluid.synthetic_rubber_flow": {
+   "textures": "textures/mi/fluid/synthetic_rubber_flow"
+  },
   "mi.fluid.synthetic_rubber_still": {
    "textures": "textures/mi/fluid/synthetic_rubber_still"
+  },
+  "mi.fluid.toluene_flow": {
+   "textures": "textures/mi/fluid/toluene_flow"
   },
   "mi.fluid.toluene_still": {
    "textures": "textures/mi/fluid/toluene_still"
   },
   "mi.fluid.tritium_still": {
    "textures": "textures/mi/fluid/tritium_still"
+  },
+  "mi.fluid.uu_matter_flow": {
+   "textures": "textures/mi/fluid/uu_matter_flow"
   },
   "mi.fluid.uu_matter_still": {
    "textures": "textures/mi/fluid/uu_matter_still"

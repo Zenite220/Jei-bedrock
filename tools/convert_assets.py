@@ -6,7 +6,7 @@ import os
 import re
 import shutil
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 import geometry as geo
 from common import *
@@ -48,7 +48,7 @@ def reset(*paths):
         shutil.rmtree(os.path.join(RP, p), ignore_errors=True)
 
 
-reset("textures", "models", "attachables", "texts", "sounds")
+reset("textures", "models", "block_culling", "attachables", "texts", "sounds")
 
 # ------------------------------------------------------------ block textures
 skip = re.compile(r"fluid/template/|block/pipes/|block/locked|block/hatch_placement_overlay")
@@ -70,6 +70,20 @@ for f in sorted(glob.glob(TEX + "/block/**/*.png", recursive=True) + glob.glob(T
                          "frames": fr, "blend_frames": bool(a.get("interpolate", False))})
     else:
         assert img.height == img.width, f
+
+# running liquid: the still picture sliding down, one pixel per frame
+LIQUIDS = [f for f, v in fluids.items() if ":" not in f and not v["isGas"]]
+for f in LIQUIDS:
+    still = rgba(f"{TEX}/fluid/{f}_still.png")
+    cnt = still.height // 16
+    im = Image.new("RGBA", (16, 512))
+    for i in range(32):
+        fr = still.crop((0, 16 * (i if cnt == 32 else 0), 16, 16 * (i if cnt == 32 else 0) + 16))
+        im.paste(ImageChops.offset(fr, 0, i % 16), (0, 16 * i))
+    save(im, f"mi/fluid/{f}_flow")
+    terrain[f"mi.fluid.{f}_flow"] = {"textures": f"{PREFIX}fluid/{f}_flow"}
+    flipbook.append({"flipbook_texture": f"{PREFIX}fluid/{f}_flow", "atlas_tile": f"mi.fluid.{f}_flow", "ticks_per_frame": 1, "frames": list(range(32)), "blend_frames": False})
+    report["liquid flow textures"] += 1
 
 # overlay drawn over the inactive one: bake it when the active sprite does not cover it
 models = {os.path.basename(p)[:-5]: load(p) for p in glob.glob(ASSETS + "/models/block/*.json")}
@@ -178,12 +192,19 @@ save(ring, "mi/particle/ring")
 java = {n: load(f"{ASSETS}/models/{p}.json") for n, p in (("tank", "base/tank"), ("forge_hammer", "block/forge_hammer"))}
 GEO = {"machine": [geo.machine_geometry()], "tank": [geo.from_java_model("geometry.mi.tank", java["tank"])],
        "forge_hammer": [geo.from_java_model("geometry.mi.forge_hammer", java["forge_hammer"])],
-       "pipe": [geo.pipe_geometry(m) for m in range(64)], "pipe_item": [geo.pipe_item_geometry()]}
+       "pipe": [geo.pipe_geometry(m) for m in range(64)], "pipe_item": [geo.pipe_item_geometry()], "liquid": [geo.liquid_geometry(i) for i in range(1, 10)]}
 ENTITY_GEO = {"pipe_bundle": [geo.pipe_bundle_geometry()], "tank_fluid": [geo.fluid_geometry()], "large_tank_fluid": [geo.large_fluid_geometry()]}
 for folder, group in (("blocks", GEO), ("entity", ENTITY_GEO)):
     for n, gs in group.items():
         write(f"{RP}/models/{folder}/{n}.geo.json", json.dumps({"format_version": "1.21.0", "minecraft:geometry": gs}, separators=(",", ":")) + "\n")
         report["geometries"] += len(gs)
+
+# between two blocks of the same liquid no face is drawn: sideways only where both are equally deep and run the same way
+part = lambda bone, d: {"direction": d, "geometry_part": {"bone": bone, "cube": 0, "face": d}}
+write(f"{RP}/block_culling/liquid.json", json.dumps({"format_version": "1.21.80", "minecraft:block_culling_rules": {"description": {"identifier": f"{MI}:culling.liquid"}, "rules": [
+    {**part("body", "down"), "condition": "same_block", "cull_against_full_and_opaque": True},
+    *({**part("body", d), "condition": "same_block_permutation", "cull_against_full_and_opaque": False} for d in ("north", "south", "east", "west")),
+    *({**part(f"top_{k}", "up"), "condition": "same_block", "cull_against_full_and_opaque": False} for k in range(5))]}}, indent=1) + "\n")
 
 # ------------------------------------------- block -> geometry + materials map
 FULL = "minecraft:geometry.full_block"

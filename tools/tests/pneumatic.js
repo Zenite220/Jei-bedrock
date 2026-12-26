@@ -201,3 +201,17 @@ test("its aerial interface charges this mod's gear", async (t) => {
   t.eq(read(g).e, 250000, "the higher number counts");
   for (const e of [12, 1004, 99999, 1249600, 123456]) t.eq(read(make(NS + "gravichestplate", { e })).e, e, "rounding gives nothing");
 });
+
+test("its liquids and this mod's stand side by side", async (t) => {
+  for (let x = 0; x < 9; x++) for (const z of [2, 4]) t.set(x, 0, z, "minecraft:stone");
+  t.set(0, 0, 3, "minecraft:stone"); t.set(8, 0, 3, "minecraft:stone");
+  t.set(1, 0, 3, PNC + "diesel"); t.set(7, 0, 3, NS + "diesel");
+  await wait(80);
+  const row = () => [1, 2, 3, 4, 5, 6, 7].map((x) => t.block(x, 0, 3).typeId.slice(0, 1)).join("");
+  t.eq(row(), "ppppmmm", "they meet and stop");
+  const a = row(); await wait(60);
+  t.eq(row(), a, "and stay");
+  t.set(4, 0, 7, "fluid_pipe"); t.set(3, 0, 7, PNC + "diesel");
+  await wait(60);
+  t.eq(t.block(4, 0, 7).typeId, NS + "fluid_pipe", "its liquids do not wash pipes away");
+});

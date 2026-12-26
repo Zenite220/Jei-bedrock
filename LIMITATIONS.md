@@ -25,7 +25,7 @@ Everything below describes version 1.5.0 as it works now.
 | Block ticks every tick work | Measured | Machines can run at 20 ticks per second as in Java |
 | The server warns above 65,536 custom block permutations; the total is shared by all add-ons in the world | Measured | See the budget below |
 | A vanilla comparator reads a custom block behind it that is a redstone source | Measured | Comparators can read tanks, barrels and storage units, see below |
-| No custom liquid blocks | Documented | Fluids are virtual, see below |
+| No custom liquid blocks | Documented | Poured liquids are ordinary blocks moved by a script, see below |
 | The connection trait covers horizontal directions only | Documented | Pipe connections are block states set by script |
 | A resource pack can give the containers of its own blocks another screen with JSON UI, but such a screen only knows the title and the items in the slots | Read in the game's UI files; **client check** | Gauges, tanks and buttons are hidden items in extra slots, see below. Mojang does not promise that these files stay as they are |
 | Scripts can neither open nor close a container, and do not see the pointer or clicks | Documented | A click on a button is noticed because its item is gone; it is put back in the same tick |
@@ -33,7 +33,7 @@ Everything below describes version 1.5.0 as it works now.
 
 ### Permutation budget
 
-The behaviour pack registers **24,136** block permutations, 37 % of the server's warning limit. A hatch offers its own casing and the 11 casings that finished multiblocks give to hatches, instead of every casing of the mod, and has no facing (as in Java). That is what keeps the number low. Tanks, barrels and storage units have extra states for comparators (6,000 of the total).
+The behaviour pack registers **26,836** block permutations, 41 % of the server's warning limit. A hatch offers its own casing and the 11 casings that finished multiblocks give to hatches, instead of every casing of the mod, and has no facing (as in Java). That is what keeps the number low. Tanks, barrels and storage units have extra states for comparators (6,000 of the total), the liquids 2,700.
 
 ## Features and their alternatives
 
@@ -55,7 +55,10 @@ The behaviour pack registers **24,136** block permutations, 37 % of the server's
 
 | Java | Bedrock alternative | Difference |
 |---|---|---|
-| 72 fluid blocks | Virtual fluids in machines, tanks, pipes and buckets | None in survival: the buckets of the Java mod cannot be poured out either. Commands cannot place the fluids |
+| 72 fluid blocks, invisible and only placed by commands; buckets cannot be poured out | The 54 liquids can be poured from their buckets and taken up again. On the ground they behave like the liquids of the PneumaticCraft add-on: seven blocks far and thinner with every block, towards the nearest hole, down as a column, gone when the source is gone; two sources make no third. A block takes 5 ticks, 20 for thick ones such as crude oil, 3 for thin ones such as ethanol or naphtha | An addition of this port. The 18 gases stay in their buckets |
+| (liquids of other mods: smooth surface, swimming) | A liquid is a block with nine heights, without collision | The surface has steps instead of a slope. Players and animals fall through it like through air: no swimming, no slowing down, no drowning, and falling into it does not soften the fall. Liquids push nobody and do not burn |
+| Water and lava next to them | Neither mixes with the other. A liquid that is poured above water sinks through it to the ground, like oil in Java | Water comes back when the liquid is gone, if there is water around |
+| Liquids take away plants, torches, rails, redstone | The same, and the items drop. Doors, signs, ladders, sugar cane, machines and pipes stop them | Blocks of other add-ons decide it themselves |
 | Tank shows its contents | Helper entity `geometry.mi.tank_fluid` with a stepped fill level | Level moves in steps |
 | Fluid visible inside pipes | The arrows on fluid pipes take the colour of the fluid; with a wrench, configuration card or pipe in the hand, a coloured ring appears around the pipe as well | Particles near the player instead of a filled pipe. Looking at a pipe with the wrench shows the amount and flow |
 | Up to 3 pipes in one block | Single pipes are normal blocks; mixed ones become a bundle block drawn by an entity | Bundles cost more to render; the centre piece uses one common shape |
@@ -191,6 +194,7 @@ Works with PneumaticCraft for Bedrock (tested with 0.9.89) in the same world; no
 | Slots closed and filters set in the smart chest are respected | They exist only inside its scripts. Pipes fill the slots from the first to the last and take from all of them |
 | Its hopper puts into any block | It only knows blocks with a container of the base game. A pipe can take from it |
 | Its crude oil, diesel, biodiesel, ethanol, lubricant and vegetable oil fit the tags of this mod's, which it accepts | The same liquids in both directions. Its buckets can be used on tanks, machines and tools of this mod. This mod's buckets become its own when a pipe hands them over; its machines do not take them from the hand |
+| Liquids of both mods on the ground | They stop at each other, also when it is diesel on both sides |
 | Its kerosene, gasoline, LPG, plastic and acid | Only its own pipes and tanks carry them; no machine of either version of this mod uses them |
 | Liquid pipes reach every machine with a tank | Its tanks (4 sizes), liquid compressors and kerosene lamp. The contents exist only inside its scripts, so the pipe works through the bucket slots of the machine: up to one bucket every 4 ticks (250 mB/t), and a bucket marked "Modern Industrialization" can be seen in the slot. It belongs to the pipe; whoever takes it out loses it. For the refinery, processing plant, mixer or etching tank, put one of its tanks next to them, with a dispenser upgrade that points at the machine |
 | Copper nuggets of both mods are equal | The same in machines and on the forge hammer. On the crafting table, 9 nuggets from an ingot can be of either mod, because both have that recipe |
@@ -221,7 +225,7 @@ No game client could run here, and the free client library for tests cannot use 
 2. Flicker between machine overlays and casing; the overlays sit 0.03 to 0.12 pixels above it.
 3. Armour on the player (8 attachables).
 4. Five vanilla sound names that could not be confirmed on the server (marked in the checklist).
-5. Animation speed of the 111 animated block textures.
+5. Animation speed of the 165 animated block textures.
 6. **Machine screens, the first thing to look at.** The contents of all 108 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, tooltips, touch and controller are unconfirmed, except that the screens open (reported by a player, for whom the buttons before 1.3.1 needed two taps). The way buttons work since 1.3.2, by dropping the item under them, works for that player in another add-on; in this one it is unconfirmed. The same goes for the hints on empty slots and for telling a shift click from an item put down with the pointer. Pipe screens and other forms: opened and driven on the server, not seen.
 7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.
 8. The industrialist: it uses the model, animations and clothes of the game's own villager by name, and those names are only in the client's files.
@@ -230,4 +234,5 @@ No game client could run here, and the free client library for tests cannot use 
 11. Whether items pushed back out of an output slot feel right with real network delay.
 12. Particles: arrows and rings on pipes (position, direction, size) and the pictures of missing multiblock blocks.
 13. Pipes disguised as see-through blocks such as glass: the pipe is drawn by an entity inside the block.
-14. Several real players over a real network connection: joining, downloading the resource pack, and two people at one machine.
+14. Poured liquids: transparency, the direction in which the surface runs, and faces that show between two blocks of the same liquid.
+15. Several real players over a real network connection: joining, downloading the resource pack, and two people at one machine.

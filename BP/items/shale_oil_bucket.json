@@ -13,6 +13,9 @@
       "minecraft:display_name": {
         "value": "item.modern_industrialization:shale_oil_bucket.name"
       },
+      "minecraft:block_placer": {
+        "block": "modern_industrialization:shale_oil"
+      },
       "modern_industrialization:tool": {}
     }
   }

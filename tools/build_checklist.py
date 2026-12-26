@@ -109,7 +109,7 @@ section("pipes", "Pipes and cables", [(k, k in REN["pipes"], [I[k]["name"], f"`{
         ["Pipe", "Id", "Kind", "Tier"], ["P2", "P4"])
 fl = {k: v for k, v in F.items() if ":" not in k}
 section("fluids", "Fluids", [(k, os.path.exists(f"{RP}/textures/ui/mi/fluid/{k}.png") and drawn(v["bucket"]), [v["name"], f"`{k}`", "gas" if v.get("isGas") else "liquid", f"`{v['color']}`", f"`{v['bucket']}`"]) for k, v in fl.items()],
-        ["Fluid", "Id", "State", "Colour", "Bucket"], ["P2", "P3", "P4"], "Custom liquid blocks do not exist on Bedrock, so fluids live in tanks, pipes, machines and buckets (see LIMITATIONS.md).")
+        ["Fluid", "Id", "State", "Colour", "Bucket"], ["P2", "P3", "P4"], "Fluids live in tanks, pipes, machines and buckets. The liquids can also be poured on the ground, which the Java mod does not allow; gases stay in their buckets (see LIMITATIONS.md).")
 section("materials", "Materials", [(k, all(drawn(short(i)) if i.startswith(MI) else True for i in v["parts"].values()), [f"`{k}`", len(v["parts"]), ", ".join(sorted(v["parts"]))]) for k, v in D["materials"].items()],
         ["Material", "Parts", "Part list"], ["P3", "P4"])
 
@@ -126,7 +126,7 @@ section("recipes", "Recipes by type", rr, ["Type", "Origin", "Count", "File"], [
 # ---- blocks / items
 plain = {k: v for k, v in B.items() if k not in M and v["class"] not in ("MIFluidBlock", "PipeBlock")}
 section("blocks", "Other blocks", [(k, "block:" + k in REN, [I[k]["name"] if k in I else k, f"`{k}`", v["class"].replace("Block", "") or "plain", v["hardness"], v["sound"]]) for k, v in plain.items()],
-        ["Block", "Id", "Kind", "Hardness", "Sound"], ["P2", "P4"], f"Together with the {len(M)} machines, the {len(fl)} fluid blocks (virtual on Bedrock) and the pipe block this is all {len(B)} blocks of the mod.")
+        ["Block", "Id", "Kind", "Hardness", "Sound"], ["P2", "P4"], f"Together with the {len(M)} machines, the {len(fl)} fluid blocks (a real block for every liquid, gases exist in tanks and buckets only) and the pipe block this is all {len(B)} blocks of the mod.")
 bi = {k: v for k, v in I.items() if k not in B and k not in P}
 special = {k: v for k, v in bi.items() if v["class"] not in ("Item", "MIBucketItem")}
 section("items", "Items with behaviour", [(k, drawn(k), [v["name"], f"`{k}`", v["class"]]) for k, v in special.items()], ["Item", "Id", "Java class"], ["P2", "P3", "P4"])

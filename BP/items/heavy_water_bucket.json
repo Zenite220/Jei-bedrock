@@ -13,6 +13,9 @@
       "minecraft:display_name": {
         "value": "item.modern_industrialization:heavy_water_bucket.name"
       },
+      "minecraft:block_placer": {
+        "block": "modern_industrialization:heavy_water"
+      },
       "modern_industrialization:tool": {}
     }
   }

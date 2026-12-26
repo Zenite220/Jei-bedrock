@@ -236,8 +236,15 @@ for k, v in bfiles.items():
 check("block components, geometry, textures, loot tables", bad, len(bfiles))
 check(f"permutations ({total:,}) stay under half of the 65,536 limit", [total] if total > 65536 / 2 or total != D["bp_report"]["total"] else [], total)
 check("item icons and components", [(k, c) for k, v in ifiles.items() for c, x in v["components"].items() if (c == "minecraft:icon" and x not in itemt) or (c.startswith(MI) and c not in registered)], len(ifiles))
-virtual = {k for k, v in D["blocks"].items() if v["class"] in ("MIFluidBlock", "PipeBlock")}
+virtual = {k for k, v in D["blocks"].items() if v["class"] == "PipeBlock" or (v["class"] == "MIFluidBlock" and D["fluids"][k]["isGas"])}
 have = set(bfiles) | set(ifiles)
+liquid = [k for k, v in D["fluids"].items() if ":" not in k and not v["isGas"]]
+cull = load(RP + "/block_culling/liquid.json")["minecraft:block_culling_rules"]
+check("liquids: block, both pictures, culling rules, and their bucket pours them out",
+      [k for k in liquid if ifiles[D["fluids"][k]["bucket"]]["components"].get("minecraft:block_placer", {}).get("block") != f"{MI}:{k}" or not {f"mi.fluid.{k}_still", f"mi.fluid.{k}_flow"} <= set(tiles)
+       or bfiles[k]["components"]["minecraft:geometry"]["culling"] != cull["description"]["identifier"]]
+      + [r["geometry_part"] for r in cull["rules"] for i in range(1, 10) if r["geometry_part"]["bone"] not in geos[f"geometry.mi.liquid_{i}"]]
+      + [v["bucket"] for k, v in D["fluids"].items() if v["isGas"] and "minecraft:block_placer" in ifiles[v["bucket"]]["components"]], len(liquid))
 check("every block and item is in the pack", [k for k in (set(D["items"]) | set(D["blocks"])) - virtual if k not in have], len(D["items"]))
 check("no recipe is left out", D["bp_report"]["crafting"]["skipped"] or ["machine recipes"] * D["bp_report"]["skippedRecipes"], sum(D["bp_report"]["recipes"].values()) + sum(D["bp_report"]["crafting"]["recipes"].values()))
 fits = lambda i: short(i) in have or short(i) in D["pipes"]["pipes"] if i.startswith(MI) else i in b_items

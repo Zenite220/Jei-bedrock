@@ -13,6 +13,9 @@
       "minecraft:display_name": {
         "value": "item.modern_industrialization:biodiesel_bucket.name"
       },
+      "minecraft:block_placer": {
+        "block": "modern_industrialization:biodiesel"
+      },
       "modern_industrialization:tool": {}
     }
   }

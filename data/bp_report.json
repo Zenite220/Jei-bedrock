@@ -3,10 +3,11 @@
     "cube": 1903,
     "machine": 16116,
     "hatch": 3300,
-    "pipe": 2817
+    "pipe": 2817,
+    "liquid": 2700
   },
-  "total": 24136,
-  "blocks": 278,
+  "total": 26836,
+  "blocks": 332,
   "items": 1082,
   "machineTypes": 109,
   "recipes": {

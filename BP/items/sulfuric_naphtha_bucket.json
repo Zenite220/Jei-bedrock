@@ -13,6 +13,9 @@
       "minecraft:display_name": {
         "value": "item.modern_industrialization:sulfuric_naphtha_bucket.name"
       },
+      "minecraft:block_placer": {
+        "block": "modern_industrialization:sulfuric_naphtha"
+      },
       "modern_industrialization:tool": {}
     }
   }

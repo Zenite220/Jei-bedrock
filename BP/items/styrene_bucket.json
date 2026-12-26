@@ -13,6 +13,9 @@
       "minecraft:display_name": {
         "value": "item.modern_industrialization:styrene_bucket.name"
       },
+      "minecraft:block_placer": {
+        "block": "modern_industrialization:styrene"
+      },
       "modern_industrialization:tool": {}
     }
   }

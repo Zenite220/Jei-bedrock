@@ -13,6 +13,9 @@
       "minecraft:display_name": {
         "value": "item.modern_industrialization:ethanol_bucket.name"
       },
+      "minecraft:block_placer": {
+        "block": "modern_industrialization:ethanol"
+      },
       "modern_industrialization:tool": {}
     }
   }

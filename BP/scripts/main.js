@@ -25,6 +25,7 @@ import { joinRecipes } from "./compat/join.js";
 import { startEnergy } from "./compat/energy.js";
 import { startMekanism } from "./compat/mekanism.js";
 import { startPneumatic } from "./compat/pneumatic.js";
+import { LIQUID, registerLiquids } from "./player/liquids.js";
 
 for (const [id, d] of Object.entries(MACHINES)) register(NS + id, (b) => new KINDS[d.k](b));
 for (const [id, d] of Object.entries(STORAGE)) register(NS + id, d.k === "tank" ? (b) => new Tank(b) : (b) => new Barrel(b));
@@ -57,6 +58,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRe
   blockComponentRegistry.registerCustomComponent(NS + "screen", { onPlayerInteract: (e) => { if (e.player) useEmptyHanded(e.player, e.block, FACE[e.face], e.faceLocation ?? { x: 0.5, y: 0.5, z: 0.5 }); } });
   blockComponentRegistry.registerCustomComponent(NS + "forge_hammer", { onTick: (e) => { hireAt(e.block); } });
   blockComponentRegistry.registerCustomComponent(NS + "pipe", { ...common, onNeighborChanged: changed });
+  blockComponentRegistry.registerCustomComponent(NS + "liquid", LIQUID);
   itemComponentRegistry.registerCustomComponent(NS + "tool", {
     onUse: ({ source, itemStack }) => {
       if (itemStack?.typeId === REDSTONE_MODULE) { if (!usedBlockJustNow(source)) toggleModule(source); }
@@ -68,6 +70,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRe
 });
 
 world.afterEvents.worldLoad.subscribe(joinRecipes);
+world.afterEvents.worldLoad.subscribe(registerLiquids);
 startEnergy();
 startMekanism();
 startPneumatic();

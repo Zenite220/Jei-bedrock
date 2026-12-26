@@ -1,10 +1,11 @@
 {
   "counts": {
     "block/fluid textures": 332,
+    "liquid flow textures": 54,
     "pre-tinted pipe textures": 190,
     "item icons": 552,
     "animated item icons reduced to frame 0": 1,
-    "geometries": 71,
+    "geometries": 80,
     "composited active overlays": 26,
     "armor attachables": 8,
     "ui sprites": 54,
@@ -14,8 +15,8 @@
     "languages": 13,
     "outdated recipe links dropped from guide translations": 9,
     "guidebook pages": 304,
-    "terrain keys": 551,
-    "flipbooks": 111
+    "terrain keys": 605,
+    "flipbooks": 165
   },
   "itemsDrawnFromBlockOrModel": 277,
   "localeCoverage": {

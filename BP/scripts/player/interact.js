@@ -17,6 +17,7 @@ import { baseOf, gearAtStorage, gearAtTank, takesEnergy, takesFluid, toolUse } f
 import { hammerForm } from "../ui/gear.js";
 import { openScreen, closeScreen } from "../ui/screen.js";
 import { upgradeToSteel, wax } from "./upgrade.js";
+import { scoop } from "./liquids.js";
 
 const WRENCH = NS + "wrench", CARD = NS + "config_card", LUBRICANT = NS + "lubricant", HAMMER = NS + "forge_hammer";
 const watched = new Set();                        // machines whose container is open
@@ -78,6 +79,7 @@ function plan(player, block, item, face, at) {
       return undefined;                                                // the engine opens the container, RP/ui draws the screen
     }
   }
+  if (id === "minecraft:bucket" && !managed) { const s = scoop(player, block); if (s) return s; }
   if (id === CARD && sneak && coverable(block)) return () => pickCover(player, coverOf(block));
   if (item && !managed) {
     const use = id === NS + "wax" ? wax(player, block) : id && baseOf(id) ? toolUse(player, block, item) : undefined;

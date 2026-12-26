@@ -127,7 +127,7 @@
       "minecraft:loot": "loot_tables/blocks/configurable_tank.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 21,
+          "slot_count": 54,
           "title": "mi:configurable_tank",
           "show_ui_on_interaction": true
         },

@@ -15,6 +15,7 @@ import { efficiencyFactor, FAST_IN, FAST_FLUX, SLOW_IN, SLOW_FLUX, MADE, HEAT } 
 import { moduleStack, wantsLow, REDSTONE_MODULE as REDSTONE } from "../player/modules.js";
 import { containerOf } from "../player/containers.js";
 import { isTransporter } from "../compat/mekanism.js";
+import { Viewer } from "./jei.js";
 
 const TOGGLE = "§8§8";                                // in the name of a frame: the screen lays a button over its slot (tools/build_ui.py, MARK)
 const LAVA = "minecraft:lava", NONE = UI + "none", FREE = UI + "slot", CHEST = NS + "configurable_chest", TANK_HATCH = NS + "large_tank_hatch";
@@ -51,7 +52,7 @@ const gray = (...a) => join("§7", tr(...a));
 const neutrons = (n) => Math.log(1 + 10 * Math.min(n, 8192)) / Math.log(81921);
 const MODES = ["NuclearFuelMode", "TemperatureMode", "NeutronAbsorptionMode", "NeutronFluxMode", "NeutronGenerationMode", "EuGenerationMode"], KINDS = ["FastNeutron", "ThermalNeutron", "Both"];
 const clockText = (t) => { const s = Math.floor(t / 20), m = Math.floor((s % 3600) / 60), h = Math.floor(s / 3600), two = (v) => String(v).padStart(2, "0"); return h ? `${h}:${two(m)}:${two(s % 60)}` : m ? `${m}:${two(s % 60)}` : String(s); };
-const segment = (part, px) => UI + "bar_" + Math.max(0, Math.min(25, px - 25 * part));
+const barOf = (px) => "bar_" + Math.max(0, Math.min(100, px));
 
 /** Part `k` of the selected shape: [value, how many]. */
 function shapePart(m, k) {
@@ -72,13 +73,13 @@ const SHOW = {
     return { id: `${type}${part || ""}_${k}` };
   },
   gunpowder: (m, s) => m.boost > 0 && { id: "gunpowder", name: s.say("GunpowderTime", clockText(m.boost)) },
-  efficiency: (m, s, part) => {
+  efficiency: (m, s) => {
     const c = m.crafter, max = tr("EfficiencyMaxOverclock", m.maxRecipeEu() * BE);
     if (!c.recipe) return { id: "bar_none", lore: [max] };
-    return { id: segment(part, Math.floor((c.eff / (c.maxEff || 1)) * 100)).slice(UI.length), name: s.say("EfficiencyTicks", c.eff, c.maxEff),
+    return { id: barOf(Math.floor((c.eff / (c.maxEff || 1)) * 100)), name: s.say("EfficiencyTicks", c.eff, c.maxEff),
       lore: [tr("EfficiencyFactor", String(Math.round((c.lastEu / c.recipe[EU]) * 10) / 10)), tr("EfficiencyEu", c.lastEu * BE), max] };
   },
-  temperature: (m, s, part, max) => ({ id: segment(part, Math.floor((m.temp / max) * 100)).slice(UI.length), name: s.say("Temperature", Math.floor(m.temp)) }),
+  temperature: (m, s, max) => ({ id: barOf(Math.floor((m.temp / max) * 100)), name: s.say("Temperature", Math.floor(m.temp)) }),
 
   frame: (m, s, i) => {
     const name = !m.counts[i] && m.lockOf(i) ? "0" : "§r";
@@ -86,7 +87,19 @@ const SHOW = {
     const who = m.locks[i] !== undefined ? "player" : m.recipeLocks[i] !== undefined ? "machine" : undefined;
     return who ? { id: "item_" + who, name } : !m.counts[i] && m.lockOf(i) && { id: "none", name: "0" };
   },
-  ghost: (m, _s, i) => { const l = m.lockOf(i), lore = capacity(m, i); return m.counts[i] ? undefined : l ? { real: l, lore } : { id: "empty", lore }; },
+  /** toggle: no slot is left for the frame, so the button of the lock mode lies on this one. */
+  ghost: (m, s, i, toggle) => {
+    const l = m.lockOf(i), on = toggle && s.lock && m.flagsOf(i) & P_LOCK && (m.counts[i] || m.locks[i] !== undefined);
+    if (m.counts[i]) return on && { id: "none", name: "§r" + TOGGLE };
+    const lore = [...capacity(m, i), ...(on ? [TOGGLE] : [])];
+    return l ? { real: l, lore } : { id: "empty", lore };
+  },
+  /** The frames of three slots in one picture, two bits each: tools/build_ui.py. */
+  trio: (m, _s, ...slots) => {
+    let k = 0;
+    slots.forEach((i, b) => { k |= (m.locks[i] !== undefined ? (m.locks[i] && !m.counts[i] ? 2 : 1) : m.recipeLocks[i] !== undefined ? 3 : 0) << (2 * b); });
+    return { id: "none", n: 1 + k };
+  },
   /** The stack size says where a "0" is drawn: on locked slots that show their item. */
   frames: (m, _s, i) => {
     let k = 0, zeros = 0;
@@ -118,6 +131,8 @@ const SHOW = {
     return { id: valid ? "text_valid" : "text_invalid", lore: l };
   },
   shape: (m, _s, k, step, arrows) => { const [v, n] = shapePart(m, k); return { id: `${step < 0 ? (arrows ? "previous" : "minus") : arrows ? "next" : "plus"}_${v + step < 0 || v + step >= n ? "off" : "on"}` }; },
+  /** Both arrows on one slot; the left one takes one item, the right one all of them. */
+  shapes: (m, _s, k) => { const [v, n] = shapePart(m, k); return { id: "none", n: 61 + (v <= 0 ? 1 : 0) + (v + 1 >= n ? 2 : 0) }; },
   shapename: (m, _s, k) => ({ id: `text_${m.kind}_${k}_${shapePart(m, k)[0]}` }),
   volume: (m) => { const [x, y, z] = [0, 1, 2].map((k) => TANK_SIZES[k][shapePart(m, k)[0]]); return { id: "text", name: buckets(x * y * z * 64000) }; },
   tank: (m) => { const t = m.fluids[0]; return { id: "fluid_" + (t.f ? t.f.split(":")[1] : "none"), lore: [t.a > 100000 ? `${buckets(t.a)} / ${buckets(m.volume)}` : `${t.a} / ${m.volume} mB`] }; },
@@ -126,6 +141,12 @@ const SHOW = {
     return t.a > 0 && k > 0 && { id: `empty_${k}` };
   },
 
+  // the recipe viewer: jei.js
+  jflag: (_m, s) => s.jei.flag(),
+  jpage: (_m, s) => s.jei.side[0],
+  jitem: (_m, s, k) => s.jei.side[1 + k],
+  over: (_m, s, k) => s.jei.over[k],
+  none: () => undefined,
   cell: (m, s, c, r) => cell(m, s, c, r),
   mode: (m, s) => m.matched && { id: `mode_${s.mode}`, lore: [gray("ClickToSwitch", tr(MODES[(s.mode + 1) % 6])), gray("ShiftClickToSwitch", tr(MODES[(s.mode + 5) % 6]))] },
   neutrons: (m, s) => m.matched && (s.mode === 2 || s.mode === 3) && { id: `neutrons_${s.kind}`, lore: [gray("ClickToSwitch", tr(KINDS[(s.kind + 1) % 3])), gray("ShiftClickToSwitch", tr(KINDS[(s.kind + 2) % 3]))] },
@@ -192,6 +213,13 @@ const PRESS = {
   item_auto: (m) => m.setAuto(true, !m.autoItems),
   fluid_auto: (m) => m.setAuto(false, !m.autoFluids),
   shape: (m, _s, _c, k, by) => { const [v, n] = shapePart(m, k); if (v + by < 0 || v + by >= n) return false; setPart(m, k, v + by); return true; },
+  shapes: (m, s, c, k) => PRESS.shape(m, s, c, k, c.one ? -1 : 1),
+  progress: (_m, s) => s.jei?.all(),
+  jflag: (_m, s, c) => s.jei.pressFlag(c.one),
+  jpage: (_m, s, c) => s.jei.turn(c.one ? -1 : 1),
+  jitem: (_m, s, c, k) => s.jei.pressSide(k, c.shift),
+  over: (_m, s, c, k) => s.jei.press(k, c),
+  ghost: (m, s, c, i) => PRESS.frame(m, s, c, i),
   mode: (m, s, c) => { if (!m.matched) return false; s.mode = step(s.mode, 6, c.shift); return true; },
   neutrons: (m, s, c) => { if (!m.matched || (s.mode !== 2 && s.mode !== 3)) return false; s.kind = step(s.kind, 3, c.shift); return true; },
   cell: (m, s, _c, x, y) => { if (!m.matched || m.size <= 9 || !pageKey(s, x, y)) return false; s.low = !s.low; return true; },
@@ -256,8 +284,8 @@ export function sweep(player) {
 }
 
 /** A real item that is only a picture; its last line of lore says so. */
-function shownItem(id, lore = []) {
-  const s = new ItemStack(id, 1);
+function shownItem(id, lore = [], n = 1) {
+  const s = new ItemStack(id, n);
   s.setLore([...lore.map((l) => join("§r§f", l)), MARK]);
   return s;
 }
@@ -292,6 +320,7 @@ function noteDrop(at, dim) {
 }
 const watching = (id) => { for (const s of screens) if (s.m.viewers.has(id)) return true; return false; };
 
+const EMPTY = { id: "none" };
 class Screen {
   constructor(m, box) {
     const d = SCREENS[short(m.id)];
@@ -309,28 +338,40 @@ class Screen {
     this.lock = false;                                 // lock editing
     this.mode = 0; this.kind = 2; this.low = false;    // reactor: view, neutrons, lower half of Extreme
     this.guests = new Map();                           // everybody who had it open, to search them once more after closing
+    this.jei = d.jei && new Viewer(this);
+    if (this.jei) {                                    // the same slots while recipes are open
+      this.closed = d.spec;
+      this.opened = d.spec.slice();
+      d.jei[1].forEach((i, k) => { this.opened[i - this.first] = ["over", k]; });
+    }
     this.slots = Array.from({ length: Math.max(0, Math.min(box.size, this.first + d.spec.length) - d.n) }, (_, i) => box.getSlot(d.n + i));
   }
   get viewers() { return [...this.m.viewers.values()]; }
   say(key, ...args) { return say(this.locale, key, ...args); }
 
   draw() {
-    const { m, spec, mod } = this;
+    const { m, mod, jei } = this;
     if (m.id === TANK_HATCH && (!this.src || this.src.gone)) this.src = m.ctrl;
     const { src } = this;
     for (const [id, p] of m.viewers) this.guests.set(id, p);
     try { this.locale = this.viewers[0]?.clientSystemInfo.locale; } catch { this.locale = undefined; }
+    if (jei) { this.spec = jei.open ? this.opened : this.closed; jei.refresh(); }
+    const { spec } = this;
     for (let j = 0; j < spec.length; j++) {
       const [kind, ...args] = spec[j], at = mod.length + j;
       if (!this.slots[at]) return;
-      if (kind === "inbox") continue;
-      const d = (src && !src.gone ? SHOW[kind](src, this, ...args) : kind === "volume" && { id: "text_alone" }) || { id: "none" }, key = `${d.real ?? d.id}|${d.n ?? 1}|${d.name ?? ""}|${d.lore?.length ? JSON.stringify(d.lore) : ""}`;
+      if (kind === "inbox") {                             // empty, but an open recipe may have used the slot
+        if (this.keys[j] !== undefined) { this.slots[at].setItem(undefined); this.keys[j] = this.now[j] = undefined; }
+        continue;
+      }
+      const d = (src && !src.gone ? SHOW[kind](src, this, ...args) : kind === "volume" && { id: "text_alone" }) || EMPTY, key = d.key ??= `${d.real ?? d.id}|${d.n ?? 1}|${d.name ?? ""}|${d.lore?.length ? JSON.stringify(d.lore) : ""}`;
       if (key === this.keys[j]) continue;
       let s;
-      if (d.real) { try { s = shownItem(d.real, d.lore); } catch { s = undefined; } }
-      s ??= new ItemStack(d.real ? NONE : UI + d.id, d.n ?? 1);
+      if (d.real) { try { s = shownItem(d.real, d.lore, d.n); } catch { s = undefined; } }
+      if (!d.real) try { s = new ItemStack(UI + d.id, d.n ?? 1); } catch { s = undefined; }          // a fluid of another add-on has no picture here
+      s ??= new ItemStack(NONE, 1);
       if (d.name) s.nameTag = ("§r" + d.name).slice(0, 250);
-      if (d.lore?.length && !d.real) s.setLore(d.lore.map((l) => join("§r§f", l)));
+      if (d.lore?.length && !d.real) s.setLore(d.lore.map((l) => join(d.plain ? "§r" : "§r§f", l)));
       this.slots[at].setItem(s);
       this.keys[j] = key;
       this.now[j] = [s.typeId, s.amount];
@@ -361,7 +402,7 @@ class Screen {
     const piped = [0, 1, 2, 3, 4, 5].some((d) => { try { return isTransporter(m.dim.getBlock({ x: m.x + DX[d], y: m.y + DY[d], z: m.z + DZ[d] }).typeId); } catch { return false; } });
     const found = viewers.map((p) => [p, sweep(p)]), by = found.find((x) => x[1]) ?? [dropped && system.currentTick - dropped.t <= 2 && viewers.includes(dropped.player) ? dropped.player : viewers[viewers.length - 1]];
     for (const j of hits) {
-      const s = slots[mod.length + j], stack = s.hasItem() ? s.getItem() : undefined, c = { player: by[0], shift: by[1] === "pointer", stack: stack && !isShown(stack) ? stack : undefined, held: pointerOf(by[0]) };
+      const s = slots[mod.length + j], stack = s.hasItem() ? s.getItem() : undefined, c = { player: by[0], shift: by[1] === "pointer", stack: stack && !isShown(stack) ? stack : undefined, held: pointerOf(by[0]), one: !!stack && isShown(stack) && stack.typeId === this.now[j]?.[0] };
       if (c.stack) s.setItem(undefined);
       this.keys[j] = undefined;
       const [kind, ...args] = spec[j], act = PRESS[kind];

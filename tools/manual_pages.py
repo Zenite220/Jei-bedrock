@@ -54,6 +54,7 @@ CHAPTERS = [
         P("progress", icon="basic_machine_hull", show=["bronze_boiler", "coke_oven", "assembler", "electric_blast_furnace", "distillation_tower", "nuclear_reactor"]),
         P("energy", icon="tin_cable", show=["fluid|modern_industrialization:steam", "tin_cable", "lv_steam_turbine", "redstone_battery"]),
         P("screens", icon="electric_macerator", show=["electric_macerator"], gui="electric_macerator"),
+        P("jei", icon="assembler", show=["assembler"], gui="assembler"),
         P("forge_hammer", show=["forge_hammer", "iron_hammer", "steel_hammer", "diamond_hammer", "netherite_hammer"], make=["forge_hammer", "iron_hammer", "steel_hammer", "diamond_hammer", "netherite_hammer"]),
         P("wrench", make=["wrench"]),
         P("guidebook", make=["guidebook"]),

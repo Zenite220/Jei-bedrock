@@ -150,7 +150,11 @@ def draw(machine, slots, shapes=False, back=(60, 60, 60, 255), art=None):
                 im = tex(o["texture"])
                 assert list(im.size) == o["size"] or "button" in o["texture"], (o["texture"], im.size, o["size"])
                 jobs.append((l, len(jobs), [(im, im.getchannel("A"), px, py)]))
-            elif base not in ("hint", "press", "tank", "locker"):
+            elif base.startswith("trio_"):
+                n = slots[i][1] if i < len(slots) and slots[i] else 1
+                im = tex(f"textures/ui/mi/trio/{base[5:]}{n if n > 1 else ''}")
+                jobs.append((l + 1, len(jobs), [(im, im.getchannel("A"), px, py)]))
+            elif base not in ("hint", "press", "press_one", "press_all", "tank", "locker"):
                 raise KeyError(k + base)
     im = tex(W["$background"])
     jobs.append((0, 0, [(im, im.getchannel("A"), 0, 0)]))

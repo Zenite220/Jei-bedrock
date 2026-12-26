@@ -242,6 +242,10 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
                     for Y in range(0, big.height, im.height):
                         big.paste(im, (X, Y))
                 im = big.point([round(v * c) for c in (*o["color"], 1) for v in range(256)])
+            if "uv_size" in o:                         # half way through its animation
+                u, v = o["uv_size"]
+                n = im.height // v // 2
+                im = im.crop((0, v * n, u, v * n + v))
             im = im.resize(q, 0)
         else:
             q = 10.5 if "/display/" in (row or ("", ""))[1] and sw == 28 else 0       # an arrow of 20 in the corner of a picture of 32

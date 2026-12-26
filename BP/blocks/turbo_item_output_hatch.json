@@ -129,7 +129,7 @@
       "minecraft:loot": "loot_tables/blocks/turbo_item_output_hatch.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 30,
+          "slot_count": 54,
           "title": "mi:turbo_item_output_hatch",
           "show_ui_on_interaction": true
         },

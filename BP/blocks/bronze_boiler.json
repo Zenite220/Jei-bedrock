@@ -131,7 +131,7 @@
       "minecraft:loot": "loot_tables/blocks/bronze_boiler.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 15,
+          "slot_count": 54,
           "title": "mi:bronze_boiler",
           "show_ui_on_interaction": true
         },

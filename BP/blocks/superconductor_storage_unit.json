@@ -119,7 +119,7 @@
       "minecraft:loot": "loot_tables/blocks/superconductor_storage_unit.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 3,
+          "slot_count": 54,
           "title": "mi:superconductor_storage_unit",
           "show_ui_on_interaction": true
         },

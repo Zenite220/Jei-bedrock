@@ -119,7 +119,7 @@
       "minecraft:loot": "loot_tables/blocks/high_pressure_advanced_large_steam_boiler.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 7,
+          "slot_count": 54,
           "title": "mi:high_pressure_advanced_large_steam_boiler",
           "show_ui_on_interaction": true
         },

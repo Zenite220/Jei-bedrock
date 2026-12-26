@@ -356,7 +356,7 @@ own = {k.partition("@")[0]: k.partition("@")[2] for k in uif if k != "namespace"
 # controls of the game's ui_common.json these screens build on
 COMMON = {"container_item", "item_renderer", "hover_text", "empty_panel", "toggle", "container_gamepad_helpers", "selected_item_details_factory", "item_lock_notification_factory", "root_panel", "light_close_button",
           "inventory_take_progress_icon_button", "flying_item_renderer", "inventory_selected_icon_button", "gamepad_cursor_button", "screen_background", "highlight_slot_panel"}
-VANILLA_PICTURES = {"textures/ui/purpleBorder"}
+VANILLA_PICTURES = {"textures/ui/purpleBorder", "textures/ui/white_background"}
 bad, total = [], 0
 
 
@@ -395,6 +395,31 @@ vanilla_ui = os.environ.get("SAMPLES", "/home/user/mojang/bedrock-samples") + "/
 if os.path.exists(vanilla_ui):
     raw = open(vanilla_ui, encoding="utf-8").read()
     check("the game has the controls the screens build on", [c for c in COMMON if not re.search(rf'"{c}(@[\w.]+)?"\s*:', raw)], len(COMMON))
+# ---- the recipe viewer beside them
+import jei_layout
+cats, lays, _ = jei_layout.categories()
+wrong = []
+for s, l in LAY.items():
+    j, w = l["jei"], uif.get(f"{s}@mi_machine.window_jei")
+    if not j or s == TANK_HATCH:
+        continue
+    slots_ = [w["$flag"], *(w[f"$o{k}"] for k in range(jei_layout.SHARED))]
+    if len(set(slots_)) != len(slots_) or min(slots_) < l["n"] + len(l["modules"]) or max(slots_) >= l["slots"] or slots_[1:] != j["shared"]:
+        wrong.append((s, slots_))
+    if l["spec"][j["flag"] - l["n"] - len(l["modules"])] != ["jflag"]:
+        wrong.append((s, "flag"))
+check("recipe viewer: every machine has the slots it draws with", wrong, len(LAY) - 1)
+wrong, W_ = [], jei_layout.WINDOW[0]
+for i, l in enumerate(lays):
+    left = (W_ - l["w"]) // 2
+    cells = [(left + x, t + y, 16, 16) for t in l["tops"] for _, x, y in l["cells"]]
+    plus = [((182, t + l["h"] + 1) if l["w"] > 178 else (min(left + l["w"] + 2, W_ - 17), t + l["h"] - 13)) + (13, 13) for t in l["tops"]] if l["icon"] else []
+    all_ = cells + plus
+    wrong += [(i, a, b) for n, a in enumerate(all_) for b in all_[:n] if a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]]
+    wrong += [(i, a) for a in all_ if a[0] < 3 or a[1] < jei_layout.AREA[0] or a[0] + a[2] > W_ - 3 or a[1] + a[3] > jei_layout.WINDOW[1] - 3]
+check("recipe viewer: slots and buttons lie inside the window and not on each other", wrong, len(lays))
+check("recipe viewer: machines, icons and names exist", [c[0] for c in cats if any(m.startswith(MI + ":") and short(m) not in ifiles and short(m) not in bfiles for m in [*c[4], c[5]])]
+      + [(l, c[6]) for l in ("en_US", "pt_BR") for c in cats if c[6] + "=" not in open(f"{RP}/texts/{l}.lang", encoding="utf-8").read()], len(cats))
 hook = load(RP + "/ui/data_driven_container_screen.json")["screen"]["modifications"][0]["value"]
 titles = {re.search(r"'mi:(\w+)'", v["requires"])[1]: v["$screen_content"] for v in hook}
 box = lambda s: bfiles[s]["components"].get("minecraft:block_entity", {}).get("container") or bfiles[s]["components"].get("minecraft:container") or next((c["container"] for c in bfiles[s]["components"].values() if isinstance(c, dict) and "container" in c), {})
@@ -404,7 +429,7 @@ shown = display_items()
 check("display items exist and are hidden", [k for k in shown if k not in ifiles or not ifiles[k]["description"]["menu_category"].get("is_hidden_in_commands")] + [k for k in ifiles if k.startswith("ui_") and k not in shown], len(shown))
 nameless = [k for k in shown if k in ifiles and "\u00a7" == ifiles[k]["components"]["minecraft:display_name"]["value"][:1]]
 check("display items without a name are marked, and tooltips look for the mark", [k for k in nameless if ifiles[k]["components"]["minecraft:display_name"]["value"] != NAMELESS]
-      + ([] if json.dumps(uif, ensure_ascii=False).count(f"- '{NAMELESS[2:6]}') = #hover_text") == json.dumps(uif).count("\"named\"") else ["machine_screens.json"]), len(nameless))
+      + ([] if json.dumps(uif, ensure_ascii=False).count(f"- '{NAMELESS[2:6]}') = #hover_text") >= json.dumps(uif).count("\"named\"") else ["machine_screens.json"]), len(nameless))
 check("screen texts exist in every language", [(l, k) for l, t in screen_texts().items() for k in TEXTS if not t.get(k)], len(TEXTS))
 
 # ---- the other forms

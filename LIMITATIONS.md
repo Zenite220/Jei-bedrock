@@ -46,7 +46,7 @@ The behaviour pack registers **26,836** block permutations, 41 % of the server's
 | Capacity limits (mouse wheel on a slot) | Buttons for 1 and 8 more or less on the screen with details | Scripts do not see the mouse wheel. Slot locking works on the machine's screen itself |
 | Screens of item and fluid pipes, with the player's inventory below | The same window, slots, buttons and inventory | Tapping one of your items puts it in the filter, a motor in its slot, and a bucket sets the fluid. Items are pictures: they cannot be dragged, and a tooltip with the name is not shown |
 | Nuclear reactor map with six views | The same map, colours, buttons and tooltips | The Extreme reactor has 69 cells, more than a container has room for: it is shown in two halves, rows 1 to 4 and rows 5 to 9, with an arrow button between them. The other three sizes are shown whole |
-| JEI/REI recipe pages | Recipe viewer in the guidebook: recipes and uses of every item and fluid, search by name | A window with slots, arrows and tabs for the machines, as in JEI; tapping an item leads on to its recipes. Names and amounts stand beside the recipe because a phone shows no tooltips. The search has its own letters to press and finds items of the mod by their name in all 13 languages, with or without accents. Items of the base game are found by English id only, because scripts cannot read translated names. "The item in your hand" works for everything |
+| JEI/REI recipe pages | Beside every machine screen, [like JEI](#the-recipe-viewer-beside-the-machines), and in the guidebook: recipes and uses of every item and fluid, search by name | A window with slots, arrows and tabs for the machines, as in JEI; tapping an item leads on to its recipes. Names and amounts stand beside the recipe because a phone shows no tooltips. The search has its own letters to press and finds items of the mod by their name in all 13 languages, with or without accents. Items of the base game are found by English id only, because scripts cannot read translated names. "The item in your hand" works for everything |
 | Forge hammer screen with a slot for the material and one for the hammer | The same window: tap a material in your inventory, then the result | A button chooses 1, 8 or 64 times. Uses the hammer in your hand or the first one you carry; without a hammer only the plain recipes are listed, as in Java |
 | GuideME guidebook | Pages with the original text, pictures and recipes | The 21 interactive 3D scenes become a block list with a plan of each layer. Some pages still name JEI; the viewer in the book does that job. A translated page whose sections differ from the English one can have a paragraph above the recipe instead of below it |
 | Key binding that switches the flight device or 3x3 mining | Sneak twice quickly | Bedrock add-ons cannot register keys. It switches the steam drill in the hand, otherwise the device on the back |
@@ -131,6 +131,21 @@ Differences from Java that are known without a client:
 | The mouse wheel over a slot changes its limit | The tooltip shows the limit; it is changed on the screen with details |
 | Two buttons of the reactor use the game's own button picture | Drawn to look like it |
 | Closed with the keyboard | The same; with touch there is a close button |
+
+#### The recipe viewer beside the machines
+
+A container has at most 54 slots, and everything that is drawn needs one. So the viewer has a small list of its own, and an open recipe borrows the slots that draw the gauges and buttons of the machine; they are filled again when it closes.
+
+| JEI in Java | Here |
+|---|---|
+| All items of the game in the list | What the open machine makes, up to 28 on a page (12 or 16 beside machines with many slots). Beside blocks without recipes: everything of this mod. The search finds all items that have a recipe |
+| Typing in a text field | Letters on the screen, because a text field in such a screen does not reach the script |
+| Everybody has a viewer of their own | It counts for everybody who has the same machine open |
+| + of this mod locks the slots of the machine | + moves the items, as it does for other machines. While the lock mode is on, it locks the slots as in Java |
+| + in crafting tables and other screens of the game | Only in the machines of this add-on; those screens belong to the game |
+| Pages for the configurable chest | None: its 27 slots leave no room |
+| The "0" on an empty slot that a running recipe reserves | Not in the Assembler and the big item hatches: three neighbours share the slot of their frames. Slots locked by the player have it |
+| Bookmarks, recipe trees, cheating items in | None |
 
 If the screens look wrong after a game update, the machines still work: details, tanks and settings are on the screen with details, which uses other files.
 
@@ -253,6 +268,7 @@ No game client could run here, and the free client library for tests cannot use 
 4. Five vanilla sound names that could not be confirmed on the server (marked in the checklist).
 5. Animation speed of the 165 animated block textures.
 6. **Machine screens, the first thing to look at.** The contents of all 108 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, tooltips, touch and controller are unconfirmed, except that the screens open and are laid out as intended on a phone (a player's picture of the Assembler). Names of touched items show since 1.8.1 (a player's picture). The way buttons work since 1.3.2, by dropping the item under them, works for that player in another add-on; in this one it is unconfirmed. The same goes for the hints on empty slots and for telling a shift click from an item put down with the pointer. Pipes, hammer, recipes, search, advancements and details, new in 1.9.0: opened and driven on the server and drawn off-line, not seen in the game. The line to type in the search needs a look first, because it could not be drawn off-line.
+   Since 1.12.0 also the recipe viewer: whether it covers the machine completely, opens without delay on a phone, and whether both halves of a double button (left/right arrows, letters) react.
 7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.
 8. The industrialist: it uses the model, animations and clothes of the game's own villager by name, and those names are only in the client's files.
 9. How flying with the jetpack, gravichestplate and quantum chestplate feels, and the fuel bar on tools.

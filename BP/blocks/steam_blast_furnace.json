@@ -119,7 +119,7 @@
       "minecraft:loot": "loot_tables/blocks/steam_blast_furnace.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 1,
+          "slot_count": 54,
           "title": "mi:steam_blast_furnace",
           "show_ui_on_interaction": true
         },

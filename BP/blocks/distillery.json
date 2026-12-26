@@ -138,7 +138,7 @@
       "minecraft:loot": "loot_tables/blocks/distillery.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 18,
+          "slot_count": 54,
           "title": "mi:distillery",
           "show_ui_on_interaction": true
         },

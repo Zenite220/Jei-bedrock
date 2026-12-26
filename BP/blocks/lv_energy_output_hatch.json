@@ -121,7 +121,7 @@
       "minecraft:loot": "loot_tables/blocks/lv_energy_output_hatch.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 1,
+          "slot_count": 54,
           "title": "mi:lv_energy_output_hatch",
           "show_ui_on_interaction": true
         },

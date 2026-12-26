@@ -107,7 +107,7 @@
       "minecraft:loot": "loot_tables/blocks/mv_lv_transformer.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 3,
+          "slot_count": 54,
           "title": "mi:mv_lv_transformer",
           "show_ui_on_interaction": true
         },

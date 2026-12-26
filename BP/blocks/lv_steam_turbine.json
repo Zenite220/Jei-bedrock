@@ -119,7 +119,7 @@
       "minecraft:loot": "loot_tables/blocks/lv_steam_turbine.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 5,
+          "slot_count": 54,
           "title": "mi:lv_steam_turbine",
           "show_ui_on_interaction": true
         },

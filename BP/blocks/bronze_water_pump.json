@@ -131,7 +131,7 @@
       "minecraft:loot": "loot_tables/blocks/bronze_water_pump.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 7,
+          "slot_count": 54,
           "title": "mi:bronze_water_pump",
           "show_ui_on_interaction": true
         },

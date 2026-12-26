@@ -138,7 +138,7 @@
       "minecraft:loot": "loot_tables/blocks/electric_wiremill.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 20,
+          "slot_count": 54,
           "title": "mi:electric_wiremill",
           "show_ui_on_interaction": true
         },

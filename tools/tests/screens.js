@@ -35,11 +35,11 @@ function lend(m, item, mode) {
   return () => { if (m.viewers.has(id)) m.viewers.set(id, p); return pointer; };
 }
 /** Clicks a display item; `put` lies on the pointer, `shift` takes the item with the pointer. */
-async function press(m, kind, args = [], { put, shift } = {}) {
+async function press(m, kind, args = [], { put, shift, one: single } = {}) {
   const i = where(m, kind, ...args), box = m.screen.box;
   const done = shift ? lend(m, box.getItem(i)) : undefined;
   const p = [...m.viewers.values()][0], one = box.getItem(i);
-  box.setItem(i, put);
+  if (single) { const rest = one.clone(); rest.amount--; box.setItem(i, rest); one.amount = 1; } else box.setItem(i, put);
   if (!shift && !put) p.dimension.spawnItem(one, p.getHeadLocation());
   await wait(3);
   if (done?.().item) throw new Error("the button's item stays on the pointer");
@@ -79,8 +79,8 @@ test("gauges follow the machine, closing empties the slots", async (t) => {
   m.eu = m.capacity();
   await wait(30);
   t.ok(/^macerate_[1-9]/.test(seen(t, m, "progress", "macerate", 0)), "progress " + seen(t, m, "progress", "macerate", 0));
-  t.ok(tip(m, "efficiency", 0).includes("EfficiencyEu"), "overclock tooltip");
-  t.eq(seen(t, m, "efficiency", 0), `bar_${Math.min(25, Math.floor((m.crafter.eff / m.crafter.maxEff) * 100))}`, "overclock bar");
+  t.ok(tip(m, "efficiency").includes("EfficiencyEu"), "overclock tooltip");
+  t.eq(seen(t, m, "efficiency"), `bar_${Math.min(100, Math.floor((m.crafter.eff / m.crafter.maxEff) * 100))}`, "overclock bar");
   t.eq([seen(t, m, "problem"), seen(t, m, "lock"), seen(t, m, "item_auto")], ["none", "lock_off", "item_autox_off"], "buttons");
   // the machine keeps its real slots while the screen is open
   m.setSlot(1, "minecraft:gravel", 3);
@@ -137,7 +137,7 @@ test("tanks: buckets, trash can, tooltips", async (t) => {
   t.eq([m.fluids[1].a, count(p, "trash_can")], [0, 1], "trash can empties the tank");
   m.heater.temp = 750;
   await wait(4);
-  t.eq([seen(t, m, "temperature", 0), seen(t, m, "temperature", 1), seen(t, m, "temperature", 2)].map((x) => x.replace(/bar_2[45]/, "full")).join(), "full,full,bar_0", "temperature bar");
+  t.eq(/^bar_(49|50)$/.test(seen(t, m, "temperature")), true, "temperature bar");
 });
 
 test("lock mode on tanks", async (t) => {
@@ -326,7 +326,7 @@ test("nuclear reactor: map, views, halves of the largest one", async (t) => {
   t.eq([m.screen.mode, seen(t, m, "neutrons")], [2, "neutrons_2"], "neutrons");
   await press(m, "neutrons");
   t.eq(m.screen.kind, 0, "fast ones");
-  await press(m, "shape", [0, -1]);
+  await press(m, "shapes", [0], { one: true });
   t.eq([m.shape, m.matched], [2, false], "another shape");
   await wait(3);
   t.eq(seen(t, m, "reactortext"), "text_broken", "not formed");

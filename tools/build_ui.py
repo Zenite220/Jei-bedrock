@@ -5,7 +5,8 @@ import shutil
 from PIL import Image, ImageDraw
 
 from common import *
-from ui_layout import NAMELESS, SEGMENT, TANK, TANK_HATCH, lang_lines, shape_names, layouts, display_items, fluid_items, nuclear_items, NUCLEAR_FLUIDS
+import jei_ui
+from ui_layout import BAR, NAMELESS, TANK, TANK_HATCH, lang_lines, shape_names, layouts, display_items, fluid_items, nuclear_items, NUCLEAR_FLUIDS
 
 UI, NSP = "textures/ui/mi/", "mi_machine"
 TEX = f"{ASSETS}/textures/gui"
@@ -23,6 +24,7 @@ shutil.rmtree(f"{RP}/ui", ignore_errors=True)
 shutil.rmtree(f"{RP}/{UI}display", ignore_errors=True)
 shutil.rmtree(f"{RP}/{UI}heat", ignore_errors=True)
 shutil.rmtree(f"{RP}/{UI}zeros", ignore_errors=True)
+shutil.rmtree(f"{RP}/{UI}jei", ignore_errors=True)
 L = layouts()
 
 # ------------------------------------------------------------------ static pictures
@@ -61,6 +63,22 @@ for k in range(8):
                     if k >> b & 1 and bit == "1":
                         im.putpixel((18 * b + 12 + x + d, 10 + y + d), colour)
     save(im, f"{UI}zeros/z{k + 1}")
+# The same for all frames of three neighbouring slots, two bits each: nothing, locked by the player, locked and empty (with a "0"), locked by the recipe.
+shutil.rmtree(f"{RP}/{UI}trio", ignore_errors=True)
+for v, k in ((v, k) for v in (0, 1) for k in range(64)):
+    im = Image.new("RGBA", (18, 54) if v else (54, 18))
+    for b in range(3):
+        state = k >> 2 * b & 3
+        if state:
+            im.alpha_composite(art("slot/item_machine_locked" if state == 3 else "slot/item_player_locked").crop((0, 0, 18, 18)), (0, 18 * b) if v else (18 * b, 0))
+        if state == 2:
+            im.alpha_composite(rgba(f"{RP}/{UI}zeros/z2.png").crop((0, 0, 18, 18)), (0, 18 * b) if v else (18 * b, 0))
+    for end in ([k + 1] if k else [1, ""]):
+        save(im, f"{UI}trio/{'hv'[v]}{end}")
+for k in range(4):                                                            # the arrows of the reactor's shapes: which of the two can be pressed
+    for side in ("previous", "next"):
+        for end in [61 + k] + ["", 1] * (not k):                               # many in the stack: the two buttons differ in how many they take
+            save(art(f"button/{side}{'_disabled' if k & (1 if side == 'previous' else 2) else ''}"), f"{UI}trio/{side}{end}")
 hot = Image.new("RGBA", (18, 18), bar.getpixel((299, 30))[:3] + (160,))
 hot.alpha_composite(art("icon/problem"), (1, 1))
 save(hot, UI + "heat/h64")
@@ -104,8 +122,8 @@ for f in sorted(glob.glob(TEX + "/progress_bar/*.png")):                      # 
                 c.paste(im.crop((part, h, part + k, 2 * h)), (0, 0))
             icons[f"{p}{part // 20 or ''}_{k}"] = canvas(c)
 fill = art("bar/efficiency_atlas")
-for k in range(SEGMENT + 1):
-    icons[f"bar_{k}"] = canvas(fill.crop((0, 0, k, 2))) if k else canvas(empty)
+for k in range(BAR + 1):
+    icons[f"bar_{k}"] = canvas(fill.crop((0, 0, k, 2)), 128) if k else canvas(empty, 128)
 for b in ("lock", "item_auto", "fluid_auto"):
     for a in ("on", "off"):
         icons[f"{b}_{a}"] = canvas(art(f"button/{b}_{a}"))
@@ -153,6 +171,8 @@ for k, u in enumerate((0, 160, 80)):                                          # 
     im.alpha_composite(rei.crop((u, 240, u + 16, 256)), (2, 2))
     icons[f"neutrons_{k}"] = canvas(im)
 
+for k in range(11):                                                           # NeutronInteractionCategory: how many neutrons are slowed down
+    icons[f"mix_{k}"] = rei.crop((16 * k, 240, 16 * k + 16, 256))
 assert {"ui_" + k for k in icons} == set(display_items()), {"ui_" + k for k in icons} ^ set(display_items())
 f = f"{RP}/textures/item_texture.json"
 tex = load(f)
@@ -245,6 +265,10 @@ controls = {
         {"at": {"type": "stack_panel", "size": ["100%", "100%"], "collection_name": COLLECTION, "controls": [{"area": button(mappings(DROPPED, DROPPED))}]}}]}}),
     # tanks: here the item on the pointer counts, so they behave like slots
     "tank": at_slot({"area": button(mappings(TAKE, TAKE, TWICE))}),
+    # the frames of three slots, and the arrows of a pair of buttons
+    **{"trio_" + k: at_slot({"cell": {"type": "panel", "size": "$s", "collection_index": "$i", "controls": [{"frames": {
+        "type": "image", "texture": "#texture", "size": "$s", "layer": 1, "bindings": [details, bound("#inventory_stack_count"),
+                                                                                        {"binding_type": "view", "source_property_name": f"('{UI}trio/{k}' + #inventory_stack_count)", "target_property_name": "#texture"}]}}]}}) for k in ("h", "v", "previous", "next")},
     # colour of a reactor cell
     "heat": at_slot({"cell": {"type": "panel", "size": "$s", "collection_index": "$i", "controls": [{"colour": {
         "type": "image", "texture": "#texture", "size": "$s", "layer": 1, "bindings": [details, bound("#inventory_stack_count"),
@@ -303,7 +327,11 @@ def element(e):
         return [{f"{name}": {"type": "image", **TL, **o, "size": [e["w"], e["h"]], "texture": UI + e["tex"], "layer": e["l"]}}]
     if t == "hint":
         return [{f"{name}@{NSP}.hint": {**o, "$i": e["i"], "$s": [e["w"], e["h"]], "layer": 12}}]
-    if t in ("press", "tank", "locker"):
+    if t == "trio":
+        return [{f"{name}@{NSP}.trio_{'hv'[e['v']]}": {**o, "$i": e["i"], "$s": [18, 54] if e["v"] else [54, 18], "layer": 4}}]
+    if t == "arrows":
+        return [{f"{name}_{k}@{NSP}.trio_{k}": {"offset": [x, e["y"]], "$i": e["i"], "$s": [12, 12], "layer": 6}} for k, x in (("previous", e["x"]), ("next", e["x2"]))]
+    if t in ("press", "tank", "locker", "press_one", "press_all"):
         return [{f"{name}@{NSP}.{t}": {**o, "$i": e["i"], "$s": [e["w"], e.get("h", e["w"])], "$hover": e["name"], "$tip": e["tip"], "layer": 14 if t == "locker" else 12}}]
     if t == "zeros":
         return [{f"{name}@{NSP}.zeros": {**o, "$i": e["i"], "$s": [54, 18], "layer": 22}}]
@@ -318,12 +346,29 @@ def element(e):
     raise KeyError(t)
 
 
+java = lambda n: rgba(f"{TEX}/{n}.png") if os.path.exists(f"{TEX}/{n}.png") else rgba(f"{ASSETS}/textures/{n}.png")
+beside, closed = jei_ui.add(controls, at_slot, button, mappings, save, (art, java, bg), NSP)
+# The window with the recipe viewer: what belongs to the machine lies in a panel that hides while a recipe is open.
+with_jei = json.loads(json.dumps(controls["window"]))
+inside = with_jei["controls"][3]["root_panel@common.root_panel"]["controls"]
+own = inside[2]["container_panel"]["controls"]
+mine = [c for c in own if not next(iter(c)).startswith(("inventory_take", "flying"))]
+assert len(mine) == 5
+inside[2]["container_panel"]["controls"] = [{f"jei_state@{NSP}.j_state": {}}, {"of_machine": {"type": "panel", "size": ["100%", "100%"], **TL, "bindings": closed, "controls": [*mine, {"beside@$beside": {}}]}},
+                                            {"stays@$stays": {}}, {f"jei@{NSP}.j_window": {"layer": 40}}] + [c for c in own if c not in mine]
+controls["window_jei"] = with_jei
 for s, l in L.items():
     if s == TANK_HATCH:
         continue
     inv = l["invY"]
+    more = {}
+    if l["jei"]:
+        hides, stays, more = beside(l)
+        controls[s + "_beside"] = {"type": "panel", "size": ["100%", "100%"], **TL, "controls": hides}
+        controls[s + "_stays"] = {"type": "panel", "size": ["100%", "100%"], **TL, "layer": 45, "controls": stays}
+        more |= {"$beside": f"{NSP}.{s}_beside", "$stays": f"{NSP}.{s}_stays"}
     controls[s + "_content"] = {"type": "panel", "size": [l["width"], l["height"]], **TL, "controls": [c for e in l["els"] for c in element(e)]}
-    controls[f"{s}@{NSP}.window"] = {"$size": [l["width"], l["height"]], "$background": f"{UI}machine/{s}", "$title": f"tile.{MI}:{s}.name", "$title_size": [l["titleWidth"], 10], "$content": f"{NSP}.{s}_content",
+    controls[f"{s}@{NSP}.window{'_jei' if l['jei'] else ''}"] = {**more, "$size": [l["width"], l["height"]], "$background": f"{UI}machine/{s}", "$title": f"tile.{MI}:{s}.name", "$title_size": [l["titleWidth"], 10], "$content": f"{NSP}.{s}_content",
                                      "$label_at": [8, l["height"] - 94], "$inventory_at": [7, inv - 1], "$hotbar_at": [7, inv + 57]}
 dump_lines(f"{RP}/ui/mi/machine_screens.json", controls)
 for f in glob.glob(f"{RP}/texts/*.lang"):

@@ -138,7 +138,7 @@
       "minecraft:loot": "loot_tables/blocks/polarizer.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 23,
+          "slot_count": 54,
           "title": "mi:polarizer",
           "show_ui_on_interaction": true
         },

@@ -75,6 +75,17 @@ Every machine opens with a tap. On its screen the left side takes the ingredient
 * The small bar at the bottom of an electric machine is its efficiency: the longer it works without a stop, the faster it gets.
 * With locked outputs an {assembler} can run up to 3 recipes without mixing them.
 
+[jei] Recipes in the machine (JEI)
+Beside the screen of every machine is a list of what it makes, like JEI in Java. It shows the recipes and puts the ingredients into the machine with one tap.
+> **List:** tap an item to see how it is made. On a computer the right mouse button (or Shift-click) shows what it is used for. The arrows above turn the page.
+> **Book, or the arrow of the machine:** shows all recipes of that machine.
+> **Magnifying glass:** opens the search. Type a name in English or Portuguese; the list at the side then shows only what was found. Delete the letters to go back.
+> **In a recipe:** the tabs above are the kinds of machines, the column at the left shows what can make the recipe, and a tap on any item leads to its own recipe. The bent arrow goes back, the grid switches between recipes and uses, the X closes.
+> **+ button:** puts the items you carry into the machine, for one recipe with each tap. On a computer Shift-click puts in as many as possible. Buckets and tanks with the right fluid are emptied into the machine too.
+> **Gray +:** something is missing. Tap it and what is missing turns red; nothing leaves your inventory.
+* In multiblocks the + uses the input hatches, and only with the structure complete.
+* While the padlock is on, the + locks the machine's slots for the recipe, as in Java, instead of moving the items.
+
 [forge_hammer]
 The first tool of the add-on. It makes plates, bolts, dusts and other parts by hand, without energy, and doubles ores.
 > Place it on the ground and use it with a tap. Choose the material, then what to make.

@@ -103,7 +103,7 @@
       "minecraft:loot": "loot_tables/blocks/nuclear_fluid_hatch.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 13,
+          "slot_count": 54,
           "title": "mi:nuclear_fluid_hatch",
           "show_ui_on_interaction": true
         },

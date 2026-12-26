@@ -9,11 +9,12 @@ the block, so gauges, tanks, buttons and texts are items in extra slots behind t
     then             the display slots; `spec` tells the script what to put there
 """
 from common import *
+import jei_layout
 
 MAX_SLOTS = 54                                                 # limit of minecraft:block_entity
 HINT = {"redstone": "AcceptsRedstoneControlModule", "upgrade": "AcceptsUpgrades", "casing": "AcceptsMachineHull", "overdrive": "AcceptsOverdriveModule"}     # SlotPanel.SlotType
 MODULE = {"REDSTONE_MODULE": "redstone", "UPGRADES": "upgrade", "CASINGS": "casing", "OVERDRIVE_MODULE": "overdrive"}
-SEGMENT, SEGMENTS = 25, 4                                      # the 100 px bars are drawn in four pieces
+BAR = 100                                                      # length of the efficiency and temperature bars
 CHEST = "configurable_chest"
 TANK = "large_tank"
 TANK_HATCH = "large_tank_hatch"                                # opens the screen of its tank
@@ -44,6 +45,20 @@ def shape_texts(m, texts):
     return w
 
 
+def trios(at):
+    """Groups of three slots beside or below each other, then what is left alone: [(vertical?, [numbers])]"""
+    left, out = dict(zip(at, range(len(at)))), []
+    for v, (dx, dy) in enumerate(((18, 0), (0, 18))):
+        for x, y in sorted(left, key=lambda p: (p[1], p[0])):
+            run = []
+            while (x + dx * len(run), y + dy * len(run)) in left:
+                run.append((x + dx * len(run), y + dy * len(run)))
+            if len(run) == 3 and (x - dx, y - dy) not in left:
+                out.append((v, [left.pop(p) for p in run]))
+    assert not left, left
+    return out
+
+
 def layout(s, m, texts):
     """-> {width, height, slots, n, modules, spec, els}: els are dicts with t(ype), i(ndex) and the Java position."""
     g, ui = m["gui"], m.get("ui") or {}
@@ -72,6 +87,11 @@ def layout(s, m, texts):
         for k in range(9):                                     # three slots per item, there is no room for one each
             x, y = items[k * 3]["x"] - 1, items[k * 3]["y"] - 1
             show(["frames", k * 3], pic(x, y, 64, 3), {"t": "zeros", "x": x, "y": y})
+    elif n >= 9:                                               # big ones: three neighbours share the slot of their frames; the lock button lies on the slot of the ghost
+        for v, group in trios([(x["x"], x["y"]) for x in items]):
+            show(["trio", *group], {"t": "trio", "x": items[group[0]]["x"] - 1, "y": items[group[0]]["y"] - 1, "v": v})
+        for i, x in enumerate(items):
+            ghosts[i] = show(["ghost", i, 1], pic(x["x"], x["y"], 16, 5), *([press(x["x"], x["y"], 16, "slot", False, "locker")] if "playerLockable" in x["flags"] else []))
     else:
         for i, x in enumerate(items):
             show(["frame", i], pic(x["x"] - 1, x["y"] - 1, layer=3), label(x["x"] - 1, x["y"] + 9, 18, "white", "right", shadow=True), *([press(x["x"], x["y"], 16, "slot", False, "locker")] if "playerLockable" in x["flags"] else []))
@@ -99,9 +119,8 @@ def layout(s, m, texts):
         show(["gunpowder"], pic(p["renderX"], p["renderY"]), hint(p["renderX"], p["renderY"], 20, 20))
     for k, name in (("recipe_efficiency_bar", "efficiency"), ("temperature_bar", "temperature")):
         if k in ui:
-            for part in range(SEGMENTS):
-                x, y = ui[k]["renderX"] + part * SEGMENT, ui[k]["renderY"]
-                show([name, part, *([ui[k]["temperatureMax"]] if k == "temperature_bar" else [])], pic(x, y), hint(x, y, SEGMENT, 2))
+            x, y = ui[k]["renderX"], ui[k]["renderY"]
+            show([name, *([ui[k]["temperatureMax"]] if k == "temperature_bar" else [])], pic(x, y, 128), hint(x, y, BAR, 2))
     bx = 152
     if g["lockButton"]:
         show(["lock"], pic(bx, 4), press(bx, 4, 20, "hover"))
@@ -120,7 +139,10 @@ def layout(s, m, texts):
         inner = []
         for k, line in enumerate(lines):
             y = 46 + 16 * k
-            for step, x, a in ((-1, -pw + 8, "previous"), (1, -17, "next")):
+            if s == "nuclear_reactor":                          # it needs every slot, so both arrows lie on one
+                i = show(["shapes", k])
+                inner += [{"t": "arrows", "x": -pw + 8, "x2": -17, "y": y, "i": i}, {**press(-pw + 8, y, 12, "hover_small", False, "press_one"), "i": i}, {**press(-17, y, 12, "hover_small", False, "press_all"), "i": i}]
+            for step, x, a in () if s == "nuclear_reactor" else ((-1, -pw + 8, "previous"), (1, -17, "next")):
                 i = show(["shape", k, step, int(line["useArrows"])])
                 inner += [{**pic(x, y), "i": i}, {**press(x, y, 12, "hover_small", False), "i": i}]
             i = show(["shapename", k])
@@ -141,11 +163,19 @@ def layout(s, m, texts):
         show(["mode"], pic(152, 4), press(152, 4, 20, "hover"))
         show(["neutrons"], pic(152, 150), press(152, 150, 20, "hover"))
         show(["reactortext"], label(8, 16, 140, "white"))
-    if (items or fluids or modules) and first + len(spec) < MAX_SLOTS:
+    if (items or fluids or modules) and s != "nuclear_reactor":
         show(["inbox"])                                        # stays empty: shift clicks always find a place, the script sorts them
+    jei, own = None, len(spec)
+    if s != CHEST:                                             # its 27 own slots leave no room for recipes
+        jei = jei_layout.plan(s, first, own)
+        spec += [["jflag"]] + ([["jpage"], *(["jitem", k] for k in range(jei["n"]))] if jei["n"] else [])
+        spec += [["none"]] * (MAX_SLOTS - first - len(spec))
+        if "progress_bar" in ui and m.get("recipeCategories"):   # MachineGuiContainerHandler: a click on the arrow shows the recipes
+            p = ui["progress_bar"]
+            els.append({**press(p["renderX"], p["renderY"], p["width"], "none", False, "press_all"), "h": p["height"], "i": first + next(i for i, x in enumerate(spec) if x[0] == "progress")})
     slots = first + len(spec)
     assert slots <= MAX_SLOTS, (s, slots)
-    return {"width": w, "height": h, "invY": g["inventoryY"], "slots": slots, "n": n, "modules": modules, "spec": spec, "els": els, "titleWidth": bx + 22 - 8}
+    return {"jei": jei, "width": w, "height": h, "invY": g["inventoryY"], "slots": slots, "n": n, "modules": modules, "spec": spec, "els": els, "titleWidth": bx + 22 - 8}
 
 
 # ------------------------------------------------------------------ display items
@@ -172,7 +202,8 @@ def display_items():
     for p, v in ui["progress"].items():
         for part in range(0, v["width"], 20):
             out |= {f"{p}{part // 20 or ''}_{k}": None for k in range((v["height"] if v["vertical"] else 20) + 1)}
-    out |= {f"bar_{k}": None for k in range(SEGMENT + 1)}
+    out |= {f"bar_{k}": None for k in range(BAR + 1)}
+    out |= {f"mix_{k}": None for k in range(11)}
     out |= {f"{b}_{a}": None for b in ("previous", "next", "minus", "plus") for a in ("on", "off")}
     out |= {f"lock_{a.lower()}": T + "LockingMode" + a for a in ("On", "Off")}
     for k in ("Item", "Fluid"):                                # the first line of a button that takes in, and of one that only gives out
@@ -212,10 +243,11 @@ def nuclear_items():
 TEXTS = """Empty Progress BaseEuRecipe CurrentEuRecipe EfficiencyTicks EfficiencyFactor EfficiencyEu EfficiencyDefaultMessage EfficiencyMaxOverclock Temperature MaxTemp GunpowderTime
 MachineMultipleRecipes1 MachineMultipleRecipes2 MultiblockShapeValid MultiblockShapeInvalid MultiblockStatusActive GeneratorCurrentEu GeneratorMaxEu EuT EuMaxed
 ItemAutoInsertOn ItemAutoInsertOff ItemAutoExtractOn ItemAutoExtractOff FluidAutoInsertOn FluidAutoInsertOff FluidAutoExtractOn FluidAutoExtractOff LockingModeOn LockingModeOff
-ShapeTextWidth ShapeTextHeight ShapeTextDepth ShapeTextSmall ShapeTextMedium ShapeTextLarge ShapeTextExtreme NuclearFuelMode TemperatureMode NeutronAbsorptionMode NeutronFluxMode
+ShapeTextWidth ShapeTextHeight ShapeTextDepth ShapeTextSmall ShapeTextMedium ShapeTextLarge ShapeTextExtreme NuclearFuelMode TemperatureMode NeutronAbsorptionMode NeutronFluxMode be.JeiMove be.JeiLock be.JeiUses be.JeiRecipes
 NeutronGenerationMode EuGenerationMode FastNeutron ThermalNeutron Both NeutronsRate EfficiencyNuclear""".split()
 # what the script itself puts into names; the client translates everything else
-SCRIPT_TEXTS = ["EuMaxed", "EuT", "EfficiencyTicks", "Temperature", "GunpowderTime", "NeutronsRate", "EfficiencyNuclear"]
+SCRIPT_TEXTS = ["be.JeiMove", "be.JeiLock", "be.JeiUses", "be.JeiRecipes", "EuMaxed", "EuT", "EfficiencyTicks", "Temperature", "GunpowderTime", "NeutronsRate", "EfficiencyNuclear",
+                "FastNeutron", "ThermalNeutron", "SingleNeutronCapture", "NeutronsMultiplication", "NeutronAbsorption", "Neutrons", "Neutron", "ThermalInteraction", "HeatConduction", "MaxTemp", "NeutronProductionTemperatureEffect", "EuInDieselGenerator", "DurabilityCost", "NoToolRequired", "BaseDurationSeconds"]
 
 
 def screen_texts():
@@ -223,7 +255,7 @@ def screen_texts():
     out = {}
     for f in sorted(glob.glob(f"{RP}/texts/*.lang")):
         t = dict(l.split("=", 1) for l in open(f, encoding="utf-8").read().splitlines() if "=" in l and not l.startswith("#"))
-        d = {k: t[f"text.{MI}.{k}"] for k in TEXTS}
+        d = {k: t[f"text.{MI}.{k}"] for k in dict.fromkeys([*TEXTS, *SCRIPT_TEXTS])}
         d |= {k: v for k, v in t.items() if k.startswith("ebf_tier.")}
         out[os.path.basename(f)[:-5]] = d
     return out

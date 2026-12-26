@@ -119,7 +119,7 @@
       "minecraft:loot": "loot_tables/blocks/coke_oven.json",
       "minecraft:block_entity": {
         "container": {
-          "slot_count": 1,
+          "slot_count": 54,
           "title": "mi:coke_oven",
           "show_ui_on_interaction": true
         },

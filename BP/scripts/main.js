@@ -15,7 +15,8 @@ import { registerGear, setGearForm, useGear } from "./player/gear.js";
 import { registerProgress } from "./player/progress.js";
 import { hireAt } from "./player/industrialist.js";
 import { gearForm } from "./ui/gear.js";
-import { openBook, forgetReader } from "./ui/book.js";
+import { forgetReader } from "./ui/book.js";
+import { startTablets, useBook } from "./ui/tablet.js";
 import { toggleModule, REDSTONE_MODULE } from "./player/modules.js";
 import { startForms } from "./ui/panel.js";
 import { startMarks } from "./player/marks.js";
@@ -63,7 +64,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRe
     onUse: ({ source, itemStack }) => {
       if (itemStack?.typeId === REDSTONE_MODULE) { if (!usedBlockJustNow(source)) toggleModule(source); }
       else if (itemStack?.typeId === NS + "config_card") clearCard(source);
-      else if (itemStack?.typeId === NS + "guidebook") openBook(source);
+      else if (itemStack?.typeId === NS + "guidebook") useBook(source);
       else if (!usedBlockJustNow(source)) useGear(source, itemStack);
     },
   });
@@ -80,6 +81,7 @@ setGearForm(gearForm);
 registerGear();
 registerProgress();
 startForms();
+startTablets();
 world.beforeEvents.playerLeave.subscribe(({ player }) => forgetReader(player.id));
 startGuide();
 startScreens();

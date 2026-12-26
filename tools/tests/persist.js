@@ -50,6 +50,7 @@ test("state survives a server restart", async (t) => {
     await wait(45);
     t.ok(h.overflow, "large state uses the world store");
     world.setDynamicProperty("test:want", JSON.stringify(look(t)));
+    const left = t.dim.spawnEntity(NS + "guide_gui", t.at(12.5, 0, 12.5)); left.getComponent("minecraft:inventory").container.setItem(3, stack("minecraft:diamond"));     // as if the game was closed with the book open
     world.setDynamicProperty("test:second", true);
     await wait(25);
   } else {
@@ -68,6 +69,7 @@ test("state survives a server restart", async (t) => {
     t.eq([t.block(1, 0, 1).permutation.getState("minecraft:cardinal_direction"), t.block(2, 0, 7).typeId], ["west", NS + "pipe_bundle"], "block states");
     t.eq(t.dim.getEntities({ type: NS + "pipe_bundle", location: t.at(2.5, 0, 7.5), maxDistance: 1 }).length, 1, "one bundle entity");
     t.eq(t.dim.getEntities({ type: NS + "tank_fluid", location: t.at(3.5, 0, 1.5), maxDistance: 1 }).length, 1, "one tank entity");
+    t.eq([NS + "guide_gui", "minecraft:item"].map((type) => t.dim.getEntities({ type, location: t.at(12.5, 0, 12.5), maxDistance: 4 }).length), [0, 0], "a forgotten screen of the guidebook is gone, with what was in it");
   }
 });
 

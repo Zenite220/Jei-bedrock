@@ -53,9 +53,6 @@
         "goals@mi_panel.goals": {}
       },
       {
-        "recipes@mi_panel.recipes": {}
-      },
-      {
         "bench@mi_panel.bench": {}
       }
     ]

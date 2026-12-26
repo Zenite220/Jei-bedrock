@@ -129,6 +129,7 @@ def suite(job):
     return bad
 
 
-jobs = list(enumerate(sys.argv[1:] or ["screens.js", "extras.js", "multiblocks.js", "factory.js", "coverage.js", "controllers.js", "crafting.js", "multiplayer.js", "terrain.js", "machines.js", "recipes.js", "pipes.js", "players.js", "gear.js", "world.js", "persist.js:2", "shipped.js"]))
+names = [n if ".js" in n else n + ".js" for n in sys.argv[1:]]                        # the name decides the world, so "terrain" has to mean terrain.js
+jobs = list(enumerate(names or ["screens.js", "extras.js", "multiblocks.js", "factory.js", "coverage.js", "controllers.js", "crafting.js", "multiplayer.js", "terrain.js", "machines.js", "recipes.js", "pipes.js", "players.js", "gear.js", "world.js", "persist.js:2", "tablet.js", "guide.js", "viewer.js", "energy.js", "liquids.js", "shipped.js"]))
 with ThreadPoolExecutor(max(1, min(3, (os.cpu_count() or 2) - 1))) as ex:
     sys.exit(any(list(ex.map(suite, jobs))))

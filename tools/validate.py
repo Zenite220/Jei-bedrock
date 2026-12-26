@@ -195,6 +195,7 @@ check("advancement and tooltip text keys", [v[k] for v in D["advancements"].valu
 gbk = load(DATA + "/guidebook/en_US.json")
 allr = {r["id"] for v in R.values() for r in v}
 gbad = []
+book_images = {k for k, p in json.loads(re.search(r"PICTURES = (.*?);\n", open(f"{ROOT}/BP/scripts/data/guide.js", encoding="utf-8").read())[1])["images"].items() if exists(p)}
 for f in glob.glob(DATA + "/guidebook/*.json"):
     for p, v in load(f).items():
         for b in v["body"]:
@@ -202,7 +203,7 @@ for f in glob.glob(DATA + "/guidebook/*.json"):
                 gbad.append((os.path.basename(f), p, b["id"]))
             if b.get("tag") == "ItemImage" and not is_item(b["id"]):
                 gbad.append((os.path.basename(f), p, b["id"]))
-            if "img" in b and not exists(f"textures/ui/mi/guidebook/{b['img'][:-4]}"):
+            if "img" in b and b["img"][:-4] not in book_images:
                 gbad.append((p, b["img"]))
 def plain_colours(o):
     if isinstance(o, dict):
@@ -433,6 +434,16 @@ PN = load(f"{DATA}/pneumatic.json")
 named = [x[0] for l in PN["recipes"].values() for r in l for k in r[3:7] for x in k] + list(PN["buckets"].values())
 check("the recipes and liquids for PneumaticCraft name things of this port that exist", [x for x in named if x.startswith("modern_industrialization:") and x.split(":")[1] not in {**ifiles, **bfiles, **D["fluids"]}], len(named))
 check("no file of the main pack needs PneumaticCraft", [f for d in ("recipes", "items", "blocks", "loot_tables") for f in glob.glob(f"{BP}/{d}/**/*.json", recursive=True) if "pneumaticcraft:" in open(f).read()], 1)
+
+# ---- the guidebook as the screen of an entity
+TB = open(f"{ROOT}/BP/scripts/data/tablet.js", encoding="utf-8").read()
+tb = lambda k: json.loads(re.search(rf"export const {k} = (.*);\n", TB)[1])
+gui, book_ui, hook = load(f"{BP}/entities/guide_gui.json")["minecraft:entity"]["components"], open(f"{RP}/ui/mi/book.json", encoding="utf-8").read(), load(f"{RP}/ui/chest_screen.json")
+indices = [int(i) for i in re.findall(r'"\$i": (\d+)', book_ui)]
+check("the screen of the guidebook shows slots that its entity has", ([] if gui["minecraft:inventory"]["inventory_size"] == tb("SLOTS") else ["inventory_size"]) + [i for i in indices if i >= tb("SLOTS")]
+      + [i for i in range(1, tb("SLOTS")) if i not in indices], len(indices))
+check("only the chest screen with the name of the guidebook is changed", [k for k, v in hook.items() if k != "namespace" and (set(v) != {"$mi_book_title|default", "modifications"}
+      or [x["requires"] for m in v["modifications"] for x in m["value"]] != [f"($mi_book_title = '{tb('TITLE')}')"])], len(hook) - 1)
 
 # ---- official JSON schemas
 # Only the geometry schema is usable: the RP schemas of 1.26.70 reject formats the game itself ships (they want pack

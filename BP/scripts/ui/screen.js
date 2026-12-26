@@ -244,7 +244,7 @@ const MODULE = {
 };
 
 /** Takes shown items off the pointer and out of the inventory, and says where they were: a click drops a button, a shift or right click puts it on the pointer. */
-function sweep(player) {
+export function sweep(player) {
   let pointer = false, bag = false;
   try {
     const c = player.getComponent("minecraft:cursor_inventory");

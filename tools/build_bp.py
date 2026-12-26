@@ -16,7 +16,7 @@ from ui_layout import NAMELESS, SCRIPT_TEXTS, layouts, display_items, screen_tex
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 9, 0]
+VERSION = [1, 10, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -382,20 +382,23 @@ for f in LIQUIDS:
     liquid_block(short(f))
 
 
-def helper(name, props):
+def helper(name, props, **more):
     dump_pretty(f"{BP}/entities/{name}.json", {"format_version": "1.26.70", "minecraft:entity": {
         "description": {"identifier": f"{MI}:{name}", "is_spawnable": False, "is_summonable": True,
                         **({"properties": {k: {"type": "int", "range": [0, n], "default": 0, "client_sync": True} for k, n in props.items()}} if props else {})},
         "components": {"minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:collision_box": {"width": 0, "height": 0},
                        "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:health": {"value": 1, "max": 1},
                        "minecraft:fire_immune": {}, "minecraft:breathable": {"breathes_water": True, "breathes_air": True, "suffocate_time": 0},
-                       "minecraft:persistent": {}}}})
+                       "minecraft:persistent": {}, **more}}})
 
 
 STEPS = 32
 helper("tank_fluid", {"mi:fluid": len(FLUID_IDS) - 1, "mi:level": STEPS})
 helper("large_tank_fluid", {"mi:fluid": len(FLUID_IDS) - 1, "mi:level": STEPS, "mi:x": 5, "mi:y": 5, "mi:z": 5})
 helper("energy_link", {})                               # invisible: hands energy to the cables of other add-ons, see scripts/compat/energy.js
+helper("guide_gui", {}, **{"minecraft:inventory": {"container_type": "container", "inventory_size": 185, "private": False, "restrict_to_owner": False, "can_be_siphoned_from": False},
+                          "minecraft:collision_box": {"width": 1.6, "height": 1.6}, "minecraft:health": {"value": 1000000, "max": 1000000}, 
+                          "minecraft:knockback_resistance": {"value": 1, "max": 1}})      # the screen of the guidebook, see scripts/ui/tablet.js
 helper("pipe_bundle", {**{f"mi:t{i}": len(PIPE_IDS) for i in range(3)}, **{f"mi:a{i}": 5 ** 6 - 1 for i in range(3)}})
 
 

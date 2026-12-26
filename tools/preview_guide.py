@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the guidebook and the other forms without the game: walks RP/ui/mi/guide.json and panel.json with the rows that tests/guide.js and viewer.js logged.
 
-    BDS=... tools/tests/run_bds.py guide.js viewer.js; tools/preview_guide.py FONT.png [WIDTHxHEIGHT] [LANGUAGE] [NAME] -> build/preview/guide_*.png, form_*.png
+    BDS=... tools/tests/run_bds.py tablet.js guide.js viewer.js; tools/preview_guide.py FONT.png [WIDTHxHEIGHT] [LANGUAGE] [NAME] -> build/preview/tablet_*.png, guide_*.png, form_*.png
     tools/preview_guide.py FONT.png check [LANGUAGE ...]    is any word or picture on another one, or cut off? Every page on many screens.
 
 Like preview_ui.py it shows positions and pictures, not how the game's engine treats them. It knows only the control types of this file."""
@@ -28,7 +28,7 @@ def speak(code):
 CODES.update({"1": (0, 0, 170), "2": (0, 170, 0), "4": (170, 0, 0), "6": (255, 170, 0), "8": (85, 85, 85), "a": (85, 255, 85), "b": (85, 255, 255), "0": (0, 0, 0)})
 speak(args[1] if len(args) > 1 else "en_US")
 BOXES = []                                             # what paint() draws: (what, x, y, x2, y2, clip)
-UI = {f"{f}.{k.split('@')[0]}": (k.partition("@")[2], v) for f, n in (("mi_guide", "guide"), ("mi_panel", "panel")) for k, v in load(f"{RP}/ui/mi/{n}.json").items() if k != "namespace"}
+UI = {f"{f}.{k.split('@')[0]}": (k.partition("@")[2], v) for f, n in (("mi_guide", "guide"), ("mi_panel", "panel"), ("mi_book", "book")) for k, v in load(f"{RP}/ui/mi/{n}.json").items() if k != "namespace"}
 VAN = SAMPLES
 BIG = 2                                                # measured on a phone
 
@@ -76,6 +76,22 @@ def fill(v, env):
     return v
 
 
+
+@functools.lru_cache(5000)
+def item_picture(i):
+    """The picture of an item, by its name without the namespace of the add-on."""
+    f = f"{ROOT}/BP/items/{i}.json"
+    if os.path.exists(f):
+        t = load(f)["minecraft:item"]["components"].get("minecraft:icon")
+        t = t if isinstance(t, str) else (t or {}).get("textures", {}).get("default")
+        if t in ICON:
+            return ICON[t]
+    for p in (f"textures/ui/mi/item/{i}", *(f"textures/{d}/{i.split(':')[-1]}" for d in ("items", "blocks"))):
+        if any(os.path.exists(f"{d}/{p}.png") for d in (RP, SAMPLES)):
+            return p
+    return "textures/ui/mi/item/unknown"
+
+
 def resolve_(k, o):
     name, _, ref = k.partition("@")
     if ref in UI:
@@ -93,6 +109,11 @@ def seen(o, row, title):
         return False
     for b in o.get("bindings", []):
         if isinstance(b, dict) and b.get("target_property_name") == "#visible":
+            if "#hover_text" in b["source_property_name"]:       # the screen of the entity: a row is a slot
+                m = re.fullmatch(r"\(\(not \(#hover_text = ''\)\) and \(\(#hover_text - '(.*)'\) = #hover_text\)\)|\(not \(\(#hover_text - '(.*)'\) = #hover_text\)\)|\(not \(#hover_text = ''\)\)", b["source_property_name"])
+                if not row[0] or m[1] and m[1] in row[0] or m[2] and m[2] not in row[0]:
+                    return False
+                continue
             m = re.fullmatch(r"(\(not )?\(\((#\w+) - '(.*)'\) = #\w+\)\)?", b["source_property_name"])
             if (m[3] in (row[0] if m[2] == "#form_button_text" else title)) != bool(m[1]):
                 return False
@@ -115,7 +136,7 @@ def children(o, row, rows, title):
         return [({f"row{o['factory']['control_ids']['button']}": {}}, r) for r in rows]
     if "collection_index" in o:
         row = rows[o["collection_index"]] if o["collection_index"] < len(rows) else ("", "")
-    return [(c, row) for c in o.get("controls", [])]
+    return [(c, row) for c in o.get("controls", []) if not next(iter(c)).endswith("@mi_book.press")]
 def at_row(o, row, rows):
     return (rows[o["collection_index"]] if o["collection_index"] < len(rows) else ("", "")) if "collection_index" in o else row
 
@@ -156,6 +177,10 @@ def size(k, o, w, h, row, rows, title):
 
 
 def raw_text(o, row, title):
+    if o["text"] == "#hover_text":
+        return row[0]
+    if o["text"] == "#inventory_stack_count":
+        return str(row[2]) if len(row) > 2 and row[2] > 1 else ""
     if o["text"] == "#text":
         n = 5
         return row[0][:n].strip() if any(b.get("source_property_name", "").startswith("('%") for b in o["bindings"]) else row[0][n:]
@@ -170,8 +195,10 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
     sw, sh = size(k, o, w, h, row, rows, title)
     if ref == "common.light_close_button":
         o = {**o, "anchor_from": "top_right", "offset": o["$close_button_offset"], "type": "image", "file": VAN + "/textures/ui/close_button_default_light.png"}
-    if ref == "common.button":
+    if ref == "common.button" or o.get("type") == "button":
         return                                         # only an area to click
+    if ref == "common.item_renderer":
+        o, row = {**o, "type": "image"}, (row[0], item_picture(row[3]))
     af = o.get("anchor_from", "center")
     ax = 0 if "left" in af else 1 if "right" in af else .5
     ay = 0 if "top" in af else 1 if "bottom" in af else .5
@@ -189,6 +216,14 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
                 q = min(sw, sh)
                 x, y, sw, sh = x + (sw - q) / 2, y + (sh - q) / 2, q, q
             im = Image.new("RGBA", (max(1, round(sw * 2)), max(1, round(sh * 2))), tuple(round(c * 255) for c in o["color"]) + (round(o.get("alpha", 1) * 255),))
+        elif o.get("texture") == "#texture":
+            BOXES.append(("textures/a", x, y, x + sw, y + sh, clip))
+            if CHECK:
+                return
+            b = next(b["source_property_name"] for b in o["bindings"] if b.get("target_property_name") == "#texture")
+            im = Image.open(f"{RP}/{re.match(r"[(]'(.*)' [+]", b)[1]}{row[2]}.png").convert("RGBA")
+            q = min(sw / im.width, sh / im.height)
+            x, y, im = x + (sw - im.width * q) / 2, y + (sh - im.height * q) / 2, im.resize((round(im.width * q * 2), round(im.height * q * 2)), Image.Resampling.BOX if q < .5 else 0)
         elif "texture" in o:                           # part of the window
             if CHECK:
                 return
@@ -209,7 +244,8 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
                 im = big.point([round(v * c) for c in (*o["color"], 1) for v in range(256)])
             im = im.resize(q, 0)
         else:
-            BOXES.append((row[1] if row and "file" not in o else "close", x, y, x + sw, y + sh, clip))
+            q = 10.5 if "/display/" in (row or ("", ""))[1] and sw == 28 else 0       # an arrow of 20 in the corner of a picture of 32
+            BOXES.append((row[1] if row and "file" not in o else "close", x, y, x + sw - q, y + sh - q, clip))
             if CHECK:
                 return
             f = o.get("file") or next((q for q in (f"{RP}/{row[1]}.png", f"{VAN}/{row[1]}.png") if row[1] and os.path.exists(q)), None)
@@ -242,6 +278,8 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
                 for d in range(1 + b):
                     out.append((layer, len(out), Image.composite(Image.new("RGBA", im.size, tuple(col or [round(v * 255) for v in o["color"]]) + (255,)), Image.new("RGBA", im.size), im.getchannel("A")), (cx + d) * 2, cy * 2, clip))
                 cx += (a + b) * k_
+    if o.get("clips_children"):
+        clip = (max(clip[0], x), max(clip[1], y), min(clip[2], x + sw), min(clip[3], y + sh), y, y + sh)
     at = 0
     for c, r in children(o, row, rows, title):
         (ck, co), = c.items()
@@ -263,20 +301,26 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
             paint(ck, co, x, y, sw, sh, r, rows, title, layer, clip, out)
 
 
-parts_, pages = {}, {}                                 # name -> (kind, title, rows)
+parts_, slots_, pages = {}, {}, {}                                 # name -> (kind, title, rows)
 for suite in ("guide", "viewer"):
     for l in open(f"{ROOT}/build/bds/{suite}/run0.txt", encoding="utf-8", errors="replace") if os.path.exists(f"{ROOT}/build/bds/{suite}/run0.txt") else ():
         m = re.search(r"PROBE (PAGE|FORM) (\S+) (\d+) \|(.*)\|$", l.rstrip("\n"))
         if m:
             parts_.setdefault((m[1], m[2]), {})[int(m[3])] = m[4]
 TEXTS = [json.loads(m[1]) for l in open(f"{ROOT}/build/bds/viewer/run0.txt", encoding="utf-8", errors="replace") if (m := re.search(r"PROBE TEXT \|(.*)\|$", l.rstrip("\n")))] if CHECK else []
-SIDE, SCALE = 129, 0.85                                          # width of that text in tools/build_panels.py
-MARK = {k: v for k, v in json.loads(re.search(r"SCREEN = (.*?);\n", open(f"{ROOT}/BP/scripts/data/panels.js", encoding="utf-8").read())[1]).items()}
+SIDE, SCALE = 126, 0.85                                          # width of that text in tools/build_tablet.py
+MARK = {"tablet": ""} | {k: v for k, v in json.loads(re.search(r"SCREEN = (.*?);\n", open(f"{ROOT}/BP/scripts/data/panels.js", encoding="utf-8").read())[1]).items()}
 for (what, n), parts in parts_.items():
     v = json.loads("".join(parts[i] for i in sorted(parts)))
     pages[("guide_" if what == "PAGE" else "form_") + n] = ["book", {"translate": f"guide.mi.{n}"}, v] if what == "PAGE" else v
-BENCHES = ("item_pipe", "fluid_pipe", "hammer", "recipes")
-ROOT_OF = lambda kind: "x@mi_guide.book" if kind == "book" else "x@mi_panel." + ("bench" if kind in ("item_pipe", "fluid_pipe", "hammer") else kind)
+for l in open(f"{ROOT}/build/bds/tablet/run0.txt", encoding="utf-8", errors="replace") if os.path.exists(f"{ROOT}/build/bds/tablet/run0.txt") else ():
+    if m := re.search(r"PROBE SLOTS (\S+) (\d+) \|(.*)\|$", l.rstrip("\n")):
+        slots_.setdefault(m[1], {})[int(m[2])] = m[3]
+for n, parts in slots_.items():
+    pages["tablet_" + n] = ["tablet", "", [["", "", 0, ""] if not s else [{"rawtext": [{"text": s.get("name") or "?"}, *(x for l in s["lore"] for x in ({"text": "\n"}, l if isinstance(l, dict) else {"text": l}))]}, "", s["n"], s["id"]]
+                                                for s in json.loads("".join(parts[i] for i in sorted(parts)))]]
+BENCHES = ("tablet", "item_pipe", "fluid_pipe", "hammer", "recipes")
+ROOT_OF = lambda kind: "x@mi_guide.book" if kind == "book" else "x@mi_book.book" if kind == "tablet" else "x@mi_panel." + ("bench" if kind in ("item_pipe", "fluid_pipe", "hammer") else kind)
 if CHECK:
     from multiprocessing import Pool
 
@@ -287,23 +331,24 @@ if CHECK:
         for n, (kind, title, rows) in pages.items():
             if kind == "ask":
                 continue
-            rows = [(raw(a), b) for a, b in rows]
+            rows = [(raw(a), *b) for a, *b in rows]
             BOXES.clear()
             paint(ROOT_OF(kind), {}, 0, 0, w, h, None, rows, MARK[kind] + raw(title), 0, (0, 0, w, h), [])
             at = f"{code} {w}x{h} {n}:"
             bad += [f"{at} does not fit: {b[1]}" for b in BOXES if b[0] is None]
             real = [b for b in BOXES if b[0] and b[0].strip()]
             bad += [f"{at} cut off at the side: {b[0]}" for b in real if b[1] < b[5][0] - .01 or b[3] > b[5][2] + .01]
+            bad += [f"{at} cut off: {b[0]}" for b in real if len(b[5]) > 4 and (b[2] < b[5][4] - 1.01 or b[4] > b[5][5] + 1.01)]
             bad += [f"{at} {a[0]} | on | {b[0]}" for i, a in enumerate(real) for b in real[:i]
                     if not (kind in BENCHES and b[0].startswith("textures/") and a[1] >= b[1] - 1 and a[3] <= b[3] + 1)       # a number or a word on its own slot or button
                     and a[5] == b[5] and a[1] < b[3] - .01 and b[1] < a[3] - .01 and a[2] < b[4] - .01 and b[2] < a[4] - .01]
         if w == 320:                                   # the text beside every recipe: is it higher than the recipe's rows?
             for i, rows, text in TEXTS:
-                n = len(words(raw(text), SIDE, SCALE))
+                n = len(words("\n".join(map(raw, text)), SIDE, SCALE))
                 bad += [f"{code} any {i}: {n} lines of text in {rows} rows"] if n * 9 * SCALE > rows * 18 + 1 else []
         return bad, len(pages)
     codes = args[1:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(f"{RP}/texts/*.lang"))
-    with Pool(3) as pool:
+    with Pool(4) as pool:
         found = pool.map(look_over, [(k, s) for k in codes for s in ((320, 240), (376, 212), (427, 240), (480, 270), (640, 360), (960, 540))], 1)
     bad = [b for l, _ in found for b in l]
     print("\n".join(bad))
@@ -313,13 +358,15 @@ os.makedirs(f"{ROOT}/build/preview", exist_ok=True)
 for n, (kind, title, rows) in pages.items():
     if kind == "ask" or not re.search(args[2] if len(args) > 2 else "", n):
         continue
-    rows, out = [(raw(a), b) for a, b in rows], []
+    rows, out = [(raw(a), *b) for a, *b in rows], []
     paint(ROOT_OF(kind), {}, 0, 0, W, H, None, rows, MARK[kind] + raw(title), 0, (0, 0, W, H), out)
     img = Image.new("RGBA", (W * 2, H * 2), (90, 120, 80, 255))
     for _, _, im, x, y, clip in sorted(out, key=lambda j: j[:2]):
+        if clip[2] <= clip[0] or clip[3] <= clip[1]:
+            continue
         part = Image.new("RGBA", img.size)
         part.paste(im, (round(x), round(y)))
-        c = tuple(round(v * 2) for v in clip)
+        c = tuple(round(v * 2) for v in clip[:4])
         keep = Image.new("RGBA", img.size)
         keep.paste(part.crop(c), c[:2])
         img.alpha_composite(keep)

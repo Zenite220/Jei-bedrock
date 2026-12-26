@@ -2,7 +2,8 @@
 import { ADVANCEMENTS, CRAFT, TOOLTIPS, NAMES, STATIONS } from "../data/book.js";
 import { WORDS } from "../data/names.js";
 import { PICTURES } from "../data/guide.js";
-import { AT, BARS, CATEGORY, COLS, PICS, ROWS, WIDE } from "../data/panels.js";
+import { CATEGORY, PICS, WIDE } from "../data/panels.js";
+import { ROWS } from "../data/tablet.js";
 import { HAMMER_RECIPES } from "../data/gear.js";
 import { RECIPES } from "../data/recipes.js";
 import { SHAPES } from "../data/shapes.js";
@@ -10,7 +11,7 @@ import { NS, short, tr, join, num, energy, itemName, fluidName } from "../core/u
 import { FLUIDS } from "../data/fluids.js";
 import { joinRecipes } from "../compat/join.js";
 import { done, advancementTitle } from "../player/progress.js";
-import { ask, be, button, cell, iconOf, present, show, tool, words } from "./panel.js";
+import { ask, be, button, iconOf, present, show, tool, words } from "./panel.js";
 
 const PAGE = 40, always = (player) => () => player.isValid;
 export const nameOf = (id) => (FLUIDS[id] ? fluidName(id) : itemName(id));
@@ -40,9 +41,9 @@ export function recipesFor(id, use = false) { build(); return (use ? uses : make
 export function recipeById(id) { build(); return byId.get(id); }
 
 // ------------------------------------------------------------------ the page of an item
-const BLOCK = { crafting: "minecraft:crafting_table", smelting: "minecraft:furnace", blasting: "minecraft:blast_furnace", smithing: "minecraft:smithing_table", forge_hammer: NS + "forge_hammer" };
+export const BLOCK = { crafting: "minecraft:crafting_table", smelting: "minecraft:furnace", blasting: "minecraft:blast_furnace", smithing: "minecraft:smithing_table", forge_hammer: NS + "forge_hammer" };
 export const stationName = (type) => (CATEGORY[type] ? { translate: CATEGORY[type] } : be(`Craft_${type}`));
-const stationIcon = (type) => iconOf(BLOCK[type] ?? STATIONS[type][0]);
+export const stationIcon = (type) => BLOCK[type] ?? STATIONS[type][0];
 const percent = (c) => (c === undefined || c === 1 ? "" : c === 0 ? join(" §8(", tr("NotConsumed"), ")§r") : ` §8(${num(c * 100) === "0" ? (c * 100).toFixed(1) : +(c * 100).toFixed(1)} %)§r`);
 /** Letters of a name in the language where it is longest. */
 const letters = (id) => WIDE[id] ?? (NAMES[id] ?? id.split(":")[1]).length * (id.startsWith(NS) ? 1.25 : 2);
@@ -72,12 +73,12 @@ export function layout(r) {
   const ins = r.in.map((o) => text(o, "")), outs = r.out.map(([id, a, c]) => text([[id], a, c], "")), long = ins.length + outs.length > 6;
   const chars = [...r.in.map((o) => [o[0][0], o[0].length > 1 ? 16 : 4]), ...r.out.map((o) => [o[0], o[2] < 1 ? 11 : 4])].map(([id, more]) => letters(id) + more);
   const count = (head ? 1 : 0) + (long ? Math.ceil(chars.reduce((a, b) => a + b, 0) / 21) + 1 : chars.reduce((n, c) => n + Math.ceil(c / 24), 0));
-  const parts = (l, mark) => (long ? [mark, ...l.flatMap((x, i) => (i ? [", ", x] : [x]))] : l.flatMap((x, i) => [i ? "\n" : "", mark, x]));
-  return { rows: Math.min(ROWS, Math.max(high, Math.ceil((count * 9 + 5) / 18))), cells, bar: [bar, middle], text: join(...(head ? [head, "\n"] : []), ...parts(ins, ""), "\n", ...parts(outs, "§2> ")) };
+  const row = (l) => (long ? Array.from({ length: Math.ceil(l.length / 4) }, (_, k) => join(...l.slice(k * 4, k * 4 + 4).flatMap((x, i) => (i ? [", ", x] : [x])))) : l);     // a line of text on an item has at most 1000 characters
+  return { rows: Math.min(ROWS, Math.max(high, Math.ceil((count * 9 + 5) / 18))), cells, bar: [bar, middle], lines: [...(head ? [head] : []), ...row(ins), ...row(outs).map((x) => join("§2> ", x))] };
 }
 const pages = new Map();
 /** The recipes of one kind, as many on a page as fit. */
-function pagesOf(id, use, type) {
+export function pagesOf(id, use, type) {
   const k = `${id} ${use} ${type}`;
   if (!pages.has(k)) {
     const out = [[]];
@@ -94,32 +95,27 @@ function pagesOf(id, use, type) {
   }
   return pages.get(k);
 }
-/** Everything about one item or fluid, as JEI shows it: a tab for every machine, its recipes with their slots. A slot leads to the page of what is in it. */
+export const infoOf = (id) => [...(FLUIDS[id]?.eu ? [tr("EuInDieselGenerator", energy(FLUIDS[id].eu))] : []), ...(TOOLTIPS[short(id)] ?? []).map((translate) => ({ translate }))];
+const SOME = 12, onDark = (x) => JSON.parse(JSON.stringify(x).replaceAll("§1", "§b").replaceAll("§2", "§a"));
+/** Everything about one item or fluid as a list, for places the screen of the book (tablet.js) cannot be opened from. */
 export function itemForm(player, id, use = false, tab = 0, page = 0, back) {
   const count = (u) => recipesFor(id, u).length, m = short(id);
   if (!use && !count(false) && count(true)) use = true;
-  const types = [...new Set(recipesFor(id, use).map((r) => r.type))], info = [...(FLUIDS[id]?.eu ? [tr("EuInDieselGenerator", energy(FLUIDS[id].eu))] : []), ...(TOOLTIPS[m] ?? []).map((translate) => ({ translate }))];
+  const types = [...new Set(recipesFor(id, use).map((r) => r.type))], type = types[tab], list = recipesFor(id, use).filter((r) => r.type === type), last = Math.ceil(list.length / SOME) - 1;
   const here = () => itemForm(player, id, use, tab, page, back), go = (u, t, p) => () => itemForm(player, id, u, t, p, back), look = (x) => () => itemForm(player, x, false, 0, 0, here);
-  const type = types[tab], rows = [], sheets = type ? pagesOf(id, use, type) : [[]], on = (group, k, r) => { rows[AT["recipes." + group] + k] = r; };
-  for (const [r, top, l] of sheets[page] ?? []) {
-    for (const [x, y, ids, n] of l.cells) rows[(top + y) * COLS + x] = ids ? cell(join(nameOf(ids[0]), ids.length > 1 ? be("OrOthers", ids.length - 1) : ""), iconOf(ids[0]), look(ids[0]), FLUIDS[ids[0]] ? "" : n) : cell("", undefined, here);
-    const [x, y] = l.bar, bar = (top + y) * COLS + x;
-    rows[bar] = cell(stationName(r.type), BARS[r.type] ?? BARS[""], look(STATIONS[r.type]?.[0] ?? BLOCK[r.type]), "", true);
-    on("side", top, cell(l.text, undefined, here));
-  }
-  if (!type) on("info", 0, cell(info.length ? join(...info.flatMap((x, i) => (i ? ["\n", x] : [x]))) : be("NothingFound"), undefined, here));
-  on("tools", 0, cell(be("Back"), PICS.back, back ?? (() => searchForm(player))));
-  on("tools", 1, cell(be("RecipeSearch"), PICS.search, () => searchForm(player, here)));
-  if (count(false)) on("tools", 2, cell(be("MadeBy", count(false)), PICS.makes, go(false, 0, 0), "", !use && !!type));
-  if (count(true)) on("tools", 3, cell(be("UsedFor", count(true)), PICS.uses, go(true, 0, 0), "", use && !!type));
-  const tabs = types.map((t, k) => cell(stationName(t), stationIcon(t), go(use, k, 0), "", k === tab));
-  if (SHAPES[m]) tabs.push(cell(be("BuildList"), iconOf(id), () => shapeForm(player, m, here)));
-  if (info.length) tabs.push(cell(join(...info.flatMap((x, i) => (i ? ["\n", x] : [x]))), PICS.info, go(use, types.length, 0), "", !type));
-  tabs.slice(0, 9).forEach((t, k) => on("tabs", k, t));
-  if (page > 0) on("previous", 0, cell(be("PageBack", page, sheets.length), PICS.previous, go(use, tab, page - 1)));
-  if (sheets.length > 1) on("page", 0, cell(`${page + 1}/${sheets.length}`, undefined, here));
-  if (page < sheets.length - 1) on("next", 0, cell(be("PageNext", page + 2, sheets.length), PICS.next, go(use, tab, page + 1)));
-  return present(player, "recipes", type ? join(nameOf(id), " - ", stationName(type)) : nameOf(id), rows, { again: here });
+  return show(player, type ? join(nameOf(id), " - ", stationName(type), last > 0 ? ` (${page + 1}/${last + 1})` : "") : nameOf(id), always(player), (ui) => {
+    for (const x of infoOf(id)) ui.label(x);
+    if (!type) ui.label(be("NothingFound"));
+    for (const r of list.slice(page * SOME, (page + 1) * SOME)) {
+      ui.label(join(...layout(r).lines.flatMap((x, i) => (i ? ["\n", x] : [x])).map(onDark)));
+      for (const x of new Set([...r.in.map((o) => o[0][0]), ...r.out.map((o) => o[0])])) if (x !== id) ui.item(x, nameOf(x), look(x));
+      ui.line();
+    }
+    if (page < last) ui.button(be("PageNext", page + 2, last + 1), go(use, tab, page + 1));
+    types.forEach((t, k) => { if (k !== tab) ui.item(stationIcon(t), stationName(t), go(use, k, 0)); });
+    if (SHAPES[m]) ui.item(id, be("BuildList"), () => shapeForm(player, m, here));
+    if (count(!use)) ui.button(use ? be("MadeBy", count(false)) : be("UsedFor", count(true)), go(!use, 0, 0));
+  }, { back, tools: [["search", () => searchForm(player, here)], ...(page ? [["previous", go(use, tab, page - 1)]] : []), ...(page < last ? [["next", go(use, tab, page + 1)]] : [])] });
 }
 
 // ------------------------------------------------------------------ search
@@ -147,6 +143,25 @@ export function foundForm(player, query, page = 0, back) {
 
 // ------------------------------------------------------------------ multiblocks
 export const title = (id) => ({ translate: `guide.mi.${id}` });
+/** The blocks of the first shape of a multiblock -> how many */
+export function materials(m) {
+  const s = SHAPES[m][0], n = new Map([[NS + m, 1]]);
+  for (const c of s.b) n.set(s.p[c[3]][0], (n.get(s.p[c[3]][0]) ?? 0) + 1);
+  return n;
+}
+/** Its layers from the top, drawn as squares: [[name, rows]] */
+export function layers(m) {
+  const s = SHAPES[m][0], ys = [...new Set(s.b.map((c) => c[1]))].sort((a, b) => b - a), xs = s.b.map((c) => c[0]), zs = s.b.map((c) => c[2]);
+  return ys.map((y) => {
+    const rows = [];
+    for (let z = Math.max(...zs); z >= Math.min(0, ...zs); z--) {
+      let row = "";
+      for (let x = Math.max(...xs); x >= Math.min(...xs); x--) { const c = s.b.find((v) => v[0] === x && v[1] === y && v[2] === z); row += x === 0 && y === 0 && z === 0 ? "§e■" : c ? (c[4] >= 0 ? "§b■" : "§7■") : "§0■"; }
+      rows.push(row);
+    }
+    return [be("Layer", y), rows];
+  });
+}
 /** The picture, the blocks and the layers of a multiblock. */
 export function shapeForm(player, m, back) {
   const s = SHAPES[m]?.[0], here = () => shapeForm(player, m, back);
@@ -154,22 +169,15 @@ export function shapeForm(player, m, back) {
     if (PICTURES.multiblocks[m]) ui.picture(PICTURES.multiblocks[m], here);
     if (!s) { ui.label(be("BuildInWorld")); return; }
     ui.header(tr("MultiblockMaterials"));
-    const n = new Map([[NS + m, 1]]);
-    for (const c of s.b) n.set(s.p[c[3]][0], (n.get(s.p[c[3]][0]) ?? 0) + 1);
-    for (const [id, k] of n) ui.item(id, join(`§e${k}x§r `, itemName(id)), () => itemForm(player, id, false, 0, 0, here));
-    const ys = [...new Set(s.b.map((c) => c[1]))].sort((a, b) => b - a), xs = s.b.map((c) => c[0]), zs = s.b.map((c) => c[2]);
+    for (const [id, k] of materials(m)) ui.item(id, join(`§e${k}x§r `, itemName(id)), () => itemForm(player, id, false, 0, 0, here));
     ui.line();
     ui.label(be("LayerLegend"));
-    for (const y of ys) {
-      const rows = [];
-      for (let z = Math.max(...zs); z >= Math.min(0, ...zs); z--) { let row = ""; for (let x = Math.max(...xs); x >= Math.min(...xs); x--) { const c = s.b.find((v) => v[0] === x && v[1] === y && v[2] === z); row += x === 0 && y === 0 && z === 0 ? "§e■" : c ? (c[4] >= 0 ? "§b■" : "§7■") : "§0■"; } rows.push(row); }
-      ui.label(join("§f", be("Layer", y), "\n", rows.join("\n")));
-    }
+    for (const [name, rows] of layers(m)) ui.label(join("§f", name, "\n", rows.join("\n")));
   }, { back });
 }
 
 // ------------------------------------------------------------------ advancements
-const after = (id, have) => Object.keys(ADVANCEMENTS).filter((k) => ADVANCEMENTS[k].p === id && (!ADVANCEMENTS[k].hidden || have.has(k)));
+export const after = (id, have) => Object.keys(ADVANCEMENTS).filter((k) => ADVANCEMENTS[k].p === id && (!ADVANCEMENTS[k].hidden || have.has(k)));
 /** All of them in the order of the tree: what follows from an advancement stands below it. */
 export function goalOrder(have) {
   const out = [], walk = (id) => { out.push(id); after(id, have).forEach(walk); };

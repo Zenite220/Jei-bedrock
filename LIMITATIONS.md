@@ -46,7 +46,7 @@ The behaviour pack registers **26,836** block permutations, 41 % of the server's
 | Capacity limits (mouse wheel on a slot) | Buttons for 1 and 8 more or less on the screen with details | Scripts do not see the mouse wheel. Slot locking works on the machine's screen itself |
 | Screens of item and fluid pipes, with the player's inventory below | The same window, slots, buttons and inventory | Tapping one of your items puts it in the filter, a motor in its slot, and a bucket sets the fluid. Items are pictures: they cannot be dragged, and a tooltip with the name is not shown |
 | Nuclear reactor map with six views | The same map, colours, buttons and tooltips | The Extreme reactor has 69 cells, more than a container has room for: it is shown in two halves, rows 1 to 4 and rows 5 to 9, with an arrow button between them. The other three sizes are shown whole |
-| JEI/REI recipe pages | Recipe viewer in the guidebook: recipes and uses of every item and fluid, search by name | A window with slots, arrows and tabs for the machines, as in JEI; tapping an item leads on to its recipes. Names and amounts stand beside the recipe because the pictures have no tooltips. Finds items of the mod by their name in all 13 languages, with or without accents. Items of the base game are found by English id only, because scripts cannot read translated names. "The item in your hand" works for everything |
+| JEI/REI recipe pages | Recipe viewer in the guidebook: recipes and uses of every item and fluid, search by name | A window with slots, arrows and tabs for the machines, as in JEI; tapping an item leads on to its recipes. Names and amounts stand beside the recipe because a phone shows no tooltips. The search has its own letters to press and finds items of the mod by their name in all 13 languages, with or without accents. Items of the base game are found by English id only, because scripts cannot read translated names. "The item in your hand" works for everything |
 | Forge hammer screen with a slot for the material and one for the hammer | The same window: tap a material in your inventory, then the result | A button chooses 1, 8 or 64 times. Uses the hammer in your hand or the first one you carry; without a hammer only the plain recipes are listed, as in Java |
 | GuideME guidebook | Pages with the original text, pictures and recipes | The 21 interactive 3D scenes become a block list with a plan of each layer. Some pages still name JEI; the viewer in the book does that job. A translated page whose sections differ from the English one can have a paragraph above the recipe instead of below it |
 | Key binding that switches the flight device or 3x3 mining | Sneak twice quickly | Bedrock add-ons cannot register keys. It switches the steam drill in the hand, otherwise the device on the back |
@@ -136,9 +136,9 @@ If the screens look wrong after a game update, the machines still work: details,
 
 ### The other screens
 
-Pipes, the forge hammer, recipes, search, advancements, details of machines and tools are forms of the game that `RP/ui/mi/panel.json` draws in the look of the mod; no form is shown in the game's own look. Three things follow from what a form is:
+Pipes, the forge hammer, details of machines and tools are forms of the game that `RP/ui/mi/panel.json` draws in the look of the mod; no form is shown in the game's own look. Three things follow from what a form is:
 
-- It does not change while it is open. After every press it opens again with the new state, and a list then starts at the top. Coming back from an advancement, the list starts at that one, with a button for those above.
+- It does not change while it is open. After every press it opens again with the new state, and a list then starts at the top. The guidebook is not a form any more, see [below](#guidebook).
 - It is a picture of the moment: progress or energy on the screen with details do not move. They do on the machine's own screen.
 - Items on it are flat pictures made for this port, so enchantment glint and damage bars are missing. Items of other add-ons have a question mark; their name is still used.
 
@@ -175,7 +175,14 @@ Java shows EU and changes them into the shared energy of its loader, 1 EU = 10 F
 | Text search over the pages | The search finds items and recipes |
 | Pages open where they were scrolled to | Pages open at the top |
 
-It is a form of the game that `RP/ui/mi/guide.json` draws. `RP/ui/server_form.json` changes nothing about other forms, but another add-on that changes the same file can take its place; the book and the other screens are then plain lists in the game's own look.
+The book is the screen of an invisible entity with 185 slots, drawn by `RP/ui/mi/book.json`. A script cannot open such a screen, only the player can, so the entity floats in front of whoever holds the book:
+
+- With the book in the hand one cannot hit or use what is behind the entity. It moves away from chests, doors, machines and other blocks with a screen, and disappears while sneaking.
+- Opened past the entity (sneaking, or in a click before it has followed), the book is a form with the same pages, which has to close and open for every page.
+- Words are typed with the letters on the screen, because a text field in such a screen does not reach the script.
+- Search shows at most 73 results, and an advancement tree is a list.
+
+`RP/ui/chest_screen.json` and `RP/ui/server_form.json` change nothing about other chests and forms. Another add-on that changes the same file adds to it or takes its place; without `server_form.json` the forms are plain lists in the game's own look, without `chest_screen.json` the book shows items instead of pages.
 
 ## Together with the Mekanism add-on
 
@@ -239,7 +246,7 @@ No game client could run here, and the free client library for tests cannot use 
 7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.
 8. The industrialist: it uses the model, animations and clothes of the game's own villager by name, and those names are only in the client's files.
 9. How flying with the jetpack, gravichestplate and quantum chestplate feels, and the fuel bar on tools.
-10. The guidebook: it opens and scrolls on a phone. The panels and the speed were corrected in 1.8.1 after a player's report; whether that is enough is unconfirmed.
+10. The guidebook: since 1.10.0 it is the screen of an entity, after a player reported that the forms are slow. That it opens, scrolls and changes at once on a phone is unconfirmed.
 11. Whether items pushed back out of an output slot feel right with real network delay.
 12. Particles: arrows and rings on pipes (position, direction, size) and the pictures of missing multiblock blocks.
 13. Pipes disguised as see-through blocks such as glass: the pipe is drawn by an entity inside the block.

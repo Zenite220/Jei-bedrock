@@ -1,7 +1,7 @@
 // The recipe viewer, the search, the multiblock pages and the advancements. Logs one form of every kind for tools/preview_guide.py.
 import { test, wait, stack, log, flat, formOf } from "./kit.js";
 import { ADVANCEMENTS } from "../data/book.js";
-import { AT, COLS, ROWS } from "../data/panels.js";
+import { COLS, ROWS } from "../data/tablet.js";
 import { SHAPES } from "../data/shapes.js";
 import { FLUIDS } from "../data/fluids.js";
 import { foundForm, goalForm, goalOrder, goalsForm, itemForm, layout, recipesFor, search, searchForm, shapeForm } from "../ui/guide.js";
@@ -11,7 +11,6 @@ import { iconOf, open } from "../ui/panel.js";
 import { done, grant } from "../player/progress.js";
 import { NS } from "../core/util.js";
 
-const at = (n, i = 0) => AT["recipes." + n] + i;
 test("every recipe has its place, its slots and its text", async (t) => {
   await wait(2);
   const ids = new Set(["minecraft:stick"]), all = new Set();
@@ -21,36 +20,27 @@ test("every recipe has its place, its slots and its text", async (t) => {
   for (const r of all) {
     const l = layout(r), taken = new Set();
     for (const [x, y] of [...l.cells, l.bar]) { t.ok(x >= 0 && x < COLS && y >= 0 && y < l.rows && !taken.has(x + 9 * y), `${r.id}: slot ${x} ${y} of ${l.rows}`); taken.add(x + 9 * y); }
-    t.ok(l.cells.filter((c) => c[2]).length >= r.in.length + r.out.length - (r.type === "crafting" ? r.in.length : 0) && l.rows <= ROWS && flat(l.text).includes("> "), `${r.id}: complete`);
-    log("TEXT", `|${JSON.stringify([r.id, l.rows, l.text])}|`);
+    t.ok(l.cells.filter((c) => c[2]).length >= r.in.length + r.out.length - (r.type === "crafting" ? r.in.length : 0) && l.rows <= ROWS && l.lines.map(flat).join().includes("> "), `${r.id}: complete`);
+    log("TEXT", `|${JSON.stringify([r.id, l.rows, l.lines])}|`);
     if (++n % 400 === 0) await wait(1);
   }
   t.eq([...ids].filter((id) => iconOf(id).endsWith("/unknown")), [], "every item and fluid has a picture");
 });
-test("pages of items: tabs, uses, turning pages, slots, back", async (t) => {
+test("the list of an item: machines, uses, turning pages, items, back", async (t) => {
   const p = t.player(2, 0, 2); await wait(5);
-  let n = 0;
-  for (const id of ["steel_plate", "steam", "tin_ingot", "forge_hammer", "iron_dust", "lubricant", "electric_blast_furnace", "guidebook", "diesel"].map((x) => NS + x).concat("minecraft:diamond", "minecraft:iron_ingot", "minecraft:bedrock")) for (const use of [false, true]) {
-    itemForm(p, id, use); let f = formOf(p); t.eq(f.kind, "recipes", id);
-    for (let tab = 0; f.texts[at("tabs", tab)] && tab < 9; tab++) {
-      itemForm(p, id, use, tab); f = formOf(p);
-      for (let k = 0; ; k++) { n++; if (!f.texts[at("next")]) break; f = f.press(at("next")); t.ok(k < 200, "ends"); }
-      if (n % 20 === 0) await wait(1);
-    }
+  for (const id of ["steel_plate", "steam", "tin_ingot", "forge_hammer", "iron_dust", "lubricant", "electric_blast_furnace", "guidebook", "diesel"].map((x) => NS + x).concat("minecraft:diamond", "minecraft:bedrock")) for (const use of [false, true]) {
+    itemForm(p, id, use); let f = formOf(p); t.eq(f.kind, "list", id); for (let k = 0; f.has("PageNext"); k++) { f = f.press("PageNext"); t.ok(k < 200, "ends"); } await wait(1);
   }
-  t.ok(n > 60, `${n} pages`);
-  itemForm(p, NS + "steel_plate"); let f = formOf(p); t.ok(f.title.includes("steel_plate") && f.has("MadeBy") && f.has("UsedFor") && f.texts.slice(0, 81).some((x) => x.includes("steel_ingot")), "steel plate");
-  f = f.press("steel_ingot"); t.ok(f.title.includes("steel_ingot"), "a slot leads on"); f = f.press(at("tools", 0)); t.ok(f.title.includes("steel_plate"), "back");
-  f = f.press("UsedFor"); t.ok(f.icons[at("tabs", 0)] && f.texts.slice(0, 81).some((x) => x.includes("steel_plate")), "uses");
-  const last = f.texts.slice(at("tabs"), at("tabs", 9)).filter(Boolean).length - 1; if (last > 0) { const g = f.press(at("tabs", last)); t.ok(g.title !== f.title, "another machine"); }
-  itemForm(p, NS + "electric_blast_furnace"); f = formOf(p).press("BuildList"); t.ok(f.kind === "list" && f.has("cupronickel_coil") && f.icons.some((x) => x?.includes("multiblock_")), "blocks of the multiblock");
-  f = f.press("cupronickel_coil"); t.eq(f.kind, "recipes", "and how to make them");
+  itemForm(p, NS + "steel_plate"); let f = formOf(p); t.ok(f.title.includes("steel_plate") && f.has("UsedFor"), "steel plate");
+  f = f.press(f.texts.findIndex((x) => x.endsWith("steel_ingot.name>"))); t.ok(f.title.includes("steel_ingot"), "an item leads on"); 
+  itemForm(p, NS + "electric_blast_furnace"); f = formOf(p).press("BuildList"); t.ok(f.kind === "list" && f.has("cupronickel_coil") && f.icons.some((x) => /guidebook.[ab][0-9]+$/.test(x ?? "")), "blocks of the multiblock");
+  f = f.press("cupronickel_coil"); t.ok(f.title.includes("cupronickel_coil"), "and how to make them");
 });
 test("search and multiblocks", async (t) => {
   const p = t.player(2, 0, 2); await wait(5);
   let left = 0; searchForm(p, () => { left++; }); t.eq(open.get(p.id).kind, "ask", "a line to type"); open.get(p.id).answer("  "); t.eq(left, 1, "nothing typed: back");
   searchForm(p); open.get(p.id).answer("steel"); let f = formOf(p); t.ok(f.kind === "list" && f.title.includes("(1/") && f.texts.filter((x) => x.includes("steel")).length >= 40, "list");
-  f = f.press("PageNext"); t.ok(f.title.includes("(2/"), "more"); f = f.press(f.texts.findIndex((x) => x.includes("<item") || x.includes("<tile"))); t.eq(f.kind, "recipes", "recipes of a hit");
+  f = f.press("PageNext"); t.ok(f.title.includes("(2/"), "more"); f = f.press(f.texts.findIndex((x) => x.includes("<item") || x.includes("<tile"))); t.ok(f.kind === "list" && !f.title.includes("(2/"), "recipes of a hit");
   foundForm(p, "zzqq"); t.ok(formOf(p).has("NothingFound"), "nothing");
   for (const m of Object.keys(SHAPES)) { shapeForm(p, m, () => {}); t.ok(formOf(p).texts.length > 5, m); }
   t.ok(search("steel plate").includes(NS + "steel_plate"), "found");
@@ -72,7 +62,7 @@ test("forms for the preview", async (t) => {
   const p = t.player(2, 0, 2); await wait(5);
   const inv = p.getComponent("minecraft:inventory").container, page = (name) => { const s = JSON.stringify([open.get(p.id).kind, open.get(p.id).title, open.get(p.id).rows.map(([a, b]) => [a, b ?? ""])]); for (let i = 0; i * 700 < s.length; i++) log("FORM", name, i, "|" + s.slice(i * 700, i * 700 + 700) + "|"); };
   const show = async (name, openIt) => { openIt(); page(name); t.checks++; await wait(1); };
-  for (const [name, id, use, tab, sheet] of [["plate", NS + "steel_plate"], ["plate_uses", NS + "steel_plate", true, 1], ["crafting", NS + "electric_macerator"], ["circuit", NS + "digital_circuit"], ["quarry", "minecraft:iron_ore", false, 0], ["diesel", NS + "diesel", true], ["info", NS + "steam_mining_drill", false, 1], ["processor", NS + "processing_unit"], ["oil", NS + "crude_oil", true], ["chem", NS + "sulfuric_acid", true, 0, 1], ["hammer_recipe", NS + "steel_bolt"], ["lubricant", NS + "lubricant", true]]) await show("recipes_" + name, () => itemForm(p, id, use, tab, sheet));
+  await show("item", () => itemForm(p, NS + "steel_plate"));
   await show("search", () => foundForm(p, "steel")); await show("blocks", () => shapeForm(p, "electric_blast_furnace", () => {})); await show("ask", () => searchForm(p));
   for (const k of ["steel_plate", "forge_hammer", "bronze_furnace"]) if (ADVANCEMENTS[k]) grant(p, k);
   await show("goals", () => goalsForm(p, () => {})); await show("goals_middle", () => goalsForm(p, () => {}, 20)); await show("goal", () => goalForm(p, Object.keys(ADVANCEMENTS).find((k) => ADVANCEMENTS[k].p && Object.values(ADVANCEMENTS).filter((a) => a.p === k).length > 2), () => {}));

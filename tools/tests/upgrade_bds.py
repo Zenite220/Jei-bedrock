@@ -35,6 +35,9 @@ for n in range(2):
     x = start(new, n)
     print(f"--- run {n}\n" + "\n".join(l[:400] for l in x.splitlines() if re.search(SHOW + "|PROBE ok", l)))
     bad |= "FAIL" in x or "PROBE END" not in x
+    if n and re.search(r"passed, 0 checks", x):
+        print("FAIL nothing was checked: the first run left no world of the old release")
+        bad = True
     for p in packs:
         if n == 0:
             shutil.rmtree(p)

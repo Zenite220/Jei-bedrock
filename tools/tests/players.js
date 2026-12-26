@@ -1,8 +1,9 @@
 import { EnchantmentTypes, ItemStack, system } from "@minecraft/server";
-import { CustomForm } from "@minecraft/server-ui";
-import { test, wait, stack, held, count, click } from "./kit.js";
+import { test, wait, stack, held, count, click, formOf } from "./kit.js";
 import { hitSide, useEmptyHanded } from "../player/interact.js";
-import { open, formOf, machineForm, pipeForm, slotsForm } from "../ui/forms.js";
+import { machineForm, pipeForm, slotsForm } from "../ui/forms.js";
+import { checkForms, open } from "../ui/panel.js";
+import { AT } from "../data/panels.js";
 import { recipeBook } from "../machines/crafter.js";
 
 const NS = "modern_industrialization:", W = "minecraft:water";
@@ -109,115 +110,87 @@ test("container rules while open: outputs, locks, capacity", async (t) => {
   t.eq(m.counts[1], 3, "machine output stays");
 });
 
-// A simulated player has no client, so the engine withdraws a form after two ticks; the script side is driven by hand here.
-const pressed = [];
-{
-  const { button, dropdown, toggle, textField } = CustomForm.prototype;
-  CustomForm.prototype.button = function (label, act, o) { pressed.push(["button", label, act]); return button.call(this, label, act, o); };
-  CustomForm.prototype.dropdown = function (label, v, items, o) { pressed.push(["choose", label, v]); return dropdown.call(this, label, v, items, o); };
-  CustomForm.prototype.toggle = function (label, v, o) { pressed.push(["toggle", label, v]); return toggle.call(this, label, v, o); };
-  CustomForm.prototype.textField = function (label, v, o) { pressed.push(["text", label, v]); return textField.call(this, label, v, o); };
-}
-const label = (l) => JSON.stringify(l?.getData ? l.getData() : l);
-/** Opens a screen and gives its controls by (part of) their translation key. */
-function screen(p, openIt) {
-  pressed.length = 0;
-  openIt();
-  const list = pressed.slice(), s = open.get(p.id);
-  return { s, list, control: (key, n = 0) => { const c = list.filter((x) => label(x[1]).includes(key))[n]; if (!c) throw new Error(`no control ${key} in ${list.map((x) => label(x[1])).join(" ")}`); return c[2]; } };
-}
-
-test("screens: every machine kind, live values, locks, modules, sides", async (t) => {
+const show = (p, openIt) => { openIt(); return formOf(p); };
+test("screens: every machine kind, locks, modules, sides, pipes", async (t) => {
   const m = t.put(3, 0, 3, "electric_macerator"), a = t.player(3, 0, 5), b = t.player(4, 0, 5);
-  const u = t.put(9, 0, 9, "lv_storage_unit"), c = t.player(9, 0, 11);
-  let shown = false;
-  const spy = system.runInterval(() => { shown ||= !!formOf(c)?.isShowing(); });
+  t.put(9, 0, 9, "lv_storage_unit"); const c = t.player(9, 0, 11);
   c.isSneaking = true;
   await wait(9);
   c.getComponent("minecraft:inventory").container.setItem(c.selectedSlotIndex, undefined);          // the guide every player starts with
+  let shown = false;
+  const spy = system.runInterval(() => { shown ||= open.get(c.id)?.kind === "list"; });
   useEmptyHanded(c, t.block(9, 0, 9), 3, { x: 0.5, y: 0.5, z: 0.5 });      // simulated players send no event for an empty hand on a container
   await wait(3);
   system.clearRun(spy);
   t.ok(shown, "a sneaking click with an empty hand opens the details");
-  void u;
-  tool(a, "minecraft:stick");                       // simulated players send no event for an empty hand on a container
+  tool(a, "minecraft:stick");
   await click(a, t, [3, 0, 3], "South");
   t.eq(m.viewers.size, 1, "a click opens the container");
 
   m.install("upgrade", NS + "turbo_upgrade", 3); m.install("redstone", NS + "redstone_control_module", 1);
   t.box(3, 0, 3).setItem(0, stack("minecraft:gravel", 5));
   m.scan();
-  const x = screen(b, () => machineForm(b, m)), y = screen(a, () => machineForm(a, m));
-  await wait(1);
-  t.ok(formOf(a)?.isShowing() && formOf(b)?.isShowing(), "two players at once");
-  m.eu = 1234;
-  t.eq([x.s.update(), y.s.update()], [true, true], "both follow the machine");
-  x.control("OutputSide").setData(1);
-  await wait(3);
-  t.eq(m.out, [3, 2][m.facing === 2 ? 0 : 1], "output side: back");
-  x.control("ItemAutoExtract").setData(true);
-  await wait(3);
-  t.eq(m.autoItems, true, "automatic output");
-  x.control("RedstoneControlModuleMachineRequires").setData(true);
-  await wait(3);
-  t.eq(m.redstone, 2, "low signal");
-  x.list.filter((q) => q[0] === "button" && label(q[1]).includes("turbo")).forEach((q) => q[2]());
-  await wait(3);
-  t.eq([m.upgrade, count(b, "turbo_upgrade")], [null, 3], "upgrades handed out");
-  const l = screen(b, () => slotsForm(b, m));
-  l.control("ShiftClickToLockAll")();
-  await wait(3);
+  let x = show(b, () => machineForm(b, m)); show(a, () => machineForm(a, m));
+  t.eq([open.has(a.id), open.has(b.id)], [true, true], "two players at once");
+  x = x.press("OutputSide");
+  t.ok(m.out === [3, 2][m.facing === 2 ? 0 : 1] && x.has("Side1"), "output side: back, and the form shows it");
+  x = x.press("ItemAutoExtract");
+  t.ok(m.autoItems && x.has("ItemAutoExtractOn"), "automatic output");
+  x = x.press("RedstoneControlModuleMachineRequires");
+  t.ok(m.redstone === 2 && x.has("SignalLow"), "low signal");
+  x = x.press("turbo");
+  t.eq([m.upgrade, count(b, "turbo_upgrade"), x.has("turbo")], [null, 3, false], "upgrades handed out");
+  let l = x.press("be.Slots").press("be.LockAll");
   t.eq([m.locks[0], m.locks[1]], ["minecraft:gravel", ""], "lock all");
-  l.control("ShiftClickToUnlockAll")();
-  await wait(3);
+  l = l.press("be.UnlockAll");
   t.eq(Object.keys(m.locks).filter((k) => m.locks[k] !== undefined), [], "unlock all");
-  for (const id of ["steel_boiler", "lv_diesel_generator", "replicator", "lv_storage_unit", "electric_water_pump", "configurable_tank", "bronze_macerator", "bronze_fluid_input_hatch", "lv_energy_output_hatch", "configurable_chest"]) {
-    const q = t.put(6, 0, 6, id), f = screen(b, () => machineForm(b, q));
-    t.eq(f.s.update(), true, "screen of " + id);
+  l = l.press("SlotIn:1").press(2 + 1).press(1 + 1);                      // the bar: back, -8, -1, +1, +8
+  t.eq([m.caps[0], l.has("63§r / 64")], [63, true], "capacity: one more than 64 is 64, one less 63");
+  l = l.press(1); t.eq(m.caps[0], 55, "eight less"); l = l.press(0); t.ok(l.has("Capacity>: 55"), "back to the slots"); m.setCap(0, 64);
+  l = l.press("SlotIn:1").press("LockContents"); t.eq(m.locks[0], "minecraft:gravel", "one slot locked"); l.press("Unlock"); t.eq(m.locks[0], undefined, "and free again");
+  for (const id of ["steel_boiler", "lv_diesel_generator", "replicator", "lv_storage_unit", "electric_water_pump", "configurable_tank", "bronze_macerator", "bronze_fluid_input_hatch", "lv_energy_output_hatch", "configurable_chest", "nuclear_reactor", "large_tank", "electric_blast_furnace"]) {
+    const q = t.put(6, 0, 6, id), f = show(b, () => machineForm(b, q));
+    t.ok(f.kind === "list" && f.s.valid() && f.texts.length > 1, "screen of " + id);
     if (id === "configurable_tank") {
       tool(b, "diesel_bucket");
-      f.control("UseBucket")();
-      await wait(3);
+      const g = f.press("UseBucket");
       t.eq([q.fluids[0].f, q.fluids[0].a, held(b).typeId], [NS + "diesel", 1000, "minecraft:bucket"], "bucket button");
-      f.control("LockHeldFluid");
+      g.press("LockContents"); t.eq(q.fluidLocks[0], NS + "diesel", "tank locked");
     }
     await wait(1);
   }
-  t.set(3, 0, 3, "minecraft:air");
-  await wait(3);
-  t.eq(y.s.update(), false, "closes after the block is gone");
+  const y = show(a, () => slotsForm(a, m));
+  t.set(3, 0, 3, "minecraft:air"); await wait(1); checkForms();
+  t.eq([y.s.valid(), open.has(a.id)], [false, false], "closes after the block is gone");
+
   const h = t.put(8, 0, 6, "item_pipe");
   t.set(8, 0, 7, "minecraft:chest");
   await wait(2);
-  const k = h.nodes[0].connect(3), g = screen(b, () => pipeForm(b, h, h.nodes[0], 3));
-  tool(b, "minecraft:apple", 2);
-  g.control("FilterAdd")();
-  g.control("ConnectionType").setData(2);
-  g.control("Whitelist").setData(false);
-  await wait(3);
-  t.eq([k.f, k.m, k.w, g.s.update()], [["minecraft:apple"], 2, false, true], "pipe settings");
-  g.control("PriorityInsert").setData("2147483647");
-  g.control("PriorityExtract").setData("-99999999999");
-  await wait(3);
-  t.eq([k.ip, k.ep], [2147483647, -2147483648], "priorities over the whole range of Java");
-  g.control("PriorityInsert").setData("abc");
-  await wait(3);
-  t.eq(k.ip, 2147483647, "text is no priority");
-  tool(b, "modern_industrialization:motor", 9);
-  g.control("InsertUpgrade")();
-  await wait(3);
-  t.eq([k.u, count(b, "motor")], [[NS + "motor", 9], 0], "motors in");
+  const k = h.nodes[0].connect(3), at = (n, i = 0) => AT[n] + i;
+  const box = b.getComponent("minecraft:inventory").container; for (let i = 0; i < 36; i++) box.setItem(i, undefined);
+  tool(b, "minecraft:apple", 2); box.setItem(9, stack(NS + "motor", 9)); box.setItem(10, stack("minecraft:diamond_sword"));
+  let g = show(b, () => pipeForm(b, h, h.nodes[0], 3));
+  t.eq([g.kind, g.texts[27].includes("apple"), g.texts[0].includes("motor"), k.w && g.has("EmptyWhitelistWarning")], ["item_pipe", true, true, true], "the player's items as in Java, the hotbar below");
+  g = g.press(27); t.eq([k.f, g.texts[at("item.filter")].includes("apple")], [["minecraft:apple"], true], "an item goes to the filter");
+  g = g.press(27); t.eq(k.f.length, 1, "once");
+  g = g.press(1).press(at("item.filter")); t.eq([k.f, box.getItem(10).typeId], [["minecraft:diamond_sword"], "minecraft:diamond_sword"], "and out of it, the item stays with the player");
+  const type = k.m; g = g.press(at("item.type")).press(at("item.type")); t.eq(k.m, (type + 2) % 3, "connection type");
+  g = g.press(at("item.list")); t.eq(k.w, false, "blacklist");
+  k.m = 1; g = show(b, () => pipeForm(b, h, h.nodes[0], 3));
+  k.ip = k.ep = 0; g = g.press(at("item.insert", 4)).press(at("item.insert", 4)).press(at("item.insert", 1)).press(at("item.extract", 0)).press(at("item.extract", 3));
+  t.eq([k.ip, k.ep, g.texts[at("item.insert", 2)].endsWith("19"), g.texts[at("item.extract", 2)].endsWith("-9")], [19, -9, true, true], "priorities");
+  k.m = 2; g = show(b, () => pipeForm(b, h, h.nodes[0], 3)); g = g.press(at("item.insert", 4)); t.eq(k.ip, 19, "no insert priority for a connection that only extracts"); 
+  g = g.press(0); t.eq([k.u, count(b, "motor")], [[NS + "motor", 9], 0], "motors in");
+  g.press(at("item.upgrade")); t.eq([k.u, count(b, "motor")], [null, 9], "motors out");
   const f = t.put(8, 0, 4, "fluid_pipe");
   t.set(8, 0, 3, "bronze_tank");
   await wait(2);
   f.nodes[0].connect(2);
-  const v = screen(b, () => pipeForm(b, f, f.nodes[0], 2));
   tool(b, "diesel_bucket");
-  v.control("SetFluidHeld")();
-  await wait(3);
-  t.eq(f.nodes[0].net.fluid, NS + "diesel", "network fluid from the bucket");
-  v.control("ClearFluid")();
-  await wait(3);
+  let v = show(b, () => pipeForm(b, f, f.nodes[0], 2)).press(27);
+  t.eq([v.kind, f.nodes[0].net.fluid], ["fluid_pipe", NS + "diesel"], "network fluid from the bucket");
+  v = v.press(at("fluid.priority", 3)); t.eq(f.nodes[0].conns[2].p, 1, "priority");
+  v.press(at("fluid.fluid"));
   t.eq(f.nodes[0].net.fluid, "", "cleared");
 });
 

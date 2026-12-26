@@ -3,7 +3,7 @@ import { NS } from "../core/util.js";
 import { BOOK, CRAFT, ADVANCEMENTS } from "../data/book.js";
 import { hireAt, TRADER } from "../player/industrialist.js";
 import { grant, done, award } from "../player/progress.js";
-import { listForm, pageForm, searchForm, search, itemForm, recipesFor, recipeById, advancementForm } from "../ui/guide.js";
+import { search, recipesFor, recipeById } from "../ui/guide.js";
 import { multiblockForm } from "../ui/multiblock.js";
 
 test("ores are placed by their features", async (t) => {
@@ -23,10 +23,9 @@ test("guidebook, recipe viewer and advancements", async (t) => {
   p.getComponent("minecraft:inventory").container.addItem(stack("steel_ingot")); await wait(3);
   t.ok([...done(p)].some((id) => ADVANCEMENTS[id].items?.includes(NS + "steel_ingot")) || !Object.values(ADVANCEMENTS).some((a) => a.items?.includes(NS + "steel_ingot")), "item advancement");
   t.eq([grant(p, "assembler"), grant(p, "assembler"), JSON.parse(p.getDynamicProperty("mi:adv")).includes("assembler")], [true, false, true], "granted once and saved"); award(p, "minecraft:dirt");
-  for (const [id, pg] of Object.entries(BOOK)) { for (const b of pg.body) if (b.r) t.ok(recipeById(b.r), `${id}: ${b.r}`); pageForm(p, id); }
-  for (const id of Object.keys(ADVANCEMENTS)) advancementForm(p, id);
-  t.ok(search("steel plate").includes(NS + "steel_plate") && search("zzqq").length === 0, "search"); searchForm(p, "steel"); listForm(p);
-  t.ok(recipesFor(NS + "steel_plate").length > 1 && recipesFor(NS + "steel_plate", true).length > 3, "recipes"); for (const id of ["steel_plate", "steam", "guidebook", "tin_ingot", "forge_hammer"]) for (const u of [false, true]) itemForm(p, NS + id, u);
+  for (const [id, pg] of Object.entries(BOOK)) { for (const b of pg.body) if (b.r) t.ok(recipeById(b.r), `${id}: ${b.r}`); }
+  t.ok(search("steel plate").includes(NS + "steel_plate") && search("zzqq").length === 0, "search");
+  t.ok(recipesFor(NS + "steel_plate").length > 1 && recipesFor(NS + "steel_plate", true).length > 3, "recipes");
   const c = t.put(5, 1, 5, "electric_blast_furnace"); c.owner = p.id; multiblockForm(p, c); await wait(3); t.ok(c.missing().length > 20, "controller screen");
 });
 test("fuel blocks burn in a furnace and still place", async (t) => {

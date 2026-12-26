@@ -258,7 +258,8 @@ test("a generator of Mekanism feeds a cable and a machine of this mod, 10 BE for
   t.eq([storeOf(g, t.block(1, 0, 1), 5)].map((x) => [x.ext, x.ins]), [[true, false]], "it gives, it does not take");
   far.eu = near.eu = 0;
   let sent = 0;
-  for (let i = 0; i < 6; i++) { const was = score(g, "be"); give(g, Math.min(score(g, "beCap"), was + 5000)); sent += score(g, "be") - was; await wait(15); }
+  // a little every tick, as a generator does: a cable takes a single gush before the block beside it looks, which is every 10 ticks
+  for (let i = 0; i < 90; i++) { const was = score(g, "be"); give(g, Math.min(score(g, "beCap"), was + 350)); sent += score(g, "be") - was; await wait(1); }
   await wait(20);
   const got = (far.eu + near.eu + n.net.amount) * 10;
   t.ok(near.eu > 0, `straight into the block beside it: ${near.eu}`);

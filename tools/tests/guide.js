@@ -1,11 +1,10 @@
 // The guidebook: every row of every page, its marks, pictures, links and the way back. Logs the pages for tools/preview_guide.py.
-import { test, wait, stack, log } from "./kit.js";
+import { test, wait, stack, log, flat } from "./kit.js";
 import { BOOK } from "../data/book.js";
 import { MARKS, PICTURES } from "../data/guide.js";
 import { openBook, openPage, rowsOf } from "../ui/book.js";
 import { NS } from "../core/util.js";
 
-const flat = (o) => (typeof o === "string" ? o : o.rawtext ? o.rawtext.map(flat).join("") : o.text ?? `<${o.translate}>`);
 test("every page has its rows", async (t) => {
   const p = t.player(2, 0, 2); await wait(5);
   const seen = new Set();
@@ -36,8 +35,7 @@ test("links, back and forward", async (t) => {
   openBook(p); t.ok(has("steam_age.steel", "Back>"), "opens where it was closed");
   p.getComponent("minecraft:inventory").container.setItem(p.selectedSlotIndex, stack("steel_ingot"));
   t.ok(rowsOf(p, "index").some((r) => r[1] === PICTURES.tools.held), "recipes of the held item");
-  t.ok(click("steam_age.steel", "BuildList>") && click("steam_age.steel", `${NS}steam_blast_furnace.name>`) && click("index", "RecipeSearch>"), "materials, recipe and search open");
-  p.isSneaking = true; openBook(p); p.isSneaking = false;
+  t.ok(click("steam_age.steel", "BuildList>") && click("steam_age.steel", `${NS}steam_blast_furnace.name>`) && click("index", "RecipeSearch>") && click("index", "Goals>"), "materials, recipe, search and advancements open");
 });
 test("pages for the preview", async (t) => {
   const p = t.player(2, 0, 2); await wait(5);

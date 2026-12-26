@@ -406,6 +406,20 @@ check("display items without a name are marked, and tooltips look for the mark",
       + ([] if json.dumps(uif, ensure_ascii=False).count(f"- '{NAMELESS[2:6]}') = #hover_text") == json.dumps(uif).count("\"named\"") else ["machine_screens.json"]), len(nameless))
 check("screen texts exist in every language", [(l, k) for l, t in screen_texts().items() for k in TEXTS if not t.get(k)], len(TEXTS))
 
+# ---- the other forms
+scripts = {os.path.relpath(f, BP + "/scripts"): open(f, encoding="utf-8").read() for f in glob.glob(BP + "/scripts/**/*.js", recursive=True) if "/data/" not in f}
+check("every form is one of the drawn screens: only ui/panel.js makes any", [f for f, s in scripts.items() if re.search(r"FormData|CustomForm|MessageBox", s) and f != "ui/panel.js"]
+      + [m for m in re.findall(r"new \w+Form\w*\(\)(.{18})", scripts["ui/panel.js"]) if m != ".title(join(SCREEN"], len(scripts))
+panel, forms_js = load(RP + "/ui/mi/panel.json"), open(BP + "/scripts/data/panels.js", encoding="utf-8").read()
+kinds = json.loads(re.search(r"SCREEN = (.*?);\n", forms_js)[1])
+marks = json.dumps(panel, ensure_ascii=False) + json.dumps(load(RP + "/ui/mi/guide.json"), ensure_ascii=False)
+check("every kind of form has a screen that looks for its mark", [k for k, m in kinds.items() if f"'{m[8:16]}'" not in marks], len(kinds))
+icons_js = open(BP + "/scripts/data/icons.js", encoding="utf-8").read()
+drawn = json.loads(re.search(r"DRAWN = (.*?);\n", icons_js)[1]).split("|")
+wanted = {"textures/ui/mi/item/" + k for k in drawn} | {"textures/" + v for v in json.loads(re.search(r"FLAT = (.*?);\n", icons_js)[1]).values()} | set(re.findall(r'"(textures/[\w/.]+)"', forms_js + json.dumps(panel))) | set(re.findall(r'"(textures/[\w/.]+)"', "".join(scripts.values())))
+game = os.environ.get("SAMPLES", "/home/user/mojang/bedrock-samples") + "/resource_pack/"
+check("pictures of the forms exist", [x for x in wanted if not x.endswith("/") and not any(os.path.exists(f"{d}{x}.{e}") for d in (RP + "/", game) for e in ("png", "tga"))] if os.path.exists(game) else [], len(wanted))
+
 # ---- the Mekanism add-on
 MK = load(f"{DATA}/mekanism.json")
 cf = {f: load(f) for f in glob.glob(ROOT + "/compat/Mekanism_BP/recipes/*.json")}

@@ -1,20 +1,18 @@
 // Several players at once: the same block in the same tick, random actions with every item counted, leaving, dimensions.
 import { world } from "@minecraft/server";
-import { CustomForm } from "@minecraft/server-ui";
-import { test, wait, stack, count, full } from "./kit.js";
+import { test, wait, stack, count, full, formOf } from "./kit.js";
 import { NS } from "../core/util.js";
 import { instAt } from "../core/world.js";
-import { open, machineForm, pipeForm } from "../ui/forms.js";
+import { machineForm, pipeForm } from "../ui/forms.js";
+import { checkForms, open } from "../ui/panel.js";
 import { multiblockForm } from "../ui/multiblock.js";
 import { hammer, hammerRecipes } from "../ui/gear.js";
 import { done } from "../player/progress.js";
 import { pilotOf, make } from "../player/gear.js";
 
 const inv = (p) => p.getComponent("minecraft:inventory").container;
-const buttons = [];
-{ const { button } = CustomForm.prototype; CustomForm.prototype.button = function (l, act, o) { buttons.push([JSON.stringify(l?.getData ? l.getData() : l), act]); return button.call(this, l, act, o); }; }
 /** Opens a screen and returns the button whose text contains the key. */
-function button(openIt, key) { buttons.length = 0; openIt(); const b = buttons.find((x) => x[0].includes(key)); if (!b) throw new Error(`no button ${key}`); return b[1]; }
+function button(p, openIt, key) { openIt(); const { s, texts } = formOf(p), i = texts.findIndex((x) => x.includes(key)); if (i < 0) throw new Error(`no button ${key}`); return () => s.press(i); }
 /** All players click the same spot in one tick. */
 async function together(t, players, pos, face, at = { x: 0.5, y: 0.5, z: 0.5 }) {
   await wait(8);
@@ -67,11 +65,11 @@ test("barrel emptied and taken down in the same tick", async (t) => {
 test("two players press the same screen button", async (t) => {
   const [a, b] = await crew(t, 2), m = t.put(3, 0, 3, "electric_macerator");
   m.install("upgrade", NS + "turbo_upgrade", 4);
-  const x = [a, b].map((p) => button(() => machineForm(p, m), "turbo_upgrade"));
+  const x = [a, b].map((p) => button(p, () => machineForm(p, m), "turbo_upgrade"));
   x[0](); x[1](); await wait(3);
   t.eq([total(t, [a, b], "turbo_upgrade"), m.upgrade], [4, null], "upgrades once");
   const h = t.put(3, 0, 2, "item_pipe"); await wait(2); const n = h.nodes[0]; n.connect(3); h.connectionsChanged(); n.conns[3].u = [NS + "motor", 5];
-  const y = [a, b].map((p) => button(() => pipeForm(p, h, n, 3), `${NS}motor`));
+  const y = [a, b].map((p) => button(p, () => pipeForm(p, h, n, 3), `${NS}motor`));
   y[0](); y[1](); await wait(3);
   t.eq([total(t, [a, b], "motor"), n.conns[3].u], [5, null], "motors once");
 });
@@ -142,7 +140,7 @@ test("players that leave: container and screens let go, the others go on", async
 test("advancements belong to the player who placed the controller; flight states are separate", async (t) => {
   const [a, b] = await crew(t, 2), c = t.put(6, 1, 6, "vacuum_freezer"); c.owner = a.id; await wait(3);
   const before = done(b).size, had = done(a).size;
-  multiblockForm(a, c); multiblockForm(b, c); buttons.length = 0;
+  multiblockForm(a, c); multiblockForm(b, c);
   for (const x of c.missing(Infinity)) t.dim.getBlock(x).setType(x.want[0]); c.touchShape();
   for (let k = 0; k < 60 && !c.matched; k++) await wait(1);
   await wait(3); t.eq([c.matched, done(a).size - had, done(b).size - before], [true, 1, 0], "only the owner");
@@ -159,5 +157,5 @@ test("the same coordinates in the Nether are another place", async (t) => {
   t.eq([m.res, m.amount, n.res, n.amount, m === n], ["minecraft:water", 1000, "minecraft:lava", 2000, false], "separate contents");
   nether.getBlock(at).setType("minecraft:air"); await wait(3); t.eq([instAt(t.block(3, 0, 3)) === m, m.gone, m.amount], [true, false, 1000], "one goes, the other stays");
   const p = t.player(3, 0, 5); await wait(5); machineForm(p, t.put(6, 0, 3, "electric_macerator")); const s = open.get(p.id);
-  p.teleport(at, { dimension: nether }); await wait(2); t.eq(s.update(), false, "the screen closes when the player changes dimension");
+  p.teleport(at, { dimension: nether }); await wait(2); checkForms(); t.eq([s.valid(), open.has(p.id)], [false, false], "the screen closes when the player changes dimension");
 });

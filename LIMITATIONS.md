@@ -42,12 +42,13 @@ The behaviour pack registers **26,836** block permutations, 41 % of the server's
 | Java | Bedrock alternative | Difference |
 |---|---|---|
 | One screen per machine with slots, gauges and buttons | The same screen for 108 machines, in JSON UI: the mod's backgrounds, slot positions, gauges, side panels, buttons and tooltips, taken from the Java screen classes. Opened by using the block; no helper entity is needed | See "Machine screens" below |
-| (no counterpart) | A form with details, by sneaking and using the machine with an empty hand: capacity limits, output side, missing blocks | Kept from the earlier versions; it also works if a game update breaks the screens |
-| Capacity limits (mouse wheel on a slot), pipe filters | Forms | Sliders and buttons; scripts do not see the mouse wheel. Slot locking works on the screen itself |
+| (no counterpart) | A screen with details, by sneaking and using the machine with an empty hand: capacity limits, output side, missing blocks | Kept from the earlier versions; it also works if a game update breaks the screens |
+| Capacity limits (mouse wheel on a slot) | Buttons for 1 and 8 more or less on the screen with details | Scripts do not see the mouse wheel. Slot locking works on the machine's screen itself |
+| Screens of item and fluid pipes, with the player's inventory below | The same window, slots, buttons and inventory | Tapping one of your items puts it in the filter, a motor in its slot, and a bucket sets the fluid. Items are pictures: they cannot be dragged, and a tooltip with the name is not shown |
 | Nuclear reactor map with six views | The same map, colours, buttons and tooltips | The Extreme reactor has 69 cells, more than a container has room for: it is shown in two halves, rows 1 to 4 and rows 5 to 9, with an arrow button between them. The other three sizes are shown whole |
-| JEI/REI recipe pages | Recipe viewer in the guidebook: recipes and uses of every item and fluid, search by name | Finds items of the mod by their name in all 13 languages, with or without accents. Items of the base game are found by English id only, because scripts cannot read translated names. "The item in your hand" works for everything |
-| Forge hammer screen with a slot for the material and one for the hammer | Form: choose the material, how often, and the result | Uses the hammer in your hand or the first one you carry; without a hammer only the plain recipes are listed, as in Java |
-| GuideME guidebook | Forms with the original text, pictures and recipes | The 21 interactive 3D scenes become a block list with a plan of each layer. Some pages still name JEI; the viewer in the book does that job. A translated page whose sections differ from the English one can have a paragraph above the recipe instead of below it |
+| JEI/REI recipe pages | Recipe viewer in the guidebook: recipes and uses of every item and fluid, search by name | A window with slots, arrows and tabs for the machines, as in JEI; tapping an item leads on to its recipes. Names and amounts stand beside the recipe because the pictures have no tooltips. Finds items of the mod by their name in all 13 languages, with or without accents. Items of the base game are found by English id only, because scripts cannot read translated names. "The item in your hand" works for everything |
+| Forge hammer screen with a slot for the material and one for the hammer | The same window: tap a material in your inventory, then the result | A button chooses 1, 8 or 64 times. Uses the hammer in your hand or the first one you carry; without a hammer only the plain recipes are listed, as in Java |
+| GuideME guidebook | Pages with the original text, pictures and recipes | The 21 interactive 3D scenes become a block list with a plan of each layer. Some pages still name JEI; the viewer in the book does that job. A translated page whose sections differ from the English one can have a paragraph above the recipe instead of below it |
 | Key binding that switches the flight device or 3x3 mining | Sneak twice quickly | Bedrock add-ons cannot register keys. It switches the steam drill in the hand, otherwise the device on the back |
 | Shift tooltips | Shown in the recipe viewer. Fuel, water, energy and modes of tools are lines on the item itself | Plain items show no description in the inventory |
 
@@ -78,7 +79,7 @@ The behaviour pack registers **26,836** block permutations, 41 % of the server's
 | Ore veins `uniform` and custom counts | Bedrock features and feature rules | Same sizes, counts and heights; exact positions differ from a Java seed |
 | Villager profession "industrialist" with the forge hammer as workstation | A jobless adult villager within 12 blocks of a forge hammer turns into an industrialist, a trader entity with the same 5 levels and trades | Bedrock add-ons cannot add professions. The entity does not breed, does not lose its job when the hammer is broken, is not turned into a zombie villager and gives no Hero of the Village gifts |
 | Tags in crafting recipes | One recipe file per item of the tag (2,671 files for 1,053 recipes with the forge hammer) | Same results. Nine recipes use two such tags at once, for example glass and a fluid pipe: there, only one of the two may differ from the plain item |
-| Advancements | Scripted, announced in chat, shown as a tree in the guidebook | Not in the platform's achievement screen |
+| Advancements | Scripted, announced in chat; the guidebook lists them all, and tapping one shows what to do, what comes before it and what after | Not in the platform's achievement screen |
 
 ### Differences in the core systems
 
@@ -105,7 +106,7 @@ The behaviour pack registers **26,836** block permutations, 41 % of the server's
 | Creative flight of the gravichestplate and the quantum chestplate | Scripted: jump twice to start and stop, jump to rise, sneak to sink | Bedrock gives scripts no flight ability, so the server moves the player. With a slow connection this is less smooth than real creative flight |
 | Digging speed and damage depend on the fuel in the tool | Hidden variants of the tool, one per fuel and mode; the item changes by itself | Holding a tool while it changes shows a short swap |
 | Steam drill in 3x3 mode takes as long as the nine blocks | Takes as long as the block in the middle; burns fuel for all nine | Faster on mixed walls |
-| Steam drill and storage unit are filled by clicking them in the inventory | Screen of the item, opened by using it | Forms instead of cursor clicks |
+| Steam drill and storage unit are filled by clicking them in the inventory | Screen of the item, opened by using it | Buttons instead of cursor clicks |
 | Chainsaw shears anything that can be sheared | Sheep, snow golems and mooshrooms | Bogged cannot be sheared by script |
 | Rubber boots and helmet absorb falls and wall hits | Scripted | Same |
 | Singularity item animation | First frame only | Bedrock item icons cannot be animated |
@@ -127,11 +128,19 @@ Differences from Java that are known without a client:
 | The lock button is per player | It counts for everybody at that machine |
 | Shift click: tank, matching slots, free slots, upgrade panel | The same order, but the game first drops the item somewhere and the script sorts it in the next tick. With touch the game does not tell a tap on a slot from a quick move, so there an item stays in the slot it was put in if it belongs there |
 | Clicking a tank with an item from another mod that holds fluid | Items of this mod and buckets only |
-| The mouse wheel over a slot changes its limit | The tooltip shows the limit; it is changed on the form |
+| The mouse wheel over a slot changes its limit | The tooltip shows the limit; it is changed on the screen with details |
 | Two buttons of the reactor use the game's own button picture | Drawn to look like it |
 | Closed with the keyboard | The same; with touch there is a close button |
 
-If the screens look wrong after a game update, the machines still work: details, tanks and settings are on the form.
+If the screens look wrong after a game update, the machines still work: details, tanks and settings are on the screen with details, which uses other files.
+
+### The other screens
+
+Pipes, the forge hammer, recipes, search, advancements, details of machines and tools are forms of the game that `RP/ui/mi/panel.json` draws in the look of the mod; no form is shown in the game's own look. Three things follow from what a form is:
+
+- It does not change while it is open. After every press it opens again with the new state, and a list then starts at the top. Coming back from an advancement, the list starts at that one, with a button for those above.
+- It is a picture of the moment: progress or energy on the screen with details do not move. They do on the machine's own screen.
+- Items on it are flat pictures made for this port, so enchantment glint and damage bars are missing. Items of other add-ons have a question mark; their name is still used.
 
 ### Multiplayer
 
@@ -166,7 +175,7 @@ Java shows EU and changes them into the shared energy of its loader, 1 EU = 10 F
 | Text search over the pages | The search finds items and recipes |
 | Pages open where they were scrolled to | Pages open at the top |
 
-It is a form of the game that `RP/ui/mi/guide.json` draws. `RP/ui/server_form.json` changes nothing about other forms, but another add-on that changes the same file can take its place; the book is then a readable plain list. Sneaking while using the book opens a list that needs neither file.
+It is a form of the game that `RP/ui/mi/guide.json` draws. `RP/ui/server_form.json` changes nothing about other forms, but another add-on that changes the same file can take its place; the book and the other screens are then plain lists in the game's own look.
 
 ## Together with the Mekanism add-on
 
@@ -226,7 +235,7 @@ No game client could run here, and the free client library for tests cannot use 
 3. Armour on the player (8 attachables).
 4. Five vanilla sound names that could not be confirmed on the server (marked in the checklist).
 5. Animation speed of the 165 animated block textures.
-6. **Machine screens, the first thing to look at.** The contents of all 108 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, tooltips, touch and controller are unconfirmed, except that the screens open and are laid out as intended on a phone (a player's picture of the Assembler). Names of touched items show since 1.8.1 (a player's picture). The way buttons work since 1.3.2, by dropping the item under them, works for that player in another add-on; in this one it is unconfirmed. The same goes for the hints on empty slots and for telling a shift click from an item put down with the pointer. Pipe screens and other forms: opened and driven on the server, not seen.
+6. **Machine screens, the first thing to look at.** The contents of all 108 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, tooltips, touch and controller are unconfirmed, except that the screens open and are laid out as intended on a phone (a player's picture of the Assembler). Names of touched items show since 1.8.1 (a player's picture). The way buttons work since 1.3.2, by dropping the item under them, works for that player in another add-on; in this one it is unconfirmed. The same goes for the hints on empty slots and for telling a shift click from an item put down with the pointer. Pipes, hammer, recipes, search, advancements and details, new in 1.9.0: opened and driven on the server and drawn off-line, not seen in the game. The line to type in the search needs a look first, because it could not be drawn off-line.
 7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.
 8. The industrialist: it uses the model, animations and clothes of the game's own villager by name, and those names are only in the client's files.
 9. How flying with the jetpack, gravichestplate and quantum chestplate feels, and the fuel bar on tools.

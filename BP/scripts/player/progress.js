@@ -22,6 +22,7 @@ export function done(player) {
   return s;
 }
 export function grant(player, id) {
+  if (!player.isValid) return false;                      // left in this very tick
   const s = done(player);
   if (s.has(id)) return false;
   s.add(id);

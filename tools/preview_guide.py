@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Draws pages of the guidebook without the game: walks RP/ui/mi/guide.json with the rows that tests/guide.js logged.
+"""Draws the guidebook and the other forms without the game: walks RP/ui/mi/guide.json and panel.json with the rows that tests/guide.js and viewer.js logged.
 
-    BDS=... tools/tests/run_bds.py guide.js; tools/preview_guide.py FONT.png [WIDTHxHEIGHT] [LANGUAGE] -> build/preview/guide_*.png
+    BDS=... tools/tests/run_bds.py guide.js viewer.js; tools/preview_guide.py FONT.png [WIDTHxHEIGHT] [LANGUAGE] [NAME] -> build/preview/guide_*.png, form_*.png
     tools/preview_guide.py FONT.png check [LANGUAGE ...]    is any word or picture on another one, or cut off? Every page on many screens.
 
 Like preview_ui.py it shows positions and pictures, not how the game's engine treats them. It knows only the control types of this file."""
@@ -17,12 +17,18 @@ W, H = map(int, args[0].split("x")) if args and not CHECK else (480, 270)
 
 
 def speak(code):
+    for c in ("en_US", code):                          # the game's own names
+        for l in open(f"{SAMPLES}/texts/{c}.lang", encoding="utf-8-sig").read().splitlines():
+            if "=" in l and not l.startswith("#"):
+                k, v = l.split("=", 1)
+                VANILLA[k] = v.split("\t")[0].strip()
     LANG.update(l.split("=", 1) for l in open(f"{RP}/texts/{code}.lang", encoding="utf-8").read().splitlines() if "=" in l)
 
 
+CODES.update({"1": (0, 0, 170), "2": (0, 170, 0), "4": (170, 0, 0), "6": (255, 170, 0), "8": (85, 85, 85), "a": (85, 255, 85), "b": (85, 255, 255), "0": (0, 0, 0)})
 speak(args[1] if len(args) > 1 else "en_US")
 BOXES = []                                             # what paint() draws: (what, x, y, x2, y2, clip)
-UI = {k.split("@")[0]: (k.partition("@")[2], v) for k, v in load(f"{RP}/ui/mi/guide.json").items() if k != "namespace"}
+UI = {f"{f}.{k.split('@')[0]}": (k.partition("@")[2], v) for f, n in (("mi_guide", "guide"), ("mi_panel", "panel")) for k, v in load(f"{RP}/ui/mi/{n}.json").items() if k != "namespace"}
 VAN = SAMPLES
 BIG = 2                                                # measured on a phone
 
@@ -56,21 +62,39 @@ def words(s, w, k):
     return lines
 
 
+def fill(v, env):
+    """Puts the values of the variables in their places, in everything below too."""
+    if isinstance(v, dict):
+        return {k: x if k.startswith("$") else fill(x, env) for k, x in v.items()}
+    if isinstance(v, list):
+        return [fill(x, env) for x in v]
+    if isinstance(v, str) and "$" in v:
+        if v in env:
+            return env[v]
+        if m := re.fullmatch(r"\(not (\$\w+)\)", v):
+            return not env.get(m[1], False)
+    return v
+
+
 def resolve_(k, o):
     name, _, ref = k.partition("@")
-    if ref.startswith("mi_guide."):
-        b, v = UI[ref.split(".")[1]]
-        if b:
-            return resolve_("x@" + b, {**v, **o})
-        return resolve_("x", {**v, **o})
+    if ref in UI:
+        b, v = UI[ref]
+        o = {**v, **o}
+        env = {q.split("|")[0]: x for q, x in sorted(o.items(), key=lambda j: "|" not in j[0]) if q.startswith("$")}
+        if env:
+            o = {**fill({q: x for q, x in o.items() if not q.startswith("$")}, env), **{q: x for q, x in o.items() if q.startswith("$")}}
+        return resolve_("x@" + b if b else "x", o)
     return ref, o
 
 
 def seen(o, row, title):
+    if o.get("ignored") is True:
+        return False
     for b in o.get("bindings", []):
         if isinstance(b, dict) and b.get("target_property_name") == "#visible":
-            m = re.fullmatch(r"\(not \(\((#\w+) - '(.*)'\) = #\w+\)\)", b["source_property_name"])
-            if m[2] not in (row[0] if m[1] == "#form_button_text" else title):
+            m = re.fullmatch(r"(\(not )?\(\((#\w+) - '(.*)'\) = #\w+\)\)?", b["source_property_name"])
+            if (m[3] in (row[0] if m[2] == "#form_button_text" else title)) != bool(m[1]):
                 return False
     return True
 
@@ -85,31 +109,45 @@ def length(v, whole, content):
 
 
 def children(o, row, rows, title):
+    if o.get("type") == "grid":
+        return [({f"g@{o['grid_item_template']}": {"grid": i}}, r) for i, r in enumerate(rows[:o["grid_dimensions"][0] * o["grid_dimensions"][1]])]
     if "factory" in o:
         return [({f"row{o['factory']['control_ids']['button']}": {}}, r) for r in rows]
+    if "collection_index" in o:
+        row = rows[o["collection_index"]] if o["collection_index"] < len(rows) else ("", "")
     return [(c, row) for c in o.get("controls", [])]
+def at_row(o, row, rows):
+    return (rows[o["collection_index"]] if o["collection_index"] < len(rows) else ("", "")) if "collection_index" in o else row
 
 
 def size(k, o, w, h, row, rows, title):
     ref, o = resolve_(k, o)
+    row = at_row(o, row, rows)
     if ref == "common.light_close_button":
         return 21, 21
+    if ref == "common.button":
+        return tuple(length(v, q, None) for v, q in zip(o.get("size", ["100%", "100%"]), (w, h)))
     if ref == "common.scrolling_panel":
         return w, h
-    s, t, kids_ = o.get("size", ["100%", "100%"]), o.get("type"), None
+    t = o.get("type")
+    s = o.get("size", ["default", "default"] if t == "label" else ["100%", "100%"])
 
     def inner(axis):
         got = []
         for c, r in children(o, row, rows, title):
             (ck, co), = c.items()
-            if seen(resolve_(ck, co)[1], r, title):
+            rc = resolve_(ck, co)[1]
+            if seen(rc, at_row(rc, r, rows), title):
                 got.append(size(ck, co, W_ if W_ is not None else w, h, r, rows, title)[axis])
         return (sum if t == "stack_panel" and (axis == 1) == (o.get("orientation") != "horizontal") else max)(got or [0])
     W_ = None
-    ww = length(s[0], w, lambda: inner(0))
+    if t == "label" and s[0] == "default":
+        ww = max(sum(glyph(c)[1] + b for c, _, b in line) for line in words(raw_text(o, row, title), 1e9, 1)) * o.get("font_scale_factor", 1)
+    else:
+        ww = length(s[0], w, lambda: inner(0))
     W_ = ww
     if t == "label":
-        k_ = BIG if o.get("font_size") == "large" else 1
+        k_ = BIG if o.get("font_size") == "large" else o.get("font_scale_factor", 1)
         hh = length(s[1], h, lambda: len(words(raw_text(o, row, title), ww, k_)) * (9 + o.get("line_padding", 0)) * k_)
     else:
         hh = length(s[1], h, lambda: inner(1))
@@ -117,11 +155,16 @@ def size(k, o, w, h, row, rows, title):
     return min(ww, length(m[0], w, None)), min(hh, length(m[1], h, None))
 
 
-raw_text = lambda o, row, title: {"#form_button_text": row and row[0], "#title_text": title}[o["text"]]
+def raw_text(o, row, title):
+    if o["text"] == "#text":
+        n = 5
+        return row[0][:n].strip() if any(b.get("source_property_name", "").startswith("('%") for b in o["bindings"]) else row[0][n:]
+    return {"#form_button_text": row and row[0], "#title_text": title}.get(o["text"]) if o["text"].startswith("#") else VANILLA.get(o["text"], LANG.get(o["text"], o["text"]))
 
 
 def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
     ref, o = resolve_(k, o)
+    row = at_row(o, row, rows)
     if not seen(o, row, title):
         return
     sw, sh = size(k, o, w, h, row, rows, title)
@@ -146,6 +189,25 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
                 q = min(sw, sh)
                 x, y, sw, sh = x + (sw - q) / 2, y + (sh - q) / 2, q, q
             im = Image.new("RGBA", (max(1, round(sw * 2)), max(1, round(sh * 2))), tuple(round(c * 255) for c in o["color"]) + (round(o.get("alpha", 1) * 255),))
+        elif "texture" in o:                           # part of the window
+            if CHECK:
+                return
+            f = f"{RP}/{o['texture']}"
+            im, q = Image.open(f + ".png").convert("RGBA"), (round(sw * 2), round(sh * 2))
+            if os.path.exists(f + ".json"):
+                n, big = load(f + ".json")["nineslice_size"], Image.new("RGBA", (round(sw), round(sh)))
+                xs, ys = ((0, 0, n), (n, n, im.width - 2 * n), (im.width - n, big.width - n, n)), ((0, 0, n), (n, n, im.height - 2 * n), (im.height - n, big.height - n, n))
+                for i, (u, X, uw) in enumerate(xs):
+                    for j, (v, Y, vh) in enumerate(ys):
+                        big.paste(im.crop((u, v, u + uw, v + vh)).resize((uw if i != 1 else max(1, big.width - 2 * n), vh if j != 1 else max(1, big.height - 2 * n)), 0), (X, Y))
+                im = big
+            elif o.get("tiled"):
+                big = Image.new("RGBA", (round(sw), round(sh)))
+                for X in range(0, big.width, im.width):
+                    for Y in range(0, big.height, im.height):
+                        big.paste(im, (X, Y))
+                im = big.point([round(v * c) for c in (*o["color"], 1) for v in range(256)])
+            im = im.resize(q, 0)
         else:
             BOXES.append((row[1] if row and "file" not in o else "close", x, y, x + sw, y + sh, clip))
             if CHECK:
@@ -156,6 +218,8 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
             im = Image.open(f).convert("RGBA")
             if im.height > im.width and im.height % im.width == 0:
                 im = im.crop((0, 0, im.width, im.width))
+            if o.get("keep_ratio", True) is False:
+                im = im.resize((round(sw * 2), round(sh * 2)), 0)
             q = min(sw / im.width, sh / im.height)     # the game keeps the proportions of a picture
             x, y, sw, sh = x + (sw - im.width * q) / 2, y + (sh - im.height * q) / 2, im.width * q, im.height * q
             im = im.resize((round(sw * 2), round(sh * 2)), Image.Resampling.BOX if im.width > sw * 2 else 0)
@@ -163,12 +227,12 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
                 pad = Image.new("RGBA", im.size); q = im.resize((30, 30), 0); pad.paste(q, (6, 6)); im = pad
         out.append((layer, len(out), im, x * 2, y * 2, clip))
     if t == "label":
-        k_ = BIG if o.get("font_size") == "large" else 1
+        k_ = BIG if o.get("font_size") == "large" else o.get("font_scale_factor", 1)
         for n, line in enumerate(words(raw_text(o, row, title), sw, k_)):
             while line and line[-1][0] == " ":
                 line = line[:-1]
             total = sum((glyph(c)[1] + b) * k_ for c, _, b in line)
-            cx, cy = x + (0 if o.get("text_alignment") != "center" else (sw - total) / 2), y + n * (9 + o.get("line_padding", 0)) * k_
+            cx, cy = x + {"center": (sw - total) / 2, "right": sw - total}.get(o.get("text_alignment"), 0), y + n * (9 + o.get("line_padding", 0)) * k_
             BOXES.append(("".join(c for c, _, _ in line), cx, cy, cx + total, cy + 8 * k_, clip))
             if y - .01 > cy or cy + 8 * k_ > y + sh + .01:
                 BOXES.append((None, *BOXES[-1][:1]))        # outside of its label
@@ -181,8 +245,12 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
     at = 0
     for c, r in children(o, row, rows, title):
         (ck, co), = c.items()
-        if t == "stack_panel":
-            if not seen(resolve_(ck, co)[1], r, title):
+        if t == "grid":
+            i, n = co["grid"], o["grid_dimensions"]
+            paint(ck, co, x + i % n[0] * sw / n[0], y + i // n[0] * sh / n[1], sw / n[0], sh / n[1], r, rows, title, layer, clip, out)
+        elif t == "stack_panel":
+            rc = resolve_(ck, co)[1]
+            if not seen(rc, at_row(rc, r, rows), title):
                 continue
             cw, ch = size(ck, co, sw, sh, r, rows, title)
             if o.get("orientation") == "horizontal":
@@ -195,11 +263,20 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
             paint(ck, co, x, y, sw, sh, r, rows, title, layer, clip, out)
 
 
-pages = {}
-for l in open(f"{ROOT}/build/bds/guide/run0.txt", encoding="utf-8", errors="replace"):
-    m = re.search(r"PROBE PAGE (\S+) (\d+) \|(.*)\|$", l.rstrip("\n"))
-    if m:
-        pages.setdefault(m[1], {})[int(m[2])] = m[3]
+parts_, pages = {}, {}                                 # name -> (kind, title, rows)
+for suite in ("guide", "viewer"):
+    for l in open(f"{ROOT}/build/bds/{suite}/run0.txt", encoding="utf-8", errors="replace") if os.path.exists(f"{ROOT}/build/bds/{suite}/run0.txt") else ():
+        m = re.search(r"PROBE (PAGE|FORM) (\S+) (\d+) \|(.*)\|$", l.rstrip("\n"))
+        if m:
+            parts_.setdefault((m[1], m[2]), {})[int(m[3])] = m[4]
+TEXTS = [json.loads(m[1]) for l in open(f"{ROOT}/build/bds/viewer/run0.txt", encoding="utf-8", errors="replace") if (m := re.search(r"PROBE TEXT \|(.*)\|$", l.rstrip("\n")))] if CHECK else []
+SIDE, SCALE = 129, 0.85                                          # width of that text in tools/build_panels.py
+MARK = {k: v for k, v in json.loads(re.search(r"SCREEN = (.*?);\n", open(f"{ROOT}/BP/scripts/data/panels.js", encoding="utf-8").read())[1]).items()}
+for (what, n), parts in parts_.items():
+    v = json.loads("".join(parts[i] for i in sorted(parts)))
+    pages[("guide_" if what == "PAGE" else "form_") + n] = ["book", {"translate": f"guide.mi.{n}"}, v] if what == "PAGE" else v
+BENCHES = ("item_pipe", "fluid_pipe", "hammer", "recipes")
+ROOT_OF = lambda kind: "x@mi_guide.book" if kind == "book" else "x@mi_panel." + ("bench" if kind in ("item_pipe", "fluid_pipe", "hammer") else kind)
 if CHECK:
     from multiprocessing import Pool
 
@@ -207,16 +284,23 @@ if CHECK:
         code, (w, h) = job
         speak(code)
         bad = []
-        for n, parts in pages.items():
-            rows = [(raw(a), b) for a, b in json.loads("".join(parts[i] for i in sorted(parts)))]
+        for n, (kind, title, rows) in pages.items():
+            if kind == "ask":
+                continue
+            rows = [(raw(a), b) for a, b in rows]
             BOXES.clear()
-            paint("x@mi_guide.book", {}, 0, 0, w, h, None, rows, "§3§a§b§r" + LANG[f"guide.mi.{n}"], 0, (0, 0, w, h), [])
+            paint(ROOT_OF(kind), {}, 0, 0, w, h, None, rows, MARK[kind] + raw(title), 0, (0, 0, w, h), [])
             at = f"{code} {w}x{h} {n}:"
             bad += [f"{at} does not fit: {b[1]}" for b in BOXES if b[0] is None]
             real = [b for b in BOXES if b[0] and b[0].strip()]
             bad += [f"{at} cut off at the side: {b[0]}" for b in real if b[1] < b[5][0] - .01 or b[3] > b[5][2] + .01]
             bad += [f"{at} {a[0]} | on | {b[0]}" for i, a in enumerate(real) for b in real[:i]
-                    if a[5] == b[5] and a[1] < b[3] - .01 and b[1] < a[3] - .01 and a[2] < b[4] - .01 and b[2] < a[4] - .01]
+                    if not (kind in BENCHES and b[0].startswith("textures/") and a[1] >= b[1] - 1 and a[3] <= b[3] + 1)       # a number or a word on its own slot or button
+                    and a[5] == b[5] and a[1] < b[3] - .01 and b[1] < a[3] - .01 and a[2] < b[4] - .01 and b[2] < a[4] - .01]
+        if w == 320:                                   # the text beside every recipe: is it higher than the recipe's rows?
+            for i, rows, text in TEXTS:
+                n = len(words(raw(text), SIDE, SCALE))
+                bad += [f"{code} any {i}: {n} lines of text in {rows} rows"] if n * 9 * SCALE > rows * 18 + 1 else []
         return bad, len(pages)
     codes = args[1:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(f"{RP}/texts/*.lang"))
     with Pool(3) as pool:
@@ -226,11 +310,11 @@ if CHECK:
     print(f"{sum(n for _, n in found)} pages drawn, {len(bad)} overlaps")
     sys.exit(bool(bad))
 os.makedirs(f"{ROOT}/build/preview", exist_ok=True)
-for n, parts in pages.items():
-    rows = [(raw(a), b) for a, b in json.loads("".join(parts[i] for i in sorted(parts)))]
-    out = []
-    title = "§3§a§b§r" + LANG[f"guide.mi.{n}"]
-    paint("x@mi_guide.book", {}, 0, 0, W, H, None, rows, title, 0, (0, 0, W, H), out)
+for n, (kind, title, rows) in pages.items():
+    if kind == "ask" or not re.search(args[2] if len(args) > 2 else "", n):
+        continue
+    rows, out = [(raw(a), b) for a, b in rows], []
+    paint(ROOT_OF(kind), {}, 0, 0, W, H, None, rows, MARK[kind] + raw(title), 0, (0, 0, W, H), out)
     img = Image.new("RGBA", (W * 2, H * 2), (90, 120, 80, 255))
     for _, _, im, x, y, clip in sorted(out, key=lambda j: j[:2]):
         part = Image.new("RGBA", img.size)
@@ -239,5 +323,5 @@ for n, parts in pages.items():
         keep = Image.new("RGBA", img.size)
         keep.paste(part.crop(c), c[:2])
         img.alpha_composite(keep)
-    img.save(f"{ROOT}/build/preview/guide_{n}.png")
+    img.save(f"{ROOT}/build/preview/{n}.png")
 print(len(pages), "pages in build/preview")

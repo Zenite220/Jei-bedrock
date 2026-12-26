@@ -17,7 +17,7 @@ import { hireAt } from "./player/industrialist.js";
 import { gearForm } from "./ui/gear.js";
 import { openBook, forgetReader } from "./ui/book.js";
 import { toggleModule, REDSTONE_MODULE } from "./player/modules.js";
-import { startForms } from "./ui/forms.js";
+import { startForms } from "./ui/panel.js";
 import { startMarks } from "./player/marks.js";
 import { startGuide } from "./ui/multiblock.js";
 import { startScreens } from "./ui/screen.js";

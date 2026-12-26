@@ -1,8 +1,9 @@
 import { EquipmentSlot } from "@minecraft/server";
-import { test, wait, stack, click, held, count } from "./kit.js";
+import { test, wait, stack, click, held, count, formOf } from "./kit.js";
 import { NS } from "../core/util.js";
 import { read, make, editHeld, mineArea, protect, watch, pilotOf, inventoryTick, toggleActive, useGear, shear, mayFly } from "../player/gear.js";
 import { hammer, hammerRecipes, gearForm, hammerForm } from "../ui/gear.js";
+import { AT } from "../data/panels.js";
 import { done } from "../player/progress.js";
 
 const inv = (p) => p.getComponent("minecraft:inventory").container;
@@ -62,7 +63,7 @@ test("steam drill: water, fuel, 3x3, silk touch, burning", async (t) => {
   const lv = p.getTotalXp(); mineArea(p, t.at(4, 0, 11), 2, { x: 1 }); t.eq(count(p, "minecraft:diamond") - before, 3, "without silk touch"); t.ok(p.getTotalXp() >= lv + 9, "experience");
   editHeld(p, (s) => { delete s.w; delete s.b; }); inv(p).setItem([...Array(36).keys()].find((i) => inv(p).getItem(i)?.typeId === "minecraft:water_bucket"), undefined);
   t.eq(held(p).typeId, NS + "steam_mining_drill", "dry"); t.set(4, 0, 9, "minecraft:dirt"); p.breakBlock(t.at(4, 0, 9)); await wait(40); t.eq(t.block(4, 0, 9).typeId, "minecraft:dirt", "a dry drill mines nothing");
-  gearForm(p, NS + "steam_mining_drill");
+  inv(p).setItem(12, stack("minecraft:coal", 5)); gearForm(p, NS + "steam_mining_drill"); const had = read(held(p)).n ?? 0, f = formOf(p).press("PutIn"); t.eq([read(held(p)).n, count(p, "minecraft:coal"), f.has("TakeOutStack")], [had + 5, 0, true], "coal put in"); f.press("TakeOutStack"); t.eq(count(p, "minecraft:coal"), had + 5, "and out");
 });
 test("jetpack: fuel use, lift, fall damage; gravichestplate and quantum chestplate fly", async (t) => {
   const p = t.player(3, 0, 3); await wait(5);
@@ -106,7 +107,14 @@ test("forge hammer: recipes with and without a hammer, wear, screen, pickaxe nee
   t.eq(hammer(p, id, bolt(tool)[0], 1), 0, "needs a hammer"); inv(p).addItem(stack("iron_hammer")); t.eq(hammer(p, id, bolt(tool)[0], 64), 3, "until the input is gone");
   const i = [...Array(36).keys()].find((k) => inv(p).getItem(k)?.typeId === NS + "iron_hammer"); const worn1 = inv(p).getItem(i); t.eq([worn1.getComponent("minecraft:durability").damage, count(p, "bronze_bolt")], [300, 32], "wear");
   for (let k = 0; k < 20 && inv(p).getItem(i)?.typeId === NS + "iron_hammer"; k++) { inv(p).addItem(stack("bronze_double_ingot")); hammer(p, id, bolt(tool)[0], 1); } t.eq(count(p, "iron_hammer"), 0, "the hammer breaks after 1666 points");
-  hammerForm(p, { ...t.at(3, 0, 3), dim: t.dim.id }); 
+  for (let k = 0; k < 36; k++) inv(p).setItem(k, undefined);
+  inv(p).setItem(4, stack("bronze_double_ingot", 9)); inv(p).setItem(9, stack("minecraft:dirt"));
+  hammerForm(p, { ...t.at(3, 0, 3), dim: t.dim.id }); let f = formOf(p); const at = (n, k = 0) => AT["hammer." + n] + k, nth = (f, id) => f.texts.findIndex((x, k) => k >= at("recipes") && x.includes(id));
+  t.eq([f.kind, f.texts[31].includes("bronze_double_ingot"), f.has("NoHammer"), f.texts[at("input")].includes("bronze_double_ingot"), f.texts[at("tool")].includes("NoHammer")], ["hammer", true, true, true, true], "screen without a hammer");
+  f = f.press(nth(f, "bronze_bolt")); t.eq([count(p, "bronze_double_ingot"), count(p, "bronze_bolt"), f.texts[at("output")].includes("bronze_bolt")], [8, 4, true], "one craft, the result is shown");
+  f = f.press(0); t.ok(f.kind === "hammer" && f.texts[at("input")].includes("bronze_double_ingot"), "dirt cannot be hammered");
+  inv(p).setItem(10, stack("iron_hammer")); f = f.press(at("input")); t.ok(f.texts[at("input")] === "" && f.has("ChooseMaterial") && f.texts[at("tool")].includes("iron_hammer"), "material put back");
+  f = f.press(31).press(at("times")); f = f.press(nth(f, "bronze_bolt")); t.eq([count(p, "bronze_double_ingot"), count(p, "bronze_bolt"), f.texts[at("input")]], [0, 68, ""], "eight at once, twice as many with the hammer");
 });
 test("steel upgrade keeps everything; wax", async (t) => {
   const p = t.player(1, 0, 3), m = t.put(3, 0, 3, "bronze_macerator", { "minecraft:cardinal_direction": "west" }); await wait(5);

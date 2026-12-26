@@ -16,7 +16,7 @@
           ],
           "control_ids": {
             "long_form": "@server_form.mi_any_form",
-            "custom_form": "@server_form.custom_form"
+            "custom_form": "@server_form.mi_any_question"
           }
         }
       }
@@ -45,6 +45,44 @@
       },
       {
         "guide@mi_guide.book": {}
+      },
+      {
+        "list@mi_panel.list": {}
+      },
+      {
+        "goals@mi_panel.goals": {}
+      },
+      {
+        "recipes@mi_panel.recipes": {}
+      },
+      {
+        "bench@mi_panel.bench": {}
+      }
+    ]
+  },
+  "mi_any_question": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "plain@server_form.custom_form": {
+          "bindings": [
+            {
+              "binding_name": "#title_text"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((#title_text - '§3§a§b§r') = #title_text)",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "ask@mi_panel.ask": {}
       }
     ]
   },
@@ -61,6 +99,23 @@
       {
         "binding_condition": "visible",
         "binding_name": "#form_button_contents",
+        "binding_name_override": "#collection_length"
+      }
+    ]
+  },
+  "generated_contents": {
+    "bindings": [
+      {
+        "binding_name": "#title_text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#title_text - '§3§a§b§r') = #title_text)",
+        "target_property_name": "#visible"
+      },
+      {
+        "binding_condition": "visible",
+        "binding_name": "#custom_form_length",
         "binding_name_override": "#collection_length"
       }
     ]

@@ -5,7 +5,9 @@ import { joinRecipes } from "../compat/join.js";
 import { tr, join, energy, bar, itemName, heldItem, inventoryOf, isCreative, maxStack } from "../core/util.js";
 import { baseOf, read, editHeld, unitCapacity } from "../player/gear.js";
 import { award } from "../player/progress.js";
-import { show, be, fetchItems, giveMany } from "./forms.js";
+import { AT, PICS } from "../data/panels.js";
+import { fetchItems, giveMany } from "./forms.js";
+import { be, cell, iconOf, inventoryCells, itemCell, present, show } from "./panel.js";
 
 /** Item id -> amount in the inventory, for the ids that pass the test; items with their own data are left alone. */
 export function owned(player, test) {
@@ -29,7 +31,6 @@ export function gearForm(player, base) {
       o.n = (o.n ?? 0) + n;
       left = n;
     });
-    gearForm(player, base);
     return left;
   };
   const take = () => {
@@ -43,19 +44,19 @@ export function gearForm(player, base) {
       if (!drill) { o.e = Math.min(o.e ?? 0, unitCapacity(o)); if (!o.e) delete o.e; }
     });
     if (out) giveMany(player, ...out);
-    gearForm(player, base);
   };
-  show(player, { translate: `item.${base}.name` }, holds, (ui) => {
+  return show(player, { translate: `item.${base}.name` }, holds, (ui) => {
     if (drill) {
       ui.label(() => { const w = get().w ?? 0; return join(tr("WaterPercent", Math.floor((100 * w) / d.water)), "\n", bar(w, d.water)); });
       ui.label(() => tr("SecondsLeft", Math.ceil((get().b ?? 0) / 100)), () => get().b > 0);
       ui.toggle(tr("MiningArea", tr("MiningArea3x3")), () => !get().one, (v) => editHeld(player, (o) => { if (v) delete o.one; else o.one = 1; }));
       ui.toggle(tr("ToolSwitchedSilkTouch"), () => !get().x, (v) => editHeld(player, (o) => { if (v) delete o.x; else o.x = 1; }));
     } else ui.label(() => { const o = get(); return join(tr("EnergyStored", tr("EuMaxed", energy(o.e ?? 0), energy(unitCapacity(o)), "")), "\n", bar(o.e ?? 0, unitCapacity(o))); });
-    ui.label(() => { const o = get(); return o.n ? join(itemName(o.r), `  ${o.n} / ${max(o.r)}`) : tr("Empty"); });
-    ui.button(be("TakeOutStack"), take, () => get().n > 0);
+    ui.line();
+    if (get().n) ui.item(get().r, join(itemName(get().r), `  ${get().n} / ${max(get().r)}`, "\n§7", be("TakeOutStack")), take);
+    else ui.label(tr("Empty"));
     const o = get(), list = isCreative(player) && !drill ? new Map(Object.keys(BATTERIES).map((k) => [k, d.max])) : owned(player, fits);
-    for (const [id, n] of list) if (!o.n || o.r === id) ui.button(be("PutIn", itemName(id), n), () => put(id));
+    for (const [id, n] of list) if (!o.n || o.r === id) ui.item(id, be("PutIn", itemName(id), n), () => put(id));
     if (!list.size) ui.label(be(drill ? "NoFuelCarried" : "NoBatteriesCarried"));
   });
 }
@@ -103,22 +104,27 @@ export function hammer(player, input, r, times = 1) {
   return done;
 }
 const reach = (player, at) => () => { const p = player.isValid && player.location; return p && player.dimension.id === at.dim && Math.abs(p.x - at.x) < 8 && Math.abs(p.y - at.y) < 8 && Math.abs(p.z - at.z) < 8; };
-export function hammerForm(player, at, input) {
-  const have = owned(player, (id) => byInput.has(id)), tool = hammerSlot(player) >= 0, valid = reach(player, at);
-  input ??= byInput.has(heldItem(player)?.typeId) ? heldItem(player).typeId : have.size === 1 ? [...have.keys()][0] : undefined;
+const TIMES = [1, 8, 64];                                                         // how often a press on a recipe crafts
+/**
+ * ForgeHammerScreen.java: material, hammer and result above the player's items, the recipes between them. Items cannot be dragged
+ * on a form: a press on one of the player's items makes it the material, and results go to the inventory.
+ */
+export function hammerForm(player, at, input, last, times = 1) {
+  const know = index(), have = owned(player, (id) => know.has(id)), i = hammerSlot(player), c = inventoryOf(player), held = heldItem(player)?.typeId;
+  input ??= know.has(held) ? held : have.size === 1 ? [...have.keys()][0] : undefined;
   if (input && !have.has(input)) input = undefined;
-  let times = 1;
-  show(player, { translate: `tile.modern_industrialization:forge_hammer.name` }, valid, (ui) => {
-    ui.label(() => { const i = hammerSlot(player); if (i < 0) return be("NoHammer"); const s = inventoryOf(player).getItem(i), b = s.getComponent("minecraft:durability"); return join(itemName(s.typeId), `  ${b.maxDurability - b.damage} / ${b.maxDurability}`); });
-    if (!input) {
-      if (!have.size) ui.label(be("NothingToHammer"));
-      for (const [id, n] of have) ui.button(join(itemName(id), ` x${n}`), () => { player.playSound("block.stonecutter.use"); hammerForm(player, at, id); });
-      return;
-    }
-    const left = () => owned(player, (id) => id === input).get(input) ?? 0;
-    ui.header(() => join(itemName(input), ` x${left()}`));
-    ui.slide(be("Repeat"), 1, 64, () => times, (v) => { times = v; });
-    for (const r of hammerRecipes(input, tool)) ui.button(join(itemName(r[4]), ` x${r[5]}`, r[2] > 1 ? ` §8(-${r[2]})` : "", r[3] ? join(" §8", be("HammerWear", r[3])) : ""), () => { hammer(player, input, r, times); if (!left() || (hammerSlot(player) >= 0) !== tool) hammerForm(player, at); }, () => left() >= r[2]);
-    if (have.size > 1) ui.button(be("Back"), () => hammerForm(player, at, ""));
+  const again = () => hammerForm(player, at, input, last, times), rows = inventoryCells(player, (s) => { if (s && know.has(s.typeId)) { player.playSound("block.stonecutter.use"); hammerForm(player, at, s.typeId, undefined, times); } else player.playSound("note.bass"); });
+  const on = (k, r) => { rows[AT["hammer." + k]] = r; };
+  if (input) on("input", itemCell(input, () => { hammerForm(player, at, "", undefined, times); }, have.get(input)));
+  if (i >= 0) { const s = c.getItem(i), b = s.getComponent("minecraft:durability"); on("tool", cell(join(itemName(s.typeId), `\n§7${b.maxDurability - b.damage} / ${b.maxDurability}`), iconOf(s.typeId), again)); } else on("tool", cell(be("NoHammer"), undefined, again));
+  if (last) on("output", itemCell(last[0], again, last[1]));
+  on("times", cell(`x${times}`, PICS.square, () => { hammerForm(player, at, input, last, TIMES[(TIMES.indexOf(times) + 1) % TIMES.length]); }));
+  hammerRecipes(input, i >= 0).forEach((r, k) => {
+    rows[AT["hammer.recipes"] + k] = cell(join(itemName(r[4]), ` x${r[5]}\n§7-${r[2]}x `, itemName(input), r[3] ? join(", ", be("HammerWear", r[3])) : ""), iconOf(r[4]), () => {
+      const n = hammer(player, input, r, times);
+      hammerForm(player, at, input, n ? [r[4], n * r[5]] : last, times);
+    }, r[5]);
   });
+  if (!input) on("text", cell(join("§f", be(have.size ? "ChooseMaterial" : "NothingToHammer")), undefined, again));
+  return present(player, "hammer", { translate: "tile.modern_industrialization:forge_hammer.name" }, rows, { valid: reach(player, at), again });
 }

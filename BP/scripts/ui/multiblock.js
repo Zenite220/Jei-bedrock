@@ -1,12 +1,12 @@
 // Screens of the multiblock controllers, and the guide that shows where blocks are missing.
 import { system, world, MolangVariableMap } from "@minecraft/server";
-import { NS, short, tr, text, join, num, energy, BE, bar, fluidName, itemName, heldItem, isCreative, actionBar } from "../core/util.js";
+import { NS, short, tr, join, num, energy, BE, bar, fluidName, itemName, heldItem, isCreative, actionBar } from "../core/util.js";
 import { MACHINES } from "../data/machines.js";
-import { NUCLEAR, NUCLEAR_ITEMS } from "../data/nuclear.js";
 import { GHOSTS } from "../data/shapes.js";
 import { liveControllers, shapeCount, TANK_SIZES } from "../machines/multiblock.js";
-import { efficiencyFactor, FAST_IN, FAST_FLUX, SLOW_IN, SLOW_FLUX, MADE, HEAT } from "../machines/nuclear.js";
-import { show, near, be, fluidIcon, crafterLines, boilerLines, moduleLines, machineForm } from "./forms.js";
+import { near, crafterLines, boilerLines, moduleLines } from "./forms.js";
+import { itemForm } from "./guide.js";
+import { be, show } from "./panel.js";
 
 const WRENCH = NS + "wrench";
 const blockName = (id) => itemName(id);
@@ -33,7 +33,7 @@ function shapeLines(ui, m) {
 }
 
 export function multiblockForm(player, m) {
-  show(player, { translate: `tile.${m.id}.name` }, () => near(player, m) || (m.matched && player.isValid && !m.gone && inside(player, m)), (ui) => {
+  return show(player, { translate: `tile.${m.id}.name` }, () => near(player, m) || (m.matched && player.isValid && !m.gone && inside(player, m)), (ui) => {
     ui.label(() => (m.matched ? join("§a", tr("MultiblockShapeValid"), "  ", tr("MultiblockStatusActive"), ...(m.d.act ? [" ", be(m.active ? "Working" : "Idle")] : [])) : join("§c", tr("MultiblockShapeInvalid"))));
     const miss = cached(() => (m.matched ? [] : m.missing()), 10);
     ui.label(() => { const l = miss(); return l.length ? join(be("MissingCount", l.length), "\n", ...summary(l)) : ""; }, () => !m.matched);
@@ -43,15 +43,13 @@ export function multiblockForm(player, m) {
     if (m.storedEu) ui.label(() => { const [e, c] = m.storedEu(); return join(tr("EnergyStored", tr("EuMaxed", energy(e), energy(c), "")), "\n", bar(e, c)); }, () => m.matched);
     if (m.kind === "large_tank") {
       const t = m.fluids[0];
-      ui.icon(() => fluidIcon(t.f));
       ui.label(() => join(fluidName(t.f), `\n${num(t.a / 1000)} / ${num(m.volume / 1000)} `, be("Buckets"), "\n", bar(t.a, m.volume)));
     }
-    if (m.efficiency) ui.button(be("ReactorOverview"), () => reactorForm(player, m), () => m.matched);
     ui.line();
     shapeLines(ui, m);
     ui.button(be("BuildList"), () => materialsForm(player, m));
-    ui.button(be("ShowMissing"), () => guide(player, m), () => !m.matched);
-    if (isCreative(player)) ui.button(be("BuildCreative"), () => build(m), () => !m.matched);
+    ui.button(be("ShowMissing"), () => { guide(player, m); return false; }, () => !m.matched);
+    if (isCreative(player)) ui.button(be("BuildCreative"), () => { build(m); return false; }, () => !m.matched);
     moduleLines(ui, player, m);
   });
 }
@@ -69,13 +67,13 @@ function summary(l) {
   return [...n].flatMap(([id, k], i) => [i ? "\n" : "", `§7${k} x `, blockName(id)]).slice(0, 24);
 }
 function materialsForm(player, m) {
-  show(player, tr("MultiblockMaterials"), () => near(player, m) || inside(player, m), (ui) => {
-    ui.label(join({ translate: `tile.${m.id}.name` }, " x1\n", ...[...m.materials()].flatMap(([id, k], i) => [i ? "\n" : "", `${k} x `, blockName(id)])));
+  const back = () => multiblockForm(player, m), here = () => materialsForm(player, m);
+  return show(player, tr("MultiblockMaterials"), () => near(player, m) || inside(player, m), (ui) => {
+    for (const [id, k] of [[m.id, 1], ...m.materials()]) ui.item(id, join(`§e${k}x§r `, blockName(id)), () => itemForm(player, id, false, 0, 0, here));
     const h = new Map();
     for (const c of m.cells) if (c.hatch) h.set(c.hatch.join(), (h.get(c.hatch.join()) ?? 0) + 1);
-    ui.label(join(tr("AcceptsHatches"), ...[...h].flatMap(([k, n]) => [`\n${n} x `, ...comma(k.split(",").map(hatchName))])));
-    ui.button(be("Back"), () => multiblockForm(player, m));
-  });
+    ui.label(join(tr("AcceptsHatches"), ...[...h].flatMap(([k, n]) => [`\n${n}x `, ...comma(k.split(",").map(hatchName))])));
+  }, { back });
 }
 /** Creative players may let the plain shape appear, as a help for trying things out. */
 export function build(m, replace = false) {
@@ -138,59 +136,4 @@ export function aim(player, l) {
     if ((v[0] - t * d.x) ** 2 + (v[1] - t * d.y) ** 2 + (v[2] - t * d.z) ** 2 < 0.3) { best = c; bestT = t; }
   }
   return best;
-}
-
-// ------------------------------------------------------------------ nuclear reactor
-const MODES = ["NuclearFuelMode", "TemperatureMode", "NeutronAbsorptionMode", "NeutronFluxMode", "NeutronGenerationMode", "EuGenerationMode"];
-const SCALE = ["§1", "§9", "§3", "§b", "§2", "§a", "§e", "§6", "§c", "§4"];
-const shade = (f) => SCALE[Math.max(0, Math.min(SCALE.length - 1, Math.floor(f * SCALE.length)))];
-const neutrons = (n) => Math.log(1 + 10 * Math.min(n, 8192)) / Math.log(81921);
-function tileColor(h, mode) {
-  const a = h.history.avg;
-  switch (mode) {
-    case 1: return shade(h.temp / NUCLEAR.maxTemp);
-    case 2: return shade(neutrons(10 * (a[FAST_IN] + a[SLOW_IN])));
-    case 3: return shade(neutrons(2 * (a[FAST_FLUX] + a[SLOW_FLUX])));
-    case 4: return shade(neutrons(a[MADE]));
-    case 5: return shade(Math.min(1, a[HEAT] / 16384));
-    default: { const c = h.component(); return h.d.k === "nuclear_fluid_hatch" ? (c ? "§9" : "§3") : !c ? "§7" : c.fuel ? "§a" : c.max ? "§c" : "§6"; }
-  }
-}
-const HOT = 100;
-export function reactorForm(player, m) {
-  let mode = 0, col = 0, row = Math.floor(m.size / 2);
-  const size = m.size, tile = (i, j) => m.grid[(size - 1 - i) * size + (size - 1 - j)];
-  const one = (v) => v.toFixed(1);
-  show(player, be("ReactorOverview"), () => m.matched && m.size === size && !m.gone && player.isValid && inside(player, m), (ui) => {
-    ui.choose(be("ReactorMode"), MODES.map((k) => tr(k)), () => mode, (v) => { mode = v; });
-    ui.label(() => (mode === 0 ? be("ReactorLegend") : join(...SCALE.map((c) => c + "■"), "§r  ", be("LowToHigh"))));
-    ui.label(() => {
-      const l = [];
-      for (let j = 0; j < size; j++) {
-        let s = "";
-        for (let i = 0; i < size; i++) { const h = tile(i, j); s += h ? (i === col && j === row ? "§f▣" : tileColor(h, mode) + "■") : i === col && j === row ? "§8▣" : "§0■"; }
-        l.push(s);
-      }
-      return text(l.join("\n"));
-    });
-    const hot = cached(() => m.view.hatches.filter((h) => { const c = NUCLEAR_ITEMS[h.types[0]]; return h.n && h.counts[0] && c && h.temp + HOT > c.tmax; }).length, 10);
-    ui.label(() => join("§c", be("TooHot", hot())), () => hot() > 0);
-    ui.label(() => join(tr("EfficiencyNuclear", one((100 * m.efficiency.avg[0]) / (m.efficiency.avg[1] || 1))), "\n", tr("NuclearFuelEfficiencyTooltip", euT(m.efficiency.avg[0]), euT(m.efficiency.avg[1]))), () => m.efficiency.avg[1] > 0);
-    ui.slide(be("Column"), 1, size, () => col + 1, (v) => { col = v - 1; });
-    ui.slide(be("Row"), 1, size, () => row + 1, (v) => { row = v - 1; });
-    ui.label(() => {
-      const h = tile(col, row);
-      if (!h) return be("NoHatchHere");
-      const c = h.component(), a = h.history.avg, l = [h.n ? (h.counts[0] ? itemName(h.types[0]) : tr("Empty")) : join(fluidName(h.fluids[0].f), h.fluids[0].a ? ` ${num(h.fluids[0].a)} mB` : "")];
-      if (h.left) l.push("\n", tr("RemAbsorption", num(h.left), num(c?.max ?? 0)));
-      l.push("\n", tr("Temperature", Math.round(h.temp)));
-      if (c?.tmax) l.push("\n§e", tr("MaxTemp", c.tmax), "§r");
-      l.push("\n", tr("NeutronAbsorptionMode"), ": ", tr("NeutronsRate", one(a[FAST_IN] + a[SLOW_IN])), "\n", tr("NeutronFluxMode"), ": ", tr("NeutronsRate", one(a[FAST_FLUX] + a[SLOW_FLUX])), " (", tr("FastNeutron"), ` ${one(a[FAST_FLUX])}, `, tr("ThermalNeutron"), ` ${one(a[SLOW_FLUX])})`);
-      if (c?.fuel) l.push("\n", tr("NeutronGenerationMode"), ": ", tr("NeutronsRate", one(a[MADE])), "\n§e", tr("ThermalEfficiency", one(efficiencyFactor(c.fuel, h.temp) * 100)), "§r");
-      l.push("\n", tr("EuGenerationMode"), ": ", euT(a[HEAT]));
-      return join(...l);
-    });
-    ui.button(be("OpenHatch"), () => { const h = tile(col, row); if (h) machineForm(player, h); }, () => !!tile(col, row));
-    ui.button(be("Back"), () => multiblockForm(player, m));
-  });
 }

@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.8.2 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.9.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -27,7 +27,17 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 
 **Assets:** all block, item, fluid and interface textures of the mod, 165 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
-**Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Forms cover machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook and the recipe viewer.
+**Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook, the recipe viewer, the search and the advancements have windows of their own in the look of the mod.
+
+## New in 1.9.0
+
+- **No screen has the plain look of a script form any more.** Pipes and the forge hammer have the windows of the Java mod with the player's inventory below; recipes have slots, arrows and tabs; search, details, reactor and tools have a window with the mod's frame and buttons. `tools/validate.py` fails if a script opens any other form.
+- **Advancements are a list to scroll,** one row each with picture, name and state. Tapping one shows what has to be done, the items it is about (which lead to their recipes), what comes before and what after.
+- 1,282 pictures of items, blocks drawn as cubes as in an inventory.
+- The space beside a recipe follows the longest name in any language: `tools/preview_guide.py check` measures all 3,427 recipe texts in 14 languages, besides overlaps on 66 pages and 6 sizes of screen.
+- Fixed: an error in the log when a player left in the tick an advancement was given.
+
+Drawn off-line and driven on the server, not seen in the game.
 
 ## New in 1.8.2
 
@@ -146,7 +156,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 
 ## Gameplay tests
 
-194 tests with about 9,220 checks in 23 suites (including `multiplayer`, `mekanism` and `pneumatic`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
+199 tests with about 31,500 checks in 24 suites (including `multiplayer`, `mekanism` and `pneumatic`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
 
 | Suite | What it does | Result |
 |---|---|---|
@@ -163,12 +173,13 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `pneumatic` | Together with the PneumaticCraft add-on, unchanged: energy both ways, items into and out of its machines, liquids both ways with every mB counted, fuel, buckets, recipes, charging | passed |
 | `energy` | Blocks that share energy the way other add-ons do: what gives, what takes, exact amounts | passed |
 | `guide` | Every row, picture and link of the 39 pages, the way back and forward | passed |
-| `upgrade` | Worlds made with 1.8.0 and 1.8.1 opened with 1.8.2; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `viewer` | Every recipe has its slots, text and pictures; pages of items, search, structures, all 72 advancements | passed |
+| `upgrade` | Worlds made with 1.8.1 and 1.8.2 opened with 1.9.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
 | `perf` | 200 running machines and 600 pipes: 5.7 to 6.1 ms per tick on average, 9 to 12 ms at worst, of 50 available; 1.3.2 took 5.9 ms on the same computer. The same with 200 of the pipes disguised. A flood from 100 sources over thousands of blocks adds 2 to 3 ms per tick while it runs, never more than about 6; liquids at rest cost nothing | passed |
 
-A separate check (`tools/validate.py`, 76 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
+A separate check (`tools/validate.py`, 79 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
 
 Not run by a test: the one smithing recipe (netherite hammer), because simulated players cannot use a smithing table. Multiblock recipes ran on a stand-in block without energy limits; in the real structures, up to three recipes per controller ran.
 

@@ -16,7 +16,7 @@ from ui_layout import NAMELESS, SCRIPT_TEXTS, layouts, display_items, screen_tex
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 8, 2]
+VERSION = [1, 9, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -653,7 +653,6 @@ for i, v in I.items():
 module("nuclear", NUCLEAR={"maxTemp": NUC["constants"]["MAX_TEMPERATURE"], "euPerDegree": NUC["constants"]["EU_PER_DEGREE"], "fastEu": NUC["constants"]["EU_FOR_FAST_NEUTRON"]}, NUCLEAR_ITEMS=NUC_ITEMS,
        NUCLEAR_FLUIDS={k: {**nuclear(n), "product": n["product"], "amount": n["productAmount"], "prob": n["productProbability"]} for k, n in NUC["fluids"].items()})
 module("liquids", LIQUIDS=LIQUIDS)
-module("pack", RP_UUID=load(f"{RP}/manifest.json")["header"]["uuid"])
 module("pipes", PIPES={p: {"k": v["kind"], **({"tier": CABLE.index(v["tier"])} if "tier" in v else {})} for p, v in P["pipes"].items()},
        TIERS=[{"id": k, "name": v["name"], "short": v["short"], "eu": v["eu"], "max": v["maxTransfer"], "hull": f"{MI}:{v['hull']}" if v["hull"] else None} for k, v in P["cableTiers"].items()],
        PIPE_UPGRADES={f"{MI}:{k}": v for k, v in P["itemPipeUpgrades"].items()}, FLUID_NODE_MB=1000, ITEM_BASE=MISC["code"]["MIServerConfig"]["baseItemPipeTransfer"],

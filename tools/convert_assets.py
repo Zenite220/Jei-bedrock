@@ -498,13 +498,7 @@ EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "Forward": "Forward",
     "Goals": "Advancements",
     "WaterSources": "Water source blocks: %s",
-    "ConnectionType": "Connection",
-    "Filter": "Filter (%s / %s)",
-    "FilterAdd": "Add held item",
-    "FilterRemove": "Remove %s",
-    "SetFluidHeld": "Set to the fluid in the held bucket",
     "ClearFluid": "Clear the network fluid",
-    "InsertUpgrade": "Insert held motors",
     "LocksItems": "Click a slot to lock it or to change its capacity.",
     "PartOf": "Part of: %s",
     "NotLinked": "Not part of a complete multiblock",
@@ -525,15 +519,6 @@ EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "BuildCreative": "Creative: place the missing casings",
     "PutHere": "Here: %s",
     "Buckets": "buckets",
-    "ReactorOverview": "Reactor overview",
-    "ReactorMode": "Show",
-    "ReactorLegend": "§a■§r fuel  §c■§r absorber  §6■§r heat exchanger  §9■§r coolant  §7■§3■§r empty",
-    "LowToHigh": "low to high",
-    "TooHot": "%s components are close to melting!",
-    "Column": "Column",
-    "Row": "Row",
-    "NoHatchHere": "No hatch here",
-    "OpenHatch": "Open this hatch",
     "DrillEmpty": "The drill needs water and fuel. Use it to open its screen.",
     "TakeOutStack": "Take out a stack",
     "PutIn": "Put in: %s (%s)",
@@ -541,7 +526,6 @@ EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "NoBatteriesCarried": "You carry no batteries.",
     "NoHammer": "No hammer carried: only the basic recipes work.",
     "NothingToHammer": "You carry nothing that can be hammered.",
-    "Repeat": "How often",
     "HammerWear": "tool -%s",
     "OrOthers": " (or %s others)",
     "MadeBy": "Recipes: %s",
@@ -550,10 +534,17 @@ EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "PageNext": "Next page (%s / %s)",
     "RecipeSearch": "Recipe search",
     "SearchFor": "Name or id",
-    "Search": "Search",
     "HeldItem": "Held item: %s",
     "NothingFound": "Nothing found.",
     "Advancements": "Advancements (%s / %s)",
+    "LockAll": "Lock all to their contents",
+    "UnlockAll": "Unlock all",
+    "GoalDone": "Done",
+    "GoalOpen": "Not done yet",
+    "GoalsAbove": "Show those above (%s)",
+    "GoalBefore": "Comes after:",
+    "GoalAfter": "Leads to:",
+    "ChooseMaterial": "Press one of your items to hammer it.",
     "BuildInWorld": "Place the controller and use its screen for the materials.",
     "LayerLegend": "§e■§r controller  §7■§r block  §b■§r block or hatch; seen from above, back row first",
     "Layer": "Layer %s",
@@ -565,6 +556,8 @@ EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
 }.items()})
 base = {bedrock_key(k): port_text(bedrock_text(v), "en_US") for k, v in lang().items() if not k.startswith(DROP)}
 coverage = {}
+# words that are too long for their place: the button of a pipe's connection and the line under it
+SHORT = {"ru_RU": {"PipeConnectionIO": "Вв/Выв", "NetworkMovedItems": "Перемещено сетью"}, "uk_UA": {"NetworkMovedItems": "Переміщено мережею"}, "fr_FR": {"NetworkMovedItems": "Déplacés par le réseau"}}
 for j, b in LOCALES.items():
     d = {bedrock_key(k): port_text(bedrock_text(v), b) for k, v in lang(j).items() if not k.startswith(DROP)}
     for k, v in d.items():
@@ -580,6 +573,7 @@ for j, b in LOCALES.items():
     for k, v in mod.items():
         assert k in base and v.count("%s") == base[k].count("%s"), k
         d[k] = v
+    d.update({"text.modern_industrialization." + k: v for k, v in SHORT.get(b, {}).items()})
     for n in load(f"{DATA}/render.json")["pipes"]:          # items in Java, but the game names a block that is an item after the block
         if f"item.{MI}:{n}.name" in base:
             d[f"tile.{MI}:{n}.name"] = {**base, **d}[f"item.{MI}:{n}.name"]

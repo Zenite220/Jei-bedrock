@@ -1,102 +1,22 @@
-// Live screens. Machines with item slots open the engine's container on use; everything a container
-// cannot show (tanks, energy, progress, locks, output side, modules) is on these forms.
-import { ItemStack, system } from "@minecraft/server";
-import { CustomForm, ObservableBoolean, ObservableNumber, ObservableString, ObservableUIRawMessage } from "@minecraft/server-ui";
+// Details of a machine, for a player who sneaks and uses it with an empty hand: what its own screen (ui/screen.js) has no room for.
+// And the screens of the pipe connections, laid out as in PipeScreen.java.
+import { ItemStack } from "@minecraft/server";
 import { FLUIDS } from "../data/fluids.js";
 import { BUCKETS as PNEUMATIC } from "../data/pneumatic.js";
 import { TIERS, PIPE_UPGRADES } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
-import { RP_UUID } from "../data/pack.js";
-import { NS, tr, text, join, num, energy, bar, fluidName, itemName, heldItem, inventoryOf, exchangeHeld, isCreative, give, takeHeld, relToAbs, absToRel, maxStack, actionBar } from "../core/util.js";
-import { entryMatches, entryName, entryOf } from "../core/itemstore.js";
+import { AT, PICS } from "../data/panels.js";
+import { NS, tr, text, join, num, energy, bar, fluidName, itemName, heldItem, inventoryOf, exchangeHeld, isCreative, give, relToAbs, absToRel, maxStack, actionBar } from "../core/util.js";
+import { entryId, entryMatches, entryName, entryOf } from "../core/itemstore.js";
 import { IO } from "../machines/crafter.js";
 import { P_IN, P_OUT, P_LOCK } from "../machines/machine.js";
 import { moduleStack } from "../player/modules.js";
 import { multiblockForm } from "./multiblock.js";
+import { be, cell, fluidIcon, iconOf, inventoryCells, itemCell, present, show } from "./panel.js";
 
-export const be = (k, ...a) => tr("be." + k, ...a);
-export const open = new Map();                          // player id -> {form, update, since}
 const BUCKETS = new Map([...Object.entries(FLUIDS).map(([f, v]) => [v.b, f]), ...Object.entries(PNEUMATIC)]);     // both mods have some liquids
 export const fluidInBucket = (id) => BUCKETS.get(id);
 export const bucketOf = (fluid) => FLUIDS[fluid]?.b;
-export const fluidIcon = (f) => (f ? `textures/ui/mi/fluid/${f.split(":")[1]}` : "textures/ui/mi/slot/fluid");
-
-const close = (form) => { try { form?.close(); } catch { /* the player already closed it */ } };
-/** Builds a screen whose lines follow the machine. `build(ui)` declares it once; the live lines are functions. */
-export function show(player, title, valid, build) {
-  close(open.get(player.id)?.form);
-  const form = new CustomForm(player, title), live = [];
-  const watch = (fn, make, set) => {
-    let last = JSON.stringify(fn());
-    const o = make(fn());
-    live.push(() => { const v = fn(), s = JSON.stringify(v); if (s !== last) { last = s; set(o, v); } });
-    return o;
-  };
-  const raw = (v) => (typeof v === "string" ? text(v) : v);
-  const ui = {
-    form,
-    text: (fn) => (typeof fn === "function" ? watch(() => raw(fn()), (v) => new ObservableUIRawMessage(v), (o, v) => o.setData(v)) : raw(fn)),
-    flag: (fn) => watch(fn, (v) => new ObservableBoolean(v), (o, v) => o.setData(v)),
-    label: (fn, when) => form.label(ui.text(fn), when ? { visible: ui.flag(when) } : undefined),
-    header: (v) => form.header(ui.text(v)),
-    line: () => form.divider(),
-    button: (label, act, when) => form.button(ui.text(label), guard(act), when ? { visible: ui.flag(when) } : undefined),
-    toggle: (label, get, set) => {
-      const o = new ObservableBoolean(get(), { clientWritable: true });
-      o.subscribe((v) => { if (valid() && v !== get()) set(v); });
-      live.push(() => { if (o.getData() !== get()) o.setData(get()); });
-      form.toggle(ui.text(label), o);
-    },
-    choose: (label, names, get, set) => {
-      const o = new ObservableNumber(get(), { clientWritable: true });
-      o.subscribe((v) => { if (valid() && v !== get()) set(v); });
-      live.push(() => { if (o.getData() !== get()) o.setData(get()); });
-      form.dropdown(ui.text(label), o, names.map((n, value) => ({ label: raw(n), value })));
-    },
-    slide: (label, min, max, get, set) => {
-      const o = new ObservableNumber(get(), { clientWritable: true });
-      o.subscribe((v) => { v = Math.round(v); if (valid() && v !== get()) set(v); });
-      live.push(() => { if (Math.round(o.getData()) !== get()) o.setData(get()); });
-      form.slider(ui.text(label), o, min, max, { step: 1 });
-    },
-    /** A whole number of any size, typed in. */
-    number: (label, get, set) => {
-      let shown = get();
-      const o = new ObservableString(String(shown), { clientWritable: true });
-      o.subscribe((s) => {
-        const v = Math.max(-2147483648, Math.min(2147483647, Math.round(Number(s.trim().replace(",", ".")))));
-        if (s.trim() && Number.isFinite(v) && valid() && v !== get()) set((shown = v));
-      });
-      live.push(() => { const v = get(); if (v !== shown) o.setData(String((shown = v))); });          // changed by someone else
-      form.textField(ui.text(label), o);
-    },
-    input: (label, get, set) => {
-      const o = new ObservableString(get(), { clientWritable: true });
-      o.subscribe((v) => { if (valid() && v !== get()) set(v); });
-      form.textField(ui.text(label), o);
-    },
-    picture: (path, width) => form.image(path, RP_UUID, { width }),
-    icon: (fn) => form.image(watch(fn, (v) => new ObservableString(v), (o, v) => o.setData(v)), RP_UUID, { width: 24 }),
-  };
-  // button callbacks may still arrive after the block was broken
-  function guard(act) { return () => { if (valid()) system.run(() => { if (valid()) act(); }); else close(form); }; }
-  build(ui);
-  form.closeButton();
-  open.set(player.id, { form, update: () => { if (!valid()) { close(form); return false; } for (const f of live) f(); return true; }, since: system.currentTick });
-  form.show().catch((e) => { if (e?.name !== "PlayerLeftError" && !String(e).includes("player left")) console.warn(`[MI] form: ${e}`); }).finally(() => { if (open.get(player.id)?.form === form) open.delete(player.id); });
-  return form;
-}
-/** Another kind of screen is about to open. */
-export const closeForm = (player) => { close(open.get(player.id)?.form); open.delete(player.id); };
-export const formOf = (player) => open.get(player.id)?.form;
-
-export function startForms() {
-  system.runInterval(() => {
-    for (const [id, o] of open) {
-      try { if (!o.update() || (system.currentTick - o.since > 40 && !o.form.isShowing())) open.delete(id); } catch { open.delete(id); }
-    }
-  }, 4);
-}
 
 export const near = (player, inst) => {
   if (!player.isValid || inst.gone || player.dimension.id !== inst.dim.id) return false;
@@ -192,10 +112,9 @@ export function machineForm(player, m) {
     m.fluids.forEach((_, i) => {
       ui.line();
       const t = () => m.fluids[i];
-      ui.icon(() => fluidIcon(t().f || m.fluidLockOf(i)));
-      ui.label(() => join(fluidName(t().f || m.fluidLockOf(i)), t().f || m.fluidLockOf(i) ? "" : "", `\n${num(t().a)} / ${num(m.tankCap(i))} mB\n`, bar(t().a, m.tankCap(i))));
+      ui.label(() => join(fluidName(t().f || m.fluidLockOf(i)), `\n${num(t().a)} / ${num(m.tankCap(i))} mB\n`, bar(t().a, m.tankCap(i))));
       const f = m.fluidFlags(i);
-      if (f & (P_IN | P_OUT)) ui.button(be("UseBucket"), () => machineBucket(player, m, i) || player.playSound("note.bass"));
+      if (f & (P_IN | P_OUT)) ui.button(be("UseBucket"), () => machineBucket(player, m, i) || deny(player), undefined, fluidIcon(t().f || m.fluidLockOf(i)));
       ui.button(be("EmptyTank"), () => { t().a = 0; t().f = ""; m.fluidChanged(); }, () => t().a > 0 && heldItem(player)?.typeId === NS + "trash_can");
       if (f & P_LOCK) {
         ui.label(() => join("§6", be("LockedTo", fluidName(m.fluidLocks[i]))), () => m.fluidLocks[i] !== undefined);
@@ -216,77 +135,87 @@ export function machineForm(player, m) {
 }
 const outputs = (r) => r[IO].map((x) => join(itemName(x[0]), x[1] > 1 ? ` x${x[1]}` : "")).concat(r[6].map((x) => fluidName(x[0]))).flatMap((x, i) => (i ? [", ", x] : [x]));
 
+const deny = (player) => { player.playSound("note.bass"); };
 const slotName = (m, i) => { const f = m.flagsOf(i); return be(f & P_IN ? (f & 16 ? "SlotAny" : "SlotIn") : "SlotOut", i + 1); };
 export function slotsForm(player, m) {
-  show(player, be("Slots"), () => near(player, m), (ui) => {
+  return show(player, be("Slots"), () => near(player, m), (ui) => {
     ui.label(be("LocksItems"));
-    ui.button(tr("ShiftClickToLockAll"), () => { m.scan(); m.types.forEach((t, i) => { if (m.locks[i] === undefined) m.lockItem(i, t); }); });
-    ui.button(tr("ShiftClickToUnlockAll"), () => m.types.forEach((_, i) => m.lockItem(i, undefined)));
+    ui.button(be("LockAll"), () => { m.scan(); m.types.forEach((t, i) => { if (m.locks[i] === undefined) m.lockItem(i, t); }); });
+    ui.button(be("UnlockAll"), () => m.types.forEach((_, i) => m.lockItem(i, undefined)));
+    ui.line();
+    m.scan();
     for (let i = 0; i < m.n; i++) {
-      ui.button(() => join(slotName(m, i), ": ", m.counts[i] ? itemName(m.types[i]) : tr("Empty"), m.counts[i] ? ` x${m.counts[i]}` : "", m.locks[i] !== undefined ? join("\n§6", be("LockedTo", itemName(m.locks[i]))) : "", m.caps[i] !== undefined ? join("\n§6", be("Capacity"), `: ${m.caps[i]}`) : ""), () => slotForm(player, m, i));
+      const more = [...(m.locks[i] !== undefined ? [be("LockedTo", itemName(m.locks[i]))] : []), ...(m.caps[i] !== undefined ? [be("Capacity"), `: ${m.caps[i]}`] : [])];
+      ui.button(join(slotName(m, i), ": ", m.counts[i] ? itemName(m.types[i]) : tr("Empty"), m.counts[i] ? ` x${m.counts[i]}` : "", ...(more.length ? ["\n§6", ...more.flatMap((x, k) => (k && typeof x === "object" ? ["  ", x] : [x]))] : [])),
+        () => slotForm(player, m, i), undefined, m.counts[i] || m.locks[i] ? iconOf(m.counts[i] ? m.types[i] : m.locks[i]) : "textures/ui/mi/slot/item");
     }
-    ui.button(be("Back"), () => machineForm(player, m));
-  });
+  }, { back: () => machineForm(player, m) });
 }
-function slotForm(player, m, i) {
-  show(player, slotName(m, i), () => near(player, m), (ui) => {
+export function slotForm(player, m, i) {
+  const cap = () => m.caps[i] ?? 64, add = (n) => () => m.setCap(i, Math.max(0, Math.min(64, cap() + n)));
+  return show(player, slotName(m, i), () => near(player, m), (ui) => {
     ui.label(() => join(m.counts[i] ? itemName(m.types[i]) : tr("Empty"), m.counts[i] ? ` x${m.counts[i]}` : ""));
     if (m.flagsOf(i) & P_LOCK) {
       ui.label(() => join("§6", be("LockedTo", itemName(m.locks[i]))), () => m.locks[i] !== undefined);
       ui.button(be("LockContents"), () => m.lockItem(i, m.types[i]), () => m.counts[i] > 0);
-      ui.button(be("LockHeld"), () => { const h = heldItem(player); if (!h || !m.lockItem(i, h.typeId)) player.playSound("note.bass"); });
+      ui.button(be("LockHeld"), () => { const h = heldItem(player); if (!h || !m.lockItem(i, h.typeId)) deny(player); });
       ui.button(be("KeepEmpty"), () => m.lockItem(i, ""), () => !m.counts[i]);
       ui.button(be("Unlock"), () => m.lockItem(i, undefined), () => m.locks[i] !== undefined);
     }
-    ui.slide(be("Capacity"), 0, 64, () => m.caps[i] ?? 64, (v) => m.setCap(i, v));
-    ui.button(be("Back"), () => slotsForm(player, m));
-  });
+    ui.line();
+    ui.label(() => join(be("Capacity"), `: §e${cap()}§r / 64`));
+  }, { back: () => slotsForm(player, m), tools: [["minus8", add(-8)], ["minus", add(-1)], ["plus", add(1)], ["plus8", add(8)]] });
 }
 
 // ------------------------------------------------------------------ pipes
+const TYPES = [tr("PipeConnectionIn"), tr("PipeConnectionIO"), tr("PipeConnectionOut")], LIMIT = 2147483647;
+/** The connection of a pipe. Every button stands where PipeScreen.java and its panels have it. */
 export function pipeForm(player, host, node, dir) {
-  const conn = () => node.conns[dir], c = conn();
-  const valid = () => near(player, host) && host.nodes.includes(node) && conn() === c;
-  const touch = () => { host.touch(); if (node.net) node.net.ends = null; };
-  show(player, itemName(NS + node.type), valid, (ui) => {
-    ui.choose(be("ConnectionType"), [join(tr("PipeConnectionIn"), " - ", tr("PipeConnectionTooltipInsertOnly")), join(tr("PipeConnectionIO"), " - ", tr("PipeConnectionTooltipInsertOrExtract")), join(tr("PipeConnectionOut"), " - ", tr("PipeConnectionTooltipExtractOnly"))], () => c.m, (v) => { c.m = v; touch(); });
-    if (node.kind === "fluid") {
-      ui.number(() => tr("PriorityTransfer", c.p), () => c.p, (v) => { c.p = v; touch(); });
-      ui.label(tr("PriorityTransferHelp"));
-      ui.line();
-      const f = () => node.net?.fluid ?? "";
-      ui.icon(() => fluidIcon(f()));
-      ui.label(() => join(tr("NetworkFluid"), ": ", fluidName(f()), "\n", tr("NetworkAmount"), `: ${num(node.net?.amount ?? 0)} / ${num(node.net?.capacity() ?? 0)} mB\n`, tr("NetworkTransfer"), `: ${num(node.net?.rate ?? 0)} mB/t`));
-      ui.button(be("SetFluidHeld"), () => { const h = fluidInBucket(heldItem(player)?.typeId); if (!h || !node.net?.setFluid(h)) player.playSound("note.bass"); });
-      ui.button(be("ClearFluid"), () => node.net?.setFluid("") || player.playSound("note.bass"), () => f() !== "");
-      return;
-    }
-    ui.number(() => tr("PriorityInsert", c.ip), () => c.ip, (v) => { c.ip = v; touch(); });
-    ui.number(() => tr("PriorityExtract", c.ep), () => c.ep, (v) => { c.ep = v; touch(); });
-    ui.label(tr("PriorityItemHelp", tr("PipeConnectionOut"), tr("PipeConnectionIn")));
-    ui.line();
-    ui.toggle(() => tr(c.w ? "Whitelist" : "Blacklist"), () => c.w, (v) => { c.w = v; touch(); });
-    ui.label(() => join("§e", tr("EmptyWhitelistWarning")), () => c.w && !c.f.some(Boolean));
-    ui.label(() => be("Filter", c.f.filter(Boolean).length, 21));
-    ui.button(be("FilterAdd"), () => {
-      const h = heldItem(player);
-      if (!h || c.f.length >= 21 || c.f.some((e) => entryMatches(e, h, host))) { player.playSound("note.bass"); return; }
-      c.f.push(entryOf(h, host));
-      touch();
-    }, () => c.f.length < 21);
-    for (let i = 0; i < 21; i++) ui.button(() => (c.f[i] ? be("FilterRemove", entryName(c.f[i], host)) : ""), () => { c.f.splice(i, 1); touch(); }, () => !!c.f[i]);
-    ui.line();
-    ui.label(() => (c.u ? join(itemName(c.u[0]), ` x${c.u[1]}`) : tr("PutMotorToUpgrade")));
-    ui.button(be("InsertUpgrade"), () => insertMotors(player, c) ? touch() : player.playSound("note.bass"));
-    ui.button(() => be("TakeOut", itemName(c.u?.[0] ?? NS + "motor")), () => { if (!c.u) return; const u = c.u; c.u = null; giveMany(player, ...u); touch(); }, () => !!c.u);
-    ui.label(() => join(tr("NetworkMovedItems"), `: ${node.net?.moved ?? 0}\n`, tr("NetworkDelay"), `: ${((node.net?.wait ?? 0) / 20).toFixed(1)} s`));
-  });
+  const c = node.conns[dir], valid = () => near(player, host) && host.nodes.includes(node) && node.conns[dir] === c;
+  const touch = () => { host.touch(); if (node.net) node.net.ends = null; }, again = () => pipeForm(player, host, node, dir);
+  const fluid = node.kind === "fluid", group = fluid ? "fluid." : "item.", rows = [], on = (k, n, r) => { rows[AT[group + k] + n] = r; };
+  on("type", 0, cell(TYPES[c.m], PICS.square, () => { c.m = (c.m + 1) % 3; touch(); }));
+  const priority = (k, name, usable) => {
+    const step = (n, i, word, wide) => on(k, i, cell(join(usable ? "" : "§7", word), PICS[`step${wide}${usable ? "" : "_off"}`], () => { if (!usable) return; c[name] = Math.max(-LIMIT - 1, Math.min(LIMIT, c[name] + n)); touch(); }));
+    step(-10, 0, "--", 20); step(-1, 1, "-", 12); step(1, 3, "+", 12); step(10, 4, "++", 20);
+    on(k, 2, cell(c[name] < 0 ? "-" + num(-c[name]) : num(c[name]), undefined, again));
+  };
+  if (fluid) {
+    const net = node.net, f = net?.fluid ?? "";
+    priority("priority", "p", true);
+    on("fluid", 0, cell(join(fluidName(f), "\n", f ? be("ClearFluid") : tr("NetworkFluidHelpSet")), fluidIcon(f), () => { if (!f || !net.setFluid("")) deny(player); }));
+    on("text", 0, cell(join("§8", `${num(net?.amount ?? 0)} / ${num(net?.capacity() ?? 0)} mB  ${num(net?.rate ?? 0)} mB/t`), undefined, again));
+    // a filled container from the inventory sets the fluid of the network
+    Object.assign(rows, inventoryCells(player, (s) => { const h = s && fluidInBucket(s.typeId); if (!h || !node.net?.setFluid(h)) deny(player); }));
+    return present(player, "fluid_pipe", itemName(NS + node.type), rows, { valid, again });
+  }
+  on("list", 0, cell("", PICS[c.w ? "whitelist" : "blacklist"], () => { c.w = !c.w; touch(); }));
+  priority("insert", "ip", c.m !== 2);
+  priority("extract", "ep", c.m !== 0);
+  const help = tr("PutMotorToUpgrade");
+  on("upgrade", 0, c.u ? itemCell(c.u[0], () => { const u = c.u; if (!u) return; c.u = null; giveMany(player, ...u); touch(); }, c.u[1]) : cell(help, undefined, again));
+  on("text", 0, cell(join("§8", ...(c.w && !c.f.some(Boolean) ? ["§4", tr("EmptyWhitelistWarning")] : [tr("NetworkMovedItems"), `: ${node.net?.moved ?? 0}`])), undefined, again));
+  c.f.forEach((e, i) => { if (e) on("filter", i, cell(entryName(e, host), iconOf(entryId(e)), () => { if (c.f[i] === e) { c.f.splice(i, 1); touch(); } })); });
+  // as a shift click in Java: a motor goes to its slot, anything else into the filter
+  Object.assign(rows, inventoryCells(player, (s, slot) => {
+    if (!s) return;
+    if (c.m && insertMotors(player, c, slot)) { touch(); return; }
+    if (c.f.length >= 21 || c.f.some((e) => entryMatches(e, s, host))) { deny(player); return; }
+    c.f.push(entryOf(s, host));
+    touch();
+  }));
+  return present(player, "item_pipe", itemName(NS + node.type), rows, { valid, again });
 }
-function insertMotors(player, c) {
-  const h = heldItem(player);
+/** Moves the motors of an inventory slot into the connection. */
+function insertMotors(player, c, slot) {
+  const inv = inventoryOf(player), h = inv.getItem(slot);
   if (!h || !PIPE_UPGRADES[h.typeId] || (c.u && c.u[0] !== h.typeId)) return false;
   const n = Math.min(h.amount, maxStack(h.typeId) - (c.u?.[1] ?? 0));
-  if (n <= 0 || !takeHeld(player, h.typeId, n)) return false;
+  if (n <= 0) return false;
+  if (!isCreative(player)) {
+    if (n === h.amount) inv.setItem(slot, undefined);
+    else { h.amount -= n; inv.setItem(slot, h); }
+  }
   c.u = [h.typeId, (c.u?.[1] ?? 0) + n];
   return true;
 }

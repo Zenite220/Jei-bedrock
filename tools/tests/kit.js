@@ -4,6 +4,9 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { instAt, clock } from "../core/world.js";
 import { NS } from "../core/util.js";
 
+let open;                                              // not there in the older releases that upgrade_bds.py starts with
+system.run(() => import("../ui/panel.js").then((m) => { open = m.open; }, () => {}));
+
 const tests = [];
 /** Plot size and plots per row; suites with large structures change them. */
 export const layout = { W: 16, COLS: 8 };
@@ -45,6 +48,19 @@ export class Plot {
 export const stack = (id, n = 1) => new ItemStack(full(id), n);
 export const held = (p) => p.getComponent("minecraft:inventory").container.getItem(p.selectedSlotIndex);
 export const count = (p, id) => { const c = p.getComponent("minecraft:inventory").container; let n = 0; for (let i = 0; i < c.size; i++) { const s = c.getItem(i); if (s?.typeId === full(id)) n += s.amount; } return n; };
+/** A message as text, translations as <key>. */
+export const flat = (o) => (o === undefined ? "" : typeof o === "string" ? o : o.rawtext ? o.rawtext.map(flat).join("") : o.text ?? `<${o.translate}${o.with ? ":" + (o.with.rawtext ?? o.with).map(flat).join(",") : ""}>`);
+/**
+ * The form a player looks at. A simulated player has no client, so the engine withdraws a form after two ticks; the script side is
+ * driven by hand here. press() needs the form just shown and gives the one that follows.
+ */
+export function formOf(p) {
+  const s = open.get(p.id);
+  if (!s) throw new Error("no form is open");
+  const find = (text) => (typeof text === "number" ? text : s.rows.findIndex((r) => flat(r[0]).includes(text)));
+  return { s, kind: s.kind, title: flat(s.title), texts: s.rows.map((r) => flat(r[0])), icons: s.rows.map((r) => r[1]), has: (text) => find(text) >= 0,
+    press(text) { const i = find(text); if (!s.rows[i]?.[2] || s.rows[i][0] === "") throw new Error(`no row ${text} in ${s.kind}: ${s.rows.map((r) => flat(r[0])).join(" | ").slice(0, 600)}`); s.press(i); return open.get(p.id) ? formOf(p) : undefined; } };
+}
 /** Right click on a block face; `at` is the clicked point inside the block. */
 export async function click(p, plot, pos, face, at = { x: 0.5, y: 0.5, z: 0.5 }) {
   await wait(7);

@@ -339,7 +339,7 @@
    },
    {
     "binding_type": "view",
-    "source_property_name": "(not ((#title_text - '§3§a§b§r') = #title_text))",
+    "source_property_name": "(not ((#title_text - '§3§b§0§r') = #title_text))",
     "target_property_name": "#visible"
    },
    {
@@ -521,7 +521,7 @@
    },
    {
     "binding_type": "view",
-    "source_property_name": "(not ((#title_text - '§3§a§b§r') = #title_text))",
+    "source_property_name": "(not ((#title_text - '§3§b§0§r') = #title_text))",
     "target_property_name": "#visible"
    },
    {
@@ -607,7 +607,7 @@
    },
    {
     "binding_type": "view",
-    "source_property_name": "(not ((#title_text - '§3§a§b§r') = #title_text))",
+    "source_property_name": "(not ((#title_text - '§3§b§0§r') = #title_text))",
     "target_property_name": "#visible"
    },
    {
@@ -659,7 +659,7 @@
    },
    {
     "binding_type": "view",
-    "source_property_name": "(not ((#title_text - '§3§a§b§r') = #title_text))",
+    "source_property_name": "(not ((#title_text - '§3§b§0§r') = #title_text))",
     "target_property_name": "#visible"
    }
   ],

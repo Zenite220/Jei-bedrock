@@ -1,9 +1,9 @@
 // The recipe viewer beside the machine screens: every recipe has its place, the way through the pages, search, and the "+" button.
 import { system } from "@minecraft/server";
-import { test, wait, stack, log, layout, count } from "./kit.js";
+import { test, wait, stack, log, layout, count, view, shut } from "./kit.js";
 import { make, fill } from "./structure.js";
 import { SCREENS } from "../data/screens.js";
-import { O, S, KEYS, FOUND, CATS, LAYS, MARK } from "../data/jei.js";
+import { B, SIZE, ITEMS, O, S, KEYS, FOUND, CATS, LAYS, MARK } from "../data/jei.js";
 import { RECIPES } from "../data/recipes.js";
 import { FLUIDS } from "../data/fluids.js";
 import { MACHINES } from "../data/machines.js";
@@ -11,7 +11,6 @@ import { SHAPES } from "../data/shapes.js";
 import { isShown, SHOWN } from "../core/util.js";
 import { recipesOf, cellsOf, plan, categoriesOf, lookUp } from "../ui/jei.js";
 import { recipesFor } from "../ui/guide.js";
-import { openScreen } from "../ui/screen.js";
 
 const NS = "modern_industrialization:";
 layout.W = 24; layout.COLS = 4;
@@ -19,9 +18,10 @@ const kinds = CATS.map((c, i) => ({ i, id: c[0], type: c[1], lo: c[2], hi: c[3],
 const cat = (id) => { const c = kinds.find((k) => k.id === id); return categoriesOf(c.machines[0]).find((k) => k.id === id) ?? c; };
 
 // ------------------------------------------------------------------ clicks as the game does them
-const at = (m, k) => (k === "flag" ? where(m, "jflag") : k === "page" ? where(m, "jpage") : typeof k === "string" ? where(m, "jitem", +k) : SCREENS[m.id.slice(NS.length)].jei[1][k]);
+/** k: a name of the outer slots, a string with a number for a place in the list, or a number within the window. */
+const at = (m, k) => SCREENS[m.id.slice(NS.length)].jei + (typeof k === "number" ? B.over + k : B[k] ?? B.items + +k);
 const where = (m, kind, ...args) => { const d = SCREENS[m.id.slice(NS.length)], j = d.spec.findIndex((s) => s[0] === kind && args.every((a, i) => s[i + 1] === a)); if (j < 0) throw new Error(`${m.id} has no ${kind}`); return d.n + d.mod.length + j; };
-async function press(m, k, { one, shift } = {}) {
+async function press(m, k, { shift } = {}) {
   const i = at(m, k), box = m.screen.box, had = box.getItem(i), [id, p] = [...m.viewers][0];
   if (!had) throw new Error("nothing in slot " + i);
   if (shift) {
@@ -33,14 +33,14 @@ async function press(m, k, { one, shift } = {}) {
     return;
   }
   const drop = had.clone();
-  if (one) { drop.amount = 1; const rest = had.clone(); rest.amount--; box.setItem(i, rest); } else box.setItem(i, undefined);
+  box.setItem(i, undefined);
   p.dimension.spawnItem(drop, p.getHeadLocation());
   await wait(3);
 }
 const item = (m, k) => m.screen.box.getItem(at(m, k));
 const id = (m, k) => item(m, k)?.typeId;
 const lore = (m, k) => JSON.stringify(item(m, k)?.getRawLore() ?? []);
-const watch = async (m, p) => { m.viewers.set(p.id, p); openScreen(m); await wait(2); };
+const watch = (m, p) => view(p, m);
 const show = (m, name) => { const c = m.screen.box, l = []; for (let i = 0; i < c.size; i++) { const s = c.getItem(i); l.push(s ? [s.typeId, s.amount, s.nameTag ?? "", s.getRawLore()] : 0); } const text = JSON.stringify([m.id.slice(NS.length), l]); for (let i = 0; i * 700 < text.length; i++) log("SHOT", name, i, "|" + text.slice(i * 700, i * 700 + 700) + "|"); };
 const give = (p, ...items) => { const c = p.getComponent("minecraft:inventory").container; for (const s of items) c.addItem(s); };
 const total = (p) => { const c = p.getComponent("minecraft:inventory").container; let n = 0; for (let i = 0; i < c.size; i++) { const s = c.getItem(i); if (s && s.typeId !== NS + "guidebook") n += s.amount; } return n; };
@@ -72,32 +72,32 @@ test("fuels, multiblocks and the reactor have their pages", async (t) => {
   t.eq([nu?.list.length, th?.list.length], [4, 2], "a fuel rod has four pages of neutrons and two of heat");
   t.ok(lookUp(NS + "electric_macerator", true).some((g) => g.cat.id === "bronze_macerator" && g.list.length > 50), "the uses of a machine are its recipes");
 });
-const ids = Object.keys(SCREENS).filter((i) => SCREENS[i].jei && i !== "large_tank_hatch");
+const ids = Object.keys(SCREENS).filter((i) => i !== "large_tank_hatch");
 for (let part = 0; part < 4; part++) test(`the viewer on every machine, part ${part + 1}`, async (t) => {
   const p = t.player(5, 0, 7);
   for (const name of ids.filter((_, i) => i % 4 === part)) {
     const m = t.put(5, 0, 5, name);
     empty(p); await watch(m, p);
-    const before = m.screen.box, look = () => { const l = []; for (let i = SCREENS[name].n; i < before.size; i++) l.push(before.getItem(i)?.typeId ?? ""); return l; }, was = look();
-    const size = SCREENS[name].jei[0], cats = categoriesOf(m.id);
-    if (size) t.ok(id(m, "0") && isShown(item(m, "0")), name + ": first item of the list");
-    await press(m, "flag");
+    const box = m.screen.box, d = SCREENS[name], look = () => { const l = []; for (let i = d.n; i < d.jei + B.items; i++) l.push(i === d.jei + B.flag ? "" : box.getItem(i)?.typeId ?? ""); return l; }, was = look(), cats = categoriesOf(m.id);
+    t.ok(box.size >= d.jei + SIZE, name + ": room for everything");
+    for (const k of [0, ITEMS - 1]) t.ok(id(m, String(k)) && isShown(item(m, String(k))) && isShown(box.getItem(d.jei + B.names + k)), `${name}: place ${k} of the list`);
+    await press(m, "book");
     t.eq(m.screen.jei.open, "recipes", name + ": opens");
     t.ok(item(m, "flag").nameTag.includes(MARK.open + MARK.recipes), name + ": the flag says so");
     if (cats.length) t.eq(m.screen.jei.view.groups.length, cats.filter((c) => recipesOf(c).length).length, name + ": its categories");
-    t.ok(id(m, O.cells) || id(m, O.cells + 9), name + ": ingredients");
-    await press(m, O.back, {});
+    t.ok(Array.from({ length: O.text - O.cells }, (_, i) => id(m, O.cells + i)).filter(Boolean).length > 0, name + ": ingredients");
+    t.eq(id(m, "0") !== undefined, true, name + ": the list stays");
+    await press(m, O.search);
     t.eq(m.screen.jei.open, "search", name + ": search");
-    await press(m, O.back, { one: true });
+    await press(m, S.back);
     t.eq(m.screen.jei.open, "recipes", name + ": back");
-    await press(m, "flag");
+    await press(m, O.close);
     t.eq(m.screen.jei.open, undefined, name + ": closes");
     const now = look();
     t.eq(now.map((x, i) => (x === was[i] ? "" : `${i}:${was[i]}>${x}`)).filter(Boolean).filter((x) => !/progress|arrow|_\d+$/.test(x)).join(), "", name + ": everything as before");
-    m.viewers.clear();
-    await wait(3);
-    let left = 0; for (let i = 0; i < before.size; i++) if (before.getItem(i)) left++;
-    t.eq(left, 0, name + ": empty after closing");
+    await shut(m);
+    const c = t.box(5, 0, 5);
+    t.eq([c.size - c.emptySlotsCount, m.home], [0, undefined], name + ": empty after closing");
     t.dim.getBlock(t.at(5, 0, 5)).setType("minecraft:air");
     await wait(1);
   }
@@ -106,59 +106,83 @@ test("list, pages, tabs, uses", async (t) => {
   const p = t.player(5, 0, 7), m = t.put(5, 0, 5, "electric_compressor");
   empty(p); await watch(m, p);
   const j = m.screen.jei;
-  t.ok(j.list.length > 40 && j.pages > 1, `${j.list.length} products`);
-  t.ok(item(m, "page").nameTag.includes(`1/${j.pages}`), "page number");
+  t.ok(j.list.length > 1200 && j.pages > 20, `${j.list.length} items`);
+  t.ok(item(m, "number").nameTag.includes(`1/${j.pages}`), "page number");
   const first = id(m, "0");
-  await press(m, "page"); t.eq(j.page, 1, "next page"); t.ok(id(m, "0") !== first, "other items");
-  await press(m, "page", { one: true }); await press(m, "page", { one: true }); t.eq(j.page, j.pages - 1, "from the first back to the last");
-  await press(m, "page"); t.eq(id(m, "0"), first, "and forward again");
+  await press(m, "next"); t.eq(j.page, 1, "next page"); t.ok(id(m, "0") !== first, "other items");
+  await press(m, "prev"); await press(m, "prev"); t.eq(j.page, j.pages - 1, "from the first back to the last");
+  await press(m, "next"); t.eq(id(m, "0"), first, "and forward again");
+  await press(m, "mine");
+  t.ok(j.list.length > 40 && j.list.length < 200 && item(m, "mine").nameTag.includes(MARK.lit), `only what the machine makes: ${j.list.length}`);
+  const made0 = id(m, "0");
   await press(m, "0");
-  t.eq([j.open, j.view.id, j.view.use], ["recipes", first, false], "a click shows how it is made");
+  t.eq([j.open, j.view.id, j.view.use], ["recipes", made0, false], "a click shows how it is made");
   t.ok(j.group.cat.machines.includes(m.id), "in this machine first");
-  t.ok(j.group.list.every((r) => r.out.some((o) => o[0] === first)), "only recipes that make it");
+  t.ok(j.group.list.every((r) => r.out.some((o) => o[0] === made0)), "only recipes that make it");
   await press(m, O.ways); t.eq(j.view.use, true, "its uses");
-  await press(m, O.back, { one: true }); t.eq(j.view.use, false, "back");
-  await press(m, "flag");
+  await press(m, O.back); t.eq(j.view.use, false, "back");
+  await press(m, O.close);
   await press(m, "0", { shift: true }); t.eq([j.open, j.view.use], ["recipes", true], "the other mouse button shows the uses");
-  await press(m, "flag");
-  await press(m, "flag");
+  await press(m, O.close);
+  await press(m, "book");
   const g = j.group.list.length, per = LAYS[j.group.cat.lay].per;
   t.ok(item(m, O.page).nameTag.includes(`1/${Math.ceil(g / per)}`), "pages of the category");
-  await press(m, O.page); t.eq(j.view.page, 1, "next"); await press(m, O.page, { one: true }); await press(m, O.page, { one: true }); t.eq(j.view.page, Math.ceil(g / per) - 1, "round");
-  await press(m, O.cat); t.eq([j.view.tab, j.view.page], [1, 0], "next category");
+  await press(m, O.page_next); t.eq(j.view.page, 1, "next"); await press(m, O.page_prev); await press(m, O.page_prev); t.eq(j.view.page, Math.ceil(g / per) - 1, "round");
+  await press(m, O.cat_next); t.eq([j.view.tab, j.view.page], [1, 0], "next category");
   await press(m, O.tabs + 2); t.eq(j.view.tab, 2, "a tab");
   t.ok(lore(m, O.tabs + 2).includes(MARK.lit) && !lore(m, O.tabs).includes(MARK.lit), "it is lit");
   t.ok(/^§r[\d.k]+ BE\/t$/.test(item(m, O.text).nameTag) && /\d sec"/.test(lore(m, O.text)), "energy and time " + item(m, O.text).nameTag + lore(m, O.text));
   const made = id(m, O.cells);
   await press(m, O.cells); t.eq(j.view.id, made, "an ingredient leads to its recipes");
-  await press(m, "flag");
+  await press(m, O.close);
   // the arrow of the machine
   await press2(m, "progress"); t.eq([j.open, j.view.id], ["recipes", undefined], "a click on the arrow shows all recipes");
   show(m, "jei_compressor");
+  // the next machine begins where this one ended, as in Java
+  const page = j.page; await shut(m);
+  const n = t.put(9, 0, 5, "bronze_boiler"); await watch(n, p);
+  t.eq([page, n.screen.jei.page, n.screen.jei.mine], [0, 0, false], "a boiler makes nothing, so it lists all items");
+  await press(n, "next"); await press(n, "next"); await shut(n); await watch(n, p);
+  t.eq(n.screen.jei.page, 2, "the page is remembered");
 });
 async function press2(m, kind) { const i = where(m, kind), box = m.screen.box, p = [...m.viewers.values()][0], s = box.getItem(i); box.setItem(i, undefined); p.dimension.spawnItem(s, p.getHeadLocation()); await wait(3); }
-test("search", async (t) => {
+test("the text field: every item can be found by its words, every page says what it holds", async (t) => {
+  const p = t.player(5, 0, 7), m = t.put(5, 0, 5, "electric_macerator");
+  empty(p); await watch(m, p); await wait(40);
+  const j = m.screen.jei, d = SCREENS.electric_macerator, box = m.screen.box, words = (i) => { const s = box.getItem(d.jei + i); return s ? `${s.nameTag}\n${s.getLore().join("\n")}` : undefined; };
+  for (let k = 0; k < ITEMS; k++) { const w = words(B.names + k); t.ok(w && w.length < 400 && !/undefined/.test(w), `words of place ${k}`); }
+  for (let q = 0; q < j.pages; q++) {
+    const w = words(B.index + q);
+    t.ok(w, "page " + q);
+    t.eq([w.includes(MARK.ahead), w.includes(MARK.behind)], [q > j.page, q < j.page], `page ${q}: on which side`);
+    for (const i of j.list.slice(q * ITEMS, (q + 1) * ITEMS)) t.ok(w.includes(i.split(":")[1].split("_").at(-1).slice(0, 3)) || w.length > 500, `${i} on page ${q}`);
+  }
+  t.eq(words(B.index + j.pages), undefined, "no page too many");
+  await press(m, "index"); t.eq(j.page, 0, "the first one is the first");
+  const i = d.jei + B.index + 5, had = box.getItem(i); box.setItem(i, undefined); p.dimension.spawnItem(had, p.getHeadLocation()); await wait(4);
+  t.eq(j.page, 5, "a page can be pressed"); await wait(30);
+  t.eq([words(B.index + 4).includes(MARK.behind), words(B.index + 6).includes(MARK.ahead)], [true, true], "the sides follow");
+  show(m, "jei_page6");
+});
+test("search with letters", async (t) => {
   const p = t.player(5, 0, 7), m = t.put(5, 0, 5, "electric_macerator");
   empty(p); await watch(m, p);
-  const j = m.screen.jei, key = async (c) => { const k = KEYS.indexOf(c); await press(m, S.keys + (k >> 1), { one: k % 2 === 1 }); };
-  await press(m, "flag", { one: true }); t.eq(j.open, "search", "opens");
+  const j = m.screen.jei, key = (c) => press(m, S.keys + KEYS.indexOf(c));
+  await press(m, "keys"); t.eq(j.open, "search", "opens");
   for (const c of "titanium") await key(c);
   t.eq(j.query, "titanium", "typed"); t.ok(item(m, S.query).nameTag.includes("titanium_"), "shown");
   t.ok(j.found.length > 10 && id(m, S.found).includes("titanium"), `${j.found.length} found: ${id(m, S.found)}`);
   show(m, "jei_search");
   await key("<"); t.eq(j.query, "titaniu", "one letter back");
-  await press(m, S.page); t.eq(j.fpage, 1, "next page");
+  await press(m, S.page_next); t.eq(j.fpage, 1, "next page");
   const hit = id(m, S.found + 1);
   await press(m, S.found + 1); t.eq([j.open, j.view.id], ["recipes", hit], "a find leads to its recipes");
-  await press(m, O.back, { one: true }); t.eq(j.open, "search", "back to the search");
-  await press(m, "flag");
-  t.ok(id(m, "0").includes("titaniu"), "the list beside the machine follows the search");
-  await press(m, "flag", { one: true });
+  await press(m, O.back); t.eq(j.open, "search", "back to the search");
   for (let i = 0; i < 8; i++) await key("<");
   t.eq([j.query, j.found], ["", undefined], "nothing typed");
-  await press(m, "flag"); t.ok(!id(m, "0").includes("titaniu"), "all again");
   for (const c of "qxqx") j.type(c);
-  await wait(2); t.eq(j.list.length, 0, "nothing found"); show(m, "jei_empty");
+  await wait(2); t.eq(j.found.length, 0, "nothing found"); show(m, "jei_empty");
+  await press(m, S.close); t.eq(j.open, undefined, "closed");
 });
 
 // ------------------------------------------------------------------ the "+" button
@@ -273,14 +297,14 @@ test("+ in a multiblock fills the hatches", async (t) => {
 });
 test("breaking the machine while recipes are open drops only what is real", async (t) => {
   const p = t.player(5, 0, 7), m = t.put(5, 0, 5, "assembler");
-  t.box(5, 0, 5).setItem(0, stack("minecraft:gold_ingot", 5));
+  m.cont.setItem(0, stack("minecraft:gold_ingot", 5));
   empty(p); await watch(m, p);
-  await press(m, "flag");
+  await press(m, "book");
   t.block ? t.dim.runCommand(`setblock ${Object.values(t.at(5, 0, 5)).map(Math.floor).join(" ")} air destroy`) : 0;
   await wait(6);
   const drops = t.dim.getEntities({ type: "minecraft:item", location: t.at(5, 0, 5), maxDistance: 5 }).map((e) => e.getComponent("minecraft:item").itemStack);
   t.eq(drops.filter((s) => isShown(s)).length, 0, "no picture lies about");
-  t.eq(drops.filter((s) => s.typeId === "minecraft:gold_ingot").reduce((a, s) => a + s.amount, 0), 5, "the gold is there");
+  t.eq(drops.filter((s) => s.typeId === "minecraft:gold_ingot").reduce((a, s) => a + s.amount, 0) + count(p, "minecraft:gold_ingot"), 5, "the gold is there");
 });
 test("other pages for the pictures", async (t) => {
   const shots = [["assembler", "electric_quarry", false], ["distillation_tower", "crude_oil", true], ["nuclear_reactor", "uranium_fuel_rod", true], ["bronze_furnace", "bronze_ingot", false], ["steel_mixer", "bronze_dust", false], ["electric_macerator", "diesel", true], ["electric_macerator", "iron_plate", false]];
@@ -292,7 +316,7 @@ test("other pages for the pictures", async (t) => {
     const j = m.screen.jei;
     t.ok(j.look(NS + i, use), i);
     for (let tab = 0; tab < j.view.groups.length && tab < 12; tab++) { j.view.tab = tab; j.view.page = 0; j.touch(); await wait(1); show(m, `open${n}_${j.group.cat.id}`); if (/interaction/.test(j.group.cat.id)) for (let q = 1; q < j.group.list.length; q++) { j.view.page = q; j.touch(); await wait(1); show(m, `open${n}_${j.group.cat.id}${q}`); } }
-    m.viewers.clear(); await wait(3);
+    await shut(m);
     t.dim.getBlock(t.at(5, 0, 5)).setType("minecraft:air"); await wait(1);
   }
 });

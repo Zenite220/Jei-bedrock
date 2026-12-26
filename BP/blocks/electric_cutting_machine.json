@@ -140,7 +140,7 @@
         "container": {
           "slot_count": 54,
           "title": "mi:electric_cutting_machine",
-          "show_ui_on_interaction": true
+          "show_ui_on_interaction": false
         },
         "dynamic_properties": true
       },
@@ -155,6 +155,7 @@
         "movement_type": "immovable"
       },
       "modern_industrialization:machine": {},
+      "modern_industrialization:screen": {},
       "minecraft:redstone_consumer": {
         "min_power": 0,
         "propagates_power": false

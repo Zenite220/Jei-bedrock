@@ -1,11 +1,11 @@
 // The machine screens: what the display slots hold, clicks, modules, lock editing, and that nothing of them gets out.
 // A click drops a display item, a shift or right click takes it to the pointer. A simulated player has no pointer, so the tests lend it one.
-import { test, wait, stack, count, layout } from "./kit.js";
+import { test, wait, stack, count, layout, openMachine, view, shut, live } from "./kit.js";
 import { MACHINES } from "../data/machines.js";
 import { SCREENS } from "../data/screens.js";
 import { make } from "./structure.js";
 import { SHAPES } from "../data/shapes.js";
-import { screens, openScreen, closeScreen } from "../ui/screen.js";
+import { screens } from "../ui/screen.js";
 import { isShown } from "../core/util.js";
 import { containerOf } from "../player/containers.js";
 import { discard } from "../core/world.js";
@@ -13,13 +13,7 @@ import { discard } from "../core/world.js";
 const NS = "modern_industrialization:";
 layout.W = 24; layout.COLS = 4;
 
-async function open(t, p, x, y, z) {
-  p.lookAtBlock(t.at(x, y, z));
-  await wait(2);
-  p.interactWithBlock(t.at(x, y, z), "South");
-  await wait(3);
-  p.stopInteracting();
-}
+const open = (t, p, x, y, z) => openMachine(p, t.inst(x, y, z));
 const where = (m, kind, ...args) => { const d = SCREENS[m.id.slice(NS.length)], j = d.spec.findIndex((s) => s[0] === kind && args.every((a, i) => s[i + 1] === a)); if (j < 0) throw new Error(`${m.id} has no ${kind}`); return d.n + d.mod.length + j; };
 const seen = (t, m, kind, ...args) => m.screen.box.getItem(where(m, kind, ...args))?.typeId.replace(NS + "ui_", "");
 const tip = (m, kind, ...args) => { const s = m.screen.box.getItem(where(m, kind, ...args)); return `${s.nameTag ?? ""}|${JSON.stringify(s.getRawLore())}`; };
@@ -35,11 +29,11 @@ function lend(m, item, mode) {
   return () => { if (m.viewers.has(id)) m.viewers.set(id, p); return pointer; };
 }
 /** Clicks a display item; `put` lies on the pointer, `shift` takes the item with the pointer. */
-async function press(m, kind, args = [], { put, shift, one: single } = {}) {
+async function press(m, kind, args = [], { put, shift } = {}) {
   const i = where(m, kind, ...args), box = m.screen.box;
   const done = shift ? lend(m, box.getItem(i)) : undefined;
   const p = [...m.viewers.values()][0], one = box.getItem(i);
-  if (single) { const rest = one.clone(); rest.amount--; box.setItem(i, rest); one.amount = 1; } else box.setItem(i, put);
+  box.setItem(i, put);
   if (!shift && !put) p.dimension.spawnItem(one, p.getHeadLocation());
   await wait(3);
   if (done?.().item) throw new Error("the button's item stays on the pointer");
@@ -47,9 +41,10 @@ async function press(m, kind, args = [], { put, shift, one: single } = {}) {
 /** From now on for some ticks the item counts as coming from the pointer, not from a shift click. */
 const pointer = (m, id) => m.screen.held.set(id.includes(":") ? id : NS + id, 1e12);
 const leftovers = (t, p) => { const c = p.getComponent("minecraft:inventory").container; let n = 0; for (let i = 0; i < c.size; i++) { const s = c.getItem(i); if (s && isShown(s)) n++; } return n + t.dim.getEntities({ type: "minecraft:item", location: t.at(8, 0, 5), maxDistance: 9 }).filter((e) => isShown(e.getComponent("minecraft:item").itemStack)).length; };
-const display = (m) => { const d = SCREENS[m.id.slice(NS.length)], c = m.block.getComponent("minecraft:inventory").container; let n = 0; for (let i = d.n; i < c.size; i++) if (c.getItem(i)) n++; return n; };
+/** What lies in the block itself: nothing while the screen is open. */
+const inBlock = (m) => { const c = m.block.getComponent("minecraft:inventory").container; return c.size - c.emptySlotsCount; };
 
-const all = Object.keys(SCREENS);
+const all = Object.keys(SCREENS).filter((id) => id !== "large_tank_hatch");         // that one has a test of its own
 for (let part = 0; part < 4; part++) test(`every machine opens its screen, part ${part + 1}`, async (t) => {
   for (const id of all.filter((_, i) => i % 4 === part)) {
     const p = t.player(5, 0, 7);                    // a simulated player opens only one container in its life
@@ -58,8 +53,8 @@ for (let part = 0; part < 4; part++) test(`every machine opens its screen, part 
     await open(t, p, 5, 0, 5);
     t.eq([m.viewers.size, !!m.screen], [1, true], `${id} opened`);
     const c = m.screen.box;
-    t.eq(c.size, d.n + d.mod.length + d.spec.length, `${id} slots`);
-    for (let i = d.n + d.mod.length; i < c.size; i++) if (d.spec[i - d.n - d.mod.length][0] !== "inbox") t.ok(c.getItem(i), `${id}: slot ${i} (${d.spec[i - d.n - d.mod.length]}) shows nothing`);
+    t.ok(c.size >= d.jei, `${id} slots`);
+    for (let i = d.n + d.mod.length; i < d.jei; i++) if (d.spec[i - d.n - d.mod.length][0] !== "inbox") t.ok(c.getItem(i), `${id}: slot ${i} (${d.spec[i - d.n - d.mod.length]}) shows nothing`);
     t.set(5, 0, 5, "minecraft:air");
     await wait(2);
     t.eq([leftovers(t, p), t.drops(5, 0, 5)], [0, {}], `${id} left nothing behind`);
@@ -85,11 +80,10 @@ test("gauges follow the machine, closing empties the slots", async (t) => {
   // the machine keeps its real slots while the screen is open
   m.setSlot(1, "minecraft:gravel", 3);
   await wait(4);
-  t.eq([m.counts[1], display(m)], [3, SCREENS.electric_macerator.spec.length - 1], "output stays");
+  t.eq([m.counts[1], inBlock(m)], [3, 0], "output stays, and nothing lies in the block meanwhile");
   const s = m.screen;
-  m.viewers.clear();
-  await wait(3);
-  t.eq([display(m), m.screen, screens.has(s), m.counts[1]], [0, undefined, false, 3], "closed");
+  await shut(m);
+  t.eq([inBlock(m) === m.counts.filter(Boolean).length, m.home, m.screen, screens.has(s), m.counts[1]], [true, undefined, undefined, false, 3], "closed: everything is back in the block");
 });
 
 test("buttons: automatic output, shapes; a click never leaves an item", async (t) => {
@@ -104,8 +98,7 @@ test("buttons: automatic output, shapes; a click never leaves an item", async (t
   await press(m, "energy", [], { put: stack("minecraft:dirt", 1) });
   t.eq([count(p, "minecraft:dirt"), seen(t, m, "energy")], [8, "energy_1"], "a gauge is no slot");
   p.getComponent("minecraft:inventory").container.setItem(20, m.screen.box.getItem(where(m, "energy")));
-  m.viewers.clear();
-  await wait(3);
+  await shut(m);
   t.eq(leftovers(t, p), 0, "nothing in the inventory after closing");
 
   const l = t.put(12, 0, 5, "large_tank"), q = t.player(12, 0, 7);
@@ -175,7 +168,7 @@ test("side panel: modules go in and out, no copies when the block breaks", async
   await wait(2);
   p.disconnect(); t.players.length = 0;
   await wait(3);
-  t.eq([m.screen, display(m), m.upgrade[1], m.redstone, m.casing, m.overdrive], [undefined, 0, 7, 1, 1, 1], "a player who leaves closes it, the modules stay in the machine");
+  t.eq([m.screen, inBlock(m), m.upgrade[1], m.redstone, m.casing, m.overdrive], [undefined, 0, 7, 1, 1, 1], "a player who leaves closes it, the modules stay in the machine");
   const q = t.player(5, 0, 7);
   const want = { turbo_upgrade: 7, redstone_control_module: 1, advanced_machine_hull: 1, overdrive_module: 1 }, sorted = (o) => Object.fromEntries(Object.entries(o).sort());
   await open(t, q, 5, 0, 5);
@@ -203,7 +196,7 @@ test("explosion while the screen is open", async (t) => {
 });
 
 test("lock editing", async (t) => {
-  const m = t.put(5, 0, 5, "electric_macerator"), p = t.player(5, 0, 7), c = t.box(5, 0, 5);
+  const m = t.put(5, 0, 5, "electric_macerator"), p = t.player(5, 0, 7), c = live(m);
   t.set(5, 1, 5, "minecraft:hopper", { facing_direction: 0 });
   c.setItem(0, stack("minecraft:cobblestone", 20));
   await open(t, p, 5, 0, 5);
@@ -236,11 +229,11 @@ test("lock editing", async (t) => {
   await press(m, "lock", [], { shift: true });
   t.eq([Object.keys(m.locks).length, leftovers(t, p)], [0, 0], "and unlocks all");
   await press(m, "lock");
-  m.viewers.clear(); await wait(3);
-  t.eq([c.getItem(1), display(m)], [undefined, 0], "closing ends the edit mode");
+  await shut(m);
+  t.eq([c.getItem(1), inBlock(m)], [undefined, m.counts.filter(Boolean).length], "closing ends the edit mode");
 
   // touch: two taps on a filled slot send its items to the inventory; they come back and the slot is locked
-  const n = t.put(5, 0, 1, "electric_macerator"), r = t.player(5, 0, 3), nc = t.box(5, 0, 1), rc = r.getComponent("minecraft:inventory").container;
+  const n = t.put(5, 0, 1, "electric_macerator"), r = t.player(5, 0, 3), nc = live(n), rc = r.getComponent("minecraft:inventory").container;
   nc.setItem(0, stack("minecraft:andesite", 20));
   await open(t, r, 5, 0, 1);
   t.eq(n.counts[0] > 10, true, "filled");
@@ -275,9 +268,9 @@ test("lock editing", async (t) => {
   await wait(3);
   t.eq([seen(t, h, "frames", 3), seen(t, h, "frames", 0)], ["frames_6", "none"], "locked slots of the chest");
   await press(h, "lock");
-  t.eq([t.box(12, 0, 5).getItem(4)?.typeId, h.counts[4]], ["minecraft:dirt", 0], "edit mode shows what a slot is locked to");
+  t.eq([h.cont.getItem(4)?.typeId, h.counts[4]], ["minecraft:dirt", 0], "edit mode shows what a slot is locked to");
   await press(h, "lock");
-  t.eq([t.box(12, 0, 5).getItem(4)?.typeId, h.counts[4]], ["minecraft:dirt", 0], "and so does the normal mode");
+  t.eq([h.cont.getItem(4)?.typeId, h.counts[4]], ["minecraft:dirt", 0], "and so does the normal mode");
   t.set(12, 0, 5, "minecraft:air"); await wait(3);
   t.eq([t.drops(12, 0, 5), leftovers(t, q)], [{}, 0], "shown items are not dropped");
 });
@@ -289,10 +282,10 @@ test("two viewers, one screen", async (t) => {
   await press(m, "fluid_auto", [], { shift: true });
   t.eq([m.autoFluids, leftovers(t, a) + leftovers(t, b)], [true, 0], "a click of one of them");
   a.disconnect(); await wait(3);
-  t.eq([m.viewers.size, !!m.screen, display(m) > 0], [1, true, true], "stays open for the other");
+  t.eq([m.viewers.size, !!m.screen], [1, true], "stays open for the other");
 });
 
-test("nuclear reactor: map, views, halves of the largest one", async (t) => {
+test("nuclear reactor: map, views, all of the largest one", async (t) => {
   const s = SHAPES.nuclear_reactor[3], top = s.b.filter((c) => c[4] >= 0), map = Object.fromEntries(top.map((c, i) => [c.slice(0, 3).join(), i % 7 === 3 && c[0] !== 0 ? "nuclear_fluid_hatch" : "nuclear_item_hatch"]));
   const [m] = await make(t, "nuclear_reactor", map, { shape: 3, at: [10, 6, 4] });
   t.ok(m.matched, "formed");
@@ -302,31 +295,28 @@ test("nuclear reactor: map, views, halves of the largest one", async (t) => {
   t.set(at.x + dx, at.y - 1, at.z + dz, "minecraft:stone");
   const p = t.player(at.x + dx, at.y, at.z + dz);
   await wait(2);
-  p.interactWithBlock(m.block.location, dz < 0 ? "North" : dz > 0 ? "South" : dx < 0 ? "West" : "East"); await wait(3);
+  await openMachine(p, m);
   t.ok(m.screen, "open");
   const cells = SCREENS.nuclear_reactor.spec.filter((c) => c[0] === "cell"), show = () => cells.map(([, c, r]) => seen(t, m, "cell", c, r)).filter((v) => v !== "none");
-  const hatches = () => show().filter((v) => !v.startsWith("page")).length;
-  t.eq([hatches(), seen(t, m, "cell", 5, 8), seen(t, m, "cell", 5, 2)], [30, "page_down", "none"], "upper half: rows of 5, 7, 9 and 9");
-  await press(m, "cell", [5, 8]); t.eq([m.screen.low, hatches(), seen(t, m, "cell", 5, 2), seen(t, m, "cell", 5, 8)], [true, 39, "page_up", "cell_item"], "lower half: rows of 9, 9, 9, 7 and 5");
-  await press(m, "cell", [5, 5]); t.ok(m.screen.low, "a hatch is no button");
-  await press(m, "cell", [5, 2]); t.eq([m.screen.low, hatches()], [false, 30], "back");
+  const hatches = () => show().length;
+  t.eq(hatches(), 69, "all nine rows at once");
   const h = m.grid[(m.size - 1 - 5) * m.size + (m.size - 1 - 1)];
   t.ok(h, "hatch in the middle of the first row");
   h.cont.setItem(0, stack("uranium_fuel_rod_quad")); h.scan(); await wait(3);
-  t.eq(seen(t, m, "cell", 5, 3), "cell_uranium_fuel_rod_quad", "fuel rod on the map");
+  t.eq(seen(t, m, "cell", 5, 1), "cell_uranium_fuel_rod_quad", "fuel rod on the map");
   await press(m, "mode");
   t.eq([m.screen.mode, seen(t, m, "mode"), seen(t, m, "neutrons")], [1, "mode_1", "none"], "temperature view");
   h.setTemp(1625); await wait(2);
-  const n = m.screen.box.getItem(where(m, "cell", 5, 3)).amount;
+  const n = m.screen.box.getItem(where(m, "cell", 5, 1)).amount;
   t.ok(n > 5 && n < 18, "colour " + n);
-  t.ok(tip(m, "cell", 5, 3).includes("Temperature") && tip(m, "cell", 5, 3).includes("MaxTemp"), tip(m, "cell", 5, 3));
+  t.ok(tip(m, "cell", 5, 1).includes("Temperature") && tip(m, "cell", 5, 1).includes("MaxTemp"), tip(m, "cell", 5, 1));
   await press(m, "mode", [], { shift: true }); await press(m, "mode", [], { shift: true });
   t.eq(m.screen.mode, 5, "shift click goes back");
   for (let i = 0; i < 3; i++) await press(m, "mode");
   t.eq([m.screen.mode, seen(t, m, "neutrons")], [2, "neutrons_2"], "neutrons");
   await press(m, "neutrons");
   t.eq(m.screen.kind, 0, "fast ones");
-  await press(m, "shapes", [0], { one: true });
+  await press(m, "shape", [0, -1]);
   t.eq([m.shape, m.matched], [2, false], "another shape");
   await wait(3);
   t.eq(seen(t, m, "reactortext"), "text_broken", "not formed");
@@ -364,7 +354,7 @@ test("tanks take and fill every item that holds fluid", async (t) => {
 });
 
 test("shift clicks are sorted in as in Java", async (t) => {
-  const m = t.put(5, 0, 5, "electric_macerator"), p = t.player(5, 0, 7), c = t.box(5, 0, 5), mod = SCREENS.electric_macerator, at = (k) => mod.n + mod.mod.indexOf(k);
+  const m = t.put(5, 0, 5, "electric_macerator"), p = t.player(5, 0, 7), c = live(m), mod = SCREENS.electric_macerator, at = (k) => mod.n + mod.mod.indexOf(k);
   await open(t, p, 5, 0, 5);
   c.setItem(1, stack("minecraft:cobblestone", 10)); await wait(4);                 // the engine takes the first free slot, here an output
   t.eq([m.types[0], m.counts[0], m.counts[1]], ["minecraft:cobblestone", 10, 0], "into the input");
@@ -381,14 +371,14 @@ test("shift clicks are sorted in as in Java", async (t) => {
 
   const b = t.put(12, 0, 5, "bronze_boiler"), q = t.player(12, 0, 7);
   await open(t, q, 12, 0, 5);
-  t.box(12, 0, 5).setItem(0, stack("minecraft:water_bucket")); await wait(4);
+  b.cont.setItem(0, stack("minecraft:water_bucket")); await wait(4);
   t.eq([b.fluids[0].a, count(q, "minecraft:bucket"), b.counts[0]], [1000, 1, 0], "a filled bucket goes into the tank");
-  t.box(12, 0, 5).setItem(0, stack("minecraft:bucket")); await wait(4);
+  b.cont.setItem(0, stack("minecraft:bucket")); await wait(4);
   t.eq([b.fluids[0].a, b.counts[0] + count(q, "minecraft:bucket")], [1000, 2], "an empty one does not fill up");
 });
 
 test("configurable chest: locked items stay visible, pipes and players use the slots", async (t) => {
-  const m = t.put(5, 0, 5, "configurable_chest"), p = t.player(5, 0, 7), c = t.box(5, 0, 5);
+  const m = t.put(5, 0, 5, "configurable_chest"), p = t.player(5, 0, 7), c = live(m);
   for (let i = 0; i < 27; i++) m.lockItem(i, i < 9 ? "minecraft:dirt" : "minecraft:stone");
   await open(t, p, 5, 0, 5);
   await wait(3);
@@ -416,7 +406,7 @@ test("configurable chest: locked items stay visible, pipes and players use the s
   t.eq(c.getItem(26), undefined, "unlocked");
   await press(m, "lock"); await press(m, "lock");
   t.eq([m.counts[1], m.counts[9], isShown(c.getItem(2)), c.getItem(26)], [5, 3, true, undefined], "edit mode on and off");
-  m.viewers.clear(); await wait(3);
+  await shut(m);
   let left = 0; for (let i = 0; i < c.size; i++) if (c.getItem(i)) left++;
   t.eq([left, leftovers(t, p)], [2, 0], "only real items remain");
   // what a server stop left behind
@@ -430,20 +420,20 @@ test("large tank hatch opens the screen of its tank", async (t) => {
   q.setItem(stack("minecraft:stick"), 0, true);
   await wait(1); q.useItemInSlotOnBlock(0, t.at(20, 0, 5), "South"); await wait(3);       // interactWithBlock skips the event the game sends
   t.eq([alone.viewers.size, !!alone.screen], [0, false], "without a tank it stays closed");
-  alone.viewers.set(q.id, q); openScreen(alone); await wait(2);
+  await view(q, alone);
   t.eq([seen(t, alone, "volume"), seen(t, alone, "shape", 0, 1)], ["text_alone", "none"], "and if the engine opens it all the same, it says why it is empty");
   await press(alone, "shape", [0, 1]);
   alone.viewers.clear(); await wait(2);
   const [m, inst] = await make(t, "large_tank", { "1,-1,0": "large_tank_hatch" }, { at: [8, 1, 5] });
   t.ok(m.matched, "formed");
   t.ok(inst.ctrl === m, "linked");
-  inst.viewers.set(q.id, q); openScreen(inst); await wait(2);
+  await view(q, inst);
   t.ok(inst.screen, "screen");
   t.ok(seen(t, inst, "shapename", 0) === "text_large_tank_0_0" && tip(inst, "volume").includes(" B"), seen(t, inst, "shapename", 0) + tip(inst, "volume"));
   await press(inst, "shape", [0, 1]);
   t.eq([m.shape, seen(t, inst, "shapename", 0)], [25, "text_large_tank_0_1"], "its buttons work on the tank");
   discard(m); await wait(3);
   t.eq(seen(t, inst, "shapename", 0), "none", "tank gone");
-  inst.viewers.clear(); closeScreen(inst); await wait(3);
-  t.eq(display(inst), 0, "closed");
+  await shut(inst);
+  t.eq(inst.home, undefined, "closed");
 });

@@ -3,23 +3,33 @@
 The positions are those of the Java categories (client/compat/viewer/usage), seen through JEI, which cuts 4 px off every side.
 One description feeds the JSON UI and pictures (jei_ui.py, called by build_ui.py) and the script tables (build_bp.py).
 
-A block has at most 54 slots, so the viewer shares them with the machine: a small list of items beside the screen has its own,
-and while a recipe is open the slots that draw gauges and buttons of the machine show the recipe instead."""
+The screen is that of an entity (BP/scripts/ui/host.js), which has room enough: behind the slots of the machine lie those of the list at
+the right edge of the screen (6 x 10 items) and of the window with recipes or the search. Every button has a slot of its own."""
 from collections import OrderedDict
 
 from common import *
 
-MAX_SLOTS = 54
 CELLS, TABS, STATIONS, PER_PAGE, KEYS = 12, 5, 4, 3, "abcdefghijklmnopqrstuvwxyz_<"
-# ---- what the shared slots show, recipes and search
-O = {"cat": 0, "page": 1, "back": 2, "ways": 3, "tabs": 4, "stations": 4 + TABS, "cells": 4 + TABS + STATIONS}
-O["text"] = O["cells"] + CELLS
-O["plus"] = O["text"] + PER_PAGE
-SHARED = O["plus"] + PER_PAGE
-S = {"query": 0, "page": 1, "back": 2, "keys": 3, "found": 3 + len(KEYS) // 2}
-FOUND = SHARED - S["found"]
+COLS, ROWS, FOUND, PAGES = 6, 10, 14, 45                  # of the list; results of a search on one page; so many pages of the list can be told apart by the text field
+ITEMS = COLS * ROWS
+
+
+def numbered(*names, **more):
+    """name -> its first slot; more: name -> how many slots it has"""
+    out, n = {}, 0
+    for k, size in [*((k, 1) for k in names), *more.items()]:
+        out[k] = n
+        n += size
+    return out, n
+
+
+# ---- the window: recipes, and the search in the same slots
+O, _o = numbered("cat", "cat_prev", "cat_next", "page", "page_prev", "page_next", "back", "search", "close", "ways", tabs=TABS, stations=STATIONS, cells=CELLS, text=PER_PAGE, plus=PER_PAGE)
+S, _s = numbered("query", "page", "page_prev", "page_next", "back", "close", keys=len(KEYS), found=FOUND)
+# ---- all slots of the viewer, counted from the first one behind the machine's. names: what the text field compares with; index: the same for whole pages
+B, SIZE = numbered("flag", "number", "prev", "next", "book", "keys", "mine", items=ITEMS, names=ITEMS, index=PAGES, over=max(_o, _s))
 WINDOW, AREA = (200, 166), (36, 160)                      # size, and where recipes begin and end
-MARK = {k: f"§5§{c}" for k, c in {"open": "0", "recipes": "1", "search": "2", "steel": "3", "upgrade": "4", "lit": "5", "off": "6", "miss": "7", "small": "8"}.items()}
+MARK = {k: f"§5§{c}" for k, c in {"open": "0", "recipes": "1", "search": "2", "steel": "3", "upgrade": "4", "lit": "5", "off": "6", "miss": "7", "small": "8", "ahead": "9", "behind": "a"}.items()}
 lay_mark = lambda n: f"§6§{n // 16:x}§6§{n % 16:x}"         # which layout a page has
 
 BLANK = {"in": [], "fin": [], "out": [], "fout": [], "art": [], "bar": None, "icon": None, "text": [], "free": []}
@@ -125,21 +135,6 @@ def categories():
     return out, lays, {**{"neutron_" + k: v for k, v in neutron.items()}, **{"thermal_" + k: v for k, v in thermal.items()}}
 
 
-def plan(s, first, used):
-    """Which slots of a machine the viewer gets: first is the first slot that draws, used how many the machine needs for itself."""
-    free = MAX_SLOTS - first - used
-    assert free >= 1, (s, free)
-    n = min(28, free - 2)
-    cols = 4 if n >= 12 else 3
-    n = max(0, n - n % cols)
-    flag = first + used
-    own = range(flag + 1, flag + 2 + n) if n else range(0)
-    keep = MAX_SLOTS - first - 1 - len(own) >= SHARED       # the list stays beside an open recipe
-    shared = [i for i in range(first, MAX_SLOTS) if i != flag and not (keep and i in own)][:SHARED]
-    assert len(shared) == SHARED, (s, len(shared))
-    return {"flag": flag, "n": n, "cols": cols, "keep": keep, "shared": shared}
-
-
 def script_data():
     cats, lays, kinds = categories()
-    return {"O": O, "S": S, "KEYS": KEYS, "FOUND": FOUND, "MARK": MARK, "KINDS": kinds, "CATS": cats, "LAYS": [{"per": l["per"], "n": len(l["cells"]), "most": l["most"], "mark": lay_mark(i)} for i, l in enumerate(lays)]}
+    return {"B": B, "SIZE": SIZE, "ITEMS": ITEMS, "PAGES": PAGES, "O": O, "S": S, "KEYS": KEYS, "FOUND": FOUND, "MARK": MARK, "KINDS": kinds, "CATS": cats, "LAYS": [{"per": l["per"], "n": len(l["cells"]), "most": l["most"], "mark": lay_mark(i)} for i, l in enumerate(lays)]}

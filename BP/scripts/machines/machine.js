@@ -32,10 +32,10 @@ export class Machine extends Inst {
     this.fluidLocks = {};
     this.fluidRecipeLocks = {};
     this.viewers = new Map();                    // players with the container open
-    this.spilled = false;                        // broken with an open screen
+    this.home = undefined;                       // the container of the block, while the items lie in that of the screen (ui/host.js)
     this.screen = undefined;                     // ui/screen.js, while somebody looks at it
     this.changes = 0;
-    this.panel = false;                          // the screen filled the slots behind the own ones; saved, so that a stop of the server cannot leave copies there
+    this.panel = false;                          // data of versions before 1.13.0: the slots behind the own ones hold pictures and copies of modules
     this.settled = false;                        // the slots were read once: whatever turns up later came from outside
     this.waiting = 0;                            // how many slots behind the own ones hold items another add-on pushed in
     this.nextTidy = 0;
@@ -59,7 +59,9 @@ export class Machine extends Inst {
 
   // -------------------------------------------------------------- life cycle
   rebind() {
+    if (this.home?.isValid) return;              // the container of the screen may be gone already; host.js brings the items back
     if (!this.cont?.isValid) {
+      this.home = undefined;
       this.cont = this.block.getComponent("minecraft:inventory")?.container;
       if (!this.cont) return;
       // display items a crash or a server stop left behind. Without a screen the slots behind the machine's own hold what other add-ons pushed in
@@ -67,9 +69,58 @@ export class Machine extends Inst {
         const s = this.cont.getItem(i);
         if (s && ((this.panel && i >= this.n) || isShown(s))) this.cont.setItem(i, undefined);
       }
-      if (this.panel && !this.screen) { this.panel = false; this.dirty = true; }
-      this.slots = Array.from({ length: this.n }, (_, i) => this.cont.getSlot(i));
-      this.handlers = undefined;
+      if (this.panel) { this.panel = false; this.dirty = true; }
+      this.use(this.cont);
+    }
+  }
+  use(cont) {
+    this.cont = cont;
+    this.slots = Array.from({ length: this.n }, (_, i) => cont.getSlot(i));
+    this.handlers = undefined;
+  }
+  /** While somebody has the screen open the items are in its container and nowhere else, so nothing can be there twice. */
+  lodge(box) {
+    const { cont } = this;
+    for (let i = 0; i < this.n; i++) { const s = cont.getItem(i); if (s) { box.setItem(i, s); cont.setItem(i, undefined); } }
+    this.use(box);
+    this.home = cont;
+  }
+  /** Back into the block. items: what was there, if the container of the screen is lost. */
+  goHome(items) {
+    const { cont, home } = this;
+    if (!home) return;
+    this.home = undefined;
+    const pushed = [];                           // what other add-ons have put into the block meanwhile
+    if (home.emptySlotsCount !== home.size) for (let i = 0; i < home.size; i++) { const s = home.getItem(i); if (s) { home.setItem(i, undefined); if (!isShown(s)) pushed.push(s); } }
+    for (let i = 0; i < this.n; i++) {
+      const s = items ? items[i] : cont.getItem(i);
+      if (s && !isShown(s)) home.setItem(i, s);
+      if (s && !items) cont.setItem(i, undefined);
+    }
+    this.use(home);
+    pushed.forEach((s, k) => { if (this.n + k < home.size) home.setItem(this.n + k, s); else spawn(this.dim, s, this.pos); });
+    this.waited = "";
+  }
+  /** An item from a screen that was open when the server stopped. */
+  takeBack(i, s) {
+    this.rebind();
+    if (i >= this.n || !this.cont?.isValid || this.cont.getItem(i)) return false;
+    this.cont.setItem(i, s);
+    this.types[i] = s.typeId;
+    this.counts[i] = s.amount;
+    this.changes++;
+    return true;
+  }
+  /** Pipes of other add-ons go on filling the block while the screen is open. */
+  gather() {
+    const { home } = this;
+    if (!home?.isValid || home.emptySlotsCount === home.size) return;
+    const into = this.n && { c: this.screen?.ghosts ? this.screen.transport : this.cont, cap: (i, max) => this.capOf(i, max), done() {}, ins: (id) => this.types.map((_, i) => i).filter((i) => this.welcome(i, id)) };
+    for (let k = 0; k < home.size; k++) {
+      const s = home.getItem(k), moved = s && into ? insert(into, s, s.amount) : 0;
+      if (!moved) continue;
+      if (moved < s.amount) { s.amount -= moved; home.setItem(k, s); } else home.setItem(k, undefined);
+      this.contentsChanged();
     }
   }
   activated() {
@@ -103,7 +154,6 @@ export class Machine extends Inst {
     if (this.redstone) o.r = this.redstone;
     if (this.overdrive) o.o = 1;
     if (this.owner) o.own = this.owner;
-    if (this.panel) o.s = 1;
     const map = (m, key) => { const e = Object.entries(m); if (e.length) o[key] = Object.fromEntries(e.map(([k, v]) => [k, typeof v === "string" ? short(v) : v])); };
     map(this.locks, "l"); map(this.fluidLocks, "k"); map(this.caps, "m"); map(this.recipeLocks, "rl"); map(this.fluidRecipeLocks, "rk");
     return o;
@@ -122,8 +172,12 @@ export class Machine extends Inst {
   }
   removed() {
     // the engine drops the container contents itself; modules and hulls live in script data (MachineBlockEntity.dropExtra),
-    // except while the screen is open: then they lie in the slots of its side panel
-    if (this.screen || this.spilled) return;
+    // except while the screen is open: then its container holds everything, and nobody else drops that
+    if (this.home) {
+      for (let i = 0; i < this.n + (this.screen?.mod.length ?? 0); i++) { const s = this.cont.isValid && this.cont.getItem(i); if (s) { this.cont.setItem(i, undefined); if (!isShown(s)) spawn(this.dim, s, this.pos); } }
+      this.home = undefined;
+      return;
+    }
     for (const [id, n] of this.modules()) drop(this.dim, id, n, this.pos);
   }
   modules() {
@@ -207,16 +261,17 @@ export class Machine extends Inst {
     for (let i = 0; i < this.n; i++) { const s = this.slots[i], has = s.hasItem(); this.types[i] = has ? s.typeId : ""; this.counts[i] = has ? s.amount : 0; }
     this.waited = `${this.changes} ${used}`;
   }
-  /** Before the screen needs the slots: what waits there goes to the player. */
+  /** What other add-ons left behind the own slots is on no screen, so it goes to the player who opens the machine. */
   handOver(player) {
-    if (this.screen || !this.cont?.isValid) return;
+    if (this.home || !this.cont?.isValid || this.cont.emptySlotsCount === this.cont.size) return;
     for (let k = this.n; k < this.cont.size; k++) {
       const s = this.cont.getItem(k);
       if (!s) continue;
       this.cont.setItem(k, undefined);
-      if (this.panel || isShown(s)) continue;
+      if (isShown(s)) continue;
       try { give(player, s); } catch { spawn(this.dim, s, this.pos); }
     }
+    this.waited = "";
   }
   enforce(i, id, n) {
     const before = this.types[i] === id ? this.counts[i] : 0;
@@ -247,7 +302,8 @@ export class Machine extends Inst {
   /** Items that still use an aux value on Bedrock (coloured beds): the API cannot create them, the replaceitem command can. */
   setSlotWithData(i, id, n, data) {
     if (this.counts[i]) { this.setSlot(i, id, n); return; }
-    this.dim.runCommand(`replaceitem block ${this.x} ${this.y} ${this.z} slot.container ${i} ${id} ${n} ${data}`);
+    if (this.home) this.lodging.runCommand(`replaceitem entity @s slot.inventory ${i} ${id} ${n} ${data}`);
+    else this.dim.runCommand(`replaceitem block ${this.x} ${this.y} ${this.z} slot.container ${i} ${id} ${n} ${data}`);
     const s = this.slots[i];
     if (!s.hasItem()) { this.setSlot(i, id, n); return; }
     this.types[i] = s.typeId;

@@ -4,7 +4,7 @@ import { MACHINES } from "../data/machines.js";
 import { NS, short, takeHeld } from "../core/util.js";
 import { discard, flush, instAt } from "../core/world.js";
 import { grant } from "./progress.js";
-import { closeScreen } from "../ui/screen.js";
+import { closeScreen } from "../ui/host.js";
 
 export function upgradeToSteel(player, m, simulate = false) {
   const now = short(m.id), to = now.replace("bronze_", "steel_");

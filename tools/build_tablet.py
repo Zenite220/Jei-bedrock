@@ -5,6 +5,7 @@ A form has to be closed and built again for every page. This screen belongs to a
 (BP/scripts/ui/tablet.js) and stays open: pages, recipes, search and advancements only change what lies in its slots."""
 from guide_art import *
 from form_ui import *
+from ui_layout import TANK, TANK_HATCH
 
 N, C, OLD = "mi_book", "container_items", load(f"{RP}/ui/mi/machine_screens.json")
 TITLE = "mi:guide"                                      # name of the entity
@@ -63,7 +64,7 @@ picture = lambda k, letter: part(k, "100%c", marked(k), [{"in": stack([
                "controls": [hit([PIC_W, PIC_H], anchor_from="center", anchor_to="center")]}},
     {"name": {"type": "panel", "size": ["100%", "100%c - 10px"], "controls": [{"t": words(size=["100%", "default"], offset=[0, -10], text_alignment="center", color=[0.68, 0.71, 0.78])}]}}, gap(4)])}])
 PIC_W, PIC_H = 160, 100
-frame = OLD["window"]["controls"]
+frame = [x for x in OLD["window"]["controls"] if not list(x)[0].startswith("jei_")]
 assert [list(x)[0].split("@")[0] for x in frame] == ["container_gamepad_helpers", "selected_item_details_factory", "item_lock_notification_factory", "root_panel"]
 inner = frame[3]["root_panel@common.root_panel"]["controls"]
 keep = {k.split("@")[0]: {k: v} for x in [*inner, *inner[2]["container_panel"]["controls"]] for k, v in x.items()}
@@ -130,7 +131,9 @@ ui = {
 }
 write(f"{RP}/ui/mi/book.json", json.dumps(ui, indent=1, ensure_ascii=False) + "\n")
 hook = {"$mi_book_title|default": "$container_title", "modifications": [{"array_name": "variables", "operation": "insert_back", "value": [
-    {"requires": f"($mi_book_title = '{TITLE}')", "$screen_content": N + ".book", "$screen_bg_content": "common.screen_background", "$screen_background_alpha": 0.4}]}]}
+    {"requires": f"($mi_book_title = '{TITLE}')", "$screen_content": N + ".book", "$screen_bg_content": "common.screen_background", "$screen_background_alpha": 0.4},
+    # the machines: build_ui.py; the hatch of a large tank opens the screen of its tank
+    *({"requires": f"($mi_book_title = 'mi:{s}')", "$screen_content": f"mi_machine.{TANK if s == TANK_HATCH else s}", "$screen_bg_content": "common.screen_background", "$screen_background_alpha": 0.4} for s in load(f"{DATA}/machines.json"))]}]}
 dump_pretty(f"{RP}/ui/chest_screen.json", {"namespace": "chest", "small_chest_screen": hook, "large_chest_screen": hook})
 defs = load(f"{RP}/ui/_ui_defs.json")
 if "ui/mi/book.json" not in defs["ui_defs"]:

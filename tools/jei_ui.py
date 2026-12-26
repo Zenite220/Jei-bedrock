@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw
 
 from common import *
 import jei_layout as J
-from jei_layout import CELLS, FOUND, KEYS, MARK, O, PER_PAGE, S, STATIONS, TABS, WINDOW
+from jei_layout import B, CELLS, COLS, FOUND, ITEMS, KEYS, MARK, O, PAGES, PER_PAGE, ROWS, S, STATIONS, TABS, WINDOW
 
 T = "textures/ui/mi/jei/"
 ALL = {"size": ["100%", "100%"]}
@@ -43,7 +43,7 @@ def pictures(save, tools):
     LEFT = ("...#", "..##", ".###", "####", ".###", "..##", "...#")
     SIGN = {"left": LEFT, "right": tuple(r[::-1] for r in LEFT), "close": ("#...#", "##.##", ".###.", "##.##", "#...#"), "back": ("..#....", ".##....", "######.", ".##...#", "..#...#", "......#", "..####."),
             "search": (".###...", "#...#..", "#...#..", "#...#..", ".####..", "....##.", ".....##"), "plus": ("...#...", "...#...", "...#...", "#######", "...#...", "...#...", "...#..."),
-            "uses": ("#######", "#..#..#", "#..#..#", "#######", "#..#..#", "#..#..#", "#######"), "book": (".#####.", "#.....#", "#.###.#", "#.....#", "#.###.#", "#.....#", ".#####.")}
+            "uses": ("#######", "#..#..#", "#..#..#", "#######", "#..#..#", "#..#..#", "#######"), "keys": ("#.#.#.#", ".......", "#.#.#.#", ".......", "#.#.#.#", ".......", ".#####."), "mine": ("#######", ".#####.", "..###..", "...#...", "...#...", "...#...", "...#..."), "book": (".#####.", "#.....#", "#.###.#", "#.....#", "#.###.#", "#.....#", ".#####.")}
     for k, v in SIGN.items():
         save(button(13, 13, v), T + k)
     save(button(13, 13, SIGN["plus"], True), T + "plus_off")
@@ -71,6 +71,7 @@ def pictures(save, tools):
     box = Image.new("RGBA", (147, 16), (0, 0, 0, 255))
     ImageDraw.Draw(box).rectangle((0, 0, 146, 15), outline=(160, 160, 160, 255))
     save(box, T + "query")
+    save(Image.new("RGBA", (13, 13), (255, 230, 100, 100)), T + "lit")
     save(Image.new("RGBA", (18, 18), (255, 0, 0, 90)), T + "missing")
 
     # one picture for each kind of recipe: slots and whatever does not change
@@ -179,9 +180,8 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
     dark, white = rgb(J.DARK), [1.0, 1.0, 1.0]
     o = lambda k, n=0: f"$o{O[k] + n}"
     f = lambda k, n=0: f"$o{S[k] + n}"
+    b = lambda k, n=0: f"$j_{k}{n}"
 
-    controls["press_one"] = at_slot({"area": button(mappings("drop_one", "drop_one"))})
-    controls["press_all"] = at_slot({"area": button(mappings("drop_all", "drop_all"))})
     for k, (w, h) in BAR_SIZE.items():
         controls[f"j_run_{k}"] = {"anim_type": "flip_book", "initial_uv": [0, 0], "frame_count": 20, "frame_step": h, "fps": 10, "reversible": False}
     # an item in a recipe: a click shows how it is made, the other button or a shift click what it is used for
@@ -224,12 +224,12 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
                 inside.append(slot(f"plus{k}", o("plus", k), px, py, 13, 13, [{"on": {**image("plus", 13, 13), "bindings": lacks(MARK["off"])}}, {"off": {**image("plus_off", 13, 13), "bindings": has(MARK["off"])}}], named))
                 inside.append(hit(o("plus", k), px, py, 13, 13, tip=True))
         pages.append({f"lay{n}": {"type": "panel", **ALL, **TL, "layer": 2, "bindings": has(J.lay_mark(n)), "controls": inside}})
-    pair = lambda i, y, x0, x1: [{"l": image("left", 13, 13, x0, y, 2)}, {"r": image("right", 13, 13, x1, y, 2)}, hit(i, x0, y, 13, 13, "press_one"), hit(i, x1, y, 13, 13, "press_all")]
+    pair = lambda i, j, y, x0, x1: [{"l": image("left", 13, 13, x0, y, 2)}, {"r": image("right", 13, 13, x1, y, 2)}, hit(i, x0, y, 13, 13), hit(j, x1, y, 13, 13)]
     W, H = WINDOW
     bars = lambda i, y, name, n: [{"back": image("bar", W - 40, 12, 20, y, 1)}, slot(name, i, 20, y, W - 40, 12, [line(n, (W - 40) / 2, 2, W - 44, "center", white, shadow=True)], named, 3)]
     controls["j_recipes"] = {"type": "panel", **ALL, "controls": [
-        {"title": {"type": "panel", **ALL, "controls": [*bars(o("cat"), 5, "name", 1), *pair(o("cat"), 5, 5, W - 18)]}},
-        {"sheet": {"type": "panel", **ALL, "controls": [*bars(o("page"), 20, "number", 0), *pair(o("page"), 20, 5, W - 18)]}},
+        {"title": {"type": "panel", **ALL, "controls": [*bars(o("cat"), 5, "name", 1), *pair(o("cat_prev"), o("cat_next"), 5, 5, W - 18)]}},
+        {"sheet": {"type": "panel", **ALL, "controls": [*bars(o("page"), 20, "number", 0), *pair(o("page_prev"), o("page_next"), 20, 5, W - 18)]}},
         *[x for k in range(TABS) for x in (
             slot(f"tab{k}", o("tabs", k), 4 + 26 * k, -23, 24, 25, [{"on": {**image("tab_on", 24, 25), "bindings": has(MARK["lit"])}}, {"off": {**image("tab", 24, 25), "bindings": lacks(MARK["lit"])}}, icon(4, 5)], named),
             hit(o("tabs", k), 4 + 26 * k, -23, 24, 24, tip=True, hover="slot"))],
@@ -247,39 +247,50 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
         slot("typed", f("query"), kx, 20, 147, 16, [line(0, 5, 4, 138, "left", white)], named, 2),
         *[x for n, c in enumerate(KEYS) for x in (
             {f"key{n}": {**image("key", 20, 20, kx + 21 * (n % 7), ky + 21 * (n // 7), 1), "controls": [{"t": {"type": "label", "text": key.get(c, c.upper()), "localize": False, "shadow": True, "color": white, "layer": 2}}]}},
-            hit(f("keys", n // 2), kx + 21 * (n % 7), ky + 21 * (n // 7), 20, 20, "press_one" if n % 2 else "press_all"))],
+            hit(f("keys", n), kx + 21 * (n % 7), ky + 21 * (n // 7), 20, 20))],
         *[x for n in range(FOUND) for x in cell(f("found", n), kx + 2 + 21 * (n % 7), ky + 88 + 18 * (n // 7))],
         slot("number", f("page"), W - 46, 7, 40, 10, [line(0, 40, 0, 40, "right", dark)], named, 2),
-        *pair(f("page"), ky + 98, 8, W - 21)]}
+        *pair(f("page_prev"), f("page_next"), ky + 98, 8, W - 21)]}
     # ---- the window over the machine: a dark ground that takes all clicks, up to the list at its right
     controls["j_open"] = {"type": "panel", **ALL, "controls": [
-        {"dim": {"type": "image", "texture": "textures/ui/white_background", "keep_ratio": False, "color": [0.0, 0.0, 0.0], "alpha": 0.55, "size": [4000, 4000], "anchor_from": "right_middle", "anchor_to": "right_middle", "offset": "$cover", "layer": 0}},
-        {"eat": {"type": "input_panel", "size": [4000, 4000], "anchor_from": "right_middle", "anchor_to": "right_middle", "offset": "$cover", "layer": 1}},
-        {"window": {"type": "panel", "size": [W, H], **MID, "offset": [0, 8], "layer": 2, "controls": [
+        {"dim": {"type": "image", "texture": "textures/ui/white_background", "keep_ratio": False, "color": [0.0, 0.0, 0.0], "alpha": 0.55, "size": [4000, 4000], **MID, "layer": 0}},
+        {"eat": {"type": "input_panel", "size": [4000, 4000], **MID, "layer": 1}},
+        {"window": {"type": "panel", "$middle|default": [0, 8], "size": [W, H], **MID, "offset": "$middle", "layer": 2, "controls": [
             {"paper": image("window", W, H, layer=1)},
-            {"back": image("back", 13, 13, -18, 120, 2)}, {"search": image("search", 13, 13, -18, 136, 2)}, {"close": image("close", 13, 13, W + 2, 5, 2)},
-            hit("$o2", -18, 120, 13, 13, "press_one"), hit("$o2", -18, 136, 13, 13, "press_all"), hit("$flag", W + 2, 5, 13, 13, "press_all"),
-            slot("recipes", "$flag", 0, 0, W, H, [{f"all@{NSP}.j_recipes": {}}], has(MARK["recipes"]), 2),
-            slot("find", "$flag", 0, 0, W, H, [{f"all@{NSP}.j_search": {}}], has(MARK["search"]), 2)]}}]}
+            {"back": image("back", 13, 13, -18, 120, 2)}, {"search": image("search", 13, 13, -18, 136, 2)}, {"close": image("close", 13, 13, -18, 4, 2)},
+            hit(o("back"), -18, 120, 13, 13), hit(o("search"), -18, 136, 13, 13), hit(o("close"), -18, 4, 13, 13),
+            slot("recipes", b("flag"), 0, 0, W, H, [{f"all@{NSP}.j_recipes": {}}], has(MARK["recipes"]), 2),
+            slot("find", b("flag"), 0, 0, W, H, [{f"all@{NSP}.j_search": {}}], has(MARK["search"]), 2)]}}]}
     controls["j_window"] = {"type": "stack_panel", **ALL, **TL, "collection_name": C, "$item_collection_name": C, "controls": [
-        {"in": {"type": "panel", **ALL, "collection_index": "$flag", "bindings": has(MARK["open"]), "controls": [{f"open@{NSP}.j_open": {}}]}}]}
+        {"in": {"type": "panel", **ALL, "collection_index": b("flag"), "bindings": has(MARK["open"]), "controls": [{f"open@{NSP}.j_open": {}}]}}]}
     # whether it is open, for everything of the machine, which hides then
-    controls["j_state"] = {"type": "stack_panel", "size": [1, 1], **TL, "collection_name": C, "$item_collection_name": C, "controls": [{"mi_jei_state": {"type": "panel", "size": [1, 1], "collection_index": "$flag", "bindings": [details, bound("#hover_text")]}}]}
+    controls["j_state"] = {"type": "stack_panel", "size": [1, 1], **TL, "collection_name": C, "$item_collection_name": C, "controls": [{"mi_jei_state": {"type": "panel", "size": [1, 1], "collection_index": b("flag"), "bindings": [details, bound("#hover_text")]}}]}
     closed = [{"binding_type": "view", "source_control_name": "mi_jei_state", "source_property_name": f"((#hover_text - '{MARK['open']}') = #hover_text)", "target_property_name": "#visible"}]
-    # ---- the list beside the screen
-    controls["j_buttons"] = {"type": "panel", "$at|default": [0, 0], "size": [36, 16], **TL, "offset": "$at", "layer": 8, "controls": [
-        {"book": image("book", 13, 13, 1, 1, 1)}, {"search": image("search", 13, 13, 17, 1, 1)}, hit("$flag", 1, 1, 13, 13, "press_all"), hit("$flag", 17, 1, 13, 13, "press_one")]}
+    # ---- the list at the right edge of the screen: 6 x 10 items, below it a text field. The field works in the game itself: what does not
+    # match disappears at once, and while something is typed the arrows lead to the next page that has it. The script only supplies the words.
+    typed = [{"binding_type": "view", "source_control_name": "mi_jei_typed", "source_property_name": "#item_name", "target_property_name": "#typed"}]
+    said = "(not ((#hover_text - #typed) = #hover_text))"
+    cp = lambda i, w, h, test, parts: {"type": "collection_panel", "collection_name": C, "collection_index": i, "size": [w, h], "property_bag": {"#typed": ""}, "bindings": [bound("#hover_text"), *typed, view(test, "#visible")], "controls": parts}
+    show_if = lambda test, parts: {"type": "panel", **ALL, "property_bag": {"#typed": ""}, "bindings": [*typed, view(test, "#visible")], "controls": parts}
+    arrow = lambda n, sign, mark: {f"{sign}{n}": cp(b("index", n), 13, 13, f"((not (#typed = '')) and {said} and (not ((#hover_text - '{MARK[mark]}') = #hover_text)))", [
+        {"p": image(sign, 13, 13, layer=2)}, hit(b("index", n), 0, 0, 13, 13)])}
+    jump = lambda sign, mark, x, order: {f"jump_{sign}": {"type": "panel", "clips_children": True, "size": [13, 13], **TL, "offset": [x, 0], "layer": 2, "controls": [
+        {"first": {"type": "stack_panel", "orientation": "vertical", "size": [13, "100%c"], **TL, "controls": [arrow(n, sign, mark) for n in order]}}]}}
+    w, low = 18 * COLS, 15 + 18 * ROWS
+    controls["j_field"] = {"type": "image", "texture": T + "query", **ALL, "nineslice_size": 1}
+    controls["j_side"] = {"type": "panel", "size": [w, low + 16], "anchor_from": "right_middle", "anchor_to": "right_middle", "offset": [-1, 0], "controls": [
+        {"plain": show_if("(#typed = '')", pair(b("prev"), b("next"), 0, 0, w - 13))},
+        jump("left", "behind", 0, range(PAGES - 1, -1, -1)), jump("right", "ahead", w - 13, range(PAGES)),
+        slot("number", b("number"), 14, 2, w - 28, 10, [line(0, (w - 28) / 2, 0, w - 28, "center", white, shadow=True)], named, 2),
+        *[{f"column{c}": {"type": "stack_panel", "orientation": "vertical", "size": [18, "100%c"], **TL, "offset": [18 * c, 14], "layer": 2, "controls": [
+            {f"at{r}": cp(b("names", r * COLS + c), 18, 18, f"((not (#hover_text = '')) and ((#typed = '') or {said}))", cell(b("items", r * COLS + c), 1, 1))} for r in range(ROWS)]}} for c in range(COLS)],
+        {"field@common.text_edit_box": {"size": [w - 43, 14], **TL, "offset": [0, low], "layer": 6, "max_length": 32, "$text_box_name": "mi_jei_search", "$text_edit_text_control": "mi_jei_typed", "$magnifying_glass_enabled": False,
+                                        "$text_edit_box_label_offset": [2, 0], "$place_holder_text": "", "$text_box_text_color": [1, 1, 1], "$text_background_default": f"{NSP}.j_field", "$text_background_hover": f"{NSP}.j_field"}},
+        *[x for n, k in enumerate(("keys", "mine", "book")) for x in ({k: image(k, 13, 13, w - 41 + 14 * n, low + 1, 2)}, hit(b(k), w - 41 + 14 * n, low + 1, 13, 13, tip=True))],
+        slot("only", b("mine"), w - 27, low + 1, 13, 13, [{"lit": image("lit", 13, 13)}], has(MARK["lit"]), 4)]}
 
-    def beside(l):
-        """-> (what belongs to the machine and hides with it, what stays)"""
-        j = l["jei"]
-        x = l["width"] + (35 if j["keep"] or l["modules"] else 4)
-        rows = -(-j["n"] // j["cols"])
-        flag, first = j["flag"], j["flag"] + 2
-        buttons = {f"jei_buttons@{NSP}.j_buttons": {"$at": [x, 16 + 18 * rows if j["n"] else 0], "$flag": flag}}
-        w = 18 * j["cols"]
-        items = [] if not j["n"] else [{"jei_list": {"type": "panel", "size": [w, 14 + 18 * rows], **TL, "offset": [x, 0], "layer": 8, "controls": [
-            *pair(flag + 1, 0, 0, w - 13), slot("number", flag + 1, 14, 2, w - 28, 10, [line(0, (w - 28) / 2, 0, w - 28, "center", white, 1.0 if w > 60 else 0.8, shadow=True)], named, 2),
-            *[c for k in range(j["n"]) for c in cell(first + k, 1 + 18 * (k % j["cols"]), 16 + 18 * (k // j["cols"]))]]}}]
-        return ([buttons] + ([] if j["keep"] else items), items if j["keep"] else [], {"$flag": flag, "$cover": [33 if j["keep"] else 2000, 0], **{f"$o{k}": i for k, i in enumerate(j["shared"])}})
-    return beside, closed
+    def slots_of(first):
+        """The numbers of the slots of one machine, as variables."""
+        size = {"items": ITEMS, "names": ITEMS, "index": PAGES}
+        return {**{f"$j_{k}{n}": first + B[k] + n for k in B if k != "over" for n in range(size.get(k, 1))}, **{f"$o{k}": first + B["over"] + k for k in range(J.SIZE - B["over"])}}
+    return slots_of, closed

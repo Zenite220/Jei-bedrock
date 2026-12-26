@@ -66,7 +66,7 @@ The machines of this add-on work with **BE**, the same unit as in other Bedrock 
 * mB is a millibucket: 1,000 mB are 1 bucket.
 
 [screens] How to use the screens
-Every machine opens with a tap. On its screen the left side takes the ingredients, the arrow shows the progress, the right side holds the result, and the bolt or the tank shows the energy.
+Look at the machine and press the button **Open** (on a computer, right-click). On its screen the left side takes the ingredients, the arrow shows the progress, the right side holds the result, and the bolt or the tank shows the energy.
 > **Padlock:** tap it and then a slot to keep that slot for one item or fluid. Nothing wrong gets in there.
 > **Orange arrow:** sends finished items by itself to the block at the output side. **Blue arrow:** does the same with fluids.
 > **Panel on the right:** the place for the redstone module, upgrades, the hull and the overdrive module (electric machines and electric multiblocks only).
@@ -76,10 +76,12 @@ Every machine opens with a tap. On its screen the left side takes the ingredient
 * With locked outputs an {assembler} can run up to 3 recipes without mixing them.
 
 [jei] Recipes in the machine (JEI)
-Beside the screen of every machine is a list of what it makes, like JEI in Java. It shows the recipes and puts the ingredients into the machine with one tap.
+At the right edge of every machine screen is the list of items, like JEI in Java. It shows the recipes and puts the ingredients into the machine with one tap.
 > **List:** tap an item to see how it is made. On a computer the right mouse button (or Shift-click) shows what it is used for. The arrows above turn the page.
+> **Text field:** type the name of an item; what does not match disappears from the page. The arrows above then jump to the pages that hold what you typed. Delete the text to go back.
+> **Keyboard:** a search with letters on the screen. It shows everything it finds at once, by English or Portuguese names.
+> **Funnel:** shows only what this machine makes; tap it again for all items.
 > **Book, or the arrow of the machine:** shows all recipes of that machine.
-> **Magnifying glass:** opens the search. Type a name in English or Portuguese; the list at the side then shows only what was found. Delete the letters to go back.
 > **In a recipe:** the tabs above are the kinds of machines, the column at the left shows what can make the recipe, and a tap on any item leads to its own recipe. The bent arrow goes back, the grid switches between recipes and uses, the X closes.
 > **+ button:** puts the items you carry into the machine, for one recipe with each tap. On a computer Shift-click puts in as many as possible. Buckets and tanks with the right fluid are emptied into the machine too.
 > **Gray +:** something is missing. Tap it and what is missing turns red; nothing leaves your inventory.
@@ -117,6 +119,7 @@ The most common problems and how to solve them.
 > **The multiblock says the structure is invalid:** hold the {wrench} near it, or sneak and use the controller with an empty hand to see the list of what is missing.
 > **The multiblock is valid but does not work:** check that it has every hatch it needs (input, output, and energy or steam).
 > **The redstone module stopped everything:** sneak and use the machine with an empty hand to see the options, or take the module out.
+> **The button Open is not there:** it is gone while you hold the {wrench}, while you sneak, and for 2 seconds after you hit the machine with a tool.
 
 [bronze] Bronze
 The metal of the Steam Age. The boiler, the first machines, pipes and tanks are made of it.

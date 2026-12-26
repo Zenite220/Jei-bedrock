@@ -3005,12 +3005,6 @@
   "mi.ui.fluid_autox_off": {
    "textures": "textures/ui/mi/display/fluid_auto_off"
   },
-  "mi.ui.page_up": {
-   "textures": "textures/ui/mi/display/page_up"
-  },
-  "mi.ui.page_down": {
-   "textures": "textures/ui/mi/display/page_down"
-  },
   "mi.ui.previous_on": {
    "textures": "textures/ui/mi/display/previous_on"
   },

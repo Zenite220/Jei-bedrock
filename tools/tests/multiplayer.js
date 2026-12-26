@@ -1,6 +1,6 @@
 // Several players at once: the same block in the same tick, random actions with every item counted, leaving, dimensions.
 import { world } from "@minecraft/server";
-import { test, wait, stack, count, full, formOf } from "./kit.js";
+import { test, wait, stack, count, full, formOf, openMachine } from "./kit.js";
 import { NS } from "../core/util.js";
 import { instAt } from "../core/world.js";
 import { machineForm, pipeForm } from "../ui/forms.js";
@@ -126,12 +126,12 @@ test("six players move items through machines, barrels, chests and pipes: nothin
 
 test("players that leave: container and screens let go, the others go on", async (t) => {
   const [a, b] = await crew(t, 2, "minecraft:stick"), m = t.put(3, 0, 3, "electric_macerator");
-  await together(t, [a, b], [3, 0, 3], "South");
+  await openMachine(a, m); await openMachine(b, m);
   t.eq(m.viewers.size, 2, "both have the container open");
   machineForm(b, m); const id = b.id;
   b.disconnect(); await wait(10);
   t.eq([m.viewers.size, open.has(id)], [1, false], "gone from machine and screens");
-  t.box(3, 0, 3).setItem(0, stack("minecraft:gravel", 4)); m.eu = 3000;
+  t.box(3, 0, 3).setItem(0, stack("minecraft:gravel", 4)); m.eu = 3000;           // into the block, as a pipe of another add-on would
   for (let k = 0; k < 300 && !m.counts[1]; k++) { m.eu = 3000; await wait(1); }
   t.ok(m.counts[1] > 0, "the machine works on for the other player");
   const c = await t.player(8, 0, 5); await wait(5); t.set(6, 0, 3, "minecraft:stone"); void c;

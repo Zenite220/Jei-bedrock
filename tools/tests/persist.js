@@ -1,6 +1,6 @@
 // Run twice on one world: the first run builds, the second run finds everything again after a server restart.
 import { system, world } from "@minecraft/server";
-import { test, wait, stack } from "./kit.js";
+import { test, wait, stack, view } from "./kit.js";
 import { entryMatches, entryOf } from "../core/itemstore.js";
 import { pending } from "../player/liquids.js";
 import { flush, liveCount, lookup } from "../core/world.js";
@@ -70,6 +70,22 @@ test("state survives a server restart", async (t) => {
     t.eq(t.dim.getEntities({ type: NS + "pipe_bundle", location: t.at(2.5, 0, 7.5), maxDistance: 1 }).length, 1, "one bundle entity");
     t.eq(t.dim.getEntities({ type: NS + "tank_fluid", location: t.at(3.5, 0, 1.5), maxDistance: 1 }).length, 1, "one tank entity");
     t.eq([NS + "guide_gui", "minecraft:item"].map((type) => t.dim.getEntities({ type, location: t.at(12.5, 0, 12.5), maxDistance: 4 }).length), [0, 0], "a forgotten screen of the guidebook is gone, with what was in it");
+  }
+});
+
+test("a screen that was open when the server stopped", async (t) => {
+  const ids = ["minecraft:cobblestone", "minecraft:gravel"], sum = (c) => ids.map((id) => { let n = 0; for (let i = 0; i < c.size; i++) { const s = c.getItem(i); if (s?.typeId === id) n += s.amount; } return n; });
+  const guis = () => t.dim.getEntities({ type: NS + "machine_gui", location: t.at(5, 0, 5), maxDistance: 9 }).length, items = () => t.dim.getEntities({ type: "minecraft:item", location: t.at(5, 0, 5), maxDistance: 9 }).length;
+  if (!isSecond()) {
+    const m = t.put(5, 0, 5, "assembler"), c = t.box(5, 0, 5), p = t.player(5, 0, 8);
+    m.install("upgrade", NS + "turbo_upgrade", 4); c.setItem(0, stack(ids[0], 30)); c.setItem(2, stack(ids[1], 7)); await wait(2);
+    await view(p, m); t.players.pop();                     // stays until the server stops
+    await wait(20);
+    t.eq([sum(c), sum(m.cont)], [[0, 0], [30, 7]], "in the entity");
+  } else {
+    await wait(40);
+    const m = t.inst(5, 0, 5);
+    t.eq([sum(t.box(5, 0, 5)), m.counts[0], m.counts[2], m.upgrade, guis(), items()], [[30, 7], 30, 7, [NS + "turbo_upgrade", 4], 0, 0], "everything is back once");
   }
 });
 

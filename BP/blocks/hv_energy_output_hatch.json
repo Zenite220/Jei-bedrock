@@ -123,7 +123,7 @@
         "container": {
           "slot_count": 54,
           "title": "mi:hv_energy_output_hatch",
-          "show_ui_on_interaction": true
+          "show_ui_on_interaction": false
         },
         "dynamic_properties": true
       },
@@ -137,7 +137,8 @@
       "minecraft:movable": {
         "movement_type": "immovable"
       },
-      "modern_industrialization:machine": {}
+      "modern_industrialization:machine": {},
+      "modern_industrialization:screen": {}
     },
     "permutations": [
       {

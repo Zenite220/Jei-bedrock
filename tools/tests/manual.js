@@ -1,5 +1,5 @@
 // Not a check: puts every machine into a telling state and logs what its screen holds. tools/manual_screens.py makes data/manual_screens.json of it, for the pictures of the manual.
-import { test, wait, stack, log, layout } from "./kit.js";
+import { test, wait, stack, log, layout, view } from "./kit.js";
 import { make, fill } from "./structure.js";
 import { SHAPES } from "../data/shapes.js";
 import { MACHINES } from "../data/machines.js";
@@ -7,7 +7,6 @@ import { SCREENS } from "../data/screens.js";
 import { FUELS } from "../data/misc.js";
 import { maxStack } from "../core/util.js";
 import { recipeBook } from "../machines/crafter.js";
-import { openScreen } from "../ui/screen.js";
 
 const NS = "modern_industrialization:", W = "minecraft:water", ST = NS + "steam";
 layout.W = 32; layout.COLS = 4;
@@ -15,8 +14,7 @@ layout.W = 32; layout.COLS = 4;
 const SHOW = { macerator: "iron/macerator/raw_metal", compressor: "iron/compressor/main", cutting_machine: "iron/cutting_machine/main", mixer: "alloy/mixer/bronze/dust", packer: "iron/packer/double_ingot", unpacker: "bronze/unpacker/item_input_hatch",
   wiremill: "copper/wiremill/wire", polarizer: "steel/polarizer/rod_magnetic", assembler: "electronic_circuit", centrifuge: "chromium_crushed_dust", electrolyzer: "bauxite", chemical_reactor: "polyethylene", distillery: "crude_oil", furnace: "raw_iron" };
 async function shot(p, m, name) {
-  m.viewers.set(p.id, p);
-  openScreen(m);
+  await view(p, m);
   await wait(4);
   const c = m.screen.box, l = [];
   for (let i = 0; i < c.size; i++) { const s = c.getItem(i); l.push(s ? [s.typeId, s.amount] : 0); }

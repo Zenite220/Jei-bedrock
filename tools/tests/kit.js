@@ -4,8 +4,8 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { instAt, clock } from "../core/world.js";
 import { NS } from "../core/util.js";
 
-let open;                                              // not there in the older releases that upgrade_bds.py starts with
-system.run(() => import("../ui/panel.js").then((m) => { open = m.open; }, () => {}));
+let open, hosts;                                       // not there in the older releases that upgrade_bds.py starts with
+system.run(() => { import("../ui/panel.js").then((m) => { open = m.open; }, () => {}); import("../ui/host.js").then((m) => { hosts = m; }, () => {}); });
 
 const tests = [];
 /** Plot size and plots per row; suites with large structures change them. */
@@ -71,6 +71,24 @@ export async function click(p, plot, pos, face, at = { x: 0.5, y: 0.5, z: 0.5 })
   await wait(2);
   return r;
 }
+
+/** Opens the screen of a machine as a player does: look at it, and use the entity that appears over it. */
+export async function openMachine(p, m) {
+  if (!hosts) { p.lookAtBlock(m.block.location); await wait(2); p.interactWithBlock(m.block.location, "South"); await wait(4); p.stopInteracting(); return; }
+  p.lookAtBlock(m.block.location);
+  for (let i = 0; i < 20 && !hosts.hostAt(m); i++) await wait(1);
+  const h = hosts.hostAt(m);
+  if (!h) throw new Error("no entity over " + m.id);
+  await wait(3);
+  p.interactWithEntity(h.entity);
+  await wait(3);
+  p.stopInteracting();
+}
+/** The same without the engine, so that one player can do it more than once. */
+export const view = async (p, m) => { hosts.hostFor(m, p).opened(p); await wait(2); };
+export const shut = async (m) => { hosts.closeScreen(m); await wait(2); };
+/** The container the items of a machine lie in just now. */
+export const live = (m) => new Proxy({}, { get: (_, k) => { const v = m.cont[k]; return typeof v === "function" ? v.bind(m.cont) : v; } });
 
 export async function run(filter) {
   const dim = world.getDimension("overworld");

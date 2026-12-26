@@ -354,7 +354,7 @@ check("manifests agree", [] if man[BP]["header"]["version"] == man[RP]["header"]
 LAY, uif = layouts(), load(RP + "/ui/mi/machine_screens.json")
 own = {k.partition("@")[0]: k.partition("@")[2] for k in uif if k != "namespace"}
 # controls of the game's ui_common.json these screens build on
-COMMON = {"container_item", "item_renderer", "hover_text", "empty_panel", "toggle", "container_gamepad_helpers", "selected_item_details_factory", "item_lock_notification_factory", "root_panel", "light_close_button",
+COMMON = {"text_edit_box", "container_item", "item_renderer", "hover_text", "empty_panel", "toggle", "container_gamepad_helpers", "selected_item_details_factory", "item_lock_notification_factory", "root_panel", "light_close_button",
           "inventory_take_progress_icon_button", "flying_item_renderer", "inventory_selected_icon_button", "gamepad_cursor_button", "screen_background", "highlight_slot_panel"}
 VANILLA_PICTURES = {"textures/ui/purpleBorder", "textures/ui/white_background"}
 bad, total = [], 0
@@ -400,14 +400,12 @@ import jei_layout
 cats, lays, _ = jei_layout.categories()
 wrong = []
 for s, l in LAY.items():
-    j, w = l["jei"], uif.get(f"{s}@mi_machine.window_jei")
-    if not j or s == TANK_HATCH:
+    if s == TANK_HATCH:
         continue
-    slots_ = [w["$flag"], *(w[f"$o{k}"] for k in range(jei_layout.SHARED))]
-    if len(set(slots_)) != len(slots_) or min(slots_) < l["n"] + len(l["modules"]) or max(slots_) >= l["slots"] or slots_[1:] != j["shared"]:
-        wrong.append((s, slots_))
-    if l["spec"][j["flag"] - l["n"] - len(l["modules"])] != ["jflag"]:
-        wrong.append((s, "flag"))
+    w = json.dumps(uif.get(f"{s}@mi_machine.window"))
+    nums = sorted(int(x) for x in re.findall(r'"\$(?:j_\w+|o\d+)": (\d+)', w))
+    if len(set(nums)) != len(nums) or not nums or nums[0] != l["jei"] or nums[-1] != l["jei"] + jei_layout.SIZE - 1 or l["jei"] < l["n"] + len(l["modules"]) + len(l["spec"]) or l["slots"] != l["jei"] + jei_layout.SIZE:
+        wrong.append((s, l["jei"], nums[:2], nums[-2:], len(nums)))
 check("recipe viewer: every machine has the slots it draws with", wrong, len(LAY) - 1)
 wrong, W_ = [], jei_layout.WINDOW[0]
 for i, l in enumerate(lays):
@@ -420,11 +418,12 @@ for i, l in enumerate(lays):
 check("recipe viewer: slots and buttons lie inside the window and not on each other", wrong, len(lays))
 check("recipe viewer: machines, icons and names exist", [c[0] for c in cats if any(m.startswith(MI + ":") and short(m) not in ifiles and short(m) not in bfiles for m in [*c[4], c[5]])]
       + [(l, c[6]) for l in ("en_US", "pt_BR") for c in cats if c[6] + "=" not in open(f"{RP}/texts/{l}.lang", encoding="utf-8").read()], len(cats))
-hook = load(RP + "/ui/data_driven_container_screen.json")["screen"]["modifications"][0]["value"]
-titles = {re.search(r"'mi:(\w+)'", v["requires"])[1]: v["$screen_content"] for v in hook}
-box = lambda s: bfiles[s]["components"].get("minecraft:block_entity", {}).get("container") or bfiles[s]["components"].get("minecraft:container") or next((c["container"] for c in bfiles[s]["components"].values() if isinstance(c, dict) and "container" in c), {})
-check("every machine's container has the title and the slots of its screen", [s for s, l in LAY.items() if titles.get(s) != "mi_machine." + s.replace(TANK_HATCH, TANK) or box(s).get("title") != "mi:" + s or box(s).get("slot_count") != l["slots"] or s.replace(TANK_HATCH, TANK) + "_content" not in own]
+gui_ = load(f"{BP}/entities/machine_gui.json")["minecraft:entity"]["components"]["minecraft:inventory"]
+hook = json.dumps(load(RP + "/ui/chest_screen.json"))
+boxes = {s: json.dumps(bfiles[s]["components"]) for s in LAY}
+check("every machine has its screen in the chest screen, and the entity all of its slots", [s for s, l in LAY.items() if f"'mi:{s}'" not in hook or l["slots"] > gui_["inventory_size"] or s.replace(TANK_HATCH, TANK) + "_content" not in own]
       + [s for s in D["machines"] if s not in LAY], len(LAY))
+check("the container of a machine's block opens no screen of its own", [s for s in LAY if '"show_ui_on_interaction": true' in boxes[s]] + [s for s in LAY if int((re.search(r'"slot_count": (\d+)', boxes[s]) or [0, 0])[1]) < LAY[s]["n"]], len(LAY))
 shown = display_items()
 check("display items exist and are hidden", [k for k in shown if k not in ifiles or not ifiles[k]["description"]["menu_category"].get("is_hidden_in_commands")] + [k for k in ifiles if k.startswith("ui_") and k not in shown], len(shown))
 nameless = [k for k in shown if k in ifiles and "\u00a7" == ifiles[k]["components"]["minecraft:display_name"]["value"][:1]]
@@ -467,8 +466,8 @@ gui, book_ui, hook = load(f"{BP}/entities/guide_gui.json")["minecraft:entity"]["
 indices = [int(i) for i in re.findall(r'"\$i": (\d+)', book_ui)]
 check("the screen of the guidebook shows slots that its entity has", ([] if gui["minecraft:inventory"]["inventory_size"] == tb("SLOTS") else ["inventory_size"]) + [i for i in indices if i >= tb("SLOTS")]
       + [i for i in range(1, tb("SLOTS")) if i not in indices], len(indices))
-check("only the chest screen with the name of the guidebook is changed", [k for k, v in hook.items() if k != "namespace" and (set(v) != {"$mi_book_title|default", "modifications"}
-      or [x["requires"] for m in v["modifications"] for x in m["value"]] != [f"($mi_book_title = '{tb('TITLE')}')"])], len(hook) - 1)
+check("only the chest screens with the names of the guidebook and the machines are changed", [k for k, v in hook.items() if k != "namespace" and (set(v) != {"$mi_book_title|default", "modifications"}
+      or sorted(x["requires"] for m in v["modifications"] for x in m["value"]) != sorted(f"($mi_book_title = '{x}')" for x in [tb("TITLE"), *(f"mi:{m}" for m in LAY)]))], len(hook) - 1)
 
 # ---- the manual in the pause menu
 MU = {k.split("@")[0]: (k.partition("@")[2], v) for k, v in load(f"{RP}/ui/pause_screen.json").items() if k != "namespace"}

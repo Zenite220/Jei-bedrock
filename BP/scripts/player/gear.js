@@ -375,6 +375,7 @@ const faces = new Map(), busy = new Map(), sneaks = new Map();   // player id ->
 const carriers = new Set();                                       // players that carry a steam drill
 /** Burning of drills, once a second (5 per tick), and items that come from crafting or the creative menu. */
 export function inventoryTick(player, ticks = 20) {
+  if (!player.isValid) return;
   const c = inventoryOf(player), mining = system.currentTick - (busy.get(player.id) ?? -1e9) < 100;
   let drills = 0, water;
   for (let i = 0; i < c.size; i++) {

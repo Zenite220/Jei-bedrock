@@ -1,5 +1,5 @@
 import { EnchantmentTypes, ItemStack, system } from "@minecraft/server";
-import { test, wait, stack, held, count, click, formOf } from "./kit.js";
+import { test, wait, stack, held, count, click, formOf, openMachine, shut } from "./kit.js";
 import { hitSide, useEmptyHanded } from "../player/interact.js";
 import { machineForm, pipeForm, slotsForm } from "../ui/forms.js";
 import { checkForms, open } from "../ui/panel.js";
@@ -88,21 +88,18 @@ test("buckets, gunpowder, lubricant", async (t) => {
 test("container rules while open: outputs, locks, capacity", async (t) => {
   const m = t.put(3, 0, 3, "electric_macerator"), p = t.player(3, 0, 5);
   await wait(5);
-  p.lookAtBlock(t.at(3, 0, 3));
-  await wait(2);
-  p.interactWithBlock(t.at(3, 0, 3), "South");
-  await wait(3);
+  await openMachine(p, m);
   t.eq(m.viewers.size, 1, "container opened");
   for (const id of ["dirt", "stone", "cobblestone"]) m.screen.held.set("minecraft:" + id, 1e12);       // put down with the pointer, not by a shift click
-  t.box(3, 0, 3).setItem(2, stack("minecraft:dirt", 5));
+  m.cont.setItem(2, stack("minecraft:dirt", 5));
   await wait(4);
   t.eq([m.counts[2], count(p, "minecraft:dirt")], [0, 5], "nothing goes into an output slot");
   m.lockItem(0, "minecraft:cobblestone");
-  t.box(3, 0, 3).setItem(0, stack("minecraft:stone", 5));
+  m.cont.setItem(0, stack("minecraft:stone", 5));
   await wait(4);
   t.eq([m.counts[0], count(p, "minecraft:stone")], [0, 5], "locked slot");
   m.setCap(0, 10);
-  t.box(3, 0, 3).setItem(0, stack("minecraft:cobblestone", 25));
+  m.cont.setItem(0, stack("minecraft:cobblestone", 25));
   await wait(4);
   t.eq([m.counts[0], count(p, "minecraft:cobblestone")], [10, 15], "capacity");
   m.setSlot(1, "minecraft:gravel", 3);
@@ -124,8 +121,9 @@ test("screens: every machine kind, locks, modules, sides, pipes", async (t) => {
   system.clearRun(spy);
   t.ok(shown, "a sneaking click with an empty hand opens the details");
   tool(a, "minecraft:stick");
-  await click(a, t, [3, 0, 3], "South");
+  await openMachine(a, m);
   t.eq(m.viewers.size, 1, "a click opens the container");
+  await shut(m);
 
   m.install("upgrade", NS + "turbo_upgrade", 3); m.install("redstone", NS + "redstone_control_module", 1);
   t.box(3, 0, 3).setItem(0, stack("minecraft:gravel", 5));

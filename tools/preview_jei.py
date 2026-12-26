@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Draws the recipe viewer beside the machine screens without the game, from what tests/jei.js logged.
 
-    BDS=... tools/tests/run_bds.py jei.js; tools/preview_jei.py FONT.png [WIDTHxHEIGHT] [LANGUAGE] [NAME] -> build/preview/jei_*.png"""
+    BDS=... tools/tests/run_bds.py jei.js; tools/preview_jei.py FONT.png [WIDTHxHEIGHT] [LANGUAGE] [NAME] [TYPED] -> build/preview/jei_*.png
+
+TYPED: what stands in the text field."""
 import re
 import sys
 
@@ -15,6 +17,40 @@ if len(ARGS) > 1:
     G.speak(ARGS[1])
 CLIP = (-1e9, -1e9, 1e9, 1e9)
 SHOWN = "§m§i§r"
+TYPED = ARGS[3] if len(ARGS) > 3 else ""
+
+
+def true(e, text):
+    """Is the expression of a binding true for the slot with this text? As the game works it out: strings are taken from each other, compared and joined."""
+    for a, b in (("(not (", "NOT(("),):
+        e = e.replace(a, b)
+    toks, at = re.findall(r"'[^']*'|#\w+|NOT|and|or|[()=\-]", e), 0
+
+    def value():
+        nonlocal at
+        t = toks[at]; at += 1
+        if t in ("(", "NOT"):
+            if t == "NOT":
+                assert toks[at] == "("
+                at += 1
+                v = not value()
+            else:
+                v = value()
+            while toks[at] != ")":
+                op = toks[at]; at += 1
+                w = value()
+                v = v.replace(w, "", 1) if op == "-" and w else v if op == "-" else v == w if op == "=" else (v and w) if op == "and" else (v or w)
+            at += 1
+            return v
+        return t[1:-1] if t[0] == "'" else TYPED if t == "#typed" else text
+    return value()
+
+
+def seen(o, row, title):
+    return o.get("ignored") is not True and all(true(b["source_property_name"], row[0]) for b in o.get("bindings", []) if isinstance(b, dict) and b.get("target_property_name") == "#visible" and b.get("source_control_name") != "mi_jei_state")
+
+
+G.seen = seen
 
 
 def full(key, o, env):
@@ -45,20 +81,29 @@ def rows_of(slots):
 
 
 def picture(machine, slots):
-    l = resolve(f"{machine}@{NSP}.window_jei")
+    l = resolve(f"{machine}@{NSP}.window")
     size, rows = l["$size"], rows_of(slots)
     base = draw(machine, slots, back=(0, 0, 0, 0))
-    canvas = Image.new("RGBA", (max(W, 280 + size[0]) * 2, H * 2), (70, 80, 70, 255))
-    x, y = (W - size[0]) // 2, (H - size[1]) // 2
-    flag = l["$flag"]
-    if "§5§0" not in rows[flag][0]:
-        canvas.alpha_composite(base.resize((base.width * 2, base.height * 2), 0), (max(0, x - 140) * 2, max(0, (y - 5) * 2)))
-    out = []
-    env = {k: v for k, v in l.items() if k.startswith("$")}
-    parts = [f"{NSP}.{machine}_stays", f"{NSP}.j_window"] + ([] if "§5§0" in rows[flag][0] else [f"{NSP}.{machine}_beside"])
-    for p in parts:
+    canvas = Image.new("RGBA", (W * 2, H * 2), (70, 80, 70, 255))
+    x, y = (W - size[0]) // 2 + l["$shift"][0], (H - size[1]) // 2 + l["$shift"][1]
+    if "§5§0" not in rows[l["$j_flag0"]][0]:
+        part = Image.new("RGBA", canvas.size)
+        part.paste(base.resize((base.width * 2, base.height * 2), 0), ((x - 140) * 2, (y - 5) * 2))
+        canvas.alpha_composite(part)
+    out, env = [], {k: v for k, v in l.items() if k.startswith("$")}
+    for p, *at in ((f"{NSP}.j_window", x, y, *size), (f"{NSP}.j_side", 0, 0, W, H)):
         (k, o), = full(f"x@{p}", {}, env).items()
-        G.paint(k, o, x, y, *size, rows[0], rows, "", 50, CLIP, out)
+        G.paint(k, o, *at, rows[0], rows, "", 50 if "window" in p else 90, CLIP, out)
+    side = resolve("j_side@x")
+    field = next(v for c in side["controls"] for k, v in c.items() if k.startswith("field@"))
+    fx, fy, (fw, fh) = W - 1 - side["size"][0], (H - side["size"][1]) / 2 + field["offset"][1], field["size"]
+    out += [(95, len(out), Image.new("RGBA", (fw * 2, fh * 2), (160, 160, 160, 255)), fx * 2, fy * 2, CLIP), (96, len(out) + 1, Image.new("RGBA", (fw * 2 - 4, fh * 2 - 4), (0, 0, 0, 255)), fx * 2 + 2, fy * 2 + 2, CLIP)]
+    if TYPED:
+        BOX = [W - 1 - side["size"][0], (H - side["size"][1]) / 2 + side["size"][1] - 13]
+        for c in TYPED:
+            im, a = glyph(c)
+            out.append((200, len(out), im.resize((16, 16), 0), (BOX[0] + 3) * 2, BOX[1] * 2, CLIP))
+            BOX[0] += a
     for layer, n, im, px, py, clip in sorted(out, key=lambda j: j[:2]):
         part = Image.new("RGBA", canvas.size)
         part.paste(im, (round(px), round(py)))

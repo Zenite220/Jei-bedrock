@@ -1,6 +1,6 @@
 // Together with the Mekanism add-on: shared items, recipes, energy, pipes both ways. Needs MEKANISM=/path/to/unpacked/addon.
 import { ItemTypes, world } from "@minecraft/server";
-import { test, wait, stack, click, count, layout } from "./kit.js";
+import { test, wait, stack, click, count, layout, openMachine } from "./kit.js";
 import { ALIKE, TWINS, INPUTS, HAMMER, CRAFT_INPUTS, EXTRA, SLOTS } from "../data/mekanism.js";
 import { HAMMER_RECIPES } from "../data/gear.js";
 import { CRAFT } from "../data/book.js";
@@ -224,13 +224,11 @@ test("a transporter that fills a machine like a chest loses nothing", async (t) 
   const q = t.player(3, 0, 3);
   await wait(3);
   const want = Object.values(all(box)).reduce((a, b) => a + b, 0);
-  q.lookAtBlock(t.at(3, 0, 1)); await wait(2); q.interactWithBlock(t.at(3, 0, 1), "South"); await wait(5); q.stopInteracting();
+  await openMachine(q, m); await wait(2);
   t.ok(m.screen, "screen open");
   t.ok(count(q, "minecraft:stick") === 40 && count(q, "minecraft:cobblestone") === 30, "the player gets what does not fit");
   const have = Object.values(all(q.getComponent("minecraft:inventory").container)).reduce((a, b) => a + b, 0) + m.counts.reduce((a, b) => a + b, 0);
   t.ok(Math.abs(have - want) <= 2, `nothing lost: ${have} of ${want}`);
-  m.cont = undefined; m.rebind();
-  t.eq(m.panel, true, "the panel is known");
 });
 
 test("a transporter takes a crusher's output into a machine", async (t) => {

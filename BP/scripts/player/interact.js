@@ -15,12 +15,11 @@ import { machineForm, pipeForm, machineBucket, useBucket, fluidInBucket, fetchIt
 import { wantsLow } from "./modules.js";
 import { baseOf, gearAtStorage, gearAtTank, takesEnergy, takesFluid, toolUse } from "./gear.js";
 import { hammerForm } from "../ui/gear.js";
-import { openScreen, closeScreen } from "../ui/screen.js";
+import { beckon, hostOf, startHosts, GUI } from "../ui/host.js";
 import { upgradeToSteel, wax } from "./upgrade.js";
 import { scoop } from "./liquids.js";
 
 const WRENCH = NS + "wrench", CARD = NS + "config_card", LUBRICANT = NS + "lubricant", HAMMER = NS + "forge_hammer";
-const watched = new Set();                        // machines whose container is open
 const lastUse = new Map();                       // player id -> tick of the last block interaction we handled
 export const usedBlockJustNow = (player) => clock.t - (lastUse.get(player.id) ?? -10) <= 2;
 const lastClick = new Map();
@@ -76,7 +75,7 @@ function plan(player, block, item, face, at) {
       }
       if (inst.d.k === "creative_eu") return undefined;
       if (sneak || (inst.d.k === "large_tank_hatch" && !inst.ctrl)) return act((i) => machineForm(player, i));
-      return undefined;                                                // the engine opens the container, RP/ui draws the screen
+      return Object.assign(act((i) => beckon(player, i)), { opens: true });      // the entity over the block is what opens; it was not there yet
     }
   }
   if (id === "minecraft:bucket" && !managed) { const s = scoop(player, block); if (s) return s; }
@@ -91,6 +90,21 @@ function plan(player, block, item, face, at) {
     if (lookup(block.dimension.id, beside.x, beside.y, beside.z) instanceof PipeHost) return placePipe(player, block, face, pipe);
   }
   return undefined;
+}
+
+/** A click on the entity in front of a machine: whatever the item in the hand does to the block comes first. False: the screen stays closed. */
+export function mayOpen(player, h, item) {
+  if (!h || h.m.gone) return false;
+  const hit = player.getBlockFromViewDirection({ maxDistance: 12 }), here = hit && hit.block.x === h.m.x && hit.block.y === h.m.y && hit.block.z === h.m.z;
+  let action;
+  try { action = plan(player, h.m.block, item, here ? FACE[hit.face] : 1, here ? hit.faceLocation : { x: 0.5, y: 0.5, z: 0.5 }); } catch (err) { console.error(`[MI] interaction: ${err}\n${err?.stack}`); }
+  if (!action || action.opens) return true;
+  const held = clock.t - (lastClick.get(player.id) ?? -100) < 7;
+  lastClick.set(player.id, clock.t);
+  if (held) return false;
+  lastUse.set(player.id, clock.t);
+  system.run(() => { if (player.isValid) action(); });
+  return false;
 }
 
 /** A pipe behind another block: only the card, the wrench and further pipes reach it. */
@@ -338,7 +352,7 @@ export function registerEvents() {
   const barrelAhead = (player, block) => {
     const inst = lookup(block.dimension.id, block.x, block.y, block.z);
     if (!(inst instanceof Barrel) || (inst.isEmpty() && !justTook(player))) return undefined;
-    const hit = player.getBlockFromViewDirection({ maxDistance: 8 });
+    const hit = player.getBlockFromViewDirection({ maxDistance: 12 });
     return hit && FACE[hit.face] > 1 ? inst : undefined;
   };
   world.afterEvents.playerStartBreakingBlock.subscribe((e) => {
@@ -378,22 +392,9 @@ export function registerEvents() {
     if (blocks.length) console.warn(`[MI] ${blocks.length} machines exploded before they were loaded`);
   });
 
-  world.afterEvents.blockContainerOpened.subscribe((e) => {
-    const inst = instAt(e.block), player = e.openSource.entity;
-    if (!(inst instanceof Machine) || !player) return;
-    inst.scan();
-    inst.viewers.set(player.id, player);
-    watched.add(inst);
-    openScreen(inst);
-  });
-  world.afterEvents.blockContainerClosed.subscribe((e) => {
-    const inst = lookup(e.block.dimension.id, e.block.x, e.block.y, e.block.z), player = e.closeSource.entity;
-    if (!(inst instanceof Machine) || !player) return;
-    if (!inst.gone) inst.scan();
-    inst.viewers.delete(player.id);
-    if (!inst.viewers.size) { watched.delete(inst); closeScreen(inst); }
-  });
-  world.beforeEvents.playerLeave.subscribe(({ player }) => { lastUse.delete(player.id); lastClick.delete(player.id); const { id } = player; system.run(() => { for (const m of watched) m.viewers.delete(id); }); });
+  world.beforeEvents.playerInteractWithEntity.subscribe((e) => { if (e.target.typeId === GUI && !mayOpen(e.player, hostOf(e.target), e.itemStack)) e.cancel = true; });
+  startHosts();
+  world.beforeEvents.playerLeave.subscribe(({ player }) => { lastUse.delete(player.id); lastClick.delete(player.id); });
 
   // Java draws the contents on tanks and barrels, and shows pipe data to players looking at them with a wrench
   system.runInterval(() => {

@@ -38,6 +38,7 @@ export function award(player, itemId) { for (const id of byItem.get(itemId) ?? [
 /** Machines remember who placed them; that player gets the credit (PlacedByComponent). */
 export function ownerOf(inst) { return inst.owner ? world.getAllPlayers().find((p) => p.id === inst.owner) : undefined; }
 function welcome(player, initial) {
+  if (!player.isValid) return;
   if (!initial) return;
   const first = !player.getDynamicProperty(BOOK);
   if (first) player.setDynamicProperty(BOOK, true);

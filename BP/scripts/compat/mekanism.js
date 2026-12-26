@@ -64,5 +64,3 @@ export function machineOf(block, d) {
   }
   return tagged ? { energy: empty ? WAIT : null, items: null, wait: true } : undefined;
 }
-/** Mekanism's transporters see a machine of this mod as a plain chest, whatever its slots are for. */
-export const isTransporter = (id) => id.startsWith("mekanism:") && id.endsWith("_logistical_transporter");

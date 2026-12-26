@@ -1,14 +1,12 @@
 // Not a check: puts machines into telling states and logs what their screens hold, for tools/preview_ui.py.
-import { test, wait, stack, log, layout } from "./kit.js";
+import { test, wait, stack, log, layout, view } from "./kit.js";
 import { make } from "./structure.js";
 import { SHAPES } from "../data/shapes.js";
-import { openScreen } from "../ui/screen.js";
 
 const NS = "modern_industrialization:", W = "minecraft:water";
 layout.W = 24; layout.COLS = 4;
 async function shot(p, m, name = m.id.slice(NS.length)) {
-  m.viewers.set(p.id, p);
-  openScreen(m);
+  await view(p, m);
   await wait(4);
   const c = m.screen.box, l = [];
   for (let i = 0; i < c.size; i++) { const s = c.getItem(i); l.push(s ? [s.typeId, s.amount, s.nameTag ?? "", s.getRawLore()] : 0); }
@@ -37,6 +35,5 @@ for (const shape of [1, 3]) test("reactor " + shape, async (t) => {
   const [m] = await make(t, "nuclear_reactor", map, { shape, at: [10, 6, 4] });
   m.grid.forEach((h, i) => { if (h?.n && i % 3) h.cont.setItem(0, stack(i % 2 ? "uranium_fuel_rod" : "small_heat_exchanger")); else if (h && !h.n) Object.assign(h.fluids[0], { f: W, a: 5000 }); h?.scan(); h?.setTemp?.((i * 131) % 3000); });
   await shot(p, m, "reactor" + shape);
-  if (shape === 3) { m.screen.low = true; await shot(p, m, "reactor_low" + shape); m.screen.low = false; }
   m.screen.mode = 1; await shot(p, m, "reactor_temp" + shape);
 });

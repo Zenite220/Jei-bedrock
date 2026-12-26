@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.12.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.13.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -28,6 +28,15 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 **Assets:** all block, item, fluid and interface textures of the mod, 165 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook, the recipe viewer, the search and the advancements have windows of their own in the look of the mod.
+
+## New in 1.13.0
+
+- **Machine screens open on an entity.** Look at the machine and press "Open". A block has at most 54 slots, the entity has as many as the screen needs. It is only there while somebody looks at the machine. Worlds of older versions change over by themselves.
+- **The recipe viewer has the shape of JEI in Java:** 6 columns by 10 rows at the right edge of the screen, all items, page arrows above, a text field below. It stays while a recipe is open. A button limits it to what the machine makes. The page is remembered.
+- Every button has a slot of its own: no more double buttons, where one half took one item and the other all.
+- The configurable chest has the viewer too, the map of the Extreme reactor is in one piece, and reserved slots show their "0" on every machine.
+
+Tested on the server and drawn off-line, not seen in the game.
 
 ## New in 1.12.0
 
@@ -152,7 +161,7 @@ The machine screens behave more like the ones of Java:
 | Function | Before |
 |---|---|
 | The hatch of a large tank opens the tank's screen | opened a form |
-| The Extreme reactor is shown in two halves with an arrow button | three steps of four rows |
+| The Extreme reactor is shown in two halves with an arrow button (in one piece since 1.13.0) | three steps of four rows |
 | The configurable chest always shows what its slots are locked to, with a 0 | only while editing locks |
 | Pipes and hoppers go on while somebody edits locks | they waited |
 | Tanks take every item that holds fluid: filled tanks, diesel tools, jetpack, creative tank | buckets and trash can |
@@ -182,7 +191,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 
 ## Gameplay tests
 
-221 tests with 37,204 checks in 26 suites (counted; earlier reports gave an estimate) (including `multiplayer`, `mekanism` and `pneumatic`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
+244 tests with 34,849 checks in 28 suites (counted; earlier reports gave an estimate) (including `multiplayer`, `mekanism` and `pneumatic`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
 
 | Suite | What it does | Result |
 |---|---|---|
@@ -195,6 +204,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `machines`, `pipes`, `players`, `gear`, `world`, `terrain` | Energy costs, filters, wrench, screens, tools, flight, trades, ores in fresh chunks | passed |
 | `screens` | Every machine screen is opened; gauges, clicks, buckets, modules, lock editing, reactor views, two viewers; nothing of a screen stays behind when it is closed, broken or blown up | passed |
 | `jei` | All 2,386 machine recipes and the others have a slot for everything; the viewer on 107 machine screens; list, tabs, uses, search; + with items, fluids, shift, missing items, locks, hatches; the machine broken while it is open | passed |
+| `host` | The entity in front of a machine: when it is there; closing, leaving, killing, removing, breaking, unloading while the screen is open; hoppers and foreign pipes meanwhile; two players at random with every item counted | passed |
 | `mekanism` | Together with the Mekanism add-on, in a copy with its script error corrected: shared recipes, energy both ways, cables, pipes and transporters both ways, all 135 crafting recipes of the extra pack | passed |
 | `liquids` | Poured liquids: distance, holes, columns, speed, drying up, plants, water, pipes, buckets, explosions, a pool of forty sources | passed |
 | `pneumatic` | Together with the PneumaticCraft add-on, unchanged: energy both ways, items into and out of its machines, liquids both ways with every mB counted, fuel, buckets, recipes, charging | passed |
@@ -202,12 +212,12 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `guide` | Every row, picture and link of the 39 pages, the way back and forward | passed |
 | `tablet` | The guidebook on its entity: following, opening, leaving; every page, link, recipe page of 1,585 items, tab, letter of the search and advancement; nothing left behind | passed |
 | `viewer` | Every recipe has its slots, text and pictures; the forms of items, search, structures, all 72 advancements | passed |
-| `upgrade` | Worlds made with 1.10.0 and 1.11.0 opened with 1.12.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `upgrade` | Worlds made with 1.11.0 and 1.12.0 opened with 1.13.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
 | `perf` | 200 running machines and 600 pipes: 5.7 to 6.4 ms per tick on average, 9 to 13 ms at worst, of 50 available; 1.3.2 took 5.9 ms on the same computer. The same with 200 of the pipes disguised. A flood from 100 sources over thousands of blocks adds 2 to 3 ms per tick while it runs, never more than about 6; liquids at rest cost nothing | passed |
 
-A separate check (`tools/validate.py`, 91 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
+A separate check (`tools/validate.py`, 92 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
 
 Not run by a test: the one smithing recipe (netherite hammer), because simulated players cannot use a smithing table. Multiblock recipes ran on a stand-in block without energy limits; in the real structures, up to three recipes per controller ran.
 

@@ -119,7 +119,7 @@ export function itemForm(player, id, use = false, tab = 0, page = 0, back) {
 }
 
 // ------------------------------------------------------------------ search
-const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+export const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
 /** Ids whose name (in any language of the mod) or id contains every word. Vanilla items are found by their id and their Portuguese name: scripts cannot read the translations of the game. */
 export function search(query) {
   build();

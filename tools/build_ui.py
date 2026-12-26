@@ -63,22 +63,6 @@ for k in range(8):
                     if k >> b & 1 and bit == "1":
                         im.putpixel((18 * b + 12 + x + d, 10 + y + d), colour)
     save(im, f"{UI}zeros/z{k + 1}")
-# The same for all frames of three neighbouring slots, two bits each: nothing, locked by the player, locked and empty (with a "0"), locked by the recipe.
-shutil.rmtree(f"{RP}/{UI}trio", ignore_errors=True)
-for v, k in ((v, k) for v in (0, 1) for k in range(64)):
-    im = Image.new("RGBA", (18, 54) if v else (54, 18))
-    for b in range(3):
-        state = k >> 2 * b & 3
-        if state:
-            im.alpha_composite(art("slot/item_machine_locked" if state == 3 else "slot/item_player_locked").crop((0, 0, 18, 18)), (0, 18 * b) if v else (18 * b, 0))
-        if state == 2:
-            im.alpha_composite(rgba(f"{RP}/{UI}zeros/z2.png").crop((0, 0, 18, 18)), (0, 18 * b) if v else (18 * b, 0))
-    for end in ([k + 1] if k else [1, ""]):
-        save(im, f"{UI}trio/{'hv'[v]}{end}")
-for k in range(4):                                                            # the arrows of the reactor's shapes: which of the two can be pressed
-    for side in ("previous", "next"):
-        for end in [61 + k] + ["", 1] * (not k):                               # many in the stack: the two buttons differ in how many they take
-            save(art(f"button/{side}{'_disabled' if k & (1 if side == 'previous' else 2) else ''}"), f"{UI}trio/{side}{end}")
 hot = Image.new("RGBA", (18, 18), bar.getpixel((299, 30))[:3] + (160,))
 hot.alpha_composite(art("icon/problem"), (1, 1))
 save(hot, UI + "heat/h64")
@@ -129,8 +113,6 @@ for b in ("lock", "item_auto", "fluid_auto"):
         icons[f"{b}_{a}"] = canvas(art(f"button/{b}_{a}"))
         if b != "lock":
             icons[f"{b}x_{a}"] = icons[f"{b}_{a}"]
-for b, turn in (("page_up", Image.Transpose.ROTATE_90), ("page_down", Image.Transpose.ROTATE_270)):      # between the halves of the Extreme reactor
-    icons[b] = canvas(art("button/next").transpose(turn), at=(3, 3))
 for b in ("previous", "next", "minus", "plus"):
     icons[f"{b}_on"], icons[f"{b}_off"] = canvas(art(f"button/{b}")), canvas(art(f"button/{b}_disabled"))
 for f in fluid_items():
@@ -265,10 +247,6 @@ controls = {
         {"at": {"type": "stack_panel", "size": ["100%", "100%"], "collection_name": COLLECTION, "controls": [{"area": button(mappings(DROPPED, DROPPED))}]}}]}}),
     # tanks: here the item on the pointer counts, so they behave like slots
     "tank": at_slot({"area": button(mappings(TAKE, TAKE, TWICE))}),
-    # the frames of three slots, and the arrows of a pair of buttons
-    **{"trio_" + k: at_slot({"cell": {"type": "panel", "size": "$s", "collection_index": "$i", "controls": [{"frames": {
-        "type": "image", "texture": "#texture", "size": "$s", "layer": 1, "bindings": [details, bound("#inventory_stack_count"),
-                                                                                        {"binding_type": "view", "source_property_name": f"('{UI}trio/{k}' + #inventory_stack_count)", "target_property_name": "#texture"}]}}]}}) for k in ("h", "v", "previous", "next")},
     # colour of a reactor cell
     "heat": at_slot({"cell": {"type": "panel", "size": "$s", "collection_index": "$i", "controls": [{"colour": {
         "type": "image", "texture": "#texture", "size": "$s", "layer": 1, "bindings": [details, bound("#inventory_stack_count"),
@@ -288,7 +266,7 @@ controls = {
             {"container_gamepad_helpers@common.container_gamepad_helpers": {}},
             {"selected_item_details_factory@common.selected_item_details_factory": {}},
             {"item_lock_notification_factory@common.item_lock_notification_factory": {}},
-            {"root_panel@common.root_panel": {"size": "$size", "layer": 1, "controls": [
+            {"root_panel@common.root_panel": {"size": "$size", "offset": "$shift", "layer": 1, "controls": [
                 {"background": {"type": "image", "texture": "$background", "size": "$size", "layer": 1}},
                 # Java has no such button; without a keyboard there must be one
                 {"close@common.light_close_button": {"ignored": "(not $touch)", "anchor_from": "top_right", "anchor_to": "bottom_right", "$close_button_offset": [0, 0], "layer": 10}},
@@ -327,11 +305,7 @@ def element(e):
         return [{f"{name}": {"type": "image", **TL, **o, "size": [e["w"], e["h"]], "texture": UI + e["tex"], "layer": e["l"]}}]
     if t == "hint":
         return [{f"{name}@{NSP}.hint": {**o, "$i": e["i"], "$s": [e["w"], e["h"]], "layer": 12}}]
-    if t == "trio":
-        return [{f"{name}@{NSP}.trio_{'hv'[e['v']]}": {**o, "$i": e["i"], "$s": [18, 54] if e["v"] else [54, 18], "layer": 4}}]
-    if t == "arrows":
-        return [{f"{name}_{k}@{NSP}.trio_{k}": {"offset": [x, e["y"]], "$i": e["i"], "$s": [12, 12], "layer": 6}} for k, x in (("previous", e["x"]), ("next", e["x2"]))]
-    if t in ("press", "tank", "locker", "press_one", "press_all"):
+    if t in ("press", "tank", "locker"):
         return [{f"{name}@{NSP}.{t}": {**o, "$i": e["i"], "$s": [e["w"], e.get("h", e["w"])], "$hover": e["name"], "$tip": e["tip"], "layer": 14 if t == "locker" else 12}}]
     if t == "zeros":
         return [{f"{name}@{NSP}.zeros": {**o, "$i": e["i"], "$s": [54, 18], "layer": 22}}]
@@ -347,28 +321,22 @@ def element(e):
 
 
 java = lambda n: rgba(f"{TEX}/{n}.png") if os.path.exists(f"{TEX}/{n}.png") else rgba(f"{ASSETS}/textures/{n}.png")
-beside, closed = jei_ui.add(controls, at_slot, button, mappings, save, (art, java, bg), NSP)
-# The window with the recipe viewer: what belongs to the machine lies in a panel that hides while a recipe is open.
-with_jei = json.loads(json.dumps(controls["window"]))
-inside = with_jei["controls"][3]["root_panel@common.root_panel"]["controls"]
-own = inside[2]["container_panel"]["controls"]
-mine = [c for c in own if not next(iter(c)).startswith(("inventory_take", "flying"))]
+slots_of, closed = jei_ui.add(controls, at_slot, button, mappings, save, (art, java, bg), NSP)
+# The window: what belongs to the machine lies in a panel that hides while a recipe is open. The list stands at the edge of the screen, whatever is open.
+frame = controls["window"]["controls"]
+inside = next(c for c in frame if "root_panel@common.root_panel" in c)["root_panel@common.root_panel"]["controls"]
+box = next(c for c in inside if "container_panel" in c)["container_panel"]
+mine = [c for c in box["controls"] if not next(iter(c)).startswith(("inventory_take", "flying"))]
 assert len(mine) == 5
-inside[2]["container_panel"]["controls"] = [{f"jei_state@{NSP}.j_state": {}}, {"of_machine": {"type": "panel", "size": ["100%", "100%"], **TL, "bindings": closed, "controls": [*mine, {"beside@$beside": {}}]}},
-                                            {"stays@$stays": {}}, {f"jei@{NSP}.j_window": {"layer": 40}}] + [c for c in own if c not in mine]
-controls["window_jei"] = with_jei
+box["controls"] = [{"of_machine": {"type": "panel", "size": ["100%", "100%"], **TL, "bindings": closed, "controls": mine}}, {f"jei@{NSP}.j_window": {"layer": 40}}] + [c for c in box["controls"] if c not in mine]
+frame.insert(3, {f"jei_state@{NSP}.j_state": {}})
+frame.append({f"jei_list@{NSP}.j_side": {"layer": 60}})
 for s, l in L.items():
     if s == TANK_HATCH:
         continue
     inv = l["invY"]
-    more = {}
-    if l["jei"]:
-        hides, stays, more = beside(l)
-        controls[s + "_beside"] = {"type": "panel", "size": ["100%", "100%"], **TL, "controls": hides}
-        controls[s + "_stays"] = {"type": "panel", "size": ["100%", "100%"], **TL, "layer": 45, "controls": stays}
-        more |= {"$beside": f"{NSP}.{s}_beside", "$stays": f"{NSP}.{s}_stays"}
     controls[s + "_content"] = {"type": "panel", "size": [l["width"], l["height"]], **TL, "controls": [c for e in l["els"] for c in element(e)]}
-    controls[f"{s}@{NSP}.window{'_jei' if l['jei'] else ''}"] = {**more, "$size": [l["width"], l["height"]], "$background": f"{UI}machine/{s}", "$title": f"tile.{MI}:{s}.name", "$title_size": [l["titleWidth"], 10], "$content": f"{NSP}.{s}_content",
+    controls[f"{s}@{NSP}.window"] = {**slots_of(l["jei"]), "$shift": [-14 if l["modules"] else 0, 0], "$middle": [14 if l["modules"] else 0, 8], "$size": [l["width"], l["height"]], "$background": f"{UI}machine/{s}", "$title": f"tile.{MI}:{s}.name", "$title_size": [l["titleWidth"], 10], "$content": f"{NSP}.{s}_content",
                                      "$label_at": [8, l["height"] - 94], "$inventory_at": [7, inv - 1], "$hotbar_at": [7, inv + 57]}
 dump_lines(f"{RP}/ui/mi/machine_screens.json", controls)
 for f in glob.glob(f"{RP}/texts/*.lang"):
@@ -376,9 +344,4 @@ for f in glob.glob(f"{RP}/texts/*.lang"):
     extra = lang_lines(dict(l.split("=", 1) for l in old if "=" in l and not l.startswith("#")))
     write(f, "\n".join(old + [f"{k}={v}" for k, v in extra.items()]) + "\n")
 dump_pretty(f"{RP}/ui/_ui_defs.json", {"ui_defs": ["ui/mi/machine_screens.json", "ui/mi/guide.json", "ui/mi/panel.json"]})
-# The game's own file for block containers, extended: only containers of this add-on (told by their title) get another screen.
-dump_lines(f"{RP}/ui/data_driven_container_screen.json", {
-    "namespace": "data_driven_container",
-    "screen": {"$mi_title|default": "$container_title", "modifications": [{"array_name": "variables", "operation": "insert_back", "value": [
-        {"requires": f"($mi_title = 'mi:{s}')", "$screen_content": f"{NSP}.{TANK if s == TANK_HATCH else s}", "$screen_bg_content": "common.screen_background", "$screen_background_alpha": 0.4} for s in L]}]}})
 print(f"{len(L)} machine screens, {len(display_items())} display items in {len(seen)} pictures, most slots: {max((l['slots'], s) for s, l in L.items())}")

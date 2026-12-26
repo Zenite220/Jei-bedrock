@@ -275,13 +275,16 @@ def build_world(module, known, tags, misc, fluids, gear, variants):
         stations[c["recipeType"]] += [f"{MI}:{w}" for w in c["workstations"] if f"{MI}:{w}" in known and f"{MI}:{w}" not in stations[c["recipeType"]]]
     # what the recipe search looks through: every name an item has in the languages of the mod, without accents (ui/guide.js folds the same way)
     fold = lambda s: unicodedata.normalize("NFC", re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFD", s.lower())))
-    words = collections.defaultdict(dict)
+    words, portuguese = collections.defaultdict(dict), {}
     for path in sorted(glob.glob(f"{RP}/texts/*.lang")):
         for line in open(path, encoding="utf-8"):
             m = re.match(rf"(?:item\.|tile\.)?({MI}:[a-z0-9_/]+)(?:\.name)?=(.*)", line.rstrip("\n"))
             if m:
                 words[m[1]][fold(re.sub("\u00a7.", "", m[2]))] = 1
+                if path.endswith("pt_BR.lang") and m[1] in names:
+                    portuguese[m[1]] = re.sub("\u00a7.", "", m[2]).lower()
     vanilla = load(f"{DATA}/texts/vanilla_pt_BR.json") if os.path.exists(f"{DATA}/texts/vanilla_pt_BR.json") else {}
-    module("names", WORDS={**{k: "|".join(v) for k, v in sorted(words.items()) if k in names}, **{k: fold(v) for k, v in vanilla.items()}})
+    module("names", WORDS={**{k: "|".join(v) for k, v in sorted(words.items()) if k in names}, **{k: fold(v) for k, v in vanilla.items()}},
+           PT={**{k: v.lower() for k, v in vanilla.items()}, **portuguese})             # with accents, for the text field beside the machines
     module("book", BOOK=guide(known, crafted), ADVANCEMENTS=adv, CRAFT={k: v for k, v in rows.items() if k != "hammer"}, TOOLTIPS=misc["itemTooltips"], NAMES=names, STATIONS=stations)
     return {"files": files, "recipes": {k: len(v) for k, v in rows.items()}, "skipped": skipped}

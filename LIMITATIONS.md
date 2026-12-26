@@ -41,11 +41,11 @@ The behaviour pack registers **26,836** block permutations, 41 % of the server's
 
 | Java | Bedrock alternative | Difference |
 |---|---|---|
-| One screen per machine with slots, gauges and buttons | The same screen for 108 machines, in JSON UI: the mod's backgrounds, slot positions, gauges, side panels, buttons and tooltips, taken from the Java screen classes. Opened by using the block; no helper entity is needed | See "Machine screens" below |
+| One screen per machine with slots, gauges and buttons | The same screen for 108 machines, in JSON UI: the mod's backgrounds, slot positions, gauges, side panels, buttons and tooltips, taken from the Java screen classes. Look at the machine and press "Open", or right-click | Since 1.13.0 the screen belongs to an invisible entity in front of the machine, because a block has at most 54 slots. See "Machine screens" below |
 | (no counterpart) | A screen with details, by sneaking and using the machine with an empty hand: capacity limits, output side, missing blocks | Kept from the earlier versions; it also works if a game update breaks the screens |
 | Capacity limits (mouse wheel on a slot) | Buttons for 1 and 8 more or less on the screen with details | Scripts do not see the mouse wheel. Slot locking works on the machine's screen itself |
 | Screens of item and fluid pipes, with the player's inventory below | The same window, slots, buttons and inventory | Tapping one of your items puts it in the filter, a motor in its slot, and a bucket sets the fluid. Items are pictures: they cannot be dragged, and a tooltip with the name is not shown |
-| Nuclear reactor map with six views | The same map, colours, buttons and tooltips | The Extreme reactor has 69 cells, more than a container has room for: it is shown in two halves, rows 1 to 4 and rows 5 to 9, with an arrow button between them. The other three sizes are shown whole |
+| Nuclear reactor map with six views | The same map, colours, buttons and tooltips, in all four sizes in one piece | None since 1.13.0 |
 | JEI/REI recipe pages | Beside every machine screen, [like JEI](#the-recipe-viewer-beside-the-machines), and in the guidebook: recipes and uses of every item and fluid, search by name | A window with slots, arrows and tabs for the machines, as in JEI; tapping an item leads on to its recipes. Names and amounts stand beside the recipe because a phone shows no tooltips. The search has its own letters to press and finds items of the mod by their name in all 13 languages, with or without accents. Items of the base game are found by English id only, because scripts cannot read translated names. "The item in your hand" works for everything |
 | Forge hammer screen with a slot for the material and one for the hammer | The same window: tap a material in your inventory, then the result | A button chooses 1, 8 or 64 times. Uses the hammer in your hand or the first one you carry; without a hammer only the plain recipes are listed, as in Java |
 | GuideME guidebook | Pages with the original text, pictures and recipes | The 21 interactive 3D scenes become a block list with a plan of each layer. Some pages still name JEI; the viewer in the book does that job. A translated page whose sections differ from the English one can have a paragraph above the recipe instead of below it |
@@ -113,17 +113,26 @@ The behaviour pack registers **26,836** block permutations, 41 % of the server's
 
 ### Machine screens
 
-How it works: the title of the container (`mi:<machine>`) selects the screen, the slots behind the machine's own hold hidden items (`ui_...`) whose icons are the gauges and buttons, and the script changes them while somebody looks. They are removed when the last player closes the screen, and wherever else they turn up. In the tests no display item stayed behind in the world or in an inventory, also when the machine is broken or blown up while open.
+How it works: while a player looks at a machine, an invisible entity stands exactly over the block, a little larger than it. Its name (`mi:<machine>`) selects the screen. Its first slots are those of the machine; the ones behind them hold hidden items (`ui_...`) whose icons are the gauges, buttons and the recipe viewer, and the script changes them while somebody looks.
+
+**Where the items are:** in the block, until somebody opens the screen. Then they move into the entity and exist only there; the machine, its hoppers and its pipes go on working with them. When the last player closes the screen they move back. So they are never in two places. Tested: closing, leaving the game, walking away, breaking and blowing up the machine, killing or removing the entity by command, unloading the chunk, stopping the server while a screen is open, and opening, moving and killing at random with the items counted all the time.
+
+What follows from the entity:
+
+- It is not there while you sneak, hold the wrench, or have hit the machine with a tool in the last 2 seconds, so that the block can be mined and turned. The first hit with a tool on a machine therefore only removes the entity; the second one mines.
+- With a bucket, an upgrade or anything else that does something to the block, the click goes to the block as before.
+- If a click reaches the block before the entity is there, the entity comes in front of your eyes for 2 seconds; press once more.
+- `/kill @e` while a screen is open drops the machine's items and upgrades on the floor. Nothing is lost.
+- Pipes of other add-ons see an empty block while the screen is open. What they put in is moved into the machine twice a second; what they would take out waits until the screen is closed.
 
 Differences from Java that are known without a client:
 
 | Java | Here |
 |---|---|
 | Texts in each player's language | The same, except short lines with a number in them, such as "80 BE/t" or "Temperature: 640": these use the language of the player who opened the machine first |
-| The reactor map of the size Extreme in one piece | Two halves: a container has at most 54 slots, and the map needs one for each of its 69 cells |
 | Real buttons | One tap or click. Under each button lies a hidden item, because a container screen cannot tell the server about a click in any other way. The click drops that item; the script removes it at once, acts, and lays a new one under the button. Nothing goes through the inventory, so the buttons also work when it is full |
 | Lock mode: one click on a slot | The same: while it is on, a button lies over every slot and tank that can be locked to its content or unlocked. Slots that are empty and not locked stay ordinary slots, so that an item can be put there to lock them to it |
-| Machine blocks open their screen themselves | The same, without a helper entity. The window of a block and that of an entity are run by the same part of the game, so the buttons work alike, and hoppers, pipes and breaking go on using the real block |
+| Machine blocks open their screen themselves | An entity in front of the block does |
 | Shift click on a button: all slots, or the previous view | Shift click or the other mouse button; not with touch |
 | The lock button is per player | It counts for everybody at that machine |
 | Shift click: tank, matching slots, free slots, upgrade panel | The same order, but the game first drops the item somewhere and the script sorts it in the next tick. With touch the game does not tell a tap on a slot from a quick move, so there an item stays in the slot it was put in if it belongs there |
@@ -134,17 +143,15 @@ Differences from Java that are known without a client:
 
 #### The recipe viewer beside the machines
 
-A container has at most 54 slots, and everything that is drawn needs one. So the viewer has a small list of its own, and an open recipe borrows the slots that draw the gauges and buttons of the machine; they are filled again when it closes.
+It stands at the right edge of the screen, 6 columns by 10 rows, and stays there while a recipe is open.
 
 | JEI in Java | Here |
 |---|---|
-| All items of the game in the list | What the open machine makes, up to 28 on a page (12 or 16 beside machines with many slots). Beside blocks without recipes: everything of this mod. The search finds all items that have a recipe |
-| Typing in a text field | Letters on the screen, because a text field in such a screen does not reach the script |
-| Everybody has a viewer of their own | It counts for everybody who has the same machine open |
+| All items of the game in the list | All items that have a recipe or a use, those of this mod first: 27 pages of 60. Items without either are not listed |
+| Typing in a text field shows all matches together | The field filters the page that is open, because the script never learns what is typed. The two arrows then lead to the next page with a match. The button with the keyboard opens a search with letters on the screen, which shows all matches together |
+| Everybody has a viewer of their own | The page and the open recipe count for everybody at the same machine; the text field is your own |
 | + of this mod locks the slots of the machine | + moves the items, as it does for other machines. While the lock mode is on, it locks the slots as in Java |
 | + in crafting tables and other screens of the game | Only in the machines of this add-on; those screens belong to the game |
-| Pages for the configurable chest | None: its 27 slots leave no room |
-| The "0" on an empty slot that a running recipe reserves | Not in the Assembler and the big item hatches: three neighbours share the slot of their frames. Slots locked by the player have it |
 | Bookmarks, recipe trees, cheating items in | None |
 
 If the screens look wrong after a game update, the machines still work: details, tanks and settings are on the screen with details, which uses other files.
@@ -268,7 +275,7 @@ No game client could run here, and the free client library for tests cannot use 
 4. Five vanilla sound names that could not be confirmed on the server (marked in the checklist).
 5. Animation speed of the 165 animated block textures.
 6. **Machine screens, the first thing to look at.** The contents of all 108 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, tooltips, touch and controller are unconfirmed, except that the screens open and are laid out as intended on a phone (a player's picture of the Assembler). Names of touched items show since 1.8.1 (a player's picture). The way buttons work since 1.3.2, by dropping the item under them, works for that player in another add-on; in this one it is unconfirmed. The same goes for the hints on empty slots and for telling a shift click from an item put down with the pointer. Pipes, hammer, recipes, search, advancements and details, new in 1.9.0: opened and driven on the server and drawn off-line, not seen in the game. The line to type in the search needs a look first, because it could not be drawn off-line.
-   Since 1.12.0 also the recipe viewer: whether it covers the machine completely, opens without delay on a phone, and whether both halves of a double button (left/right arrows, letters) react.
+   New in 1.13.0 and the first thing to try: whether the button "Open" shows on touch, whether it opens at once, whether the list at the right edge is complete, and whether the text field filters.
 7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.
 8. The industrialist: it uses the model, animations and clothes of the game's own villager by name, and those names are only in the client's files.
 9. How flying with the jetpack, gravichestplate and quantum chestplate feels, and the fuel bar on tools.

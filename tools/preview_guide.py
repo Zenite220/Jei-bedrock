@@ -198,6 +198,8 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
     if ref == "common.button" or o.get("type") == "button":
         return                                         # only an area to click
     if ref == "common.item_renderer":
+        if len(row) > 3 and row[3] == "air":
+            return
         o, row = {**o, "type": "image"}, (row[0], item_picture(row[3]))
     af = o.get("anchor_from", "center")
     ax = 0 if "left" in af else 1 if "right" in af else .5

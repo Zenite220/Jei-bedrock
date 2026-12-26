@@ -11,7 +11,7 @@ import sys
 from PIL import Image
 
 from common import *
-from ui_layout import TANK, TANK_HATCH, TEXTS, display_items, layouts, screen_texts
+from ui_layout import NAMELESS, TANK, TANK_HATCH, TEXTS, display_items, layouts, screen_texts
 
 fails, passed = [], []
 
@@ -353,7 +353,7 @@ check("manifests agree", [] if man[BP]["header"]["version"] == man[RP]["header"]
 LAY, uif = layouts(), load(RP + "/ui/mi/machine_screens.json")
 own = {k.partition("@")[0]: k.partition("@")[2] for k in uif if k != "namespace"}
 # controls of the game's ui_common.json these screens build on
-COMMON = {"container_item", "item_renderer", "hover_text", "empty_panel", "toggle", "container_gamepad_helpers", "selected_item_details_factory", "item_lock_notification_factory", "root_panel", "close_button",
+COMMON = {"container_item", "item_renderer", "hover_text", "empty_panel", "toggle", "container_gamepad_helpers", "selected_item_details_factory", "item_lock_notification_factory", "root_panel", "light_close_button",
           "inventory_take_progress_icon_button", "flying_item_renderer", "inventory_selected_icon_button", "gamepad_cursor_button", "screen_background", "highlight_slot_panel"}
 VANILLA_PICTURES = {"textures/ui/purpleBorder"}
 bad, total = [], 0
@@ -401,6 +401,9 @@ check("every machine's container has the title and the slots of its screen", [s 
       + [s for s in D["machines"] if s not in LAY], len(LAY))
 shown = display_items()
 check("display items exist and are hidden", [k for k in shown if k not in ifiles or not ifiles[k]["description"]["menu_category"].get("is_hidden_in_commands")] + [k for k in ifiles if k.startswith("ui_") and k not in shown], len(shown))
+nameless = [k for k in shown if k in ifiles and "\u00a7" == ifiles[k]["components"]["minecraft:display_name"]["value"][:1]]
+check("display items without a name are marked, and tooltips look for the mark", [k for k in nameless if ifiles[k]["components"]["minecraft:display_name"]["value"] != NAMELESS]
+      + ([] if json.dumps(uif, ensure_ascii=False).count(f"- '{NAMELESS[2:6]}') = #hover_text") == json.dumps(uif).count("\"named\"") else ["machine_screens.json"]), len(nameless))
 check("screen texts exist in every language", [(l, k) for l, t in screen_texts().items() for k in TEXTS if not t.get(k)], len(TEXTS))
 
 # ---- the Mekanism add-on

@@ -156,6 +156,10 @@ def fluid_items():
 NUCLEAR_FLUIDS = ["water", "high_pressure_water", "heavy_water", "high_pressure_heavy_water"]
 
 
+# The name of display items that have none. It cannot be seen, but it is a text: tooltips look for it, or they would be drawn as a small empty box.
+NAMELESS = "\u00a7r\u00a78\u00a79\u00a7r"
+
+
 def display_items():
     """Hidden item -> translation key of its name (None: the script always names it)."""
     data, ui = load(f"{DATA}/items.json"), load(f"{DATA}/ui.json")

@@ -5,7 +5,7 @@ import shutil
 from PIL import Image, ImageDraw
 
 from common import *
-from ui_layout import SEGMENT, TANK, TANK_HATCH, lang_lines, shape_names, layouts, display_items, fluid_items, nuclear_items, NUCLEAR_FLUIDS
+from ui_layout import NAMELESS, SEGMENT, TANK, TANK_HATCH, lang_lines, shape_names, layouts, display_items, fluid_items, nuclear_items, NUCLEAR_FLUIDS
 
 UI, NSP = "textures/ui/mi/", "mi_machine"
 TEX = f"{ASSETS}/textures/gui"
@@ -187,7 +187,7 @@ def mappings(click, other, tail=()):
 # what is shown only while slot $i is empty, or only while the name of the item in it contains MARK
 MARK = "\u00a78\u00a78"
 when = lambda test: [details, bound("#hover_text"), {"binding_type": "view", "source_property_name": test, "target_property_name": "#visible"}]
-if_named, if_empty, if_marked = when("(not (#hover_text = ''))"), when("(#hover_text = '')"), when(f"(not ((#hover_text - '{MARK}') = #hover_text))")
+if_named, if_empty, if_marked = when(f"((not (#hover_text = '')) and ((#hover_text - '{NAMELESS[2:6]}') = #hover_text))"), when("(#hover_text = '')"), when(f"(not ((#hover_text - '{MARK}') = #hover_text))")
 
 # the name of the item in whatever collection the slot belongs to
 any_text = {"binding_type": "collection", "binding_name": "#hover_text", "binding_name_override": "#hover_text", "binding_collection_name": "$item_collection_name"}
@@ -267,7 +267,7 @@ controls = {
             {"root_panel@common.root_panel": {"size": "$size", "layer": 1, "controls": [
                 {"background": {"type": "image", "texture": "$background", "size": "$size", "layer": 1}},
                 # Java has no such button; without a keyboard there must be one
-                {"close@common.close_button": {"ignored": "(not $touch)", "anchor_from": "top_right", "anchor_to": "bottom_right", "$close_button_offset": [0, 0], "layer": 10}},
+                {"close@common.light_close_button": {"ignored": "(not $touch)", "anchor_from": "top_right", "anchor_to": "bottom_right", "$close_button_offset": [0, 0], "layer": 10}},
                 {"container_panel": {"type": "panel", "layer": 5, "controls": [
                     {f"title@{NSP}.text": {"text": "$title", "offset": [8, 6], "max_size": "$title_size", "layer": 2}},
                     {f"inventory_label@{NSP}.text": {"text": "container.inventory", "offset": "$label_at", "layer": 2}},

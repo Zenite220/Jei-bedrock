@@ -1,0 +1,845 @@
+# Texts of the manual in the pause menu. [page] Title; plain line: what it is for; ">": how to use; "*": hint. {id} becomes the item's name in the language of the game.
+[words.title] Modern Industrialization: Complete Guide
+[words.close] Tap the book to close
+[words.what] What it is for
+[words.use] How to use
+[words.make] How to make
+[words.examples] Example recipes
+[words.numbers] Numbers
+[words.materials] Blocks you need
+[words.used] Used to make
+[words.hints] Tips
+[words.more] and {0} more
+[words.layer] Layer {0} of {1}:
+[words.ready] Done! The structure is complete.
+[words.kinds] {0} recipes
+[words.upto] recipes of up to {0} BE/t
+[words.makes] makes up to {0} BE/t
+[words.steam] up to {0} mB of steam per tick
+[words.steam_hp] up to {0} mB of high pressure steam per tick
+[words.stores] stores {0} BE
+[words.tank] holds {0} buckets
+[words.barrel] holds {0} stacks of one item
+[words.fluid] tanks: {0} x {1} buckets
+[words.slots] item slots: {0}
+[words.upgrade] +{0} BE/t each
+
+[chapter.start] First steps
+[chapter.steam] Steam Age
+[chapter.machines] Machines
+[chapter.multiblocks] Multiblocks
+[chapter.power] Energy
+[chapter.pipes] Pipes and storage
+[chapter.materials] Ores and materials
+[chapter.parts] Parts and upgrades
+[chapter.fluids] Fluids and chemistry
+[chapter.nuclear] Nuclear and endgame
+[chapter.gear] Tools and armor
+[chapter.addons] Other add-ons
+
+[welcome] Welcome
+**Modern Industrialization** turns Minecraft into a factory. You start with a hammer and a steam boiler, and end with fusion reactors, quantum armor and a machine that copies items.
+The idea of the add-on is to **automate**: every resource can, and should, be made by machines joined with pipes and cables.
+> The pictures in the left column are the **chapters**. Tap one, and the list next to it shows its **pages**. Drag the list or the text to see the rest.
+> Pages about machines show the screen on top and the block below. On pages about multiblocks the structure **builds itself**, block by block, in 30 seconds, and then starts again.
+> In recipes, the yellow line says **where** to make it, the line below says what goes in, and the green one what comes out.
+* Follow the chapters in order: they go along with the progress of the game.
+* All recipes of the add-on, with a search, are in the {guidebook}, the item.
+
+[progress] The order of progress
+A path that works from beginning to end. Each step has its own page in this guide.
+> **1.** Make the {forge_hammer} and turn copper and tin into **bronze**.
+> **2.** Make a {bronze_boiler} and the {bronze_compressor}: plates now cost half. Then make the {bronze_mixer}, the {bronze_macerator} and the {bronze_cutting_machine}.
+> **3.** Build the {coke_oven} and the {steam_blast_furnace} to make **steel**.
+> **4.** With steel, build the {steam_quarry}: it gives ores without end.
+> **5.** Make rubber, cables and the {lv_steam_turbine}: the **Electric Age** begins. The {assembler} is the first electric machine worth having several of.
+> **6.** Build the {electric_blast_furnace} for aluminum and silicon, and the {oil_drilling_rig} for oil.
+> **7.** Stainless steel, {vacuum_freezer} and {distillation_tower}. Then titanium, high pressure and the {implosion_compressor}.
+> **8.** {nuclear_reactor}, {fusion_reactor}, {plasma_turbine} and, at last, the quantum items and the {replicator}.
+* What you build in the Steam Age is outdated soon. Do not spend too much time on it; the electric machines are here to stay.
+
+[energy] Energy: BE and steam
+The machines of this add-on work with **BE**, the same unit as in other Bedrock add-ons. **BE/t** is how much is used or made per tick; one second has 20 ticks.
+**Bronze and steel** machines use **steam**: 1 mB of steam is worth 10 BE. **Electric** machines use BE, which comes through cables.
+> A recipe of 20 BE/t that takes 10 seconds uses 20 x 200 ticks = 4,000 BE, or 400 mB of steam.
+> Steam comes from boilers. Turbines turn steam into BE. Diesel generators burn liquid fuel.
+* mB is a millibucket: 1,000 mB are 1 bucket.
+
+[screens] How to use the screens
+Every machine opens with a tap. On its screen the left side takes the ingredients, the arrow shows the progress, the right side holds the result, and the bolt or the tank shows the energy.
+> **Padlock:** tap it and then a slot to keep that slot for one item or fluid. Nothing wrong gets in there.
+> **Orange arrow:** sends finished items by itself to the block at the output side. **Blue arrow:** does the same with fluids.
+> **Panel on the right:** the place for the redstone module, upgrades, the hull and the overdrive module (electric machines and electric multiblocks only).
+> **Tanks:** tap with a bucket or tank in hand to fill or empty. With the {trash_can} in hand the tank is emptied.
+> **Details:** sneak and use the machine with an empty hand. There you can limit how many items fit into each slot and choose the output side.
+* The small bar at the bottom of an electric machine is its efficiency: the longer it works without a stop, the faster it gets.
+* With locked outputs an {assembler} can run up to 3 recipes without mixing them.
+
+[forge_hammer]
+The first tool of the add-on. It makes plates, bolts, dusts and other parts by hand, without energy, and doubles ores.
+> Place it on the ground and use it with a tap. Choose the material, then what to make.
+> With a **hammer** (iron, steel, diamond or netherite) the recipes give more and new ones appear. The hammer wears out.
+> Iron, copper and tin ores give 2 raw ores without a hammer and 3 with one.
+* Mine ores with Silk Touch to be able to put the block into the {forge_hammer}. The {steam_mining_drill} already does so.
+* Once you have the {bronze_compressor}, stop making plates here: the machine makes one plate from each ingot.
+
+[wrench]
+Turns machines, sets up pipes and shows what is missing in a multiblock.
+> **On a machine:** turns the front. While sneaking, moves the output side. The point you tap (middle, edge or corner) picks the direction.
+> **On the end of a pipe:** switches between input, input and output, output, and off.
+> **Sneaking on a pipe, tank or barrel:** takes the block down at once. Tanks and barrels keep what is inside.
+> **In hand, near an unfinished multiblock:** missing blocks appear, and red marks on wrong ones.
+
+[guidebook]
+The original book of the mod: pages, a search over **all recipes**, what each item is used for, and the advancements. You get one when you first enter the world.
+> Hold the book and use it. On a phone, tap the button **Open**.
+> The magnifying glass finds an item by name. Tap an item to see how it is made; tap again to see where it is used.
+> The cup shows the advancements. Tap one to see what to do.
+* This guide in the menu teaches; the book is for looking up recipes while you play.
+
+[trouble] Not working? Look here
+The most common problems and how to solve them.
+> **The machine does not start:** energy or steam is missing, the output is full, a slot is locked to another item, or the recipe needs a stronger machine. Bronze ones only do recipes of up to 20 BE/t, steel ones up to 40.
+> **The item pipe moves nothing:** new connections let nothing through until you put items into the filter or switch from whitelist to blacklist. Check **both** ends.
+> **The fluid pipe does not connect:** use the {wrench} on its end. Pipes of different colors do not connect, and a pipe carries only one fluid at a time.
+> **The cable does not connect to the machine:** electric machines start at low voltage (LV). An MV cable only connects to a machine with an {advanced_machine_hull}, or use a transformer.
+> **The multiblock says the structure is invalid:** hold the {wrench} near it, or sneak and use the controller with an empty hand to see the list of what is missing.
+> **The multiblock is valid but does not work:** check that it has every hatch it needs (input, output, and energy or steam).
+> **The redstone module stopped everything:** sneak and use the machine with an empty hand to see the options, or take the module out.
+
+[bronze] Bronze
+The metal of the Steam Age. The boiler, the first machines, pipes and tanks are made of it.
+> Turn copper and tin ingots into dust on the {forge_hammer}. Put 3 copper dusts and 1 tin dust together and smelt the bronze dust in a furnace.
+> In the {bronze_mixer} the same mix gives more.
+* 9 tiny piles of dust are 1 dust. Nuggets work as well.
+* Tin is not part of the normal game: look for {tin_ore} below height 64.
+
+[fire_clay] Fire clay bricks
+They withstand heat. Used for boilers, the {steam_blast_furnace} and other hot machines.
+> Turn bricks into {brick_dust} on the {forge_hammer}, mix it with clay for {fire_clay_dust} and smelt that in a furnace.
+> {fire_clay_brick}: four make one block.
+* The {steam_blast_furnace} alone needs 29 blocks. Use the {bronze_mixer} for the mix.
+
+[boiler] Boilers
+They burn fuel to boil water into **steam**, which runs bronze and steel machines and the turbines.
+> Add water (bucket, pipe or pump) and a fuel such as coal, {coke} or wood. It heats up slowly and only makes steam when hot.
+> Steam goes to machines next to it by itself. For longer ways use fluid pipes.
+> A hot {bronze_boiler} feeds 4 bronze machines at once. The {steel_boiler} makes twice as much.
+* {coke} burns 4 times longer than coal.
+* If the water runs out it just stops; fill it again. Nothing explodes.
+
+[water_pump] Water pumps
+They give water without end, for boilers and for chemistry.
+> Surround the pump with 8 water source blocks at its own height. Each one counts.
+> The pump sends the water to the block at its output side. Change that side with the {wrench} while sneaking.
+> With all 8 blocks, the bronze one makes 1 bucket every 5 seconds, the steel one 2 and the electric one 16.
+* The bronze and steel ones need steam. Put the boiler next to it: steam goes over and water comes back.
+
+[steam_machines] Steam machines
+The first machines: compressor, mixer, macerator, cutting machine and furnace, in bronze and steel. They do the work of the hammer with a better yield, and on their own.
+> Put the machine next to a boiler or bring steam with a pipe. They take items, steam and fluids from any side.
+> Add the ingredients, wait for the arrow and take the result, or turn on the automatic output.
+> **Bronze:** recipes of up to 20 BE/t. **Steel:** up to 40 BE/t and twice the speed.
+* Make the {bronze_compressor} first: it halves the cost of plates.
+* To move a machine, break it with a pickaxe.
+
+[steel] Steel
+Opens up steel machines, the steam quarry and then the whole Electric Age.
+> **1.** Bake coal in the {coke_oven} for {coke}.
+> **2.** Grind the coke in the macerator for {coke_dust}.
+> **3.** Mix it with iron dust in the mixer: you get {uncooked_steel_dust}.
+> **4.** Smelt that dust in the {steam_blast_furnace}.
+* Later, in the {electric_blast_furnace}, 4 iron dusts and 1 carbon dust give 5 ingots at once.
+* Having two or three blast furnaces saves a lot of waiting.
+
+[steel_upgrade]
+Turns a bronze machine into the steel version without losing the machine.
+> Put the upgrade and the bronze machine together on the crafting table, or sneak and use the upgrade on a placed machine.
+* Steel machines are twice as fast and take recipes of up to 40 BE/t.
+
+[rubber] Rubber and the first cables
+Every electric cable needs {rubber_sheet}. It is the last step before electricity.
+> **1.** Mix {coke_dust} with water in the mixer: you get {fluid|modern_industrialization:raw_synthetic_oil}.
+> **2.** Run that oil through the {steam_blast_furnace}: it becomes {fluid|modern_industrialization:synthetic_oil}.
+> **3.** Mix the oil with paper for {rubber_sheet}. The paper can come from wood, through {wood_pulp}.
+> **4.** Make wires in the wiremill and add the rubber for cables.
+* Automate this early: you will use hundreds of cables. With oil, rubber gets much cheaper.
+
+[overclock] Overclock and lubricant
+Electric machines get **faster** the longer they work without a stop. This is called efficiency, the small bar at the bottom of the screen.
+> A machine climbs up to 320 BE/t on its own, an electric multiblock up to 1,280 BE/t. Upgrades raise that limit.
+> When it stops, efficiency falls bit by bit. The {overdrive_module} prevents that.
+> {fluid|modern_industrialization:lubricant}: use a bucket or tank of it on the machine to raise efficiency at once. Every 25 mB is 1 point.
+* Faster also means more BE per tick, but the whole recipe costs the same.
+* One machine that never stops is worth more than three that always do.
+
+[macerator] Macerator
+It grinds. Every ore gives more dust than a furnace gives ingots, and old parts become dust again.
+> Put in raw ore or ingots. 3 raw ores become 4.5 dusts.
+> Smelt the dust for ingots or use it in mixes.
+* It also recycles tools, blocks and machines of the add-on.
+
+[compressor] Compressor
+Presses ingots into **plates**, one for one, and bends plates and rings. It is the first machine to make.
+> One ingot gives one plate; a double ingot gives two.
+
+[cutting_machine] Cutting machine
+Cuts ingots, rods and logs with a better yield: rods, bolts, rings, gears, planks and slabs.
+> It needs a little {fluid|modern_industrialization:lubricant} for every cut. Mix redstone with {fluid|modern_industrialization:creosote} to get it.
+* A log gives 6 planks here instead of 4.
+
+[mixer] Mixer
+Mixes dusts and fluids: bronze, uncooked steel, fire clay, rubber, lubricant, diesel and concrete.
+> It has 4 item slots and tanks for fluids. Add everything the recipe asks for and wait.
+
+[furnace] Furnace
+Does all a normal furnace does, without coal inside. On steam it uses 10 times less fuel.
+> The bronze one runs at normal speed, the steel one at twice that, and the electric one speeds up on its own.
+
+[packer] Packer
+Puts simple parts together: double ingots, blocks, blades, pipes, double and quadruple fuel rods.
+> For blocks and double ingots add the template too ({packer_block_template} or {packer_double_ingot_template}). The template is not used up.
+* Only exists in steel and electric.
+
+[unpacker] Unpacker
+The opposite of the packer: splits blocks, ingots, casings and machines into the parts they are made of.
+> Useful when you change your mind: a hatch turns back into a casing and a barrel, without loss.
+* Only exists in steel and electric.
+
+[wiremill] Wiremill
+Turns plates into **wires** and wires into **fine wires**, used for cables, coils, motors and circuits.
+> One plate gives 2 wires. One wire gives 4 fine wires.
+* Only exists in steel and electric.
+
+[polarizer] Polarizer
+Magnetizes rods and wires. All motors need that.
+> Put in the steel rod or the cupronickel wire and take the magnetic part.
+
+[assembler] Assembler
+The most useful electric machine. Makes circuits, motors, machines, casings, batteries and hatches, nearly always cheaper than on the crafting table.
+> It has 9 input slots, 3 outputs and 2 tanks, so it can handle up to 3 recipes at once.
+> Lock the slots with the padlock so that recipes do not mix.
+* Start with hulls, analog circuits, motors, pistons, robot arms and conveyors. After that the other machines are almost free.
+
+[centrifuge] Centrifuge
+Spins very fast to **separate**: carbon from coal, oxygen from liquid air, uranium 235, oil from plants and rare gases.
+> Put in the material and collect the various outputs. If one of them is full, it stops.
+
+[electrolyzer] Electrolyzer
+Splits materials with electricity: water into hydrogen and oxygen, bauxite into aluminum and titanium, salt into sodium and chlorine.
+> It also gets chromium, manganese and platinum out of acid solutions and, with a {singularity} inside, makes {fluid|modern_industrialization:uu_matter}.
+* There are many outputs: connect one pipe for each fluid.
+
+[chemical_reactor] Chemical reactor
+Makes fluids and items **react**: acids, plastics, biodiesel, cleaning of oil products and doped silicon.
+> It has 3 item slots and 3 tanks for input, and the same for output. Lock the tanks so one fluid does not take the place of another.
+
+[distillery] Distillery
+Gets **one** part out of a fluid. It is the small version of the {distillation_tower}.
+> The same fluid has several recipes. **Lock the output tank** to the fluid you want to choose one.
+* The rest of the fluid is lost. To use all of it build the {distillation_tower}.
+
+[configurable_chest]
+A chest of 27 slots with locks and automatic output. Great for sorting and feeding rows of machines.
+> Lock each slot to an item: only that goes in. Turn on the orange arrow to send items to the output side.
+
+[configurable_tank]
+The same for fluids: 9 tanks of 16 buckets, with locks and automatic output.
+> Lock each tank to a fluid and connect pipes. Good for the many products of chemistry.
+
+[trash_can]
+Destroys every item or fluid that goes in. Keeps the factory from stopping because of a full output.
+> Run a pipe with the leftovers to it. With it in hand, tap a tank on the screen of a machine to empty it.
+
+[replicator]
+Copies almost any item of the game. It is the last machine of the add-on.
+> Put in the item to copy and supply {fluid|modern_industrialization:uu_matter}. Each copy uses 100 mB.
+* Items that hold other items, such as shulker boxes and bundles, cannot be copied.
+
+[how_multiblocks] How multiblocks work
+A multiblock is a machine made of many blocks. The main block is the **controller**. Items, fluids and energy pass through **hatches**, which take the place of some blocks in the wall.
+> **1.** Place the controller with its front towards you, with room behind it.
+> **2.** Hold the {wrench}: pictures of the missing blocks appear. Place them one by one. A wrong block gets a red mark.
+> **3.** Replace some blocks of the wall with hatches. Hold a hatch to see where it may go.
+> **4.** Open the controller. When it says the structure is valid, it is ready.
+> **5.** Put items into the input hatches and take them from the output ones. Pipes and hoppers connect to them.
+* Electric multiblocks always need the {lv_energy_input_hatch}: without it there is no energy.
+* Sneak and use the controller with an empty hand to see the list of missing materials. In creative mode there is also a button there that builds everything.
+* On the next pages the hatches are only an example. They can go in other places of the wall.
+
+[item_hatches] Item hatches
+The doors through which items enter and leave a multiblock.
+> Place one instead of a block of the wall. The **input** takes the ingredients; the **output** holds the products and can send them out by itself.
+> You can use several. Better hatches have more slots.
+* A hatch of steel or better in a steam multiblock makes it twice as fast.
+* An input hatch can be turned into an output hatch on the crafting table, and back.
+
+[fluid_hatches] Fluid hatches
+They do the same for fluids: steam, water, oil, fuels and gases.
+> Each hatch has one tank. Connect a fluid pipe or use a bucket. For two different fluids use two hatches.
+* Steam multiblocks need an input one to get their steam.
+
+[energy_hatches] Energy hatches
+They bring electricity into electric multiblocks. The **output** ones take the energy out of turbines and large generators.
+> Each only connects to cables of its own voltage: LV, MV, HV, EV or superconductor.
+> If one is not enough, add more or use one of a higher voltage.
+
+[coke_oven]
+The first multiblock. Turns coal into {coke}, the base of steel and a strong fuel.
+> Bring steam to the fluid hatch and put coal into the item one.
+> The fluid output hatch is optional: it collects {fluid|modern_industrialization:creosote}, good for lubricant and generators. Without it the creosote is lost.
+* The bricks are those of the normal game.
+
+[steam_blast_furnace]
+Makes {steel_ingot}, {fluid|modern_industrialization:synthetic_oil} and other hot things of up to 40 BE/t.
+> Bring steam to the fluid hatch. Put in {uncooked_steel_dust} and wait 30 seconds per ingot.
+> Gunpowder used on the controller doubles the speed for 2 minutes. This also works for the {coke_oven} and the {steam_quarry}.
+
+[steam_quarry]
+Uses up **drills** and gives back ores, without digging anything around it. Endless resources.
+> Bring steam and put drills into the input hatch. A drill lasts many rounds: a bronze one has a 4% chance to be used up in each.
+> The drill decides what comes out: **copper** gives stones, **bronze** gives iron, coal, lignite, copper, tin, gold and redstone.
+* Connect the output to a big chest. When the output is full, it stops.
+* Gold, steel, stainless steel and titanium drills only work in the {electric_quarry}.
+
+[electric_blast_furnace]
+Known as the **EBF**. Makes aluminum, silicon, quick steel, stainless steel, titanium, platinum and the nuclear metals.
+> Needs energy, item input and output. Some recipes also use gases, so add a fluid hatch.
+> The animation shows the version with {cupronickel_coil}. With {kanthal_coil} instead it takes stronger recipes. Choose the shape with the button on the left of the screen.
+* Metals that come out **hot** need the {vacuum_freezer} or the {heat_exchanger} before use.
+* The first important use: {bauxite_dust} becomes aluminum nuggets.
+
+[large_steam_boiler]
+Makes 256 mB of steam per tick, as much as 32 bronze boilers, and gets twice as much out of coal.
+> Needs water, fuel and a steam output. Liquid fuels work too, with one more fluid hatch.
+* It loses 80% of the heat that is not used. It works best at full load.
+
+[advanced_large_steam_boiler]
+The better large boiler: 1,024 mB of steam per tick.
+> Works like the {large_steam_boiler}, with stronger casings.
+* One of them feeds eight MV steam turbines.
+
+[electric_quarry]
+The same quarry, now electric and faster. Takes every drill.
+> **Gold:** blocks of the Nether, even ancient debris. **Steel:** diamond, lapis, lead, nickel, bauxite, salt, emerald, quartz and antimony. **Stainless steel:** titanium, tungsten, monazite and platinum. **Titanium:** uranium and iridium.
+> The structure is that of the {steam_quarry}, with an energy hatch instead of the steam one.
+* It is the only way to get titanium, platinum and iridium ore.
+* With upgrades it gets much faster.
+
+[oil_drilling_rig]
+Gets **oil** from below the bedrock. Works anywhere in the world and never runs dry.
+> Use aluminum drills for crude oil, stainless steel ones for shale oil, or copper ones for water.
+> Needs item input, fluid output and energy. It is tall: leave room above.
+* Oil gives fuel, plastic and cheap rubber. See the chapter on fluids.
+
+[large_tank]
+A giant tank. Holds 64 buckets for **each block** of the structure.
+> Choose the size on the screen: width 3, 5 or 7; height and depth from 3 to 7. The animation shows the smallest.
+> Only pipes connect to it, at the controller or at a {large_tank_hatch}.
+* **Do not break the controller** while the tank is full: the fluid is lost.
+
+[vacuum_freezer]
+It cools. Turns hot ingots into normal ones and makes {fluid|modern_industrialization:liquid_air} and {fluid|modern_industrialization:cryofluid}.
+> With an {air_intake} inside it makes liquid air out of nothing. The part is not used up.
+* Without it there is no stainless steel, titanium or kanthal.
+
+[distillation_tower]
+Splits a fluid into **all** its parts at once, one per layer.
+> The fluid goes in at the bottom. Each layer above needs an output hatch and gives one of the products, in the order of the recipe.
+> Choose the height on the screen, from 2 to 10 floors. A tower with fewer layers loses the last products.
+* It needs more than 320 BE/t, so use an MV hatch or better.
+
+[pressurizer]
+Presses water and steam to **high pressure**, and back again. 1 mB of high pressure steam is worth 8 mB of the normal one.
+> Used for the first filling of high pressure boilers and the reactor.
+* Pressing water costs a lot. Get it back with the {heat_exchanger}.
+
+[heat_exchanger]
+Swaps heat between two fluids. Turns high pressure steam into normal steam and **gives back the high pressure water** to use again.
+> Put the hot steam into one hatch and cold water into the other. Both come out swapped.
+> It also cools hot ingots at once with {fluid|modern_industrialization:cryofluid}, much faster than the {vacuum_freezer}.
+
+[high_pressure_large_steam_boiler]
+A boiler for **high pressure steam**: 256 mB per tick, worth 2,048 mB of normal steam.
+> Needs high pressure water, made in the {pressurizer}.
+* Send the steam to the {large_steam_turbine} or the {heat_exchanger}.
+
+[high_pressure_advanced_large_steam_boiler]
+The biggest of the boilers: 1,024 mB of high pressure steam per tick, enough to make more than 80,000 BE/t.
+> Works like the smaller one, with more advanced parts.
+
+[large_steam_turbine]
+Turns steam into electricity in large amounts: up to 163,840 BE/t.
+> Takes normal steam (10 BE per mB) and high pressure steam (80 BE per mB), also of heavy water.
+> Needs an energy output hatch of EV or higher to handle all of it.
+* It does not give the water back. To keep high pressure water, send the steam through the {heat_exchanger} first.
+
+[large_diesel_generator]
+Burns liquid fuel and makes up to 163,840 BE/t.
+> Connect the fuel to an input hatch; the energy leaves through the energy hatch.
+* Use {fluid|modern_industrialization:boosted_diesel}: it is the fuel with the most energy.
+
+[implosion_compressor]
+Uses explosions to press the hardest materials: tungsten, beryllium, blastproof alloys, iridium plates and **diamonds**.
+> Every recipe uses one {industrial_tnt}. The explosion stays inside the machine.
+* Diamond dust becomes a diamond again here.
+
+[nuclear_reactor]
+Makes a huge amount of energy from nuclear fuel, and is the only way to get **plutonium**. Also makes deuterium and tritium for fusion.
+> The structure keeps the heat in. On top are two kinds of hatches: {nuclear_item_hatch}, with fuel rods, and {nuclear_fluid_hatch}, with water that turns into steam.
+> There are four sizes. The animation shows the small one.
+* **It does not explode.** If it gets too hot, only the parts inside break.
+* Read the Nuclear chapter before spending materials.
+
+[fusion_reactor]
+Joins deuterium, tritium and helium-3 into {fluid|modern_industrialization:helium_plasma}, the strongest fuel in the game.
+> Needs 160,000 BE/t to run, two fluids going in and two outputs.
+> The easiest recipe uses only deuterium. The one with helium-3 and tritium is the fastest.
+* Also connect a second output hatch for the gases left over.
+
+[plasma_turbine]
+Turns {fluid|modern_industrialization:helium_plasma} into energy: 1 million BE per mB and up to 10 million BE/t.
+> Bring the plasma from the {fusion_reactor} with pipes and use a superconductor energy hatch.
+
+[casings] Casings and structure blocks
+The walls of the multiblocks. Each multiblock asks for its own.
+> Make them on the crafting table or, cheaper, in the {assembler}. The **pipe** ones go in the middle of the structure.
+* All can be taken with a pickaxe and used again.
+
+[cables] Cables and voltages
+They carry electricity from generators to machines. Every cable has a **voltage**, which says how much goes through and what it connects to.
+> **LV** (low): tin, copper and silver, up to 2,560 BE/t. **MV** (medium): cupronickel and electrum, 10,240. **HV** (high): aluminum and kanthal, 81,920. **EV** (extreme): annealed copper and platinum, 655,360. **Superconductor**: practically no limit.
+> A cable only connects to machines and hatches of the same voltage. To go from one to another use a transformer.
+> Single-block machines are LV. A better hull changes their voltage.
+* The limit is for the whole network. If energy does not arrive, make two separate networks or go up in voltage.
+* Up to 3 cables or pipes fit into the same block.
+
+[steam_turbine] Steam turbines
+They turn steam into electricity: 1 mB becomes 10 BE. The first generator of the Electric Age.
+> Bring steam with a pipe. Energy leaves **only at the output side**, marked on the block. Put the cable or machine there.
+> The LV one uses 32 mB per tick, MV 128 and HV 512.
+* One LV turbine needs 4 bronze boilers or 2 steel ones, hot.
+
+[diesel_generator] Diesel generators
+They burn liquid fuels and get **twice** the energy out of them that a boiler would.
+> Bring the fuel with a pipe or bucket. Energy leaves at the output side.
+> They only use fuel when someone needs energy.
+* At first burn {fluid|modern_industrialization:creosote}. Later, diesel.
+
+[fuels] Table of fuels
+What each mB of fuel is worth in a diesel generator.
+> {fluid|modern_industrialization:boosted_diesel}: 16,000 BE
+> {fluid|modern_industrialization:diesel}: 8,000 BE
+> {fluid|modern_industrialization:biodiesel}: 5,000 BE
+> {fluid|modern_industrialization:heavy_fuel}: 4,800 BE
+> {fluid|modern_industrialization:creosote} and {fluid|modern_industrialization:light_fuel}: 3,200 BE
+> {fluid|modern_industrialization:naphtha}: 1,600 BE
+> {fluid|modern_industrialization:raw_biodiesel}: 1,000 BE
+> {fluid|modern_industrialization:crude_oil} and {fluid|modern_industrialization:synthetic_oil}: 320 BE
+> {fluid|modern_industrialization:hydrogen}: 40 BE
+> **In turbines:** steam 10 BE, high pressure steam 80 BE, {fluid|modern_industrialization:helium_plasma} 1,000,000 BE.
+* In a large boiler liquid fuel only gives half.
+
+[transformers] Transformers
+They pass energy from one voltage to another.
+> **From low to high** (say LV to MV): 5 sides take and 1 gives. **From high to low**: 1 side takes and 5 give.
+> Turn it with the {wrench} to put the special side where you need it.
+* Swapping the order on the crafting table turns one into the other.
+
+[storage_units] Storage units
+Big batteries as blocks. They keep spare energy for later.
+> They take energy at 5 sides and give it at the output side.
+> Use a {portable_storage_unit}, a drill or the {gravichestplate} on one to charge it.
+* A redstone comparator shows how full it is.
+
+[fluid_pipe] Fluid pipes
+They carry water, steam, oil and gases. Each pipe holds 1 bucket, and the whole network acts as a single tank.
+> Put it next to a tank or machine. If it does not connect, use the {wrench} on its end or tap the block with the pipe in hand.
+> A pipe carries **one** fluid. To run another one next to it use another color: different colors do not connect.
+> Tap its end with an empty hand to choose input, output, priority and the fluid of the network.
+* The bigger the network, the more it carries: 25 pipes move up to 25,000 mB per tick. A tank set to input and output raises that.
+* Dye it with any dye. To clean the network, empty it on the screen of the pipe.
+
+[item_pipe] Item pipes
+They carry items between chests, machines and hatches: 16 items every 3 seconds.
+> Set the ends with the {wrench}: at one it goes **out** of the chest, at the other **into** the machine.
+> Tap the end with an empty hand to open the **filter**. It starts as an empty whitelist, so **nothing passes**. Add the items or switch to blacklist.
+> Do that at both ends. The priority says which target fills first.
+> Motors on the screen of the pipe raise the amount: {motor} +2, {large_motor} +16, {advanced_motor} +64 and {large_advanced_motor} +512 each.
+* The {config_card} copies the filter from one end to another.
+
+[config_card]
+Copies the settings of item pipes and **disguises** pipes as other blocks.
+> **Copy:** sneak and use it on the end of a pipe. **Paste:** use it on another end.
+> **Disguise:** sneak and use it on a full block, such as stone, and then use it on a pipe. This uses up one of that block. To remove it, sneak and use the {wrench}.
+* In the off hand it sets up every pipe you place by itself.
+
+[barrels] Barrels
+They hold many stacks of **a single** item, and stay full when you take them down.
+> Use with the item in hand to store; sneak to store everything. Hit to take a stack; sneak to take one item.
+> Use a full barrel on another to move the contents.
+* Pipes and hoppers work. A comparator shows how full it is.
+
+[tanks] Tanks
+They hold one fluid and also stay full when you take them down.
+> Use with a bucket or another tank to fill or empty. In hand, use it on the screen of a machine.
+* Connected to a pipe as input and output, the tank becomes part of the network.
+
+[ground] Fluids on the ground
+The liquids of the add-on can be poured out with a bucket. They flow, fill holes and wash away plants and torches.
+> Use the full bucket on the ground. An empty bucket picks the source block up again.
+> Gases, such as hydrogen and steam, stay in the bucket.
+* You cannot swim in them, and they do not mix with water.
+
+[ores] Where to find the ores
+The new ores of the world and their heights, from the lowest layer up to the number.
+> {tin_ore}: up to 64, common
+> {lead_ore}: up to 64, very common
+> {nickel_ore}: up to 64
+> {antimony_ore}: up to 64
+> {salt_ore}: up to 64, rare
+> {bauxite_ore}: up to 32, common
+> {monazite_ore}: up to 24, very rare
+> {tungsten_ore}: up to 20
+> {uranium_ore}: up to 16
+> {lignite_coal_ore}: up to 256, large veins
+> **Only from the quarry:** titanium, platinum and iridium. **Silver** comes from lead ore.
+* The lowest layer is -64. Around -20 almost all of them can be found.
+* They only appear in **new** land: in an old world, go to parts you have not visited yet.
+
+[ore_processing] Getting more out of ores
+One block of ore can give much more than one ingot.
+> **Furnace:** 1 raw ore gives 1 ingot.
+> **Macerator:** 3 raw ores give 4.5 dusts, and each dust gives 1 ingot.
+> **Ore block** (with Silk Touch) on the {forge_hammer} with a hammer or in the macerator: 3 raw ores or crushed dusts.
+> **Centrifuge and electrolyzer:** separate by-products, such as silver from lead and manganese from iron.
+* Aluminum, titanium, chromium and the nuclear metals need the {electric_blast_furnace}, not a furnace.
+
+[part_types] Kinds of parts
+Almost every metal becomes the same parts. Here is how to make each, with iron, copper and steel as examples; it is the same with other metals.
+> **Plate:** compressor. **Rod, bolt, ring and gear:** cutting machine or crafting table. **Wire and fine wire:** wiremill.
+> **Large plate:** 4 plates. **Double ingot:** 2 ingots in the packer. **Curved plate:** compressor. **Blade and rotor:** crafting table or packer.
+> **Drill:** for tools and quarries. **Cable:** wire with {rubber_sheet}. **Barrel and tank:** plates.
+* Dust, nugget and tiny pile: 9 tiny piles are 1 dust, 9 nuggets are 1 ingot.
+
+[mat.aluminum] Aluminum
+A light metal for high voltage: HV cables, oil drills, advanced machines and diesel tools. Comes from bauxite, in the electric blast furnace or, better, the electrolyzer.
+[mat.annealed_copper] Annealed copper
+Copper baked with oxygen in the electric blast furnace and cooled in the freezer. For EV cables and strong coils.
+[mat.antimony] Antimony
+A metal from ore. Goes into battery alloy and doped silicon.
+[mat.battery_alloy] Battery alloy
+A mix of lead and antimony. Makes the body of all batteries.
+[mat.bauxite] Bauxite
+The ore of aluminum. In the electrolyzer it gives aluminum, a little titanium and oxygen.
+[mat.beryllium] Beryllium
+From emerald dust in the electrolyzer. Pressed in the implosion compressor, it goes into the nuclear alloy.
+[mat.blastproof_alloy] Blastproof alloy
+A very hard alloy, pressed with explosions. For the implosion compressor, the reactor and strong casings.
+[mat.brick] Brick
+Ground normal bricks. The dust becomes fire clay.
+[mat.bronze] Bronze
+Three parts copper and one part tin. The metal of the whole Steam Age.
+[mat.cadmium] Cadmium
+From monazite in the centrifuge. Makes control rods, batteries and the nuclear alloy.
+[mat.carbon] Carbon
+Coal from the centrifuge. Makes quick steel, silicon and plates for the reactor.
+[mat.chromium] Chromium
+From ruby and hydrochloric acid. Goes into stainless steel and kanthal, and helps to make plastics.
+[mat.coal] Coal
+Fuel and the base of coke. The dust gives carbon and hydrogen.
+[mat.coke] Coke
+Coal baked in the coke oven. Makes steel and burns 4 times longer than coal.
+[mat.copper] Copper
+Used everywhere: bronze, wires, LV cables, circuits and rotors.
+[mat.cupronickel] Cupronickel
+An alloy of copper and nickel. MV cables and the coils of the first electric blast furnace.
+[mat.diamond] Diamond
+The dust becomes a diamond again in the implosion compressor.
+[mat.electrum] Electrum
+An alloy of gold and silver. MV cables and electronic circuits.
+[mat.emerald] Emerald
+The dust gives beryllium, aluminum and silicon in the electrolyzer.
+[mat.fire_clay] Fire clay
+Brick dust with clay. Becomes the bricks that withstand heat.
+[mat.gold] Gold
+Goes into electrum and advanced circuits. The gold drill brings blocks of the Nether.
+[mat.he_mox] Highly enriched MOX
+Nuclear fuel with a lot of plutonium. The strongest and the hottest.
+[mat.he_uranium] Highly enriched uranium
+Nuclear fuel with a lot of uranium 235. Reacts strongly.
+[mat.invar] Invar
+An alloy of iron and nickel. Makes rotary blades, heatproof casings and plates for the reactor.
+[mat.iridium] Iridium
+Very rare: titanium drill in the electric quarry, or platinum sludge. For fusion and quantum parts.
+[mat.iron] Iron
+The base of steel and invar. Also makes the first parts and the hammer.
+[mat.kanthal] Kanthal
+An alloy of stainless steel, chromium and aluminum. Better coils for the electric blast furnace and HV cables.
+[mat.lapis] Lapis lazuli
+The dust gives aluminum, sodium and silicon in the electrolyzer.
+[mat.le_mox] Low enriched MOX
+Nuclear fuel with a little plutonium. Makes use of the plutonium of depleted rods.
+[mat.le_uranium] Low enriched uranium
+The balanced fuel: stronger than natural uranium and easy to control.
+[mat.lead] Lead
+Battery alloy, solder and parts against radiation. Its raw ore also gives silver.
+[mat.lignite_coal] Lignite coal
+Weak but very common coal. Burns like coal; its dust gives coal dust in the centrifuge.
+[mat.manganese] Manganese
+Left over from iron in the centrifuge. Goes into stainless steel and titanium.
+[mat.monazite] Monazite
+A rare ore. Gives neodymium, yttrium, cadmium and helium in the centrifuge.
+[mat.neodymium] Neodymium
+Makes the strong magnets of advanced motors.
+[mat.nickel] Nickel
+Goes into cupronickel, invar and stainless steel.
+[mat.nuclear_alloy] Nuclear alloy
+Cadmium, beryllium and blastproof alloy. The wall of the nuclear reactor.
+[mat.platinum] Platinum
+Stainless steel drill in the quarry. EV cables and advanced electronics. Dissolved in sulfuric acid it gives more.
+[mat.plutonium] Plutonium
+From depleted uranium rods. Makes MOX fuel and the best battery.
+[mat.quartz] Quartz
+From the electric quarry and from redstone in the centrifuge. Smelt the dust with coke or carbon in the electric blast furnace for silicon.
+[mat.redstone] Redstone
+Circuits, batteries and lubricant. In the centrifuge it gives iron, ruby and quartz.
+[mat.ruby] Ruby
+From redstone in the centrifuge. Put through it again, it gives chromium.
+[mat.salt] Salt
+Gives sodium and chlorine in the electrolyzer. Also multiplies corals in the chemical reactor.
+[mat.silicon] Silicon
+Quartz with carbon in the electric blast furnace. The base of transistors, chips and batteries.
+[mat.silver] Silver
+A by-product of raw lead in the macerator. LV cables, electrum and circuits.
+[mat.sodium] Sodium
+From salt. Batteries, and lye for biodiesel.
+[mat.soldering_alloy] Soldering alloy
+Tin and lead. Molten, it solders the circuits in the assembler.
+[mat.stainless_steel] Stainless steel
+Iron, chromium, nickel and manganese. Distillation tower, freezer, strong drills and most of the middle of the game. Comes out hot and must be cooled.
+[mat.steel] Steel
+Iron with carbon. The metal of steel machines, hatches and structures.
+[mat.sulfur] Sulfur
+From lignite in the macerator and from sulfuric acid. Makes sulfuric acid and synthetic rubber.
+[mat.superconductor] Superconductor
+An alloy of the late game. Cables without a limit, transformers and the gravichestplate.
+[mat.tin] Tin
+Bronze, LV cables and solder. The first new ore to look for.
+[mat.titanium] Titanium
+From the stainless steel drill or from bauxite. Pressurizer, heat exchanger, high pressure and the drill for uranium. Comes out hot.
+[mat.tungsten] Tungsten
+Hard and heatproof. Pressed in the implosion compressor; goes into the blastproof alloy.
+[mat.uranium] Uranium
+Natural nuclear fuel. The centrifuge splits it into 235 and 238.
+[mat.uranium_235] Uranium 235
+The part that reacts. Mixed with 238 it makes enriched fuel.
+[mat.uranium_238] Uranium 238
+The heavy part. Inside the reactor a little of it becomes plutonium.
+[mat.yttrium] Yttrium
+From monazite. Goes into the superconductor.
+
+[analog_circuit] Analog circuits
+The brain of the first electric machines (LV).
+> Make the small parts on the crafting table first and in the {assembler} later. It is the first thing to automate.
+[electronic_circuit] Electronic circuits
+The second generation, for machines and multiblocks of medium voltage.
+> Needs silicon from the {electric_blast_furnace}, doped in the {chemical_reactor} for transistors and diodes.
+[digital_circuit] Digital circuits
+The third generation, with logic gates. For the {distillation_tower} and high voltage machines.
+> The gates are made of transistors and diodes in the {assembler}.
+[processing_unit] Processing units
+The fourth generation, for reactors, large generators and the endgame.
+> Joins memory, logic unit and memory management unit, made with plastics and pure silicon.
+[quantum_circuit] Quantum circuits
+The last generation. For quantum armor, the {replicator} and quantum upgrades.
+> The {qubit} is its heart.
+[monocrystalline_silicon]
+Pure silicon in a single crystal. {silicon_wafer}, the base of all chips, is cut from it.
+> In the {electric_blast_furnace}: silicon, a little iridium and argon.
+[motor] Motors
+They move almost all machines. They also speed up item pipes.
+> The normal one uses a magnetic steel rod; advanced ones use stainless steel with neodymium.
+[pump] Pumps (part)
+A part of machines that handle fluids: chemical reactor, distillery, electric water pump and hatches.
+[piston] Piston, conveyor and robot arm
+The three moving parts of electric machines.
+> Make all of them in the {assembler}. Its recipe costs less than the one of the crafting table.
+[machine_hulls] Machine hulls
+The base of every electric machine; they also change the **voltage** of a finished one.
+> Put the hull into the panel on the right of the screen, or use it on the machine: advanced for MV, turbo for HV, highly advanced for EV and quantum for superconductor.
+* After the change the machine only connects to cables of that voltage.
+[upgrades] Overclock upgrades
+They make electric machines and multiblocks **faster**: they raise the limit of BE/t.
+> Put them into the panel on the right of the screen. Several of the same upgrade add up.
+> A higher limit means more speed and more use per tick. See that the cables can handle it.
+* The quantum one removes the limit.
+[overdrive_module]
+Keeps the efficiency of the machine while it has no work. It always starts again at full speed.
+> Put it into the panel on the right. Even when idle, the machine uses energy as if it worked.
+[redstone_control_module]
+Turns machines and multiblocks on and off with a redstone signal.
+> Use the module in your hand to choose if it works **with** or **without** a signal. Then put it into the panel on the right.
+[coils] Coils
+The heater of the {electric_blast_furnace}. The better one allows stronger recipes.
+> There are 16 coils, in the two middle layers.
+[air_intake]
+Takes air from the atmosphere. In the {vacuum_freezer} or the {pressurizer} it makes liquid air, and is not used up.
+[cooling_cell]
+A cell with an icy fluid, for parts that need great cold.
+[invar_rotary_blade]
+The blade of machines that cut and grind.
+[packer_templates] Templates of the packer
+They tell the packer what to do with ingots: blocks or double ingots.
+> Put the template into one of the input slots. It is never used up.
+[mixed_ingots] Mixed ingots and plates
+Layers of different metals, ready for the {implosion_compressor}, which turns them into alloys and very hard plates.
+[wax]
+Wax from naphtha. Makes candles and protects copper blocks.
+
+[f.water] Water, steam and high pressure
+Boiled water becomes steam; the {pressurizer} brings it to high pressure. **Heavy water** is the one with deuterium, used in the reactor.
+> 8 mB of normal water or steam make 1 mB of high pressure. In energy, 1 mB of high pressure steam is worth 8 of the normal one.
+[f.synthetic] Creosote and synthetic oil
+The chemistry of the beginning, without oil: rubber, lubricant and the first fuel.
+> {fluid|modern_industrialization:creosote} comes from the {coke_oven}. {fluid|modern_industrialization:synthetic_oil} comes from coke with water.
+[f.lubricant] Lubricant
+Makes the cutting machine work and speeds up electric machines.
+> Redstone with creosote, naphtha or plant oil in the mixer.
+[f.oil] Oil
+The source of fuels, plastics and rubber. Comes from the {oil_drilling_rig}.
+> **1.** Distill crude oil: you get light fuel, heavy fuel and naphtha, all **with sulfur**.
+> **2.** Clean each with hydrogen in the {chemical_reactor}. The sulfuric acid left over is useful.
+> **3.** Mix light and heavy fuel for diesel, or crack them to make plastics.
+* Shale oil needs stainless steel drills and also gives helium.
+[f.sulfuric] Products with sulfur
+What comes from distillation before cleaning. They do not burn or react like that.
+> 12 buckets with 2 buckets of hydrogen in the {chemical_reactor} give 12 clean buckets and 2 of sulfuric acid.
+[f.fuels] Fuels
+For diesel generators, large boilers, the jetpack and the tools.
+> 5 parts light fuel and 1 part heavy fuel give 6 of {fluid|modern_industrialization:diesel}. With {fluid|modern_industrialization:diethyl_ether} it becomes {fluid|modern_industrialization:boosted_diesel}, twice as strong.
+[f.cracking] Steam cracking
+Breaks fuels into smaller pieces, the raw material of plastics.
+> Mix the clean fuel with a little steam in the {chemical_reactor} and then distill it.
+[f.petrochemicals] Petrochemicals
+The building blocks of chemistry. You get them by distilling cracked fuel.
+> **Ethylene:** polyethylene and PVC. **Butadiene and styrene:** rubber. **Propene:** acrylic glue. **Benzene:** nylon and styrene. **Methane and acetylene:** hydrogen and PVC.
+[f.plastics] Plastics
+Circuit boards, insulation and advanced parts.
+> The starting fluid becomes plastic in the {chemical_reactor} with a little chromium dust (gives 700 mB) or lead dust (gives 300 mB).
+[f.rubber] Styrene-butadiene rubber
+The industrial rubber: 200 mB in the {vacuum_freezer} give **64** sheets.
+> Join {fluid|modern_industrialization:styrene} and {fluid|modern_industrialization:butadiene} and run it through the {chemical_reactor} with chromium.
+[f.bio] Plant oil, ethanol and biodiesel
+Renewable fuel made from plants.
+> **1.** Leaves, seeds and flowers in the centrifuge give plant oil.
+> **2.** Sugar with water, distilled, gives ethanol.
+> **3.** Oil, ethanol and lye give raw biodiesel. With steam it becomes biodiesel.
+[f.acids] Acids and lye
+They dissolve ores and make plastics and biodiesel.
+> **Sulfuric:** sulfur, oxygen and water. **Hydrochloric:** hydrogen and chlorine. **Lye:** sodium, hydrogen and oxygen. **Chlorine:** salt in the electrolyzer.
+[f.gases] Gases
+Hydrogen and oxygen come from water; nitrogen, oxygen and argon from liquid air; helium from shale oil, monazite and uranium.
+> Make liquid air with an {air_intake} in the {vacuum_freezer} and split it in the {centrifuge}.
+[f.cryofluid] Cryofluid
+An icy liquid that cools metals at once inside the {heat_exchanger}. Almost all of it comes back as argon and helium.
+[f.molten] Molten redstone and solder
+The {assembler} uses both to solder circuits.
+> Melt them in the {electric_blast_furnace}.
+[f.solutions] Metal solutions
+Ores dissolved in acid. The {electrolyzer} takes the pure metal out and gives the acid back.
+> **Chromium** with hydrochloric acid. **Manganese and platinum** with sulfuric acid. The platinum one goes through the centrifuge first, which sometimes gives iridium.
+* The manganese one also makes titanium give more in the blast furnace.
+[f.fusion] Fusion fuels
+Deuterium, tritium and helium-3 feed the {fusion_reactor}. Plasma comes out.
+> **Deuterium:** heavy water in the electrolyzer, or water in the nuclear reactor. **Tritium:** heavy water in the nuclear reactor. **Helium-3:** helium in the centrifuge.
+[f.uu] UU matter
+The matter everything is made of. The {replicator} uses 100 mB per copy.
+> {electrolyzer} with a {singularity} inside, which is not used up, and a lot of energy: 1 mB at a time.
+
+[reactor_basics] How the reactor works
+The top of the reactor is a grid of hatches. Each has a temperature and holds a part or a fluid.
+> **1.** The fuel sends **fast neutrons** in all directions.
+> **2.** When they hit water or other parts, they get **slow** and heat the part.
+> **3.** Slow neutrons that return to the fuel make it react more. That is how the reaction grows.
+> **4.** Heat goes to the hatches next to it. The fluid ones use it to boil water into steam.
+> Open the controller to see the grid. The button on top switches between parts, temperature, neutrons and production.
+* Steam leaves by the same hatch the water enters. Connect two pipes.
+* A part that gets too hot burns up. The limit of each is in the {guidebook}.
+[fuel_rods] Fuel rods
+The fuel of the reactor. From weakest to strongest: uranium, low enriched uranium, low enriched MOX, highly enriched uranium and MOX.
+> **Double** and **quadruple** rods give more heat in the same space.
+> Once used up they become **depleted** rods. Put them into the centrifuge to get uranium and **plutonium** back.
+* Start with normal uranium. It is weak but forgives mistakes.
+[reactor_parts] Reactor parts
+They control heat and neutrons inside the reactor.
+> **Heat exchangers:** spread heat to the hatches next to them. **Invar and carbon plates:** send neutrons back. **Cadmium rod:** swallows neutrons and slows the reaction.
+[reactor_design] Building a good reactor
+A simple layout that works, and what else you can do with it.
+> Put a rod in the middle, water on all four sides of it, and repeat. Never leave rods together without water near them.
+> Start with normal water. Later use high pressure water: it carries 8 times more energy per mB.
+> Normal water slowly becomes {fluid|modern_industrialization:deuterium}; heavy water becomes {fluid|modern_industrialization:tritium}.
+> Send the steam to the {large_steam_turbine}. High pressure steam goes through the {heat_exchanger} first to get the water back.
+* Try it in creative mode. The reactor does not explode or give off radiation.
+[singularity]
+A black hole in miniature. The base of everything quantum and of {fluid|modern_industrialization:uu_matter}.
+> Put an {ultradense_metal_ball} and 64 pieces of {nuke} into the {implosion_compressor}.
+[end] The end of the game
+With plasma and a {singularity} you have almost endless energy.
+> Make the {quantum_upgrade} for instant machines, quantum armor against all damage, the {quantum_barrel} and the {quantum_tank} to store everything, and the {replicator} to copy what is missing.
+
+[steam_mining_drill]
+Digs **3x3** and has Silk Touch. Perfect for the beginning.
+> Use it on a water source to fill it. Use it in the air to open its screen and add coal.
+> Sneak twice quickly to switch between 3x3 and a single block.
+* Bring the ore blocks to the {forge_hammer}: they give three times as much.
+[diesel_mining_drill]
+Replaces pickaxe and shovel. The better the fuel, the faster.
+> Fill it at a tank or on its screen. Sneak and use it to switch between Silk Touch and Fortune III.
+[diesel_chainsaw]
+Cuts trees, leaves and cobwebs, and shears sheep.
+> Fill it with fuel. Sneak and use it to switch between Silk Touch and Fortune III.
+[diesel_jetpack]
+Flies on liquid fuel. The better the fuel, the faster.
+> Fill it at a tank and put it on. Sneak twice quickly to turn it on and **hold jump** to rise.
+> While sprinting and holding jump, it flies where you look.
+* Wear {rubber_boots} and {rubber_helmet} so you do not get hurt.
+[rubber_armor] Rubber helmet and boots
+They protect those who fly: the boots stop falls and the helmet stops hits against walls. They wear out instead of your health.
+[portable_storage_unit]
+A battery for your pocket. Carries energy from one place to another.
+> Open it with a tap and put **batteries** inside: they give it its capacity.
+> Use it on a storage unit or transformer to charge or discharge it.
+* If you take the batteries out, the energy that no longer fits is lost.
+[batteries] Batteries
+They give the {portable_storage_unit} its capacity and go into storage units.
+[gravichestplate]
+Free flight, as in creative mode, powered by energy. Also prevents fall damage.
+> Charge it at a storage unit or transformer. Sneak twice quickly to turn it on and **jump twice** to fly.
+* It does not protect against other damage.
+[quantum_armor] Quantum armor
+Each piece has a 25% chance to cancel **any** damage. With all four you are immune.
+> The chestplate also gives free flight: jump twice.
+[quantum_sword]
+Kills anything in one hit. Mind your friends.
+[explosives] Industrial TNT and nuke
+They are ingredients of the {implosion_compressor}, not weapons. They **do not explode** when placed on the ground, as in the original mod.
+[villager] Industrialist villager
+Trades emeralds for parts of the add-on, and also buys lignite, pipes and cables.
+> Place a {forge_hammer} within 12 blocks of an adult villager **without a job**.
+* At the last levels it sells circuits and motors.
+
+[addons] Using it with other add-ons
+This add-on works on its own. If there are others in the same world, it works together with some of them.
+> The energy **BE** is the one of several add-ons. Cables and generators from here can feed machines from there, if the other add-on allows it.
+> Equal items, such as steel ingots and copper dust, are accepted by the machines here even when they come from the other add-on.
+[mekanism] With Mekanism
+Ingots, dusts, nuggets, ores and blocks of both count as equal, and energy goes both ways.
+> Pipes and cables from here serve the machines there. Fluids stay separate.
+> Also install the pack **Modern Industrialization + Mekanism** for crafting table recipes with items of both.
+* Use that extra pack only in worlds that have both add-ons.
+[pneumaticcraft] With PneumaticCraft
+No extra pack is needed: just have both in the world.
+> Energy goes to its compressors and generators, and the pipes from here serve its chests, tanks and machines.
+> Oil, diesel, biodiesel, ethanol, lubricant and plant oil are the same liquids in both.
+> Iron with {industrial_tnt} in the {implosion_compressor} becomes compressed iron.

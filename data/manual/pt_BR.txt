@@ -1,0 +1,845 @@
+# Textos do manual do menu de pausa. [página] Título; linha solta: para que serve; ">": como usar; "*": dica. {id} vira o nome do item no idioma do jogo.
+[words.title] Modern Industrialization: Guia Completo
+[words.close] Toque no livro para fechar
+[words.what] Para que serve
+[words.use] Como usar
+[words.make] Como fazer
+[words.examples] Exemplos de receitas
+[words.numbers] Números
+[words.materials] Blocos necessários
+[words.used] Usado para fazer
+[words.hints] Dicas
+[words.more] e mais {0}
+[words.layer] Camada {0} de {1}:
+[words.ready] Pronto! A estrutura está completa.
+[words.kinds] {0} receitas
+[words.upto] receitas de até {0} BE/t
+[words.makes] gera até {0} BE/t
+[words.steam] até {0} mB de vapor por tick
+[words.steam_hp] até {0} mB de vapor de alta pressão por tick
+[words.stores] guarda {0} BE
+[words.tank] guarda {0} baldes
+[words.barrel] guarda {0} packs de um item
+[words.fluid] tanques: {0} x {1} baldes
+[words.slots] espaços de item: {0}
+[words.upgrade] +{0} BE/t cada uma
+
+[chapter.start] Primeiros passos
+[chapter.steam] Era do Vapor
+[chapter.machines] Máquinas
+[chapter.multiblocks] Multiblocos
+[chapter.power] Energia
+[chapter.pipes] Canos e armazenamento
+[chapter.materials] Minérios e materiais
+[chapter.parts] Peças e melhorias
+[chapter.fluids] Líquidos e química
+[chapter.nuclear] Nuclear e fim de jogo
+[chapter.gear] Ferramentas e armaduras
+[chapter.addons] Outros add-ons
+
+[welcome] Bem-vindo
+O **Modern Industrialization** transforma o Minecraft em uma fábrica. Você começa com um martelo e uma caldeira a vapor e termina com reatores de fusão, armadura quântica e uma máquina que copia itens.
+A ideia do add-on é **automatizar**: todo recurso pode, e deve, ser feito por máquinas ligadas umas às outras com canos e cabos.
+> Os desenhos na coluna da esquerda são os **capítulos**. Toque em um, e a lista ao lado mostra as **páginas** dele. Arraste a lista ou o texto para ver o resto.
+> Nas páginas de máquinas aparece a tela dela em cima e o bloco embaixo. Nas páginas de multiblocos a estrutura **se monta sozinha**, bloco por bloco, em 30 segundos, e depois começa de novo.
+> Nas receitas, a linha amarela diz **onde** fazer, a de baixo diz o que entra, e a verde diz o que sai.
+* Siga os capítulos na ordem: eles acompanham o progresso do jogo.
+* Todas as receitas do add-on, com busca, estão no {guidebook}, o item.
+
+[progress] A ordem do progresso
+Um caminho que funciona do começo ao fim. Cada passo tem sua página neste guia.
+> **1.** Faça o {forge_hammer} e transforme cobre e estanho em **bronze**.
+> **2.** Faça uma {bronze_boiler} e o {bronze_compressor}: as chapas passam a custar a metade. Depois faça o {bronze_mixer}, o {bronze_macerator} e a {bronze_cutting_machine}.
+> **3.** Monte o {coke_oven} e o {steam_blast_furnace} para fazer **aço**.
+> **4.** Com aço, monte a {steam_quarry}: ela dá minérios sem parar.
+> **5.** Faça borracha, cabos e a {lv_steam_turbine}: começa a **Era Elétrica**. O {assembler} é a primeira máquina elétrica que vale ter em dobro.
+> **6.** Monte o {electric_blast_furnace} para o alumínio e o silício, e a {oil_drilling_rig} para o petróleo.
+> **7.** Aço inoxidável, {vacuum_freezer} e {distillation_tower}. Depois titânio, alta pressão e o {implosion_compressor}.
+> **8.** {nuclear_reactor}, {fusion_reactor}, {plasma_turbine} e, por fim, os itens quânticos e o {replicator}.
+* As montagens da Era do Vapor ficam velhas logo. Não gaste muito tempo com elas; as elétricas ficam para sempre.
+
+[energy] Energia: BE e vapor
+As máquinas deste add-on trabalham com **BE**, a mesma unidade dos outros add-ons do Bedrock. **BE/t** é quanto se gasta ou se gera por tick; um segundo tem 20 ticks.
+As máquinas de **bronze e aço** usam **vapor**: 1 mB de vapor vale 10 BE. As máquinas **elétricas** usam BE, que chega por cabos.
+> Uma receita de 20 BE/t que dura 10 segundos gasta 20 x 200 ticks = 4.000 BE, ou 400 mB de vapor.
+> O vapor vem das caldeiras. As turbinas transformam vapor em BE. Os geradores a diesel queimam combustível líquido.
+* mB é milibalde: 1.000 mB são 1 balde.
+
+[screens] Como usar as telas
+Toda máquina abre com um toque. Na tela, a esquerda recebe os ingredientes, a seta mostra o progresso, a direita guarda o resultado, e o raio ou o tanque mostra a energia.
+> **Cadeado:** toque nele e depois em um espaço para reservar esse espaço a um item ou líquido. Assim nada errado entra ali.
+> **Seta laranja:** manda os itens prontos sozinha para o bloco do lado de saída. **Seta azul:** faz o mesmo com os líquidos.
+> **Painel da direita:** é onde entram o módulo de redstone, as melhorias, o mecanismo de máquina e o {overdrive_module} (só nas elétricas e nos multiblocos elétricos).
+> **Tanques:** toque com um balde ou tanque na mão para encher ou esvaziar. Com a {trash_can} na mão, o tanque é esvaziado.
+> **Detalhes:** agache e use a máquina com a mão vazia. Ali dá para limitar quantos itens cabem em cada espaço e escolher o lado de saída.
+* A barrinha embaixo da máquina elétrica é a eficiência: quanto mais tempo ela trabalha sem parar, mais rápida fica.
+* Travar as saídas de um {assembler} permite fazer até 3 receitas nela sem misturar.
+
+[forge_hammer]
+É a primeira ferramenta do add-on. Faz chapas, parafusos, pós e outras peças à mão, sem energia, e dobra os minérios.
+> Coloque no chão e use com um toque. Escolha o material e depois o que fazer.
+> Com um **martelo** (de ferro, aço, diamante ou netherita) as receitas rendem mais e aparecem receitas novas. O martelo gasta durabilidade.
+> Minérios de ferro, cobre e estanho dão 2 minérios brutos sem martelo e 3 com martelo.
+* Quebre os minérios com Toque Suave para poder pôr o bloco no {forge_hammer}. A {steam_mining_drill} já faz isso.
+* Quando tiver o {bronze_compressor}, pare de fazer chapas aqui: na máquina, cada lingote dá uma chapa.
+
+[wrench]
+Gira máquinas, configura canos e mostra o que falta em um multibloco.
+> **Em uma máquina:** gira a frente. Agachado, muda o lado de saída. O ponto onde você toca (centro, borda ou canto) escolhe a direção.
+> **Na ponta de um cano:** troca entre entrada, entrada e saída, saída e desligado.
+> **Agachado em um cano, tanque ou barril:** retira o bloco na hora. Tanques e barris guardam o que têm dentro.
+> **Na mão, perto de um multibloco incompleto:** aparecem os blocos que faltam e marcas vermelhas nos errados.
+
+[guidebook]
+É o livro original do mod: páginas, busca de **todas as receitas**, para que serve cada item, e as conquistas. Você ganha um ao entrar no mundo pela primeira vez.
+> Segure o livro e use. No celular, toque no botão **Abrir**.
+> A lupa procura um item pelo nome. Tocando em um item você vê como se faz; tocando de novo, onde ele é usado.
+> A taça mostra as conquistas. Toque em uma para ver o que fazer.
+* Este guia do menu ensina; o livro serve para procurar receitas enquanto você joga.
+
+[trouble] Não funciona? Veja aqui
+Os problemas mais comuns e a solução de cada um.
+> **A máquina não começa:** falta energia ou vapor, a saída está cheia, um espaço está travado para outro item, ou a receita pede uma máquina mais forte. As de bronze só fazem receitas de até 20 BE/t e as de aço até 40.
+> **O cano de itens não move nada:** conexões novas não deixam passar nada até você pôr itens no filtro ou trocar de lista branca para lista negra. Confira as **duas** pontas.
+> **O cano de líquido não liga:** use a {wrench} na ponta. Canos de cores diferentes não se ligam, e um cano só leva um líquido por vez.
+> **O cabo não liga na máquina:** as máquinas elétricas começam em baixa tensão (LV). Um cabo MV só liga em uma máquina com {advanced_machine_hull}, ou use um transformador.
+> **O multibloco diz estrutura inválida:** segure a {wrench} perto dele, ou agache e use o controlador com a mão vazia para ver a lista do que falta.
+> **O multibloco é válido mas não trabalha:** confira se tem todas as escotilhas de que precisa (entrada, saída e energia ou vapor).
+> **O módulo de redstone parou tudo:** agache e use a máquina com a mão vazia para ver as opções, ou tire o módulo.
+
+[bronze] Bronze
+É o metal da Era do Vapor. A caldeira, as primeiras máquinas, os canos e os tanques são feitos dele.
+> Transforme lingotes de cobre e de estanho em pó no {forge_hammer}. Junte 3 pós de cobre com 1 de estanho e asse o pó de bronze em uma fornalha.
+> No {bronze_mixer} a mesma mistura rende mais.
+* 9 pilhas minúsculas de pó são 1 pó. Pepitas também servem.
+* O estanho não existe no jogo normal: procure {tin_ore} abaixo da altura 64.
+
+[fire_clay] Tijolos de argila refratária
+Aguentam o calor. São usados nas caldeiras, no {steam_blast_furnace} e em outras máquinas quentes.
+> Transforme tijolos em {brick_dust} no {forge_hammer}, misture com argila para ter {fire_clay_dust} e asse na fornalha.
+> {fire_clay_brick}: quatro fazem um bloco.
+* Só para o {steam_blast_furnace} são 29 blocos. Use o {bronze_mixer} para a mistura.
+
+[boiler] Caldeiras
+Queimam combustível para ferver água e fazer **vapor**, que move as máquinas de bronze e aço e as turbinas.
+> Ponha água (balde, cano ou bomba) e um combustível, como carvão, {coke} ou madeira. Ela esquenta devagar e só faz vapor quando está quente.
+> O vapor sai sozinho para as máquinas encostadas. Para mais longe, use canos de líquido.
+> Uma {bronze_boiler} quente alimenta 4 máquinas de bronze ao mesmo tempo. A {steel_boiler} faz o dobro.
+* {coke} dura 4 vezes mais que carvão.
+* Se a água acabar, só pare e encha de novo: nada explode.
+
+[water_pump] Bombas de água
+Dão água sem parar, para as caldeiras e para a química.
+> Cerque a bomba com 8 blocos de fonte de água, no mesmo nível dela. Cada um conta.
+> A bomba manda a água para o bloco do lado de saída. Mude esse lado com a {wrench}, agachado.
+> Com os 8 blocos, a de bronze faz 1 balde a cada 5 segundos, a de aço faz 2 e a elétrica faz 16.
+* A de bronze e a de aço gastam vapor. Encoste a caldeira nela: o vapor vai e a água volta.
+
+[steam_machines] Máquinas a vapor
+São as primeiras máquinas: compressor, misturador, macerador, máquina de cortar e fornalha, em bronze e aço. Fazem o trabalho do martelo com mais rendimento e sozinhas.
+> Encoste a máquina em uma caldeira ou leve o vapor com um cano. Aceitam itens, vapor e líquidos por qualquer lado.
+> Coloque os ingredientes, espere a seta e pegue o resultado, ou ligue a saída automática.
+> **Bronze:** receitas de até 20 BE/t. **Aço:** até 40 BE/t e no dobro da velocidade.
+* Faça primeiro o {bronze_compressor}: ele corta pela metade o custo das chapas.
+* Para tirar uma máquina do lugar, quebre com a picareta.
+
+[steel] Aço
+Abre as máquinas de aço, a mineradora a vapor e, depois, toda a Era Elétrica.
+> **1.** Asse carvão no {coke_oven} para ter {coke}.
+> **2.** Triture o coque no macerador para ter {coke_dust}.
+> **3.** Misture com pó de ferro no misturador: sai {uncooked_steel_dust}.
+> **4.** Asse esse pó no {steam_blast_furnace}.
+* Mais tarde, no {electric_blast_furnace}, 4 pós de ferro e 1 de carbono dão 5 lingotes de uma vez.
+* Ter dois ou três altos-fornos evita muita espera.
+
+[steel_upgrade]
+Transforma uma máquina de bronze na versão de aço, sem perder a máquina.
+> Junte a melhoria e a máquina de bronze na bancada, ou agache e use a melhoria na máquina já colocada.
+* Máquinas de aço são duas vezes mais rápidas e aceitam receitas de até 40 BE/t.
+
+[rubber] Borracha e os primeiros cabos
+Todo cabo elétrico precisa de {rubber_sheet}. É a última etapa antes da eletricidade.
+> **1.** Misture {coke_dust} com água no misturador: sai {fluid|modern_industrialization:raw_synthetic_oil}.
+> **2.** Passe esse óleo no {steam_blast_furnace}: vira {fluid|modern_industrialization:synthetic_oil}.
+> **3.** Junte o óleo com papel no misturador para ter {rubber_sheet}. O papel pode vir de madeira, por meio da {wood_pulp}.
+> **4.** Faça fios no cortador de fios e junte com a borracha para ter cabos.
+* Automatize isto cedo: você vai usar centenas de cabos. Com petróleo a borracha sai bem mais barata.
+
+[overclock] Overclock e lubrificante
+Máquinas elétricas ficam **mais rápidas** quanto mais tempo trabalham sem parar. Isso se chama eficiência, e é a barrinha embaixo da tela.
+> A máquina sobe sozinha até 320 BE/t, e um multibloco elétrico até 1.280 BE/t. Melhorias aumentam esse limite.
+> Se ela para, a eficiência cai aos poucos. O {overdrive_module} evita isso.
+> {fluid|modern_industrialization:lubricant}: use um balde ou tanque dele na máquina para subir a eficiência na hora. Cada 25 mB valem 1 ponto.
+* Mais rápido também gasta mais BE por tick, mas a receita inteira custa o mesmo.
+* Uma máquina que nunca para vale mais que três que param sempre.
+
+[macerator] Macerador
+Tritura. Cada minério rende mais pó do que na fornalha, e peças velhas voltam a ser pó.
+> Ponha minério bruto ou lingotes. 3 brutos viram 4,5 pós.
+> Asse o pó para ter lingotes, ou use em misturas.
+* Também recicla ferramentas, blocos e máquinas do add-on.
+
+[compressor] Compressor
+Prensa lingotes em **chapas**, um por um, e curva chapas e anéis. É a primeira máquina que você deve fazer.
+> Um lingote dá uma chapa; um lingote duplo dá duas.
+
+[cutting_machine] Máquina de cortar
+Corta lingotes, barras e toras com mais rendimento: hastes, parafusos, anéis, engrenagens, tábuas e lajes.
+> Ela precisa de um pouco de {fluid|modern_industrialization:lubricant} em cada corte. Misture redstone com {fluid|modern_industrialization:creosote} para ter o lubrificante.
+* Uma tora dá 6 tábuas aqui, em vez de 4.
+
+[mixer] Misturador
+Mistura pós e líquidos: bronze, aço cru, argila refratária, borracha, lubrificante, diesel e concreto.
+> Tem 4 espaços de item e tanques para líquidos. Ponha tudo o que a receita pede e espere.
+
+[furnace] Fornalha
+Faz tudo o que a fornalha normal faz, sem carvão dentro dela. A vapor, gasta 10 vezes menos combustível.
+> A de bronze anda na velocidade normal, a de aço no dobro, e a elétrica acelera sozinha.
+
+[packer] Empacotador
+Junta peças simples: lingotes duplos, blocos, lâminas, canos, hastes de combustível duplas e quádruplas.
+> Para blocos e lingotes duplos ponha também o modelo ({packer_block_template} ou {packer_double_ingot_template}). O modelo não gasta.
+* Só existe em aço e elétrica.
+
+[unpacker] Desempacotador
+Faz o contrário do empacotador: separa blocos, lingotes, carcaças e máquinas nas peças de que são feitos.
+> Útil para trocar de ideia: uma escotilha volta a ser carcaça e barril, sem perda.
+* Só existe em aço e elétrica.
+
+[wiremill] Cortador de fios
+Transforma chapas em **fios** e fios em **fios finos**, usados em cabos, bobinas, motores e circuitos.
+> Uma chapa dá 2 fios. Um fio dá 4 fios finos.
+* Só existe em aço e elétrica.
+
+[polarizer] Polarizador
+Magnetiza hastes e fios. Todos os motores precisam disso.
+> Ponha a haste de aço ou o fio de cuproníquel e pegue a peça magnética.
+
+[assembler] Montador
+O mais útil das elétricas. Faz circuitos, motores, máquinas, carcaças, baterias e escotilhas, quase sempre gastando menos que na bancada.
+> Tem 9 espaços de entrada, 3 de saída e 2 tanques, então aguenta até 3 receitas ao mesmo tempo.
+> Trave os espaços com o cadeado para as receitas não se misturarem.
+* Comece por mecanismos de máquina, circuitos analógicos, motores, pistões, braços robóticos e esteiras. Depois disso as outras máquinas saem quase de graça.
+
+[centrifuge] Centrífuga
+Gira muito rápido para **separar**: carbono do carvão, oxigênio do ar líquido, urânio 235, óleo de plantas e gases raros.
+> Ponha o material e recolha as várias saídas. Se uma saída encher, ela para.
+
+[electrolyzer] Eletrolisador
+Separa materiais com eletricidade: água em hidrogênio e oxigênio, bauxita em alumínio e titânio, sal em sódio e cloro.
+> Também tira crômio, manganês e platina das soluções ácidas, e, com uma {singularity} dentro, faz {fluid|modern_industrialization:uu_matter}.
+* As saídas são muitas: ligue um cano para cada líquido.
+
+[chemical_reactor] Reator químico
+Faz os líquidos e os itens **reagirem**: ácidos, plásticos, biodiesel, limpeza do petróleo e silício dopado.
+> Tem 3 espaços de item e 3 tanques de entrada, e o mesmo de saída. Trave os tanques para um líquido não ocupar o lugar do outro.
+
+[distillery] Destilaria
+Separa um líquido em **um** dos seus componentes. É a versão pequena da {distillation_tower}.
+> O mesmo líquido tem várias receitas. **Trave o tanque de saída** no líquido que você quer para escolher uma.
+* O resto do líquido se perde. Para aproveitar tudo use a {distillation_tower}.
+
+[configurable_chest]
+Baú de 27 espaços com trava e saída automática. Ótimo para organizar e alimentar linhas de máquinas.
+> Trave cada espaço em um item: só ele entra ali. Ligue a seta laranja para mandar os itens para o lado de saída.
+
+[configurable_tank]
+O mesmo para líquidos: 9 tanques de 16 baldes, com trava e saída automática.
+> Trave cada tanque em um líquido e ligue canos. Bom para guardar os muitos produtos da química.
+
+[trash_can]
+Destrói todo item ou líquido que entra. Evita que a fábrica pare por uma saída cheia.
+> Ligue um cano até ela com o que sobra. Com ela na mão, toque em um tanque na tela de uma máquina para esvaziar.
+
+[replicator]
+Copia quase qualquer item do jogo. É a última máquina do add-on.
+> Ponha o item que quer copiar e forneça {fluid|modern_industrialization:uu_matter}. Cada cópia gasta 100 mB.
+* Itens que guardam outros itens, como caixas de shulker e sacolas, não podem ser copiados.
+
+[how_multiblocks] Como funcionam os multiblocos
+Um multibloco é uma máquina feita de vários blocos. O bloco principal se chama **controlador**. Os itens, líquidos e a energia passam pelas **escotilhas**, que ficam no lugar de alguns blocos da parede.
+> **1.** Coloque o controlador, com a frente virada para você, deixando espaço atrás dele.
+> **2.** Segure a {wrench}: aparecem desenhos dos blocos que faltam. Coloque um por um. Um bloco errado ganha uma marca vermelha.
+> **3.** Troque alguns blocos da parede por escotilhas. Segure uma escotilha para ver onde ela pode ficar.
+> **4.** Abra o controlador. Quando ele disser que a estrutura é válida, está pronto.
+> **5.** Ponha os itens nas escotilhas de entrada e pegue nas de saída. Canos e funis ligam nelas.
+* Nos multiblocos elétricos falta sempre a {lv_energy_input_hatch}: sem ela não há energia.
+* Agachado e com a mão vazia, use o controlador para ver a lista de materiais que faltam. No modo criativo ali também há um botão que monta tudo.
+* Nas páginas a seguir as escotilhas são só um exemplo. Elas podem ir em outros lugares da parede.
+
+[item_hatches] Escotilhas de itens
+São as portas por onde os itens entram e saem dos multiblocos.
+> Coloque no lugar de um bloco da parede. A de **entrada** recebe os ingredientes; a de **saída** guarda os produtos e pode mandar para fora sozinha.
+> Pode usar várias. Escotilhas melhores têm mais espaços.
+* Uma escotilha de aço ou melhor em um multibloco a vapor deixa ele duas vezes mais rápido.
+* A de saída se faz virando a de entrada na bancada, e o contrário também.
+
+[fluid_hatches] Escotilhas de líquidos
+Fazem o mesmo para os líquidos: vapor, água, petróleo, combustíveis e gases.
+> Cada escotilha tem um tanque. Ligue um cano de líquido ou use um balde. Para dois líquidos diferentes use duas escotilhas.
+* Os multiblocos a vapor precisam de uma de entrada para receber o vapor.
+
+[energy_hatches] Escotilhas de energia
+Levam a eletricidade para dentro dos multiblocos elétricos. As de **saída** tiram a energia das turbinas e dos geradores grandes.
+> Cada uma só liga em cabos da sua tensão: LV, MV, HV, EV ou supercondutor.
+> Se uma só não basta, ponha mais de uma ou use uma de tensão maior.
+
+[coke_oven]
+O primeiro multibloco. Transforma carvão em {coke}, a base do aço e um combustível forte.
+> Leve vapor para a escotilha de líquido e ponha carvão na de itens.
+> A escotilha de saída de líquido é opcional: ela recolhe {fluid|modern_industrialization:creosote}, bom para lubrificante e geradores. Sem ela o creosoto se perde.
+* Os tijolos são os do jogo normal.
+
+[steam_blast_furnace]
+Alto-forno a vapor. Faz {steel_ingot}, {fluid|modern_industrialization:synthetic_oil} e outras coisas quentes de até 40 BE/t.
+> Leve vapor para a escotilha de líquido. Ponha {uncooked_steel_dust} e espere 30 segundos por lingote.
+> Pólvora usada no controlador dobra a velocidade por 2 minutos. Vale também para o {coke_oven} e a {steam_quarry}.
+
+[steam_quarry]
+Mineradora a vapor. Gasta **brocas** e devolve minérios, sem cavar nada em volta. São recursos infinitos.
+> Leve vapor e ponha brocas na escotilha de entrada. Cada broca dura muitas rodadas: a de bronze tem 4% de chance de gastar em cada uma.
+> A broca escolhe o que sai: **cobre** dá pedras, **bronze** dá ferro, carvão, linhito, cobre, estanho, ouro e redstone.
+* Ligue uma saída automática para um baú grande. Quando a saída enche, ela para.
+* As brocas de ouro, aço, aço inoxidável e titânio só funcionam na {electric_quarry}.
+
+[electric_blast_furnace]
+O alto-forno elétrico, conhecido como **EBF**. Faz alumínio, silício, aço rápido, aço inoxidável, titânio, platina e os metais nucleares.
+> Precisa de energia, entrada e saída de itens. Algumas receitas também usam gases, então ponha uma escotilha de líquido.
+> A animação mostra a versão com {cupronickel_coil}. Trocando as bobinas por {kanthal_coil} ele aceita receitas mais fortes. Escolha a forma no botão da esquerda da tela.
+* Metais que saem **quentes** precisam do {vacuum_freezer} ou do {heat_exchanger} antes de usar.
+* O primeiro uso importante: {bauxite_dust} vira pepitas de alumínio.
+
+[large_steam_boiler]
+Caldeira grande. Gera 256 mB de vapor por tick, o mesmo que 32 caldeiras de bronze, e aproveita o carvão duas vezes melhor.
+> Precisa de água, combustível e saída de vapor. Combustíveis líquidos também servem, com uma escotilha de líquido a mais.
+* Ela perde 80% do calor que não é usado. Rende melhor trabalhando sempre no máximo.
+
+[advanced_large_steam_boiler]
+A caldeira grande melhorada: 1.024 mB de vapor por tick.
+> Funciona igual à {large_steam_boiler}, com carcaças mais fortes.
+* Uma só alimenta oito turbinas a vapor MV.
+
+[electric_quarry]
+A mesma mineradora, agora elétrica e mais rápida. Aceita todas as brocas.
+> **Ouro:** blocos do Nether, até detritos ancestrais. **Aço:** diamante, lápis, chumbo, níquel, bauxita, sal, esmeralda, quartzo e antimônio. **Aço inoxidável:** titânio, tungstênio, monazita e platina. **Titânio:** urânio e irídio.
+> A estrutura é igual à da {steam_quarry}, com uma escotilha de energia no lugar da de vapor.
+* É o único jeito de conseguir titânio, platina e irídio.
+* Com melhorias ela fica muito mais rápida.
+
+[oil_drilling_rig]
+Tira **petróleo** debaixo da rocha matriz. Funciona em qualquer lugar do mundo e nunca acaba.
+> Ponha brocas de alumínio para petróleo bruto, de aço inoxidável para óleo de xisto, ou de cobre para água.
+> Precisa de entrada de itens, saída de líquido e energia. É alta: deixe espaço em cima.
+* O petróleo dá combustível, plástico e borracha barata. Veja o capítulo de líquidos.
+
+[large_tank]
+Tanque gigante. Guarda 64 baldes para **cada bloco** da estrutura.
+> Escolha o tamanho na tela: largura 3, 5 ou 7; altura e profundidade de 3 a 7. A animação mostra o menor.
+> Só canos ligam nele, pelo controlador ou por uma {large_tank_hatch}.
+* **Não quebre o controlador** com o tanque cheio: o líquido se perde.
+
+[vacuum_freezer]
+Esfria. Transforma lingotes quentes em lingotes normais, faz {fluid|modern_industrialization:liquid_air} e {fluid|modern_industrialization:cryofluid}.
+> Com um {air_intake} dentro ele tira ar líquido do nada. A peça não gasta.
+* Sem ele não há aço inoxidável, titânio nem kanthal.
+
+[distillation_tower]
+Separa um líquido em **todos** os componentes de uma vez, um por camada.
+> O líquido entra embaixo. Cada camada acima precisa de uma escotilha de saída, e dá um dos produtos, na ordem da receita.
+> Escolha a altura na tela, de 2 a 10 andares. Uma torre com menos camadas perde os últimos produtos.
+* Pede mais de 320 BE/t, então use uma escotilha MV ou melhor.
+
+[pressurizer]
+Comprime água e vapor em **alta pressão**, e desfaz também. 1 mB de vapor de alta pressão vale 8 mB do comum.
+> Serve para a primeira carga de água das caldeiras de alta pressão e do reator.
+* Comprimir água custa caro. Recupere ela com o {heat_exchanger}.
+
+[heat_exchanger]
+Troca calor entre dois líquidos. Transforma vapor de alta pressão em vapor comum e **devolve a água** de alta pressão para usar de novo.
+> Ponha o vapor quente em uma escotilha e a água fria na outra. Saem os dois trocados.
+> Também esfria lingotes quentes na hora com {fluid|modern_industrialization:cryofluid}, muito mais rápido que o {vacuum_freezer}.
+
+[high_pressure_large_steam_boiler] Caldeira Grande de Alta Pressão
+Caldeira para **vapor de alta pressão**: gera 256 mB por tick, que valem 2.048 mB de vapor comum.
+> Precisa de água de alta pressão, feita no {pressurizer}.
+* Leve o vapor para a {large_steam_turbine} ou para o {heat_exchanger}.
+
+[high_pressure_advanced_large_steam_boiler] Caldeira Avançada de Alta Pressão
+A maior das caldeiras: 1.024 mB de vapor de alta pressão por tick, o bastante para gerar mais de 80.000 BE/t.
+> Funciona igual à versão menor, com peças mais avançadas.
+
+[large_steam_turbine]
+Transforma vapor em eletricidade em grande quantidade: até 163.840 BE/t.
+> Aceita vapor comum (10 BE por mB) e de alta pressão (80 BE por mB), também de água pesada.
+> Precisa de uma escotilha de saída de energia EV ou maior para dar conta de tudo.
+* Ela não devolve a água. Para recuperar a de alta pressão passe o vapor antes no {heat_exchanger}.
+
+[large_diesel_generator]
+Queima combustível líquido e gera até 163.840 BE/t.
+> Ligue o combustível em uma escotilha de entrada e a energia sai pela escotilha de energia.
+* Use {fluid|modern_industrialization:boosted_diesel}: é o combustível com mais energia.
+
+[implosion_compressor]
+Usa explosões para prensar os materiais mais duros: tungstênio, berílio, ligas à prova de explosões, chapas de irídio e **diamantes**.
+> Cada receita gasta uma {industrial_tnt}. A explosão fica dentro da máquina.
+* Pó de diamante vira diamante de novo aqui.
+
+[nuclear_reactor]
+Gera uma quantidade enorme de energia com combustível nuclear, e é o único jeito de fazer **plutônio**. Também faz deutério e trítio para a fusão.
+> A estrutura guarda o calor. No topo ficam dois tipos de escotilha: {nuclear_item_hatch}, com hastes de combustível, e {nuclear_fluid_hatch}, com água que vira vapor.
+> Há quatro tamanhos. A animação mostra o pequeno.
+* **Ele não explode.** Se esquentar demais, só as peças de dentro se estragam.
+* Leia o capítulo Nuclear antes de gastar materiais.
+
+[fusion_reactor]
+Junta deutério, trítio e hélio-3 para fazer {fluid|modern_industrialization:helium_plasma}, o combustível mais forte do jogo.
+> Precisa de 160.000 BE/t para funcionar, dois líquidos entrando e duas saídas.
+> A receita mais fácil usa só deutério. A de hélio-3 com trítio é a mais rápida.
+* Ligue também uma segunda escotilha de saída para os gases que sobram.
+
+[plasma_turbine]
+Transforma {fluid|modern_industrialization:helium_plasma} em energia: 1 milhão de BE por mB e até 10 milhões de BE/t.
+> Ligue o plasma do {fusion_reactor} por canos e use uma escotilha de energia de supercondutor.
+
+[casings] Carcaças e blocos de estrutura
+São as paredes dos multiblocos. Cada multibloco pede as suas.
+> Faça na bancada ou, gastando menos, no {assembler}. As de **cano** ficam no meio da estrutura.
+* Todas podem ser tiradas com a picareta e usadas de novo.
+
+[cables] Cabos e tensões
+Levam eletricidade dos geradores até as máquinas. Cada cabo tem uma **tensão**, que diz quanto passa e onde ele liga.
+> **LV** (baixa): estanho, cobre e prata, até 2.560 BE/t. **MV** (média): cuproníquel e electrum, 10.240. **HV** (alta): alumínio e kanthal, 81.920. **EV** (extrema): cobre recozido e platina, 655.360. **Supercondutor**: praticamente sem limite.
+> Um cabo só liga em máquinas e escotilhas da mesma tensão. Para passar de uma para outra use um transformador.
+> As máquinas de um bloco só são LV. Um mecanismo de máquina melhor muda a tensão delas.
+* O limite vale para a rede toda. Se a energia não chega, faça duas redes separadas ou suba a tensão.
+* Até 3 cabos ou canos cabem no mesmo bloco.
+
+[steam_turbine] Turbinas a vapor
+Transformam vapor em eletricidade: 1 mB vira 10 BE. É o primeiro gerador da Era Elétrica.
+> Leve vapor por cano. A energia sai **só pelo lado de saída**, marcado no bloco. Encoste ali o cabo ou a máquina.
+> A LV usa 32 mB por tick, a MV 128 e a HV 512.
+* Uma turbina LV precisa de 4 caldeiras de bronze ou 2 de aço, quentes.
+
+[diesel_generator] Geradores a diesel
+Queimam combustíveis líquidos e aproveitam **o dobro** da energia que uma caldeira tiraria deles.
+> Leve o combustível por cano ou balde. A energia sai pelo lado de saída.
+> Só gastam combustível quando alguém precisa de energia.
+* No começo queime {fluid|modern_industrialization:creosote}. Depois, diesel.
+
+[fuels] Tabela de combustíveis
+Quanto vale cada mB de combustível em um gerador a diesel.
+> {fluid|modern_industrialization:boosted_diesel}: 16.000 BE
+> {fluid|modern_industrialization:diesel}: 8.000 BE
+> {fluid|modern_industrialization:biodiesel}: 5.000 BE
+> {fluid|modern_industrialization:heavy_fuel}: 4.800 BE
+> {fluid|modern_industrialization:creosote} e {fluid|modern_industrialization:light_fuel}: 3.200 BE
+> {fluid|modern_industrialization:naphtha}: 1.600 BE
+> {fluid|modern_industrialization:raw_biodiesel}: 1.000 BE
+> {fluid|modern_industrialization:crude_oil} e {fluid|modern_industrialization:synthetic_oil}: 320 BE
+> {fluid|modern_industrialization:hydrogen}: 40 BE
+> **Nas turbinas:** vapor 10 BE, vapor de alta pressão 80 BE, {fluid|modern_industrialization:helium_plasma} 1.000.000 BE.
+* Em uma caldeira grande o combustível líquido rende só a metade.
+
+[transformers] Transformadores
+Passam a energia de uma tensão para a outra.
+> **De baixa para alta** (por exemplo LV para MV): 5 lados recebem e 1 entrega. **De alta para baixa**: 1 lado recebe e 5 entregam.
+> Gire com a {wrench} para pôr o lado especial onde precisa.
+* Trocar a ordem na bancada transforma um no outro.
+
+[storage_units] Unidades de armazenamento
+Baterias grandes em forma de bloco. Guardam a energia que sobra para usar depois.
+> Recebem energia por 5 lados e entregam pelo lado de saída.
+> Use uma {portable_storage_unit}, uma furadeira ou o {gravichestplate} nela para carregar.
+* Um comparador de redstone mostra o quanto está cheia.
+
+[fluid_pipe] Canos de líquido
+Levam água, vapor, óleo e gases. Cada cano guarda 1 balde, e a rede toda funciona como um tanque só.
+> Encoste em um tanque ou máquina. Se não ligar, use a {wrench} na ponta ou clique no bloco com o cano na mão.
+> Um cano leva **um** líquido. Para levar outro ao lado, use outra cor: cores diferentes não se ligam.
+> Toque na ponta com a mão vazia para escolher entrada, saída, prioridade e o líquido da rede.
+* Quanto maior a rede, mais ela leva: 25 canos passam até 25.000 mB por tick. Um tanque ligado em entrada e saída aumenta isso.
+* Pinte com corante. Para limpar a rede, esvazie pela tela do cano.
+
+[item_pipe] Canos de itens
+Levam itens entre baús, máquinas e escotilhas: 16 itens a cada 3 segundos.
+> Ligue as pontas com a {wrench}: de um lado **sai** do baú, do outro **entra** na máquina.
+> Toque na ponta com a mão vazia para abrir o **filtro**. Ele começa em lista branca e vazio, então **nada passa**. Ponha os itens ou troque para lista negra.
+> Faça isso nas duas pontas. A prioridade diz qual destino enche primeiro.
+> Motores na tela do cano aumentam a quantidade: {motor} +2, {large_motor} +16, {advanced_motor} +64 e {large_advanced_motor} +512 cada um.
+* O {config_card} copia o filtro de uma ponta para outra.
+
+[config_card] Cartão de Configuração
+Copia a configuração de canos de itens e **disfarça** canos como outros blocos.
+> **Copiar:** agache e use na ponta de um cano. **Colar:** use em outra ponta.
+> **Disfarçar:** agache e use em um bloco cheio, como pedra, e depois use em um cano. Gasta um desse bloco. Para tirar, agache e use a {wrench}.
+* Na mão secundária ela configura sozinha cada cano que você coloca.
+
+[barrels] Barris
+Guardam muitos packs de **um só** item, e continuam cheios quando você tira do lugar.
+> Use com o item na mão para guardar; agachado guarda tudo. Bata para tirar um pack; agachado tira um item.
+> Use um barril cheio em outro para passar o conteúdo.
+* Canos e funis funcionam. O comparador mostra o quanto está cheio.
+
+[tanks] Tanques
+Guardam um líquido e também continuam cheios quando você tira do lugar.
+> Use com um balde ou outro tanque para encher ou esvaziar. Na mão, use na tela de uma máquina.
+* Ligado a um cano em entrada e saída, o tanque vira parte da rede.
+
+[ground] Líquidos no chão
+Os líquidos do add-on podem ser derramados com o balde. Eles escorrem, enchem buracos e levam embora plantas e tochas.
+> Use o balde cheio no chão. Um balde vazio pega de volta o bloco de origem.
+> Gases, como hidrogênio e vapor, ficam no balde.
+* Não dá para nadar neles, e não se misturam com água.
+
+[ores] Onde achar os minérios
+Os minérios novos do mundo e a altura de cada um. Os números são da camada mais funda até a mais alta.
+> {tin_ore}: até 64, comum
+> {lead_ore}: até 64, muito comum
+> {nickel_ore}: até 64
+> {antimony_ore}: até 64
+> {salt_ore}: até 64, raro
+> {bauxite_ore}: até 32, comum
+> {monazite_ore}: até 24, muito raro
+> {tungsten_ore}: até 20
+> {uranium_ore}: até 16
+> {lignite_coal_ore}: até 256, veios grandes
+> **Só na mineradora:** titânio, platina e irídio. **Prata** vem dos minérios de chumbo.
+* A camada mais funda é a -64. Perto da -20 dá para achar quase todos.
+* Só aparecem em terreno **novo**: em um mundo antigo, ande até partes que ainda não visitou.
+
+[ore_processing] Como aproveitar mais os minérios
+Um bloco de minério pode dar muito mais que um lingote.
+> **Fornalha:** 1 minério bruto dá 1 lingote.
+> **Macerador:** 3 minérios brutos dão 4,5 pós, e cada pó dá 1 lingote.
+> **Bloco de minério** (com Toque Suave) no {forge_hammer} com martelo ou no macerador: 3 minérios brutos ou pós triturados.
+> **Centrífuga e eletrolisador:** separam subprodutos, como prata do chumbo e manganês do ferro.
+* Alumínio, titânio, crômio e os metais nucleares pedem o {electric_blast_furnace}, não a fornalha.
+
+[part_types] Tipos de peças
+Quase todo metal vira as mesmas peças. Aqui está como fazer cada uma, com ferro, cobre e aço como exemplo; com os outros metais é igual.
+> **Chapa:** compressor. **Haste, parafuso, anel e engrenagem:** máquina de cortar ou bancada. **Fio e fio fino:** cortador de fios.
+> **Chapa grande:** 4 chapas. **Lingote duplo:** 2 lingotes no empacotador. **Chapa curvada:** compressor. **Lâmina e rotor:** bancada ou empacotador.
+> **Broca:** para furadeiras e mineradoras. **Cabo:** fio com {rubber_sheet}. **Barril e tanque:** chapas.
+* Pó, pepita e pilha minúscula: 9 pilhas minúsculas são 1 pó, 9 pepitas são 1 lingote.
+
+[mat.aluminum] Alumínio
+Metal leve da alta tensão: cabos HV, brocas de petróleo, máquinas avançadas e ferramentas a diesel. Vem da bauxita, no alto-forno elétrico ou, melhor, no eletrolisador.
+[mat.annealed_copper] Cobre recozido
+Cobre assado com oxigênio no alto-forno elétrico e esfriado no congelador. Usado em cabos EV e bobinas fortes.
+[mat.antimony] Antimônio
+Metal de minério. Entra na liga de bateria e no silício dopado.
+[mat.battery_alloy] Liga de bateria
+Mistura de chumbo e antimônio. Faz o corpo de todas as baterias.
+[mat.bauxite] Bauxita
+O minério do alumínio. No eletrolisador dá alumínio, um pouco de titânio e oxigênio.
+[mat.beryllium] Berílio
+Vem do pó de esmeralda no eletrolisador. Prensado no compressor de implosão, entra na liga nuclear.
+[mat.blastproof_alloy] Liga à prova de explosões
+Liga muito dura, prensada com explosões. Usada no compressor de implosão, no reator e em carcaças fortes.
+[mat.brick] Tijolo
+Tijolo comum moído. O pó vira argila refratária.
+[mat.bronze] Bronze
+Três partes de cobre e uma de estanho. É o metal de toda a Era do Vapor.
+[mat.cadmium] Cádmio
+Vem da monazita na centrífuga. Faz hastes de controle, baterias e a liga nuclear.
+[mat.carbon] Carbono
+Carvão centrifugado. Faz aço rápido, silício e chapas para o reator.
+[mat.chromium] Crômio
+Tirado do rubi e do ácido clorídrico. Entra no aço inoxidável e no kanthal, e ajuda a fazer plásticos.
+[mat.coal] Carvão
+Combustível e base do coque. O pó dá carbono e hidrogênio.
+[mat.coke] Coque
+Carvão assado no forno de coque. Faz aço e queima 4 vezes mais que o carvão.
+[mat.copper] Cobre
+Usado em tudo: bronze, fios, cabos LV, circuitos e rotores.
+[mat.cupronickel] Cuproníquel
+Liga de cobre e níquel. Cabos MV e as bobinas do primeiro alto-forno elétrico.
+[mat.diamond] Diamante
+O pó vira diamante de novo no compressor de implosão.
+[mat.electrum] Electrum
+Liga de ouro e prata. Cabos MV e circuitos eletrônicos.
+[mat.emerald] Esmeralda
+O pó, no eletrolisador, dá berílio, alumínio e silício.
+[mat.fire_clay] Argila refratária
+Pó de tijolo com argila. Vira os tijolos que aguentam calor.
+[mat.gold] Ouro
+Entra no electrum e em circuitos avançados. A broca de ouro traz blocos do Nether.
+[mat.he_mox] MOX altamente enriquecido
+Combustível nuclear com muito plutônio. O mais forte e o mais quente.
+[mat.he_uranium] Urânio altamente enriquecido
+Combustível nuclear com muito urânio 235. Reage forte.
+[mat.invar] Invar
+Liga de ferro e níquel. Faz lâminas rotativas, carcaças à prova de calor e chapas para o reator.
+[mat.iridium] Irídio
+Raríssimo: broca de titânio na mineradora elétrica ou lodo da platina. Usado em peças de fusão e quânticas.
+[mat.iron] Ferro
+A base do aço e do invar. Também faz as primeiras peças e o martelo.
+[mat.kanthal] Kanthal
+Liga de aço inoxidável, crômio e alumínio. Bobinas melhores para o alto-forno elétrico e cabos HV.
+[mat.lapis] Lápis-lazúli
+O pó, no eletrolisador, dá alumínio, sódio e silício.
+[mat.le_mox] MOX pouco enriquecido
+Combustível nuclear com um pouco de plutônio. Aproveita o plutônio das hastes usadas.
+[mat.le_uranium] Urânio pouco enriquecido
+O combustível equilibrado: mais forte que o urânio natural e fácil de controlar.
+[mat.lead] Chumbo
+Liga de bateria, solda e peças contra radiação. Seu minério também dá prata.
+[mat.lignite_coal] Linhito
+Carvão fraco, mas muito comum. Queima como carvão; o pó, centrifugado, dá pó de carvão.
+[mat.manganese] Manganês
+Sobra do ferro na centrífuga. Entra no aço inoxidável e no titânio.
+[mat.monazite] Monazita
+Minério raro. Na centrífuga dá neodímio, ítrio, cádmio e hélio.
+[mat.neodymium] Neodímio
+Faz os ímãs fortes dos motores avançados.
+[mat.nickel] Níquel
+Entra no cuproníquel, no invar e no aço inoxidável.
+[mat.nuclear_alloy] Liga nuclear
+Cádmio, berílio e liga à prova de explosões. É a parede do reator nuclear.
+[mat.platinum] Platina
+Broca de aço inoxidável na mineradora. Cabos EV e eletrônica avançada. Dissolvida em ácido sulfúrico rende mais.
+[mat.plutonium] Plutônio
+Sai das hastes de urânio usadas. Faz o combustível MOX e a melhor bateria.
+[mat.quartz] Quartzo
+Aparece na mineradora elétrica e na redstone centrifugada. Asse o pó com coque ou carbono no alto-forno elétrico para ter silício.
+[mat.redstone] Redstone
+Circuitos, bateria e lubrificante. Centrifugada dá ferro, rubi e quartzo.
+[mat.ruby] Rubi
+Vem da redstone na centrífuga. Centrifugado de novo dá crômio.
+[mat.salt] Sal
+No eletrolisador dá sódio e cloro. Também multiplica corais no reator químico.
+[mat.silicon] Silício
+Quartzo com carbono no alto-forno elétrico. Base de transistores, chips e baterias.
+[mat.silver] Prata
+Subproduto do chumbo bruto no macerador. Cabos LV, electrum e circuitos.
+[mat.sodium] Sódio
+Vem do sal. Baterias e soda cáustica para biodiesel.
+[mat.soldering_alloy] Liga de solda
+Estanho e chumbo. Derretida, solda os circuitos no montador.
+[mat.stainless_steel] Aço inoxidável
+Ferro, crômio, níquel e manganês. Torre de destilação, congelador, brocas fortes e quase todo o meio do jogo. Sai quente e precisa esfriar.
+[mat.steel] Aço
+Ferro com carbono. O metal das máquinas de aço, das escotilhas e das estruturas.
+[mat.sulfur] Enxofre
+Sai do linhito no macerador e do ácido sulfúrico. Faz ácido sulfúrico e borracha sintética.
+[mat.superconductor] Supercondutor
+Liga do fim do jogo. Cabos sem limite, transformadores e a peitoral gravitacional.
+[mat.tin] Estanho
+Bronze, cabos LV e solda. O primeiro minério novo que você procura.
+[mat.titanium] Titânio
+Da broca de aço inoxidável ou da bauxita. Pressurizador, trocador de calor, alta pressão e a broca do urânio. Sai quente.
+[mat.tungsten] Tungstênio
+Duro e resistente ao calor. Prensado no compressor de implosão; entra na liga à prova de explosões.
+[mat.uranium] Urânio
+Combustível nuclear natural. Na centrífuga se separa em 235 e 238.
+[mat.uranium_235] Urânio 235
+A parte que reage. Misturado ao 238 faz combustível enriquecido.
+[mat.uranium_238] Urânio 238
+A parte pesada. Dentro do reator um pouco dele vira plutônio.
+[mat.yttrium] Ítrio
+Vem da monazita. Entra no supercondutor.
+
+[analog_circuit] Circuitos analógicos
+O cérebro das primeiras máquinas elétricas (LV).
+> Faça as peças pequenas na bancada primeiro e no {assembler} depois. É a primeira coisa a automatizar.
+[electronic_circuit] Circuitos eletrônicos
+A segunda geração, para máquinas e multiblocos de média tensão.
+> Precisa de silício do {electric_blast_furnace}, dopado no {chemical_reactor} para virar transistores e diodos.
+[digital_circuit] Circuitos digitais
+A terceira geração, com portas lógicas. Usada na {distillation_tower} e nas máquinas de alta tensão.
+> As portas lógicas são feitas de transistores e diodos no {assembler}.
+[processing_unit] Unidades de processamento
+A quarta geração, para reatores, geradores grandes e o fim do jogo.
+> Junta memória, unidade lógica e gerenciador de memória, feitos com plásticos e silício puro.
+[quantum_circuit] Circuitos quânticos
+A última geração. Vai na armadura quântica, no {replicator} e nas melhorias quânticas.
+> O {qubit} é o coração dele.
+[monocrystalline_silicon]
+Silício puro em um cristal só. Dele se corta {silicon_wafer}, a base de todos os chips.
+> No {electric_blast_furnace}: silício, um pouco de irídio e argônio.
+[motor] Motores
+Movem quase todas as máquinas. Também aceleram os canos de itens.
+> O comum usa haste de aço magnética; os avançados usam aço inoxidável com neodímio.
+[pump] Bombas (peça)
+Peça das máquinas que mexem com líquidos: reator químico, destilaria, bomba elétrica e escotilhas.
+[piston] Pistão, esteira e braço robótico
+As três peças móveis das máquinas elétricas.
+> Faça todas no {assembler}. A receita dela gasta menos que a da bancada.
+[machine_hulls] Mecanismos de máquina
+São a carcaça de cada máquina elétrica, e também mudam a **tensão** de uma máquina pronta.
+> Coloque no painel da direita da tela, ou use na máquina: avançado para MV, turbinado para HV, extremamente avançado para EV e quântico para supercondutor.
+* Depois da troca a máquina só liga em cabos dessa tensão.
+[upgrades] Melhorias de overclock
+Deixam máquinas elétricas e multiblocos **mais rápidos**: aumentam o limite de BE/t.
+> Coloque no painel da direita da tela. Várias da mesma melhoria se somam.
+> Mais limite quer dizer mais velocidade e mais gasto por tick. Veja se os cabos aguentam.
+* A quântica tira o limite por completo.
+[overdrive_module]
+Mantém a eficiência da máquina quando ela fica sem trabalho. Ela sempre recomeça na velocidade máxima.
+> Coloque no painel da direita. Mesmo parada a máquina gasta energia como se trabalhasse.
+[redstone_control_module]
+Liga e desliga máquinas e multiblocos com um sinal de redstone.
+> Use o módulo na mão para escolher se ele trabalha **com** ou **sem** sinal. Depois coloque no painel da direita.
+[coils] Bobinas
+O aquecedor do {electric_blast_furnace}. A melhor permite receitas mais fortes.
+> São 16 bobinas, nas duas camadas do meio.
+[air_intake]
+Tira ar da atmosfera. No {vacuum_freezer} ou no {pressurizer} faz ar líquido, e não gasta.
+[cooling_cell]
+Célula com fluido gelado, para peças que precisam de muito frio.
+[invar_rotary_blade]
+Lâmina das máquinas que cortam e trituram.
+[packer_templates] Modelos do empacotador
+Dizem ao empacotador o que fazer com lingotes: blocos ou lingotes duplos.
+> Coloque o modelo em um dos espaços de entrada. Ele nunca gasta.
+[mixed_ingots] Lingotes e chapas mistos
+Camadas de metais diferentes, prontas para o {implosion_compressor}, que as transforma em ligas e chapas muito duras.
+[wax]
+Cera tirada da nafta. Faz velas e protege blocos de cobre.
+
+[f.water] Água, vapor e alta pressão
+Água fervida vira vapor; no {pressurizer} vira alta pressão. **Água pesada** é a que tem deutério e serve para o reator.
+> 8 mB de água ou vapor comum fazem 1 mB de alta pressão. Na conta da energia, 1 mB de vapor de alta pressão vale 8 do comum.
+[f.synthetic] Creosoto e óleo sintético
+A química do começo, sem petróleo: borracha, lubrificante e o primeiro combustível.
+> {fluid|modern_industrialization:creosote} sai do {coke_oven}. O {fluid|modern_industrialization:synthetic_oil} vem do coque com água.
+[f.lubricant] Lubrificante
+Faz a máquina de cortar trabalhar e acelera máquinas elétricas.
+> Redstone com creosoto, nafta ou óleo vegetal no misturador.
+[f.oil] Petróleo
+A fonte de combustíveis, plásticos e borracha. Sai da {oil_drilling_rig}.
+> **1.** Destile o petróleo bruto: saem combustível leve, combustível pesado e nafta, todos **com enxofre**.
+> **2.** Limpe cada um com hidrogênio no {chemical_reactor}. O ácido sulfúrico que sobra é útil.
+> **3.** Misture leve e pesado para ter diesel, ou craqueie para fazer plásticos.
+* O óleo de xisto pede brocas de aço inoxidável e também dá hélio.
+[f.sulfuric] Produtos com enxofre
+O que sai da destilação antes da limpeza. Não queimam nem reagem assim.
+> 12 baldes com 2 baldes de hidrogênio no {chemical_reactor} dão 12 baldes limpos e 2 de ácido sulfúrico.
+[f.fuels] Combustíveis
+Para os geradores a diesel, as caldeiras grandes, o jetpack e as ferramentas.
+> 5 de leve com 1 de pesado dão 6 de {fluid|modern_industrialization:diesel}. Com {fluid|modern_industrialization:diethyl_ether} ele vira {fluid|modern_industrialization:boosted_diesel}, com o dobro da força.
+[f.cracking] Craqueamento a vapor
+Quebra os combustíveis em pedaços menores, que são a matéria-prima dos plásticos.
+> Misture o combustível limpo com um pouco de vapor no {chemical_reactor} e depois destile.
+[f.petrochemicals] Petroquímicos
+Os blocos de construção da química. Saem quando você destila combustível craqueado.
+> **Etileno:** polietileno e PVC. **Butadieno e estireno:** borracha. **Propeno:** cola acrílica. **Benzeno:** náilon e estireno. **Metano e acetileno:** hidrogênio e PVC.
+[f.plastics] Plásticos
+Placas de circuito, isolamento e peças avançadas.
+> O líquido inicial vira plástico no {chemical_reactor} com um pouco de pó de crômio (rende 700 mB) ou de chumbo (rende 300 mB).
+[f.rubber] Borracha de estireno-butadieno
+A borracha industrial: 200 mB no {vacuum_freezer} dão **64** folhas.
+> Junte {fluid|modern_industrialization:styrene} com {fluid|modern_industrialization:butadiene} e passe no {chemical_reactor} com crômio.
+[f.bio] Óleo vegetal, etanol e biodiesel
+Combustível renovável, feito de plantas.
+> **1.** Folhas, sementes e flores na centrífuga dão óleo vegetal.
+> **2.** Açúcar com água, destilado, dá etanol.
+> **3.** Óleo, etanol e soda cáustica dão biodiesel cru. Com vapor ele vira biodiesel.
+[f.acids] Ácidos e soda
+Dissolvem minérios e fazem plásticos e biodiesel.
+> **Sulfúrico:** enxofre, oxigênio e água. **Clorídrico:** hidrogênio e cloro. **Soda:** sódio, hidrogênio e oxigênio. **Cloro:** sal no eletrolisador.
+[f.gases] Gases
+Hidrogênio e oxigênio vêm da água; nitrogênio, oxigênio e argônio vêm do ar líquido; hélio vem do óleo de xisto, da monazita e do urânio.
+> Faça ar líquido com um {air_intake} no {vacuum_freezer} e separe na {centrifuge}.
+[f.cryofluid] Criofluido
+Líquido gelado que esfria metais na hora dentro do {heat_exchanger}. Quase todo ele volta como argônio e hélio.
+[f.molten] Redstone e solda derretidas
+O {assembler} usa os dois para soldar circuitos.
+> Derreta no {electric_blast_furnace}.
+[f.solutions] Soluções de metais
+Minérios dissolvidos em ácido. O {electrolyzer} tira o metal puro e devolve o ácido.
+> **Crômio** com ácido clorídrico. **Manganês e platina** com ácido sulfúrico. A de platina passa antes na centrífuga, que às vezes dá irídio.
+* A de manganês também faz titânio render mais no alto-forno.
+[f.fusion] Combustíveis de fusão
+Deutério, trítio e hélio-3 alimentam o {fusion_reactor}. O plasma sai de lá.
+> **Deutério:** água pesada no eletrolisador, ou água no reator nuclear. **Trítio:** água pesada no reator nuclear. **Hélio-3:** hélio na centrífuga.
+[f.uu] Matéria UU
+A matéria de que tudo é feito. O {replicator} gasta 100 mB por cópia.
+> {electrolyzer} com uma {singularity} dentro, que não gasta, e muita energia: 1 mB por vez.
+
+[reactor_basics] Como o reator funciona
+O topo do reator é uma grade de escotilhas. Cada uma tem uma temperatura e segura uma peça ou um líquido.
+> **1.** O combustível solta **nêutrons rápidos** para todos os lados.
+> **2.** Ao bater em água ou em outras peças, eles ficam **lentos** e esquentam a peça.
+> **3.** Nêutrons lentos que voltam ao combustível fazem ele reagir mais. É assim que a reação cresce.
+> **4.** O calor passa para as escotilhas vizinhas. As de líquido usam ele para ferver água em vapor.
+> Abra o controlador para ver a grade. O botão de cima troca entre peças, temperatura, nêutrons e produção.
+* O vapor sai pela mesma escotilha onde a água entra. Ligue dois canos.
+* Uma peça quente demais queima e some. O limite de cada uma está no {guidebook}.
+[fuel_rods] Hastes de combustível
+O combustível do reator. Do mais fraco ao mais forte: urânio, urânio pouco enriquecido, MOX pouco enriquecido, urânio e MOX altamente enriquecidos.
+> Hastes **duplas** e **quádruplas** esquentam mais no mesmo espaço.
+> Quando gastam, viram hastes **esgotadas**. Centrifugue para recuperar urânio e **plutônio**.
+* Comece pelo urânio comum. Ele é fraco, mas perdoa erros.
+[reactor_parts] Peças do reator
+Controlam o calor e os nêutrons dentro do reator.
+> **Trocadores de calor:** espalham o calor para as escotilhas vizinhas. **Chapa de invar e de carbono:** desviam nêutrons de volta. **Haste de cádmio:** engole nêutrons e freia a reação.
+[reactor_design] Montar um bom reator
+Um desenho simples que funciona, e o que mais dá para fazer com ele.
+> Ponha uma haste no meio, água dos quatro lados dela e repita. Nunca deixe hastes juntas sem água por perto.
+> Comece com água comum. Depois use água de alta pressão: ela leva 8 vezes mais energia por mB.
+> Água comum vira aos poucos {fluid|modern_industrialization:deuterium}; água pesada vira {fluid|modern_industrialization:tritium}.
+> Leve o vapor para a {large_steam_turbine}. O de alta pressão passa antes no {heat_exchanger} para a água voltar.
+* Teste no modo criativo. O reator não explode e não solta radiação.
+[singularity]
+Um buraco negro em miniatura. É a base de tudo que é quântico e da {fluid|modern_industrialization:uu_matter}.
+> Junte uma {ultradense_metal_ball} com 64 unidades de {nuke} no {implosion_compressor}.
+[end] O fim do jogo
+Com plasma e uma {singularity} você tem energia quase sem limite.
+> Faça a {quantum_upgrade} para máquinas instantâneas, a armadura quântica para não tomar dano, o {quantum_barrel} e o {quantum_tank} para guardar tudo, e o {replicator} para copiar o que faltar.
+
+[steam_mining_drill]
+Cava **3x3** e tem Toque Suave. Perfeita para o começo.
+> Use em uma fonte de água para encher. Use no ar para abrir a tela e pôr carvão.
+> Agache duas vezes rápido para trocar entre 3x3 e um bloco só.
+* Leve os blocos de minério para o {forge_hammer}: rendem o triplo.
+[diesel_mining_drill]
+Substitui picareta e pá. Quanto melhor o combustível, mais rápida.
+> Encha em um tanque ou na tela dela. Agache e use para trocar entre Toque Suave e Fortuna III.
+[diesel_chainsaw]
+Corta árvores, folhas e teias, e tosquia ovelhas.
+> Encha com combustível. Agache e use para trocar entre Toque Suave e Fortuna III.
+[diesel_jetpack]
+Voa com combustível líquido. Quanto melhor o combustível, mais rápido.
+> Encha em um tanque e vista. Agache duas vezes rápido para ligar e **segure pular** para subir.
+> Correndo e segurando pular, ele voa para onde você olha.
+* Use {rubber_boots} e {rubber_helmet} para não se machucar.
+[rubber_armor] Capacete e botas de borracha
+Protegem quem voa: as botas seguram quedas e o capacete segura batidas na parede. Gastam no lugar da sua vida.
+[portable_storage_unit] Unidade Portátil
+Bateria de bolso. Leva energia de um lugar para outro.
+> Abra com um toque e ponha **baterias** dentro: elas dão a capacidade.
+> Use em uma unidade de armazenamento ou transformador para carregar ou descarregar.
+* Se tirar as baterias, a energia que não cabe se perde.
+[batteries] Baterias
+Dão capacidade à {portable_storage_unit} e entram nas unidades de armazenamento.
+[gravichestplate]
+Voo livre, como no criativo, movido a energia. Também evita dano de queda.
+> Carregue em uma unidade de armazenamento ou transformador. Agache duas vezes rápido para ligar e **pule duas vezes** para voar.
+* Não protege contra outros danos.
+[quantum_armor] Armadura quântica
+Cada peça dá 25% de chance de anular **qualquer** dano. Com as quatro, você é imune.
+> O peitoral também dá voo livre: pule duas vezes.
+[quantum_sword]
+Mata qualquer coisa com um golpe. Cuidado com os amigos.
+[explosives] TNT industrial e bomba nuclear
+São ingredientes do {implosion_compressor}, não armas. **Não explodem** quando colocados no chão, igual ao mod original.
+[villager] Aldeão industrial
+Troca esmeraldas por peças do add-on, e também compra linhito, canos e cabos.
+> Coloque um {forge_hammer} a até 12 blocos de um aldeão adulto **sem profissão**.
+* Nos últimos níveis ele vende circuitos e motores.
+
+[addons] Usar com outros add-ons
+Este add-on funciona sozinho. Se houver outros no mesmo mundo, ele conversa com alguns deles.
+> A energia **BE** é a mesma de vários add-ons. Cabos e geradores daqui podem alimentar máquinas de lá, quando o outro add-on permite.
+> Itens iguais, como lingote de aço e pó de cobre, são aceitos nas máquinas daqui mesmo que venham do outro add-on.
+[mekanism] Com o Mekanism
+Lingotes, pós, pepitas, minérios e blocos dos dois valem como iguais, e a energia passa nos dois sentidos.
+> Canos e cabos daqui servem as máquinas de lá. Os líquidos ficam separados.
+> Instale também o pacote **Modern Industrialization + Mekanism** para as receitas de bancada com itens dos dois.
+* Use esse pacote extra só em mundos que têm os dois add-ons.
+[pneumaticcraft] Com o PneumaticCraft
+Não precisa de pacote extra: basta ter os dois no mundo.
+> A energia passa para os compressores e geradores de lá, e os canos daqui servem os baús, tanques e máquinas.
+> Petróleo, diesel, biodiesel, etanol, lubrificante e óleo vegetal são os mesmos líquidos nos dois.
+> Ferro com {industrial_tnt} no {implosion_compressor} vira ferro comprimido.

@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.10.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.11.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -28,6 +28,13 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 **Assets:** all block, item, fluid and interface textures of the mod, 165 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook, the recipe viewer, the search and the advancements have windows of their own in the look of the mod.
+
+## New in 1.11.0
+
+- **A complete guide in the pause menu.** A button with the book opens 12 chapters with 193 pages: what everything is for, how it is used, tips, numbers and 455 recipes, for every item and block of the add-on. Pages of machines show the screen above and the block below; 21 multiblocks build themselves block by block in 30 seconds, with the materials of each layer and the screen that turns valid at the end. Texts in English and Portuguese, names in 14 languages.
+- **Diesel generators give twice the energy,** as in Java, where they get double out of every fuel. Until now the four of them gave half of what they should. Found while the numbers of the guide were checked against the source.
+
+Drawn off-line in 14 languages and 3 sizes of screen; one Russian name is cut on the smallest. Not seen in the game.
 
 ## New in 1.10.0
 
@@ -166,7 +173,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 
 ## Gameplay tests
 
-205 tests with about 31,600 checks in 25 suites (including `multiplayer`, `mekanism` and `pneumatic`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
+206 tests with 31,493 checks in 25 suites (counted; earlier reports gave an estimate) (including `multiplayer`, `mekanism` and `pneumatic`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
 
 | Suite | What it does | Result |
 |---|---|---|
@@ -185,12 +192,12 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `guide` | Every row, picture and link of the 39 pages, the way back and forward | passed |
 | `tablet` | The guidebook on its entity: following, opening, leaving; every page, link, recipe page of 1,585 items, tab, letter of the search and advancement; nothing left behind | passed |
 | `viewer` | Every recipe has its slots, text and pictures; the forms of items, search, structures, all 72 advancements | passed |
-| `upgrade` | Worlds made with 1.8.2 and 1.9.0 opened with 1.10.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `upgrade` | Worlds made with 1.9.0 and 1.10.0 opened with 1.11.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
-| `perf` | 200 running machines and 600 pipes: 5.7 to 6.1 ms per tick on average, 9 to 12 ms at worst, of 50 available; 1.3.2 took 5.9 ms on the same computer. The same with 200 of the pipes disguised. A flood from 100 sources over thousands of blocks adds 2 to 3 ms per tick while it runs, never more than about 6; liquids at rest cost nothing | passed |
+| `perf` | 200 running machines and 600 pipes: 5.7 to 6.4 ms per tick on average, 9 to 13 ms at worst, of 50 available; 1.3.2 took 5.9 ms on the same computer. The same with 200 of the pipes disguised. A flood from 100 sources over thousands of blocks adds 2 to 3 ms per tick while it runs, never more than about 6; liquids at rest cost nothing | passed |
 
-A separate check (`tools/validate.py`, 81 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
+A separate check (`tools/validate.py`, 88 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
 
 Not run by a test: the one smithing recipe (netherite hammer), because simulated players cannot use a smithing table. Multiblock recipes ran on a stand-in block without energy limits; in the real structures, up to three recipes per controller ran.
 

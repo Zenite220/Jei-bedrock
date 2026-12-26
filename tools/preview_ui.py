@@ -43,7 +43,7 @@ def raw(o):
 
 
 ACCENTS = {"\u0301": ((3, 0), (2, 1)), "\u0300": ((1, 0), (2, 1)), "\u0302": ((2, 0), (1, 1), (3, 1)), "\u0303": ((1, 0), (2, 0), (3, 1), (0, 1)), "\u0308": ((1, 0), (3, 0)), "\u0327": ((2, 7),)}
-PLAIN = {"–": "-", "—": "-", "×": "x", "™": "T", "’": "'", "“": '"', "”": '"', "…": ".", "²": "2"}
+PLAIN = {"•": "*", "·": "-", "–": "-", "—": "-", "×": "x", "™": "T", "’": "'", "“": '"', "”": '"', "…": ".", "²": "2"}
 
 
 @functools.lru_cache(None)
@@ -85,13 +85,18 @@ def text(out, s, x, y, w, color, align, shadow, pad):
         y += 9 + pad
 
 
-def draw(machine, slots, shapes=False):
+def draw(machine, slots, shapes=False, back=(60, 60, 60, 255), art=None):
+    """art: a function that gives the picture of an item, where the built-in list is not enough; then without any text."""
     W = resolve(f"{machine}@{NSP}.window")
     size, jobs = W["$size"], []
 
     def item(i, s, x, y, layer):
         if i < len(slots) and slots[i]:
             t = slots[i][0]
+            if art and not t.startswith(MI + ":ui_"):
+                im = art(t, s)
+                jobs.append((layer, len(jobs), [(im, im.getchannel("A"), x, y)]))
+                return
             key = "mi.ui." + t[len(MI) + 4:] if t.startswith(MI + ":ui_") else None
             f = ICON.get(key) or VANILLA_ICON.get(t) or f"textures/mi/item/{short(t)}"
             im = Image.open(f"{SAMPLES}/{f}.png").convert("RGBA") if t in VANILLA_ICON and os.path.exists(f"{SAMPLES}/{f}.png") else tex(f) if os.path.exists(f"{RP}/{f}.png") else Image.new("RGBA", (16, 16), (120, 120, 120, 255))
@@ -117,10 +122,15 @@ def draw(machine, slots, shapes=False):
                 if slots[i] and slots[i][1] > 1:
                     t = []
                     text(t, str(slots[i][1]), px, py + 10, 18, (255, 255, 255), "right", True, 0)
+                    if art:
+                        im = art(slots[i][1], 18)
+                        t = [(im, im.getchannel("A"), px, py)]
                     jobs.append((l + 2, len(jobs), t))
             elif base == "pic":
                 item(i, o["$s"][0], px, py, l)
             elif base == "label":
+                if art:
+                    continue
                 t = []
                 text(t, name(i), px, py, o["$s"][0], tuple(int(v * 255) for v in o["$color"]), o["$align"], o["$shadow"], o["$pad"])
                 jobs.append((l, len(jobs), t))
@@ -145,11 +155,14 @@ def draw(machine, slots, shapes=False):
     im = tex(W["$background"])
     jobs.append((0, 0, [(im, im.getchannel("A"), 0, 0)]))
     t = []
+    if art:
+        W = {**W, "$title": "", "$label_at": (0, 0)}
+        LANG[""] = ""
     text(t, LANG[W["$title"]], 8, 6, 200, (64, 64, 64), "left", False, 0)
-    text(t, "Inventory", *W["$label_at"], 200, (64, 64, 64), "left", False, 0)
+    text(t, "" if art else "Inventory", *W["$label_at"], 200, (64, 64, 64), "left", False, 0)
     jobs.append((1, 1, t))
     walk(DEFS[W["$content"].split(".")[1]][1]["controls"], 0, 0, 1)
-    canvas = Image.new("RGBA", (size[0] + 200, size[1] + 10), (60, 60, 60, 255))
+    canvas = Image.new("RGBA", (size[0] + 200, size[1] + 10), back)
     for _, _, l in sorted(jobs, key=lambda j: j[:2]):
         for im, a, x, y in l:
             part = Image.new("RGBA", canvas.size)

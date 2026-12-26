@@ -184,6 +184,16 @@ The book is the screen of an invisible entity with 185 slots, drawn by `RP/ui/mi
 
 `RP/ui/chest_screen.json` and `RP/ui/server_form.json` change nothing about other chests and forms. Another add-on that changes the same file adds to it or takes its place; without `server_form.json` the forms are plain lists in the game's own look, without `chest_screen.json` the book shows items instead of pages.
 
+## Guide in the pause menu
+
+Java has no such thing; it was asked for in the Bedrock version. It is made of JSON UI alone, so it works without a script, in any world with the resource pack.
+
+- It cannot react to the world: it does not know what the player has done or carries. The guidebook, the item, does the searching.
+- Structures and machine screens are pictures. The hatches are shown at one possible place, and every structure in one size.
+- The clocks of all structures run from the moment the menu opens, so a page opened later starts in the middle of the building; after 40 seconds it begins again.
+- The prose is written in English and Portuguese. The other languages show the English text with the names of items, machines and recipes in their own language.
+- Other add-ons that change the pause menu can cover the button. The place beside it is left free for the button of the PneumaticCraft add-on.
+
 ## Together with the Mekanism add-on
 
 Works with Mekanism for Bedrock 3.0.0 by NYX77BR in the same world, in any order; no file of Mekanism is changed. Without it nothing changes. Two add-ons cannot call each other's scripts, so the port uses what both can reach: items, containers, entities and scoreboards.
@@ -252,3 +262,4 @@ No game client could run here, and the free client library for tests cannot use 
 13. Pipes disguised as see-through blocks such as glass: the pipe is drawn by an entity inside the block.
 14. Poured liquids: transparency, the direction in which the surface runs, and faces that show between two blocks of the same liquid.
 15. Several real players over a real network connection: joining, downloading the resource pack, and two people at one machine.
+16. The guide in the pause menu: that the button is at the right place, how long the menu takes to open with it, scrolling, and the animations of the structures. It uses the technique of the PneumaticCraft add-on's own guide, which works on a phone.

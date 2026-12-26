@@ -127,7 +127,7 @@ test("diesel generator burns the right fuels only", async (t) => {
   await wait(20);
   t.ok(g.eu > 0 && g.fluids[0].a < 1000, "runs on diesel");
   const eu = g.eu + g.buffer;
-  t.eq(eu, (1000 - g.fluids[0].a) * 400, "400 EU per mB");
+  t.eq(eu, (1000 - g.fluids[0].a) * 800, "800 EU per mB, twice the plain value");
   const w = t.put(4, 0, 1, "lv_diesel_generator");
   Object.assign(w.fluids[0], { f: "minecraft:water", a: 1000 });
   await wait(10);

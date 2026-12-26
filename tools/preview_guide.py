@@ -301,74 +301,75 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
             paint(ck, co, x, y, sw, sh, r, rows, title, layer, clip, out)
 
 
-parts_, slots_, pages = {}, {}, {}                                 # name -> (kind, title, rows)
-for suite in ("guide", "viewer"):
-    for l in open(f"{ROOT}/build/bds/{suite}/run0.txt", encoding="utf-8", errors="replace") if os.path.exists(f"{ROOT}/build/bds/{suite}/run0.txt") else ():
-        m = re.search(r"PROBE (PAGE|FORM) (\S+) (\d+) \|(.*)\|$", l.rstrip("\n"))
-        if m:
-            parts_.setdefault((m[1], m[2]), {})[int(m[3])] = m[4]
-TEXTS = [json.loads(m[1]) for l in open(f"{ROOT}/build/bds/viewer/run0.txt", encoding="utf-8", errors="replace") if (m := re.search(r"PROBE TEXT \|(.*)\|$", l.rstrip("\n")))] if CHECK else []
-SIDE, SCALE = 126, 0.85                                          # width of that text in tools/build_tablet.py
-MARK = {"tablet": ""} | {k: v for k, v in json.loads(re.search(r"SCREEN = (.*?);\n", open(f"{ROOT}/BP/scripts/data/panels.js", encoding="utf-8").read())[1]).items()}
-for (what, n), parts in parts_.items():
-    v = json.loads("".join(parts[i] for i in sorted(parts)))
-    pages[("guide_" if what == "PAGE" else "form_") + n] = ["book", {"translate": f"guide.mi.{n}"}, v] if what == "PAGE" else v
-for l in open(f"{ROOT}/build/bds/tablet/run0.txt", encoding="utf-8", errors="replace") if os.path.exists(f"{ROOT}/build/bds/tablet/run0.txt") else ():
-    if m := re.search(r"PROBE SLOTS (\S+) (\d+) \|(.*)\|$", l.rstrip("\n")):
-        slots_.setdefault(m[1], {})[int(m[2])] = m[3]
-for n, parts in slots_.items():
-    pages["tablet_" + n] = ["tablet", "", [["", "", 0, ""] if not s else [{"rawtext": [{"text": s.get("name") or "?"}, *(x for l in s["lore"] for x in ({"text": "\n"}, l if isinstance(l, dict) else {"text": l}))]}, "", s["n"], s["id"]]
-                                                for s in json.loads("".join(parts[i] for i in sorted(parts)))]]
-BENCHES = ("tablet", "item_pipe", "fluid_pipe", "hammer", "recipes")
-ROOT_OF = lambda kind: "x@mi_guide.book" if kind == "book" else "x@mi_book.book" if kind == "tablet" else "x@mi_panel." + ("bench" if kind in ("item_pipe", "fluid_pipe", "hammer") else kind)
-if CHECK:
-    from multiprocessing import Pool
+if __name__ == "__main__":
+    parts_, slots_, pages = {}, {}, {}                                 # name -> (kind, title, rows)
+    for suite in ("guide", "viewer"):
+        for l in open(f"{ROOT}/build/bds/{suite}/run0.txt", encoding="utf-8", errors="replace") if os.path.exists(f"{ROOT}/build/bds/{suite}/run0.txt") else ():
+            m = re.search(r"PROBE (PAGE|FORM) (\S+) (\d+) \|(.*)\|$", l.rstrip("\n"))
+            if m:
+                parts_.setdefault((m[1], m[2]), {})[int(m[3])] = m[4]
+    TEXTS = [json.loads(m[1]) for l in open(f"{ROOT}/build/bds/viewer/run0.txt", encoding="utf-8", errors="replace") if (m := re.search(r"PROBE TEXT \|(.*)\|$", l.rstrip("\n")))] if CHECK else []
+    SIDE, SCALE = 126, 0.85                                          # width of that text in tools/build_tablet.py
+    MARK = {"tablet": ""} | {k: v for k, v in json.loads(re.search(r"SCREEN = (.*?);\n", open(f"{ROOT}/BP/scripts/data/panels.js", encoding="utf-8").read())[1]).items()}
+    for (what, n), parts in parts_.items():
+        v = json.loads("".join(parts[i] for i in sorted(parts)))
+        pages[("guide_" if what == "PAGE" else "form_") + n] = ["book", {"translate": f"guide.mi.{n}"}, v] if what == "PAGE" else v
+    for l in open(f"{ROOT}/build/bds/tablet/run0.txt", encoding="utf-8", errors="replace") if os.path.exists(f"{ROOT}/build/bds/tablet/run0.txt") else ():
+        if m := re.search(r"PROBE SLOTS (\S+) (\d+) \|(.*)\|$", l.rstrip("\n")):
+            slots_.setdefault(m[1], {})[int(m[2])] = m[3]
+    for n, parts in slots_.items():
+        pages["tablet_" + n] = ["tablet", "", [["", "", 0, ""] if not s else [{"rawtext": [{"text": s.get("name") or "?"}, *(x for l in s["lore"] for x in ({"text": "\n"}, l if isinstance(l, dict) else {"text": l}))]}, "", s["n"], s["id"]]
+                                                    for s in json.loads("".join(parts[i] for i in sorted(parts)))]]
+    BENCHES = ("tablet", "item_pipe", "fluid_pipe", "hammer", "recipes")
+    ROOT_OF = lambda kind: "x@mi_guide.book" if kind == "book" else "x@mi_book.book" if kind == "tablet" else "x@mi_panel." + ("bench" if kind in ("item_pipe", "fluid_pipe", "hammer") else kind)
+    if CHECK:
+        from multiprocessing import Pool
 
-    def look_over(job):
-        code, (w, h) = job
-        speak(code)
-        bad = []
-        for n, (kind, title, rows) in pages.items():
-            if kind == "ask":
-                continue
-            rows = [(raw(a), *b) for a, *b in rows]
-            BOXES.clear()
-            paint(ROOT_OF(kind), {}, 0, 0, w, h, None, rows, MARK[kind] + raw(title), 0, (0, 0, w, h), [])
-            at = f"{code} {w}x{h} {n}:"
-            bad += [f"{at} does not fit: {b[1]}" for b in BOXES if b[0] is None]
-            real = [b for b in BOXES if b[0] and b[0].strip()]
-            bad += [f"{at} cut off at the side: {b[0]}" for b in real if b[1] < b[5][0] - .01 or b[3] > b[5][2] + .01]
-            bad += [f"{at} cut off: {b[0]}" for b in real if len(b[5]) > 4 and (b[2] < b[5][4] - 1.01 or b[4] > b[5][5] + 1.01)]
-            bad += [f"{at} {a[0]} | on | {b[0]}" for i, a in enumerate(real) for b in real[:i]
-                    if not (kind in BENCHES and b[0].startswith("textures/") and a[1] >= b[1] - 1 and a[3] <= b[3] + 1)       # a number or a word on its own slot or button
-                    and a[5] == b[5] and a[1] < b[3] - .01 and b[1] < a[3] - .01 and a[2] < b[4] - .01 and b[2] < a[4] - .01]
-        if w == 320:                                   # the text beside every recipe: is it higher than the recipe's rows?
-            for i, rows, text in TEXTS:
-                n = len(words("\n".join(map(raw, text)), SIDE, SCALE))
-                bad += [f"{code} any {i}: {n} lines of text in {rows} rows"] if n * 9 * SCALE > rows * 18 + 1 else []
-        return bad, len(pages)
-    codes = args[1:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(f"{RP}/texts/*.lang"))
-    with Pool(4) as pool:
-        found = pool.map(look_over, [(k, s) for k in codes for s in ((320, 240), (376, 212), (427, 240), (480, 270), (640, 360), (960, 540))], 1)
-    bad = [b for l, _ in found for b in l]
-    print("\n".join(bad))
-    print(f"{sum(n for _, n in found)} pages drawn, {len(bad)} overlaps")
-    sys.exit(bool(bad))
-os.makedirs(f"{ROOT}/build/preview", exist_ok=True)
-for n, (kind, title, rows) in pages.items():
-    if kind == "ask" or not re.search(args[2] if len(args) > 2 else "", n):
-        continue
-    rows, out = [(raw(a), *b) for a, *b in rows], []
-    paint(ROOT_OF(kind), {}, 0, 0, W, H, None, rows, MARK[kind] + raw(title), 0, (0, 0, W, H), out)
-    img = Image.new("RGBA", (W * 2, H * 2), (90, 120, 80, 255))
-    for _, _, im, x, y, clip in sorted(out, key=lambda j: j[:2]):
-        if clip[2] <= clip[0] or clip[3] <= clip[1]:
+        def look_over(job):
+            code, (w, h) = job
+            speak(code)
+            bad = []
+            for n, (kind, title, rows) in pages.items():
+                if kind == "ask":
+                    continue
+                rows = [(raw(a), *b) for a, *b in rows]
+                BOXES.clear()
+                paint(ROOT_OF(kind), {}, 0, 0, w, h, None, rows, MARK[kind] + raw(title), 0, (0, 0, w, h), [])
+                at = f"{code} {w}x{h} {n}:"
+                bad += [f"{at} does not fit: {b[1]}" for b in BOXES if b[0] is None]
+                real = [b for b in BOXES if b[0] and b[0].strip()]
+                bad += [f"{at} cut off at the side: {b[0]}" for b in real if b[1] < b[5][0] - .01 or b[3] > b[5][2] + .01]
+                bad += [f"{at} cut off: {b[0]}" for b in real if len(b[5]) > 4 and (b[2] < b[5][4] - 1.01 or b[4] > b[5][5] + 1.01)]
+                bad += [f"{at} {a[0]} | on | {b[0]}" for i, a in enumerate(real) for b in real[:i]
+                        if not (kind in BENCHES and b[0].startswith("textures/") and a[1] >= b[1] - 1 and a[3] <= b[3] + 1)       # a number or a word on its own slot or button
+                        and a[5] == b[5] and a[1] < b[3] - .01 and b[1] < a[3] - .01 and a[2] < b[4] - .01 and b[2] < a[4] - .01]
+            if w == 320:                                   # the text beside every recipe: is it higher than the recipe's rows?
+                for i, rows, text in TEXTS:
+                    n = len(words("\n".join(map(raw, text)), SIDE, SCALE))
+                    bad += [f"{code} any {i}: {n} lines of text in {rows} rows"] if n * 9 * SCALE > rows * 18 + 1 else []
+            return bad, len(pages)
+        codes = args[1:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(f"{RP}/texts/*.lang"))
+        with Pool(4) as pool:
+            found = pool.map(look_over, [(k, s) for k in codes for s in ((320, 240), (376, 212), (427, 240), (480, 270), (640, 360), (960, 540))], 1)
+        bad = [b for l, _ in found for b in l]
+        print("\n".join(bad))
+        print(f"{sum(n for _, n in found)} pages drawn, {len(bad)} overlaps")
+        sys.exit(bool(bad))
+    os.makedirs(f"{ROOT}/build/preview", exist_ok=True)
+    for n, (kind, title, rows) in pages.items():
+        if kind == "ask" or not re.search(args[2] if len(args) > 2 else "", n):
             continue
-        part = Image.new("RGBA", img.size)
-        part.paste(im, (round(x), round(y)))
-        c = tuple(round(v * 2) for v in clip[:4])
-        keep = Image.new("RGBA", img.size)
-        keep.paste(part.crop(c), c[:2])
-        img.alpha_composite(keep)
-    img.save(f"{ROOT}/build/preview/{n}.png")
-print(len(pages), "pages in build/preview")
+        rows, out = [(raw(a), *b) for a, *b in rows], []
+        paint(ROOT_OF(kind), {}, 0, 0, W, H, None, rows, MARK[kind] + raw(title), 0, (0, 0, W, H), out)
+        img = Image.new("RGBA", (W * 2, H * 2), (90, 120, 80, 255))
+        for _, _, im, x, y, clip in sorted(out, key=lambda j: j[:2]):
+            if clip[2] <= clip[0] or clip[3] <= clip[1]:
+                continue
+            part = Image.new("RGBA", img.size)
+            part.paste(im, (round(x), round(y)))
+            c = tuple(round(v * 2) for v in clip[:4])
+            keep = Image.new("RGBA", img.size)
+            keep.paste(part.crop(c), c[:2])
+            img.alpha_composite(keep)
+        img.save(f"{ROOT}/build/preview/{n}.png")
+    print(len(pages), "pages in build/preview")

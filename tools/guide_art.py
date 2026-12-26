@@ -60,8 +60,7 @@ def look(i):
     return CUBE if r["geometry"] == "minecraft:geometry.full_block" else GEO[r["geometry"]], lambda mi, f: material(m.get(f if r["geometry"] == "minecraft:geometry.full_block" else mi, m["*"])), lambda b: True
 
 
-def draw(blocks, size, over=3, margin=1):
-    """blocks: [(position, id)] in Java coordinates, seen from the north-east above like GuideME and the inventory do; north is the right side."""
+def faces_of(blocks):
     cam = np.array([1.0, 0.8165, -1.0])
     cam /= np.linalg.norm(cam)
     rt = np.cross([0, 1, 0], cam)
@@ -91,7 +90,14 @@ def draw(blocks, size, over=3, margin=1):
                     base, r = [(q[0], q[1]), (q[0], q[3]), (q[2], q[3]), (q[2], q[1])], u.get("uv_rotation", 0) // 90
                     P = np.array(g.corners(name, f, t), float) + np.array(p) * 16
                     faces.append((np.stack([P @ rt, -(P @ up)], 1), P @ cam, [base[(k + r) % 4] for k in range(4)], tx, {"up": 1, "north": .82, "south": .82}.get(name, .62)))
-    pts = np.concatenate([f[0] for f in faces])
+    return faces
+
+
+def draw(blocks, size, over=3, margin=1, frame=None):
+    """blocks: [(position, id)] in Java coordinates, seen from the north-east above like GuideME and the inventory do; north is the right side.
+    With `frame`, a list of blocks too, they are drawn where they would be on the picture of that list."""
+    faces = faces_of(blocks)
+    pts = np.concatenate([f[0] for f in (faces_of(frame) if frame else faces)])
     lo, hi = pts.min(0), pts.max(0)
     W, H = size[0] * over, size[1] * over
     S = min((W - 2 * margin * over) / (hi[0] - lo[0]), (H - 2 * margin * over) / (hi[1] - lo[1]))

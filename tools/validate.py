@@ -183,7 +183,7 @@ for k, v in langs["pt_BR"].items():
     if re.match(r"item\.modern_\S+\.name$", k):
         shown.setdefault(v.lower(), set()).add(en[k])
 check("different items have different names in Portuguese", [k for k, v in shown.items() if len(v) > 1], len(shown))
-check("Portuguese is complete", [k for k in en if k not in langs["pt_BR"]] + [k for k in langs["pt_BR"] if langs["pt_PT"].get(k) != langs["pt_BR"][k]], len(en))
+check("Portuguese is complete", [k for k in en if k not in langs["pt_BR"]] + [k for k in langs["pt_BR"] if langs["pt_PT"].get(k) != langs["pt_BR"][k] and not k.startswith("mi.m.")], len(en))
 names = [f"{'tile' if v.get('block') else 'item'}.{MI}:{k}.name" for k, v in D["items"].items()]
 check("every item and block is named", [k for k in names if k not in en], len(names))
 ph = lambda v: sorted(re.findall(r"%(?:\d+\$)?s", v))
@@ -444,6 +444,65 @@ check("the screen of the guidebook shows slots that its entity has", ([] if gui[
       + [i for i in range(1, tb("SLOTS")) if i not in indices], len(indices))
 check("only the chest screen with the name of the guidebook is changed", [k for k, v in hook.items() if k != "namespace" and (set(v) != {"$mi_book_title|default", "modifications"}
       or [x["requires"] for m in v["modifications"] for x in m["value"]] != [f"($mi_book_title = '{tb('TITLE')}')"])], len(hook) - 1)
+
+# ---- the manual in the pause menu
+MU = {k.split("@")[0]: (k.partition("@")[2], v) for k, v in load(f"{RP}/ui/pause_screen.json").items() if k != "namespace"}
+toggles, asks, refs, pics, keys = [], [], [], [], []
+
+
+def look_at(name, o):
+    if isinstance(o, list):
+        for x in o:
+            look_at(name, x)
+    elif isinstance(o, dict):
+        refs.extend(v[7:] for q, v in o.items() if q in ("alpha", "offset", "next") and isinstance(v, str) and v[0] == "@")
+        refs.extend(v[6:] for v in o.values() if isinstance(v, str) and v.startswith("pause."))
+        asks.extend(b["source_control_name"] for b in o.get("bindings", []) if b.get("binding_type") == "view")
+        if o.get("type") == "image" and o["texture"].startswith("textures/ui/mi/"):
+            pics.append((o["texture"], tuple(o.get("uv", ())) if isinstance(o.get("uv"), list) else (), tuple(o.get("uv_size", ()))))
+        keys.extend(v for q, v in o.items() if q in ("text", "$name") and isinstance(v, str) and v[0] not in "#$")
+        for q, v in o.items():
+            if "@pause." in q:
+                refs.append(q.split("@pause.")[1])
+                if refs[-1] in ("mi_m_row", "mi_m_cat", "mi_m_toggle") and q.split("@")[0] != "mi_m_toggle":
+                    toggles.append(q.split("@")[0])
+            look_at(name, v)
+
+
+for k, (base, v) in MU.items():
+    refs += [base[6:]] if base.startswith("pause.") else []
+    look_at(k, v)
+check("manual: every part, page and switch it names exists, switches once", [r for r in refs if r not in MU] + [a for a in asks if a not in toggles] + [t for t in set(toggles) if toggles.count(t) > 1], len(refs) + len(asks))
+check("manual: nothing of the game's own pause menu is replaced", [k for k in MU if not k.startswith("mi_m_") and set(MU[k][1]) - {"modifications", "bindings"}] + [m for m in MU["pause_screen_content"][1]["modifications"] if m["operation"] != "insert_front"], 2)
+
+
+def inside(t, uv, size):
+    if not os.path.exists(f"{RP}/{t}.png"):
+        return False
+    w, h = Image.open(f"{RP}/{t}.png").size
+    return not (uv and size) or uv[0] + size[0] <= w and uv[1] + size[1] <= h
+
+
+check("manual: every picture exists and holds the part that is shown", [p for p in set(pics) if not inside(*p)], len(set(pics)))
+used = {f"textures/ui/mi/manual/{os.path.basename(f)[:-4]}" for f in glob.glob(f"{RP}/textures/ui/mi/manual/*.png")}
+check("manual: no picture lies around unused", sorted(used - {p[0] for p in pics}), len(used))
+langs = {os.path.basename(f)[:-5]: dict(l.split("=", 1) for l in open(f, encoding="utf-8").read().splitlines() if l.startswith("mi.m.")) for f in glob.glob(f"{RP}/texts/*.lang")}
+check("manual: every text in every language, no name left open", [(c, k) for c, l in langs.items() for k in set(keys) if not l.get(k) or re.search(r"\{|\}|\*\*|: *$", l[k])] + [(c, k) for c, l in langs.items() for k in l if k not in keys], len(langs) * len(set(keys)))
+loops, times = [], set()
+for k in {r for r in refs if r.endswith("_0") and "anim_type" in MU.get(r, ("", {}))[1]}:
+    at, total, seen_ = k, 0, []
+    while at not in seen_:
+        seen_.append(at)
+        a = MU[at][1]
+        total += a["duration"]
+        if MU[a["next"][7:]][1]["from"] != a["to"] and not (a["anim_type"] == "offset" and at.endswith("_4")):      # a piece goes up again while nobody sees it
+            loops.append(f"{at} jumps")
+        at = a["next"][7:]
+    times.add((len(seen_), round(total, 2)))
+    loops += [] if at == k else [k]
+check("manual: the clocks of all structures run in the same endless time", loops + (sorted(times) if len(times) != 1 else []), len(times) and len([k for k in refs if k.endswith("_0")]))
+left = [i for i in open(f"{ROOT}/build/manual_left_out.txt").read().split() if i != "pipe"] if os.path.exists(f"{ROOT}/build/manual_left_out.txt") else ["build_manual.py did not run"]
+check("manual: every item and block of the add-on is on one of its pages", left, len(ifiles) + len(bfiles))
 
 # ---- official JSON schemas
 # Only the geometry schema is usable: the RP schemas of 1.26.70 reject formats the game itself ships (they want pack

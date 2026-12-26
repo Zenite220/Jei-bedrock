@@ -16,7 +16,7 @@ from ui_layout import NAMELESS, SCRIPT_TEXTS, layouts, display_items, screen_tex
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 10, 0]
+VERSION = [1, 11, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -145,6 +145,12 @@ for s, b in B.items():
 
 # ---------------------------------------------------------------- machines
 FLAG = {"playerInsert": 1, "playerExtract": 2, "playerLockable": 4, "pipesInsert": 8, "pipesExtract": 16}
+def burns(m):
+    """What a generator burns: its own list of fluids, or every fuel with twice its energy (`ofFluidFuels(…, 2.0)` in Java)."""
+    f = m["fluidFuels"]
+    return {"fuel": 0, "fmul": 2} if f["standardFuels"] else {"fuel": f["accepted"]}
+
+
 KIND = {"SteamCraftingMachineBlockEntity": "steam", "ElectricCraftingMachineBlockEntity": "electric", "BoilerMachineBlockEntity": "boiler", "GeneratorMachineBlockEntity": "generator",
         "SteamWaterPumpBlockEntity": "steam_pump", "ElectricWaterPumpBlockEntity": "electric_pump", "StorageMachineBlockEntity": "storage_unit", "TransformerMachineBlockEntity": "transformer",
         "ConfigurableChestMachineBlockEntity": "chest", "ConfigurableTankMachineBlockEntity": "fluid_chest", "ReplicatorMachineBlockEntity": "replicator",
@@ -260,7 +266,7 @@ def machine_block(s):
         e["heat"] = {"max": h["maxEuProduction"], "deg": h["euPerDegree"], "tmax": h["temperatureMax"], "mul": q["burningItemEuMultiplier"], "low": 1, "high": 0, "cont": 0}
         assert h["acceptLowPressure"] and not h["acceptHighPressure"] and not h["requiresContinuousOperation"]
     if kind == "generator":
-        e.update(eu=m["energyCapacity"], prod=m["maxEuProduction"], tier=CABLE.index(m["outputTier"]), fuel=m["fluidFuels"].get("accepted") or 0)
+        e.update(eu=m["energyCapacity"], prod=m["maxEuProduction"], tier=CABLE.index(m["outputTier"]), **burns(m))
         assert not m["itemFuels"]["standardFuels"] and not m["itemFuels"]["accepted"]
     if kind in ("storage_unit", "transformer"):
         a, z = CABLE.index(m["from"]), CABLE.index(m["to"])
@@ -278,7 +284,7 @@ def machine_block(s):
         e["heat"] = {"max": h["maxEuProduction"], "deg": h["euPerDegree"], "tmax": h["temperatureMax"], "low": int(h["acceptLowPressure"]), "high": int(h["acceptHighPressure"]),
                      "cont": int(h["requiresContinuousOperation"]), **({"mul": m["fuelBurning"]["burningItemEuMultiplier"]} if "fuelBurning" in m else {})}
     if kind == "mb_generator":
-        e.update(prod=m["maxEuProduction"], fuel=m["fluidFuels"].get("accepted") or 0)
+        e.update(prod=m["maxEuProduction"], **burns(m))
         assert not m["itemFuels"]["standardFuels"] and not m["itemFuels"]["accepted"]
     if kind in ("mb_steam", "mb_electric"):
         e["type"] = {"electric_blast_furnace": "blast_furnace"}.get(s, m.get("recipeType", s))

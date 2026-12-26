@@ -102,7 +102,7 @@ export class Generator extends Machine {
   constructor(block) { super(block); this.buffer = 0; this.produced = 0; }
   serialize() { const o = super.serialize(); if (this.buffer) o.B = this.buffer; return o; }
   deserialize(o) { super.deserialize(o); this.buffer = o.B ?? 0; }
-  fuelValue(f) { return this.d.fuel ? this.d.fuel[f] ?? 0 : FLUID_EU[f] ?? 0; }
+  fuelValue(f) { return this.d.fuel ? this.d.fuel[f] ?? 0 : (FLUID_EU[f] ?? 0) * this.d.fmul; }
   work() {
     let made = 0;
     if (this.running()) { made = burnFluids(this, this.fluids, Math.min(this.capacity() - this.eu, this.d.prod)); this.addEu(made, false); }

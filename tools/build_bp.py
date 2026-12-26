@@ -16,7 +16,7 @@ from ui_layout import SCRIPT_TEXTS, layouts, display_items, screen_texts
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 6, 0]
+VERSION = [1, 6, 1]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -505,6 +505,8 @@ for i, v in I.items():
     comp = {"minecraft:icon": R["icons"][i], "minecraft:max_stack_size": v.get("maxStack", 64), "minecraft:display_name": {"value": f"item.{MI}:{i}.name"}}
     if v["class"] in ("WrenchItem", "ConfigCardItem"):
         comp["minecraft:hand_equipped"] = v["class"] == "WrenchItem"
+    if v["class"] == "ConfigCardItem":
+        comp["minecraft:allow_off_hand"] = {"value": True}    # held there while placing pipes, it sets them up
     if v["class"] in ("WrenchItem", "ConfigCardItem", "RedstoneControlModuleItem", "MIBucketItem"):
         comp[f"{MI}:tool"] = {}
     if "component:minecraft:food" in v:

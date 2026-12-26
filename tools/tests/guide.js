@@ -1,4 +1,4 @@
-// The guidebook: every row of every page, its marks, pictures, links and the way back. Logs some pages for tools/preview_guide.py.
+// The guidebook: every row of every page, its marks, pictures, links and the way back. Logs the pages for tools/preview_guide.py.
 import { test, wait, stack, log } from "./kit.js";
 import { BOOK } from "../data/book.js";
 import { MARKS, PICTURES } from "../data/guide.js";
@@ -41,7 +41,7 @@ test("links, back and forward", async (t) => {
 });
 test("pages for the preview", async (t) => {
   const p = t.player(2, 0, 2); await wait(5);
-  for (const id of ["index", "steam_age", "steam_age.coke_oven", "midgame.nuclear_reactor", "steam_age.pipes", "electric_age.large_tank"]) {
+  for (const id of Object.keys(BOOK)) {
     openPage(p, id);
     const s = JSON.stringify(rowsOf(p, id).map(([a, b]) => [a, b ?? ""]));
     for (let i = 0; i * 700 < s.length; i++) log("PAGE", id, i, "|" + s.slice(i * 700, i * 700 + 700) + "|");

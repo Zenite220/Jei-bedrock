@@ -1,4 +1,638 @@
 {
  "electric_age.advanced_machines.1": "Alumínio",
- "midgame.diesel.4": "Gerador a Diesel Grande"
+ "midgame.diesel.4": "Gerador a Diesel Grande",
+ "steam_age.making_bronze.1": [
+  [
+   "na forja",
+   "no Martelo de Forja"
+  ]
+ ],
+ "steam_age.bronze_boiler.1": [
+  [
+   "Construa seu primeiro",
+   "Faça seu primeiro"
+  ],
+  [
+   "para economizar muitas chapas",
+   "para economizar muito nas chapas"
+  ],
+  [
+   "Vire a página para ver a caldeira em si...",
+   "A caldeira em si está mais abaixo nesta página..."
+  ]
+ ],
+ "steam_age.bronze_boiler.3": [
+  [
+   "assim que tiver suas primeiras duas máquinas, ficará mais da metade do preço!",
+   "assim que você tiver suas duas primeiras máquinas, ela vai custar menos da metade!"
+  ]
+ ],
+ "steam_age.bronze_boiler.5": [
+  [
+   "precisa assar pós de argila refratária e, para craftá-los, vai precisar de pós de tijolo",
+   "precisa fundir pó de argila refratária e, para fazê-lo, vai precisar de pó de tijolo"
+  ]
+ ],
+ "midgame.1": [
+  [
+   "processamento de óleo",
+   "processamento de petróleo"
+  ]
+ ],
+ "steam_age.steam_machines.3": [
+  [
+   "aço cru",
+   "pó de aço bruto"
+  ],
+  [
+   "pedra britada",
+   "pedregulho"
+  ]
+ ],
+ "steam_age.steam_machines.5": [
+  [
+   "3 pós triturados/minérios crus em 4,5 pós. Quadrupla quase completamente o rendimento do minério! Também",
+   "3 pós brutos ou minérios brutos em 4,5 pós. Cada minério passa a render 4,5 pós! Também"
+  ]
+ ],
+ "steam_age.steam_machines.7": [
+  [
+   "Máquina de Corte oferece",
+   "Máquina de Cortar oferece"
+  ]
+ ],
+ "steam_age.steam_machines.9": "A Fornalha é... bem... uma Fornalha. É tão lenta quanto as fornalhas normais, mas usa 10 vezes menos combustível porque o vapor é muito eficiente.",
+ "steam_age.steam_machines.11": [
+  [
+   "aceitam entradas de qualquer lado, seja itens, vapor ou outro fluido",
+   "aceitam entradas de qualquer lado, sejam itens, vapor ou outro fluido"
+  ],
+  [
+   "usando a roda do mouse.",
+   "na tela de detalhes da máquina: agache e use a máquina com a mão vazia."
+  ],
+  [
+   "Para girar o lado de saída, agache e clique enquanto segura shift.",
+   "Para mudar o lado de saída, clique com o botão direito agachado."
+  ],
+  [
+   "Note que quebrar uma máquina com a chave inglesa não fará ela cair. Use uma picareta para isso!",
+   "Para pegar uma máquina de volta, quebre-a com uma picareta."
+  ]
+ ],
+ "steam_age.pipes.1": [
+  [
+   "Tubulações são usadas nas",
+   "Tubos são usados nas"
+  ],
+  [
+   "podem ser colocadas no",
+   "podem ser colocados no"
+  ],
+  [
+   "; clicando com shift e botão direito fará o tubo cair.",
+   ". Clicar agachado solta o tubo."
+  ]
+ ],
+ "steam_age.pipes.7": [
+  [
+   "§oLeia mais sobre a velocidade deles aqui.§r",
+   "Leia mais sobre a velocidade deles na página §oVelocidade do Tubo de Fluido§r."
+  ],
+  [
+   "podem ser atualizados com motores",
+   "podem ser melhorados com motores"
+  ]
+ ],
+ "steam_age.tanks.1": [
+  [
+   "Confira as próximas páginas para mais informações!",
+   "Há mais sobre eles abaixo!"
+  ],
+  [
+   "Ao colocar no mundo, você pode clicar com o botão direito usando baldes ou outros tanques para transferir fluidos.",
+   "Quando estão no mundo, você pode clicar neles com o botão direito usando baldes ou outros tanques para transferir fluidos."
+  ]
+ ],
+ "steam_age.tanks.3": "Clique com o botão direito para colocar uma pilha em um barril (agachado para colocar o máximo possível).\\n\\nClique com o botão esquerdo para tirar uma pilha de um barril (agachado para tirar apenas 1 item).",
+ "steam_age.tanks.5": "Se você quebrar um barril, ele manterá o conteúdo armazenado, e você receberá um item que pode carregar e colocar de novo.\\n\\nClique com o botão direito em um barril colocado segurando um barril cheio para despejar o conteúdo nele.\\n\\nClique com o botão esquerdo em um barril colocado segurando um barril para encher o que está na sua mão.",
+ "steam_age.water_pump.1": [
+  [
+   "Cercada horizontalmente por blocos de água, ela",
+   "Cerque-a horizontalmente com blocos de água e ela"
+  ],
+  [
+   "a bomba de água faz",
+   "a bomba d'água faz"
+  ],
+  [
+   "Bomba de Água de Bronze",
+   "Bomba d'Água de Bronze"
+  ]
+ ],
+ "steam_age.steel.1": [
+  [
+   "Pó de Aço Cru",
+   "Pó de Aço Bruto"
+  ],
+  [
+   "Construa o controlador",
+   "Fabrique o controlador"
+  ]
+ ],
+ "steam_age.steel_machines.1": [
+  [
+   "pode fazer o upgrade das suas",
+   "pode melhorar suas"
+  ],
+  [
+   "Para fazer o upgrade de uma",
+   "Para melhorar uma"
+  ],
+  [
+   "um Upgrade de Aço e aplique em uma Mesa de Trabalho",
+   "uma Melhoria de Aço e aplique em uma Bancada de Trabalho"
+  ],
+  [
+   "segurando o upgrade para aplicá-lo diretamente",
+   "segurando a melhoria para aplicá-la diretamente"
+  ]
+ ],
+ "steam_age.steel_machines.3": [
+  [
+   "um multiblocos com pelo menos uma escotilha de aço será atualizado para o nível aço",
+   "um multibloco com pelo menos uma escotilha de aço passa para o nível aço"
+  ],
+  [
+   "uma bomba de água de aço",
+   "uma bomba d'água de aço"
+  ],
+  [
+   "pode fazer artesanatos simples",
+   "pode fazer fabricações simples"
+  ]
+ ],
+ "steam_age.quarry.3": [
+  [
+   "uma máquina multiblocos a vapor",
+   "uma máquina multibloco a vapor"
+  ],
+  [
+   "várias SBFs funcionando",
+   "vários Altos-fornos a Vapor funcionando"
+  ],
+  [
+   "primeiro multiblocos que",
+   "primeiro multibloco que"
+  ],
+  [
+   "camada de bedrock e retorna alguns minérios",
+   "camada de rocha matriz e devolve alguns minérios"
+  ]
+ ],
+ "electric_age.making_cables.1": [
+  [
+   "uma misturadora e você obterá Óleo Sintético Cru",
+   "um misturador e você obterá Óleo Sintético Bruto"
+  ],
+  [
+   "precisará do Fiação!",
+   "precisará do Cortador de Fios!"
+  ]
+ ],
+ "electric_age.large_tank.4": [
+  [
+   "uma Escotilha Grande de Tanque (veja a próxima página)",
+   "uma Escotilha de Tanque Grande (veja abaixo)"
+  ],
+  [
+   "A Escotilha Grande de Tanque funciona",
+   "A Escotilha de Tanque Grande funciona"
+  ],
+  [
+   "Não quebre o controlador ou você perderá",
+   "Não quebre o controlador, ou você perderá"
+  ]
+ ],
+ "electric_age.config_card.1": [
+  [
+   "pode ser usada para",
+   "pode ser usado para"
+  ]
+ ],
+ "electric_age.large_steam_boiler.2": [
+  [
+   "quando totalmente aquecida.",
+   "quando totalmente aquecida. A Caldeira de Vapor Grande também produz o dobro de energia ao queimar combustíveis sólidos (como carvão). Isso não vale para combustíveis líquidos."
+  ]
+ ],
+ "electric_age.large_steam_boiler.4": [
+  [
+   "The main block you'll need is the Bronze Plated Bricks, but you'll also need Bronze Pipe Machine Casings and Heatproof Machine Casings.",
+   "O bloco principal de que você vai precisar são os Tijolos Revestidos de Bronze, mas também precisará de Carcaças de Máquina de Bronze com Tubulação e Carcaças de Máquina à Prova de Calor."
+  ]
+ ],
+ "electric_age.large_steam_boiler.8": [
+  [
+   "Estruturas de Máquina à Prova",
+   "Carcaças de Máquina à Prova"
+  ],
+  [
+   "Estruturas de Máquina com Tubulação de Bronze",
+   "Carcaças de Máquina de Bronze com Tubulação"
+  ],
+  [
+   "As aberturas devem",
+   "As escotilhas devem"
+  ]
+ ],
+ "electric_age.electricity.1": [
+  [
+   "para produzir Eletricidade",
+   "para produzir eletricidade"
+  ],
+  [
+   "até 32 mb convertidos por tick",
+   "até 32 mb por tick"
+  ]
+ ],
+ "electric_age.electricity.3": [
+  [
+   "enviará automaticamente Eletricidade",
+   "enviará eletricidade automaticamente"
+  ],
+  [
+   "Tier Baixa Voltagem (LV)",
+   "Tier de Baixa Voltagem (LV)"
+  ],
+  [
+   "para produzir Eletricidade. Por enquanto",
+   "para produzir eletricidade. Por enquanto"
+  ]
+ ],
+ "electric_age.basic_machines.9": [
+  [
+   "Carcaça de Máquina, Circuitos",
+   "Mecanismos de Máquina, Circuitos"
+  ],
+  [
+   "Braços Robóticos e Esteiras Transportadoras",
+   "Braços de Robô e Esteiras"
+  ]
+ ],
+ "electric_age.basic_machines.10": "Módulos Controladores de Redstone",
+ "electric_age.basic_machines.12": [
+  [
+   "Módulo de Controle de Redstone",
+   "Módulo Controlador de Redstone"
+  ],
+  [
+   "insira-o no controlador da máquina ou multibloco",
+   "insira-o na máquina ou no controlador do multibloco"
+  ]
+ ],
+ "electric_age.basic_machines.15": [
+  [
+   "adicione upgrades para",
+   "adicione melhorias para"
+  ]
+ ],
+ "electric_age.ebf.2": [
+  [
+   "máquinas multibloco elétricas",
+   "máquinas elétricas multibloco"
+  ]
+ ],
+ "electric_age.ebf.4": [
+  [
+   "uma camada de Estruturas de Máquina à Prova de Calor, duas camadas vazadas",
+   "uma camada de Carcaças de Máquina à Prova de Calor, duas camadas ocas"
+  ],
+  [
+   "mais uma camada de Estruturas de",
+   "mais uma camada de Carcaças de"
+  ],
+  [
+   "as aberturas nas",
+   "as escotilhas nas"
+  ]
+ ],
+ "electric_age.ebf.6": [
+  [
+   "Não esqueça de",
+   "Não se esqueça de"
+  ]
+ ],
+ "electric_age.ebf.8": [
+  [
+   "Escotilha de Entrada de Energia MV conectam-se",
+   "Escotilhas de Entrada de Energia MV conectam-se"
+  ],
+  [
+   "fabricá-los, mas fique sabendo que eles existem",
+   "fabricá-las, mas fique sabendo que elas existem"
+  ]
+ ],
+ "electric_age.advanced_machines.3": [
+  [
+   "fabricar mais Máquinas Avançadas",
+   "fabricar máquinas mais avançadas"
+  ],
+  [
+   "cabos de BT",
+   "cabos LV"
+  ]
+ ],
+ "electric_age.advanced_machines.5": [
+  [
+   "pode fazer itens e fluidos reagirem",
+   "faz itens e fluidos reagirem"
+  ]
+ ],
+ "electric_age.advanced_machines.9": [
+  [
+   "Eletrólisador",
+   "Eletrolisador"
+  ],
+  [
+   "eletrólisar",
+   "eletrolisar"
+  ],
+  [
+   "no AFE",
+   "no EBF"
+  ]
+ ],
+ "electric_age.advanced_machines.11": [
+  [
+   "equivalente fluido do",
+   "equivalente do"
+  ],
+  [
+   "Baú Configurável.",
+   "Baú Configurável para fluidos."
+  ],
+  [
+   "9 compartimentos",
+   "9 espaços"
+  ]
+ ],
+ "electric_age.electric_quarry.3": [
+  [
+   "veja seus recursos fazer BRRRRRR!",
+   "veja seus recursos fazerem BRRRRRR!"
+  ]
+ ],
+ "electric_age.electric_quarry.5": "Caldeira de Vapor Grande Avançada",
+ "electric_age.electric_quarry.7": [
+  [
+   "Caldeira Grande de Vapor",
+   "Caldeira de Vapor Grande"
+  ]
+ ],
+ "electric_age.oil_processing.2": [
+  [
+   "Plataforma de Perfuração de Petróleo",
+   "Plataforma Petrolífera"
+  ],
+  [
+   "pode perfurar para encontrar Petróleo Bruto sob a base de pedra",
+   "pode perfurar em busca de Petróleo Bruto sob a rocha matriz"
+  ]
+ ],
+ "electric_age.oil_processing.4": [
+  [
+   "feita de: Estruturas de Máquina de Aço, Estruturas de Máquina com Tubulação de Aço",
+   "feita de: Carcaças de Máquina de Aço, Carcaças de Máquina de Aço com Tubulação"
+  ],
+  [
+   "substituídas por Estruturas de",
+   "substituídas por Carcaças de"
+  ],
+  [
+   "cada combustível produz. O Gerador",
+   "cada combustível produz. O Gerador a Diesel dobra os BE que esses combustíveis produzem. O Gerador"
+  ]
+ ],
+ "electric_age.oil_processing.6": [
+  [
+   "aproximadamente o dobro da energia",
+   "aproximadamente metade da energia"
+  ]
+ ],
+ "electric_age.jetpack.1": [
+  [
+   "Jetpack vai brrr...",
+   "O jetpack faz brrr..."
+  ],
+  [
+   "Não esqueça de ativá-lo usando a tecla de §oAlternar Voo§r!",
+   "Não se esqueça de ligá-lo: agache duas vezes rápido. Depois segure o pulo para voar."
+  ]
+ ],
+ "electric_age.jetpack.5": [
+  [
+   "Carregue-a com",
+   "Encha-a com"
+  ],
+  [
+   "com shift + clique direito",
+   "clicando com o botão direito agachado"
+  ]
+ ],
+ "electric_age.portable_storage_unit.3": "Por padrão, ela não possui capacidade de armazenamento de energia. Para aumentar a capacidade, coloque baterias: use a UAP para abrir a tela dela e insira as baterias. Quanto maior o nível das baterias, mais capacidade elas adicionam. Você pode retirar as baterias na mesma tela, mas a energia que não couber mais será perdida.",
+ "midgame.upgrades.1": "Melhorias de Mecanismo da Máquina",
+ "midgame.upgrades.3": [
+  [
+   "um Casco de Máquina Avançado",
+   "um Mecanismo de Máquina Avançada"
+  ],
+  [
+   "O casco da máquina",
+   "O mecanismo da máquina"
+  ]
+ ],
+ "midgame.upgrades.4": "Módulos Saturadores",
+ "midgame.upgrades.6": [
+  [
+   "Um Módulo de Overdrive",
+   "Um Módulo Saturador"
+  ]
+ ],
+ "midgame.stainless_steel.3": [
+  [
+   "Congelador a Vácuo",
+   "Freezer a Vácuo"
+  ]
+ ],
+ "midgame.stainless_steel.9": [
+  [
+   "processamento de óleo",
+   "processamento de petróleo"
+  ]
+ ],
+ "midgame.high_pressure.5": "Caldeira de Vapor Grande de Alta Pressão",
+ "midgame.high_pressure.9": "Caldeira de Vapor Grande de Alta Pressão Avançada",
+ "midgame.high_pressure.11": [
+  [
+   "Caldeira de Vapor Grande HP",
+   "Caldeira de Vapor Grande de Alta Pressão"
+  ]
+ ],
+ "midgame.high_pressure.20": "Turbina de Vapor HV",
+ "midgame.high_pressure.21": [
+  [
+   "uma turbina a vapor HV",
+   "uma Turbina de Vapor HV"
+  ]
+ ],
+ "midgame.diesel.6": [
+  [
+   "carcaças de máquinas extremamente avançadas",
+   "mecanismos de máquina extremamente avançada"
+  ],
+  [
+   "alguns Grandes Geradores a Diesel",
+   "alguns Geradores a Diesel Grandes"
+  ]
+ ],
+ "midgame.implosion_compressor.1": "Uma Pedra Azul Familiar",
+ "midgame.implosion_compressor.3": [
+  [
+   "Usando TNT Industrial",
+   "Usando Dinamite Industrial"
+  ]
+ ],
+ "midgame.nuclear_reactor.4": [
+  [
+   "algum tipo de água em uma Escotilha de Fluidos Nucleares",
+   "algum tipo de água em uma Escotilha Nuclear de Fluidos"
+  ],
+  [
+   "apesar das páginas seguintes tentarem explicar",
+   "embora o resto desta página tente explicar"
+  ],
+  [
+   "é a Estrutura Nuclear, feita",
+   "é a Carcaça de Máquina de Liga Nuclear, feita"
+  ]
+ ],
+ "midgame.nuclear_reactor.6": [
+  [
+   "(ou estruturas simples)",
+   "(ou carcaças simples)"
+  ]
+ ],
+ "midgame.nuclear_reactor.10": [
+  [
+   "Os elementos principais do reator são",
+   "Cada escotilha tem uma temperatura e armazena calor, que pode ser dissipado de várias formas. O calor passa naturalmente para uma escotilha vizinha, ou para fora se a escotilha estiver na borda (nesse caso, ele é perdido). A velocidade disso é igual ao coeficiente de transferência de calor do conteúdo da escotilha (mostrado na busca de receitas) vezes a diferença de temperatura. O calor também pode ser retirado em uma escotilha de fluidos, produzindo vapor. Uma temperatura acima da máxima de um item o destrói.\\n\\nOs elementos principais do reator são"
+  ]
+ ],
+ "lategame.gravichestplate.0": "Peitoral Gravitacional",
+ "lategame.gravichestplate.2": [
+  [
+   "Gravitacional™",
+   "Gravitacional"
+  ],
+  [
+   "que a estiver usando",
+   "que o estiver usando"
+  ],
+  [
+   "Ela consome BE e pode ser carregada ao",
+   "Ele consome BE e pode ser carregado ao"
+  ],
+  [
+   "tecnologia atual da GSP",
+   "tecnologia atual"
+  ],
+  [
+   "a pesquisa e desenvolvimento está levando",
+   "a pesquisa e o desenvolvimento estão levando"
+  ],
+  [
+   "do que o esperado.",
+   "do que o esperado.\\n\\nPule duas vezes rápido para voar."
+  ]
+ ],
+ "lategame.quantum_tier": "Nível Quântico",
+ "lategame.quantum_tier.0": "Nível Quântico",
+ "lategame.quantum_tier.4": [
+  [
+   "é o melhoria de máquina mais poderoso de todos",
+   "é a melhoria de máquina mais poderosa de todas"
+  ]
+ ],
+ "lategame.fusion_reactor.3": [
+  [
+   "é necessário uma grande",
+   "é necessária uma grande"
+  ]
+ ],
+ "lategame.replicator.2": [
+  [
+   "Eletrólisador",
+   "Eletrolisador"
+  ]
+ ],
+ "lategame.replicator.4": [
+  [
+   "o Reprodutor pode",
+   "o Replicador pode"
+  ],
+  [
+   "100 mB",
+   "100 mb"
+  ]
+ ],
+ "index.1": [
+  [
+   "Bem vindo",
+   "Bem-vindo"
+  ]
+ ],
+ "index.4": [
+  [
+   "podem ser continuamente atualizadas",
+   "podem ser continuamente melhoradas"
+  ],
+  [
+   "extremamente lento e ineficiente.",
+   "extremamente lento e ineficiente.\\n\\nNeste livro, §lbotão direito§r quer dizer usar (tocar, na tela de toque), §lbotão esquerdo§r quer dizer bater e §lshift§r quer dizer agachar."
+  ]
+ ],
+ "steam_age.forge_hammer.1": [
+  [
+   "2 minérios crus por minério",
+   "2 minérios brutos por minério"
+  ],
+  [
+   "Cada minério cru pode",
+   "Cada minério bruto pode"
+  ],
+  [
+   "Ele é usado para os passos básicos de processamento",
+   "Ele é usado nas etapas básicas de processamento"
+  ]
+ ],
+ "steam_age.forge_hammer.3": [
+  [
+   "pode querer considerar fazer uma",
+   "pode pensar em fazer uma"
+  ]
+ ],
+ "steam_age.forge_hammer.7": [
+  [
+   "sempre coloque combustível na broca clicando com o botão direito nos itens de combustível no inventário dela.",
+   "sempre deixe combustível na broca: use a broca para abrir a tela dela e coloque o combustível."
+  ]
+ ],
+ "electric_age.portable_storage_unit": "Armazenamento Portátil",
+ "steam_age.coke_oven.2": [
+  [
+   "construir a pedreira, um",
+   "construir a Mineradora a Vapor, um"
+  ]
+ ]
 }

@@ -150,7 +150,8 @@ def guide(known, crafted):
     def clean(b):
         t = b.get("t") or b.get("p") or "• " + b["li"]
         t = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"§o\1§r", t)
-        return re.sub(r"\*\*(.+?)\*\*", r"§l\1§r", t).replace("\n", " ")
+        t = re.sub(" {2,}", " ", re.sub(r"\*\*(.+?)\*\*", r"§l\1§r", t).replace("\n", " "))
+        return re.sub(r"\*([^*\s][^*]*)\*", r"§o\1§r", t)
 
     def anchor(b):
         t = b.get("tag")
@@ -223,7 +224,12 @@ def guide(known, crafted):
         lang = ALIASES.get(l, l)
         new = {k: port_text(v, l) for k, v in {**texts["en_US"], **texts.get(lang, {})}.items()}
         own = f"{DATA}/texts/mod/guide_{lang}.json"
-        new.update(load(own) if os.path.exists(own) else {})
+        for k, v in (load(own) if os.path.exists(own) else {}).items():      # a text that replaces the whole, or [wrong, right] parts of it
+            for a, b in v if isinstance(v, list) else []:
+                assert new[k].count(a) == 1, (own, k, a, new[k].count(a))
+                new[k] = new[k].replace(a, b)
+            if isinstance(v, str):
+                new[k] = v
         # a page is shown in one language: the English text only stands in for pages without a translation
         write(f, "".join(old) + "".join(f"guide.mi.{k}={v}\n" for k, v in new.items()))
     order = sorted(book, key=lambda k: (float(en[next(p for p in en if key(p) == k)].get("position", 1000)), k))

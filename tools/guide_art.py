@@ -14,14 +14,14 @@ ITEMS = load(f"{RP}/textures/item_texture.json")["texture_data"]
 GEO = {x["description"]["identifier"]: x for f in glob.glob(RP + "/models/**/*.json", recursive=True) for x in load(f)["minecraft:geometry"]}
 MACHINES = load(f"{DATA}/machines.json")
 CUBE = {"bones": [{"name": "cube", "cubes": [{"origin": [-8, 0, -8], "size": [16, 16, 16], "uv": {f: {"uv": [0, 0], "uv_size": [16, 16], "material_instance": f} for f in g.NORMAL}}]}]}
-box = lambda frm, to: {"bones": [{"name": "cube", "cubes": [{"origin": [8 - to[0], frm[1], frm[2] - 8], "size": [to[i] - frm[i] for i in range(3)],
-                       "uv": {f: {"uv": [0, 0], "uv_size": [16, 16], "material_instance": f} for f in g.NORMAL}}]}]}
+box = lambda frm, to, wide=16: {"bones": [{"name": "cube", "cubes": [{"origin": [8 - to[0], frm[1], frm[2] - 8], "size": [to[i] - frm[i] for i in range(3)],
+                       "uv": {f: {"uv": [0, 0], "uv_size": [wide, 16], "material_instance": f} for f in g.NORMAL}}]}]}
 # id -> flat picture, or the faces of a block
 VANILLA_ART = {"diamond": "items/diamond", "clay_ball": "items/clay_ball", "lava_bucket": "items/bucket_lava", "water_bucket": "items/bucket_water", "bucket": "items/bucket_empty", "iron_ingot": "items/iron_ingot",
                "hopper": "items/hopper", "stick": "items/stick", "glass_pane": "blocks/glass",
                "barrel": {"*": "barrel_side", "up": "barrel_top"}, "glass": {"*": "glass"}, "brick_block": {"*": "brick"}, "heavy_weighted_pressure_plate": {"*": "iron_block", "box": ((1, 0, 1), (15, 1, 15))},
                "furnace": {"*": "furnace_side", "up": "furnace_top", "north": "furnace_front_off"}, "blast_furnace": {"*": "blast_furnace_side", "up": "blast_furnace_top", "north": "blast_furnace_front_off"},
-               "iron_chain": {"*": "chain1", "box": ((6.5, 0, 6.5), (9.5, 16, 9.5))}}
+               "iron_chain": {"*": "chain1", "box": ((6.5, 0, 6.5), (9.5, 16, 9.5), 3)}}
 cache = {}
 
 

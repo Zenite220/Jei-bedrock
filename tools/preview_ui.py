@@ -5,8 +5,10 @@
 
 It knows only the few control types these files use, so it shows positions, layers and pictures, not how the game's
 engine treats them. FONT is the 128x128 ascii.png of the Java game (not part of this repository)."""
+import functools
 import re
 import sys
+import unicodedata
 
 from PIL import Image
 
@@ -40,12 +42,27 @@ def raw(o):
     return o.get("text", "")
 
 
+ACCENTS = {"\u0301": ((3, 0), (2, 1)), "\u0300": ((1, 0), (2, 1)), "\u0302": ((2, 0), (1, 1), (3, 1)), "\u0303": ((1, 0), (2, 0), (3, 1), (0, 1)), "\u0308": ((1, 0), (3, 0)), "\u0327": ((2, 7),)}
+PLAIN = {"–": "-", "—": "-", "×": "x", "™": "T", "’": "'", "“": '"', "”": '"', "…": ".", "²": "2"}
+
+
+@functools.lru_cache(None)
 def glyph(c):
-    i = ord(c) if ord(c) < 128 else 63
+    """Picture and width of a character. The font has only ASCII, so accents are drawn on the letter; Asian letters count as 9 wide."""
     if not FONT:
         return None, 6
+    base, *marks = unicodedata.normalize("NFD", PLAIN.get(c, c))
+    if ord(base) > 0x2e7f:
+        return FONT.crop((120, 24, 128, 32)), 9
+    i = ord(base) if ord(base) < 128 else 63
     im = FONT.crop((i % 16 * 8, i // 16 * 8, i % 16 * 8 + 8, i // 16 * 8 + 8))
-    return im, 4 if c == " " else (im.getbbox() or (0, 0, 5))[2] + 1
+    wide = 4 if c == " " else (im.getbbox() or (0, 0, 5))[2] + 1
+    for m in marks:
+        if base == "i":
+            im.putpixel((0, 0), (0, 0, 0, 0))
+        for x, y in ACCENTS.get(m, ()):
+            im.putpixel((max(0, x - 1) if base in "iI" else x, y), (255, 255, 255, 255))
+    return im, max(wide, 4) if marks else wide
 
 
 def text(out, s, x, y, w, color, align, shadow, pad):

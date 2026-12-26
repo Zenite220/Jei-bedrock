@@ -1,0 +1,220 @@
+{
+ "steam_age.bronze_boiler.1": [
+  [
+   "Turn the page for the boiler itself...",
+   "The boiler itself is further down on this page..."
+  ]
+ ],
+ "steam_age.bronze_boiler.3": [
+  [
+   "as soon as you will have your first two machines, it will become more than twice less expensive!",
+   "as soon as you have your first two machines, it will cost less than half as much!"
+  ]
+ ],
+ "steam_age.bronze_boiler.5": [
+  [
+   "cook fire clay dusts",
+   "smelt fire clay dust"
+  ],
+  [
+   "you will need brick dusts",
+   "you will need brick dust"
+  ]
+ ],
+ "steam_age.steam_machines.11": [
+  [
+   "by scrolling.",
+   "on the machine's details screen: sneak and use the machine with an empty hand."
+  ],
+  [
+   "You can rotate the output side by sneaking while you shift-click.",
+   "You can move the output side by sneaking while you right-click."
+  ],
+  [
+   "Note that breaking a machine with the wrench will not drop it. Use a pickaxe for that!",
+   "To pick a machine up again, break it with a pickaxe."
+  ]
+ ],
+ "steam_age.pipes.7": [
+  [
+   "and will see a filter",
+   "and you will see a filter"
+  ],
+  [
+   "§oRead more about their speed here.§r",
+   "Read more about their speed on the page §oFluid Pipe Speed§r."
+  ]
+ ],
+ "steam_age.pipes.9": [
+  [
+   "(which mean only",
+   "(which means only"
+  ]
+ ],
+ "steam_age.tanks.1": [
+  [
+   "Check the next pages for more information!",
+   "There is more about them below!"
+  ]
+ ],
+ "steam_age.tanks.5": "If you break a barrel, it will keep its stored contents, and you will get an item that you can carry around and place again.\\n\\nRight-click a placed barrel with a filled barrel in your hand to pour its contents into it.\\n\\nLeft-click a placed barrel with a barrel in your hand to fill the one you hold.",
+ "steam_age.quarry.3": [
+  [
+   "multiple SBFs running",
+   "multiple Steam Blast Furnaces running"
+  ]
+ ],
+ "steam_age.forge_hammer.1": [
+  [
+   "Every raw ores can",
+   "Every raw ore can"
+  ],
+  [
+   "at the cost of some durability",
+   "at the cost of some durability."
+  ]
+ ],
+ "steam_age.forge_hammer.5": [
+  [
+   "3x3 blocks at the time",
+   "3x3 blocks at a time"
+  ]
+ ],
+ "steam_age.forge_hammer.7": [
+  [
+   "make sure to always place some fuel in your drill by right-clicking the fuel items on it in your inventory.",
+   "make sure there is always some fuel in your drill: use the drill to open its screen and put the fuel in."
+  ]
+ ],
+ "electric_age.electricity.1": [
+  [
+   "converted every tick",
+   "every tick"
+  ]
+ ],
+ "electric_age.large_tank.4": [
+  [
+   "(see next page)",
+   "(see below)"
+  ]
+ ],
+ "electric_age.basic_machines.15": [
+  [
+   "upgades",
+   "upgrades"
+  ]
+ ],
+ "electric_age.jetpack.1": [
+  [
+   "Don't forget to activate it using the §oToggle Flight§r keybinding!",
+   "Don't forget to turn it on: sneak twice quickly. Then hold jump to fly."
+  ]
+ ],
+ "electric_age.portable_storage_unit.3": "By default, it has no energy storage capacity. To add capacity, fill it with batteries: use the PSU to open its screen and put them in. The higher the level of the batteries, the more capacity they add. You can take the batteries out on the same screen, but any energy that no longer fits will be lost.",
+ "midgame.high_pressure.14": [
+  [
+   "A Large Steam Turbine will accept both regular steam (1 mb = 10 BE) and HP steam (1 mb = 80 BE) into BE, and will generate",
+   "A Large Steam Turbine will turn both regular steam (1 mb = 10 BE) and HP steam (1 mb = 80 BE) into BE, and will generate"
+  ],
+  [
+   "give you back regular nor HP water",
+   "give you back regular or HP water"
+  ]
+ ],
+ "midgame.diesel.6": [
+  [
+   "considering making",
+   "consider making"
+  ]
+ ],
+ "midgame.nuclear_reactor.2": [
+  [
+   "100s of times",
+   "hundreds of times"
+  ]
+ ],
+ "midgame.nuclear_reactor.4": [
+  [
+   "despite the following pages trying to explain it",
+   "although the rest of this page tries to explain it"
+  ],
+  [
+   "Nuclear Casing which",
+   "Nuclear Alloy Casing, which"
+  ],
+  [
+   "Nuclear Alloy : a mix",
+   "Nuclear Alloy: a mix"
+  ]
+ ],
+ "midgame.nuclear_reactor.10": [
+  [
+   "hatches content's heat transfer",
+   "heat transfer"
+  ],
+  [
+   "coefficient (shown",
+   "coefficient of the hatch's content (shown"
+  ],
+  [
+   "two type of neutrons, fast and thermal : the",
+   "two types of neutrons, fast and thermal: the"
+  ],
+  [
+   "can happen : the",
+   "can happen: the"
+  ],
+  [
+   "for each processes is",
+   "for each process is"
+  ],
+  [
+   "component has maximum number",
+   "component has a maximum number"
+  ]
+ ],
+ "lategame.gravichestplate.2": [
+  [
+   "grants fly and prevents",
+   "grants flight and prevents"
+  ],
+  [
+   "it does not protected against",
+   "it does not protect against"
+  ],
+  [
+   "taking longer than expected.",
+   "taking longer than expected.\\n\\nJump twice quickly to fly."
+  ]
+ ],
+ "lategame.quantum_tier.8": [
+  [
+   "piece of armour",
+   "piece of armor"
+  ]
+ ],
+ "lategame.fusion_reactor.3": [
+  [
+   "in the game!. However",
+   "in the game! However"
+  ]
+ ],
+ "lategame.replicator.2": [
+  [
+   "Quantum Hawnking Radiation, into Universally Useable Matter also known",
+   "Quantum Hawking Radiation, into Universally Usable Matter, also known"
+  ]
+ ],
+ "index.4": [
+  [
+   "extremely slow and inefficient.",
+   "extremely slow and inefficient.\\n\\nIn this book, §lright-click§r means use (tap on a touch screen), §lleft-click§r means hit, and §lshift§r means sneak."
+  ]
+ ],
+ "lategame.replicator.4": [
+  [
+   "100 mB",
+   "100 mb"
+  ]
+ ]
+}

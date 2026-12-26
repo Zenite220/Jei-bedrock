@@ -177,6 +177,12 @@ ids = [load(f)["minecraft:block"]["description"]["identifier"] for f in glob.glo
 check("every block that can be held has a name", [i for i in ids if f"tile.{i}.name" not in en and not i.endswith(":pipe_bundle")], len(ids))
 check("energy is called BE everywhere", [(l, k) for l, d in langs.items() for k, v in d.items() if re.search(r"(?:\b|%s|\$s|[kM])EU\b|\d ?FE\b", v)]
       + [os.path.basename(f) for f in glob.glob(ROOT + "/BP/scripts/ui/*.js") + glob.glob(ROOT + "/BP/scripts/player/*.js") + [ROOT + "/BP/scripts/data/screens.js"] if re.search(r"(?:s| |\})EU(?:/t|[`\"])", open(f, encoding="utf-8").read())], len(langs))
+check("guidebook texts have no marks of their source left", [(l, k) for l, d in langs.items() for k, v in d.items() if k.startswith("guide.") and re.search(r"\*|\]\(|<[A-Z]|  |%\d", v)], sum(k.startswith("guide.") for k in en) * len(langs))
+shown = {}
+for k, v in langs["pt_BR"].items():
+    if re.match(r"item\.modern_\S+\.name$", k):
+        shown.setdefault(v.lower(), set()).add(en[k])
+check("different items have different names in Portuguese", [k for k, v in shown.items() if len(v) > 1], len(shown))
 check("Portuguese is complete", [k for k in en if k not in langs["pt_BR"]] + [k for k in langs["pt_BR"] if langs["pt_PT"].get(k) != langs["pt_BR"][k]], len(en))
 names = [f"{'tile' if v.get('block') else 'item'}.{MI}:{k}.name" for k, v in D["items"].items()]
 check("every item and block is named", [k for k in names if k not in en], len(names))

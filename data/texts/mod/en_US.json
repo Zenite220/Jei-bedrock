@@ -1,0 +1,10 @@
+{
+ "advancements.modern_industrialization.advanced_upgrade.description": "Craft an Advanced Upgrade",
+ "advancements.modern_industrialization.electronic_circuit.description": "Craft an Electronic Circuit",
+ "advancements.modern_industrialization.highly_advanced_upgrade.description": "Craft a Highly Advanced Upgrade",
+ "advancements.modern_industrialization.distillation_tower.description": "Build a Distillation Tower to unlock the full potential of oil processing",
+ "advancements.modern_industrialization.pressurizer.description": "Build a Pressurizer to unlock more efficient steam processing",
+ "advancements.modern_industrialization.mixed_ingot_iridium.description": "Craft a Mixed Iridium Ingot to make Iridium Plates",
+ "item_tooltip.modern_industrialization.cable.line_1": "Powers blocks of any add-on that uses BE.",
+ "item_tooltip.modern_industrialization.cable.line_2": "Also takes energy from the generators of other add-ons."
+}

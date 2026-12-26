@@ -83,6 +83,18 @@ def energy_text(v):
     return re.sub(r"((?<![A-Za-z])|(?<=%s)|(?<=\$s))([kM]?)EU(?![A-Za-z])", r"\2BE", v)
 
 
+# mistakes and mixed terms of the Portuguese translation; single texts are corrected in data/texts/mod/pt_BR.json and guide_pt_BR.json
+PT_FIX = (("Baçde", "Balde"), ("Lâmoma", "Lâmina"), ("Capa de Carbono", "Chapa de Carbono"), ("Lingote Dupla", "Lingote Duplo"), ("Barril Aço", "Barril de Aço"), (r"\bElectro\b", "Electrum"),
+          ("Niquel", "Níquel"), ("Árgon", "Argônio"), ("(Mox|Urânio) (HE|LE) Quadrupla$|Urânio Quadrupla$", lambda m: m[0].replace("Quadrupla", "Quádrupla")), ("Bloco de Sulfur$", "Bloco de Enxofre"),
+          (r"\bItems\b", "Itens"), ("(Haste de Combustível.*) Vazia$", r"\1 Esgotada"), ("Combustível Mox", "Combustível de Mox"), (r"\bVA$", "HV"), (r"\bVB$", "LV"), (r"\bAV$", "HV"), (r"^(Escotilha .*) em (Aço|Bronze)$", r"\1 de \2"),
+          (r"(Entrada|Saída) de Fluido\b", r"\1 de Fluidos"), (r"(Entrada|Saída) de Item\b", r"\1 de Itens"), ("Lubricante", "Lubrificante"), ("Diesel Biológico", "Biodiesel"), ("Engrenagem Invar", "Engrenagem de Invar"),
+          ("Balde Hidróxido", "Balde de Hidróxido"), ("Óleo Bruto", "Petróleo Bruto"), ("Óleo Sulfúrico Bruto", "Petróleo Sulfúrico Bruto"), ("Hidroclorídric", "Clorídric"), ("Cloridrato de Cromo", "Solução Clorídrica de Cromo"),
+          (r"\bà (Diesel|Vácuo|Vapor)", r"a \1"), ("Toques? (de )?Suave", "Toque de Seda"), ("Distilação", "Destilação"), ("Furnalha", "Fornalha"), ("[Aa]lto-[Ff]orno (de|a) Vapor", "Alto-forno a Vapor"), ("Alto-Forno", "Alto-forno"),
+          ("Resistência de Cuproníquel", "Bobina de Cuproníquel"), ("Chande", "Chance"), ("(Bronze|Aço) Quebrado", r"\1 com Tijolos"), ("fluído", "fluido"), (r"etpack (des)?ativada", r"etpack \1ativado"), ("uma Jetpack", "um Jetpack"),
+          ("C°", "°C"), (r"(\S) :( |$)", r"\1:\2"), ("Transformador de (EV|SV)", r"Transformador \1"), ("Armazenamento de SV", "Armazenamento SV"), ("Azul Claro", "Azul-Claro"), ("Cinza Claro", "Cinza-Claro"),
+          ("Revestidos com Bronze", "Revestidos de Bronze"), (r"\b([Mm])ilibuckets|\b([Mm])ilibaldos", lambda m: (m[1] or m[2]) + "ilibaldes"), ("milibucket", "milibalde"), (r"\b([Nn])uggetes", lambda m: "Pepitas" if m[1] == "N" else "pepitas"))
+
+
 def port_text(v, code):
     """What a text of the Java mod says here: BE for EU, and the guidebook's search where Java sends the player to a recipe viewer mod."""
     v = energy_text(v)
@@ -93,8 +105,11 @@ def port_text(v, code):
     elif code.startswith("pt"):
         for a, b in (("no", "na"), ("do", "da"), ("o", "a"), ("ao", "à")):
             v = re.sub(rf"\b{a} [RJ]EI\b", b + " busca de receitas", v)
-        v = re.sub(r"\bà (Diesel|Vácuo)", r"a \1", v)
+        for a, b in PT_FIX:
+            v = re.sub(a, b, v)
         v = v.replace("todas as receitas na busca de receitas", "todas as receitas na busca do livro")
+    elif code.startswith("tr"):
+        v = re.sub(r"%(\d\d)", r"yüzde \1", v)            # "%25" would be read as a place for a word
     return v
 
 

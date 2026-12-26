@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.6.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.6.1 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -28,6 +28,17 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 **Assets:** all block, item, fluid and interface textures of the mod, 111 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Forms cover machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook and the recipe viewer.
+
+## New in 1.6.1
+
+The guidebook, read word by word in English and Portuguese:
+
+- Mistakes of the translations are corrected: wrong names, missing sentences, a paragraph left in English, statements that said the opposite (twice the energy for half of it, left and right click of barrels swapped), and the typing errors of the English text. Names in the book are the names of the items.
+- Item names, tooltips and goals in Portuguese are corrected too; three pairs of different items had the same name.
+- Where the text described keys that only the Java game has, it says what to do here.
+- Words and pictures cannot cover each other: rows have room for two lines, captions grow with their text. `tools/preview_guide.py check` draws all 39 pages in 14 languages on 6 sizes of screen and looks for overlaps and cut off text: none.
+- The pictures of all recipes, structures and icons were compared with their names. The chains of the quarries and the drilling rig were almost invisible, and dark steel vanished on the dark page; both are fixed.
+- The pipe configuration card can be held in the second hand, as the book says. Before, the game did not let it.
 
 ## New in 1.6.0
 
@@ -114,7 +125,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `mekanism` | Together with the Mekanism add-on, in a copy with its script error corrected: shared recipes, energy both ways, cables, pipes and transporters both ways, all 135 crafting recipes of the extra pack | passed |
 | `energy` | Blocks that share energy the way other add-ons do: what gives, what takes, exact amounts | passed |
 | `guide` | Every row, picture and link of the 39 pages, the way back and forward | passed |
-| `upgrade` | Worlds made with 1.4.0 and 1.5.0 opened with 1.6.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `upgrade` | Worlds made with 1.5.0 and 1.6.0 opened with 1.6.1; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
 | `perf` | 200 running machines and 600 pipes: 5.7 to 6.1 ms per tick on average, 9 to 12 ms at worst, of 50 available; 1.3.2 took 5.9 ms on the same computer. The same with 200 of the pipes disguised | passed |

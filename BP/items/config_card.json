@@ -14,6 +14,9 @@
         "value": "item.modern_industrialization:config_card.name"
       },
       "minecraft:hand_equipped": false,
+      "minecraft:allow_off_hand": {
+        "value": true
+      },
       "modern_industrialization:tool": {}
     }
   }

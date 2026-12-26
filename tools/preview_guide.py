@@ -2,21 +2,32 @@
 """Draws pages of the guidebook without the game: walks RP/ui/mi/guide.json with the rows that tests/guide.js logged.
 
     BDS=... tools/tests/run_bds.py guide.js; tools/preview_guide.py FONT.png [WIDTHxHEIGHT] [LANGUAGE] -> build/preview/guide_*.png
+    tools/preview_guide.py FONT.png check [LANGUAGE ...]    is any word or picture on another one, or cut off? Every page on many screens.
 
 Like preview_ui.py it shows positions and pictures, not how the game's engine treats them. It knows only the control types of this file."""
+import functools
 import re
 import sys
 
 sys.argv, args = sys.argv[:2], sys.argv[2:]
 from preview_ui import *
 
-W, H = map(int, args[0].split("x")) if args else (480, 270)
-LANG.update(l.split("=", 1) for l in open(f"{RP}/texts/{args[1] if len(args) > 1 else 'en_US'}.lang", encoding="utf-8").read().splitlines() if "=" in l)
+CHECK = args[:1] == ["check"]
+W, H = map(int, args[0].split("x")) if args and not CHECK else (480, 270)
+
+
+def speak(code):
+    LANG.update(l.split("=", 1) for l in open(f"{RP}/texts/{code}.lang", encoding="utf-8").read().splitlines() if "=" in l)
+
+
+speak(args[1] if len(args) > 1 else "en_US")
+BOXES = []                                             # what paint() draws: (what, x, y, x2, y2, clip)
 UI = {k.split("@")[0]: (k.partition("@")[2], v) for k, v in load(f"{RP}/ui/mi/guide.json").items() if k != "namespace"}
 VAN = SAMPLES
 BIG = 1.6
 
 
+@functools.lru_cache(20000)
 def words(s, w, k):
     """Breaks a text into lines of at most w, codes kept: [[(character, colour code)]]"""
     lines, now, bold = [], None, False
@@ -31,9 +42,14 @@ def words(s, w, k):
                 if c == " ":
                     line, lw, word, ww = line + word + [(c, now, bold)], lw + ww + a, [], 0
                     continue
+                if ord(c) > 0x2e7f:                    # Asian texts break anywhere
+                    line, lw, word, ww = line + word, lw + ww, [], 0
                 if lw + ww + a > w and line:
                     lines.append(line)
                     line, lw = [], 0
+                if ww + a > w and word:                # one word longer than the line
+                    lines.append(word)
+                    word, ww = [], 0
                 word.append((c, now, bold))
                 ww += a
         lines.append(line + word)
@@ -128,6 +144,9 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
         if o.get("texture", "").endswith("white_background"):
             im = Image.new("RGBA", (max(1, round(sw * 2)), max(1, round(sh * 2))), tuple(round(c * 255) for c in o["color"]) + (round(o.get("alpha", 1) * 255),))
         else:
+            BOXES.append((row[1] if row and "file" not in o else "close", x, y, x + sw, y + sh, clip))
+            if CHECK:
+                return
             f = o.get("file") or next((q for q in (f"{RP}/{row[1]}.png", f"{VAN}/{row[1]}.png") if row[1] and os.path.exists(q)), None)
             if not f:
                 return
@@ -141,9 +160,14 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
     if t == "label":
         k_ = BIG if o.get("font_size") == "large" else 1
         for n, line in enumerate(words(raw_text(o, row, title), sw, k_)):
+            while line and line[-1][0] == " ":
+                line = line[:-1]
             total = sum((glyph(c)[1] + b) * k_ for c, _, b in line)
             cx, cy = x + (0 if o.get("text_alignment") != "center" else (sw - total) / 2), y + n * (9 + o.get("line_padding", 0)) * k_
-            for c, col, b in line:
+            BOXES.append(("".join(c for c, _, _ in line), cx, cy, cx + total, cy + 8 * k_, clip))
+            if y - .01 > cy or cy + 8 * k_ > y + sh + .01:
+                BOXES.append((None, *BOXES[-1][:1]))        # outside of its label
+            for c, col, b in () if CHECK else line:
                 im, a = glyph(c)
                 im = im.resize((round(16 * k_), round(16 * k_)), 0)
                 for d in range(1 + b):
@@ -171,6 +195,31 @@ for l in open(f"{ROOT}/build/bds/guide/run0.txt", encoding="utf-8", errors="repl
     m = re.search(r"PROBE PAGE (\S+) (\d+) \|(.*)\|$", l.rstrip("\n"))
     if m:
         pages.setdefault(m[1], {})[int(m[2])] = m[3]
+if CHECK:
+    from multiprocessing import Pool
+
+    def look_over(job):
+        code, (w, h) = job
+        speak(code)
+        bad = []
+        for n, parts in pages.items():
+            rows = [(raw(a), b) for a, b in json.loads("".join(parts[i] for i in sorted(parts)))]
+            BOXES.clear()
+            paint("x@mi_guide.book", {}, 0, 0, w, h, None, rows, "§3§a§b§r" + LANG[f"guide.mi.{n}"], 0, (0, 0, w, h), [])
+            at = f"{code} {w}x{h} {n}:"
+            bad += [f"{at} does not fit: {b[1]}" for b in BOXES if b[0] is None]
+            real = [b for b in BOXES if b[0] and b[0].strip()]
+            bad += [f"{at} cut off at the side: {b[0]}" for b in real if b[1] < b[5][0] - .01 or b[3] > b[5][2] + .01]
+            bad += [f"{at} {a[0]} | on | {b[0]}" for i, a in enumerate(real) for b in real[:i]
+                    if a[5] == b[5] and a[1] < b[3] - .01 and b[1] < a[3] - .01 and a[2] < b[4] - .01 and b[2] < a[4] - .01]
+        return bad, len(pages)
+    codes = args[1:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(f"{RP}/texts/*.lang"))
+    with Pool(3) as pool:
+        found = pool.map(look_over, [(k, s) for k in codes for s in ((320, 240), (376, 212), (427, 240), (480, 270), (640, 360), (960, 540))], 1)
+    bad = [b for l, _ in found for b in l]
+    print("\n".join(bad))
+    print(f"{sum(n for _, n in found)} pages drawn, {len(bad)} overlaps")
+    sys.exit(bool(bad))
 os.makedirs(f"{ROOT}/build/preview", exist_ok=True)
 for n, parts in pages.items():
     rows = [(raw(a), b) for a, b in json.loads("".join(parts[i] for i in sorted(parts)))]

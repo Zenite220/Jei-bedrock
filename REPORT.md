@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.8.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.8.1 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -28,6 +28,16 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 **Assets:** all block, item, fluid and interface textures of the mod, 165 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Forms cover machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook and the recipe viewer.
+
+## New in 1.8.1
+
+Three faults a player found on a phone, with pictures of the screen:
+
+- **Pages of the guidebook were drawn wrong.** The game keeps a plain colour square unless it is told not to, so every panel and bar became a square in the middle. `tools/preview_guide.py` now draws it the way the game does and `tools/validate.py` checks for it.
+- **The guidebook was slow.** Every row of a page was built from some 90 hidden parts, and the game's own list was built behind it as well. A row now has 24, and only the list on the screen makes rows.
+- **Names of items in machines did not show with touch.** An empty tooltip was drawn in their place. Empty tooltips are gone, and a touched item shows its name.
+
+These follow from the pictures and from the game's own screen files; no client could run here, so they are still to be confirmed in the game.
 
 ## New in 1.8.0
 
@@ -148,12 +158,12 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `pneumatic` | Together with the PneumaticCraft add-on, unchanged: energy both ways, items into and out of its machines, liquids both ways with every mB counted, fuel, buckets, recipes, charging | passed |
 | `energy` | Blocks that share energy the way other add-ons do: what gives, what takes, exact amounts | passed |
 | `guide` | Every row, picture and link of the 39 pages, the way back and forward | passed |
-| `upgrade` | Worlds made with 1.6.1 and 1.7.0 opened with 1.8.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `upgrade` | Worlds made with 1.7.0 and 1.8.0 opened with 1.8.1; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
 | `perf` | 200 running machines and 600 pipes: 5.7 to 6.1 ms per tick on average, 9 to 12 ms at worst, of 50 available; 1.3.2 took 5.9 ms on the same computer. The same with 200 of the pipes disguised. A flood from 100 sources over thousands of blocks adds 2 to 3 ms per tick while it runs, never more than about 6; liquids at rest cost nothing | passed |
 
-A separate check (`tools/validate.py`, 74 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
+A separate check (`tools/validate.py`, 75 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
 
 Not run by a test: the one smithing recipe (netherite hammer), because simulated players cannot use a smithing table. Multiblock recipes ran on a stand-in block without energy limits; in the real structures, up to three recipes per controller ran.
 

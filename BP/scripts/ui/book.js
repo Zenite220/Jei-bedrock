@@ -8,6 +8,7 @@ import { be, closeForm } from "./forms.js";
 import { advancementForm, itemForm, listForm, searchForm, shapeForm, title } from "./guide.js";
 
 const outOf = new Map(Object.values(CRAFT).flat().map((r) => [r[0], r[2]]));
+const NOTHING = () => {};
 const trails = new Map();                                  // player id -> {pages, at}: where the reader has been
 const kids = (id) => Object.keys(BOOK).filter((k) => BOOK[k].up === id);
 const rootOf = (id) => { while (BOOK[id].up) id = BOOK[id].up; return id; };
@@ -16,17 +17,17 @@ const blockName = (m) => ({ translate: `tile.${NS}${m}.name` });
 /** The rows of a page: [text, picture, what a click does]. */
 export function rowsOf(player, id) {
   const trail = trails.get(player.id), rows = [], again = () => show(player, id), go = (k) => () => openPage(player, k);
-  const body = (kind, text, icon, act = again) => rows.push([join(MARKS.body, MARKS[kind], text), icon, act]);
+  const body = (kind, text, icon, act = NOTHING) => rows.push([join(MARKS.body, MARKS[kind], text), icon, act]);
   BOOK[id].body.forEach((b, i) => {
     const words = { translate: `guide.mi.${id}.${i}` };
     if (b === 0) body("p", words);
     else if (b.h) body(b.h === 1 ? "h1" : "h2", words);
-    else if (b.r) body("recipe", itemName(outOf.get(b.r)), PICTURES.recipes[b.r], () => itemForm(player, outOf.get(b.r), false, 0, again));
-    else if (b.i) body("item", itemName(b.i), PICTURES.icons[b.i], () => itemForm(player, b.i, false, 0, again));
-    else if (b.m) body("scene", join(blockName(b.m), " - ", be("BuildList")), PICTURES.multiblocks[b.m + (b.big ? "+" : "")], () => shapeForm(player, b.m, again));
-    else if (b.img) body(b.img === "coke_oven" ? "square" : "wide", "", PICTURES.images[b.img]);
+    else if (b.r) body("pic", itemName(outOf.get(b.r)), PICTURES.recipes[b.r], () => itemForm(player, outOf.get(b.r), false, 0, again));
+    else if (b.i) body("link", itemName(b.i), PICTURES.icons[b.i], () => itemForm(player, b.i, false, 0, again));
+    else if (b.m) body("pic", join(blockName(b.m), " - ", be("BuildList")), PICTURES.multiblocks[b.m + (b.big ? "+" : "")], () => shapeForm(player, b.m, again));
+    else if (b.img) body("pic", "", PICTURES.images[b.img], again);
   });
-  for (const k of kids(id)) body("page", title(k), PICTURES.icons[BOOK[k].icon], go(k));
+  for (const k of kids(id)) body("link", title(k), PICTURES.icons[BOOK[k].icon], go(k));
   const tool = (name, text, act) => rows.push([join(MARKS.tool, text), PICTURES.tools[name], act]);
   const step = (d) => () => { trail.at += d; show(player, trail.pages[trail.at]); };
   if (id !== "index") tool("home", title("index"), go("index"));

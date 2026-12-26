@@ -204,6 +204,19 @@ for f in glob.glob(DATA + "/guidebook/*.json"):
                 gbad.append((os.path.basename(f), p, b["id"]))
             if "img" in b and not exists(f"textures/ui/mi/guidebook/{b['img'][:-4]}"):
                 gbad.append((p, b["img"]))
+def plain_colours(o):
+    if isinstance(o, dict):
+        if o.get("texture", "").endswith("white_background") and o.get("type") == "image":
+            yield o
+        for v in o.values():
+            yield from plain_colours(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from plain_colours(v)
+
+
+colours = [(os.path.basename(f), o) for f in glob.glob(RP + "/ui/**/*.json", recursive=True) for o in plain_colours(load(f))]
+check("plain colours on screens fill their area (without keep_ratio: false they are squares)", [(f, o.get("size")) for f, o in colours if o.get("keep_ratio") is not False], len(colours))
 check("guidebook recipe, item and image references", gbad, len(gbk))
 
 # ---- behaviour pack (Phase 2)

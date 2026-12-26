@@ -187,7 +187,10 @@ def mappings(click, other, tail=()):
 # what is shown only while slot $i is empty, or only while the name of the item in it contains MARK
 MARK = "\u00a78\u00a78"
 when = lambda test: [details, bound("#hover_text"), {"binding_type": "view", "source_property_name": test, "target_property_name": "#visible"}]
-if_empty, if_marked = when("(#hover_text = '')"), when(f"(not ((#hover_text - '{MARK}') = #hover_text))")
+if_named, if_empty, if_marked = when("(not (#hover_text = ''))"), when("(#hover_text = '')"), when(f"(not ((#hover_text - '{MARK}') = #hover_text))")
+
+# the name of the item in whatever collection the slot belongs to
+any_text = {"binding_type": "collection", "binding_name": "#hover_text", "binding_name_override": "#hover_text", "binding_collection_name": "$item_collection_name"}
 
 
 def at_slot(child, **extra):
@@ -201,21 +204,25 @@ def button(maps):
             "controls": [{"default": {"type": "panel"}},
                          {"hover": {"type": "panel", "controls": [
                              {"light": {"type": "image", "texture": f"('{UI}button/' + $hover)", "size": ["100%", "100%"], "layer": 3}},
-                             {"tip@common.hover_text": {"ignored": "(not $tip)", "layer": 29, "bindings": [{**bound("#hover_text"), "binding_name_override": "#hover_text"}]}}]}}]}
+                             {"named": {"type": "panel", "ignored": "(not $tip)", "bindings": if_named, "controls": [{"tip@common.hover_text": {"layer": 29, "bindings": [{**bound("#hover_text"), "binding_name_override": "#hover_text"}]}}]}}]}}]}
 
 
 controls = {
     "namespace": NSP,
     # an item slot; the background is part of the screen's picture
-    "slot": at_slot({"item@common.container_item": {"$background_images": "common.empty_panel", "collection_index": "$i"}}),
+    "slot": at_slot({"item@common.container_item": {"$background_images": "common.empty_panel", "$highlight_control": NSP + ".hover_item", "collection_index": "$i"}}),
     # the same with a tooltip while it is empty: the name in display slot $ghost ("Empty" or what the slot is locked to), or a fixed text
     "slot_ghost": at_slot({"item@common.container_item": {"$background_images": "common.empty_panel", "$highlight_control": NSP + ".hover_ghost", "collection_index": "$i"}}),
     "slot_hint": at_slot({"item@common.container_item": {"$background_images": "common.empty_panel", "$highlight_control": NSP + ".hover_hint", "collection_index": "$i"}}),
-    # the script names the ghost only while the slot is empty
-    "hover_ghost": {"type": "panel", "controls": [{"usual@common.highlight_slot_panel": {"layer": 2}}, {
+    # What the game shows over an item. On a touch screen that has no name in it, so there the name is added.
+    "hover_item": {"type": "panel", "controls": [{"usual@common.highlight_slot_panel": {"layer": 2}}, {"touched": {
+        "type": "panel", "ignored": "(not $touch)", "bindings": [any_text, {"binding_type": "view", "source_property_name": "(not (#hover_text = ''))", "target_property_name": "#visible"}],
+        "controls": [{"tip@common.hover_text": {"layer": 28, "bindings": [any_text]}}]}}]},
+    # The script names the ghost only while the slot is empty. A tooltip without text would be drawn as a small empty box, so it is hidden.
+    "hover_ghost": {"type": "panel", "controls": [{f"usual@{NSP}.hover_item": {}}, {
         "at": {"type": "stack_panel", "size": ["100%", "100%"], "collection_name": COLLECTION, "controls": [{"cell": {"type": "panel", "size": ["100%", "100%"], "collection_index": "$ghost", "controls": [
-            {"tip@common.hover_text": {"layer": 28, "bindings": [details, {**bound("#hover_text"), "binding_name_override": "#hover_text"}]}}]}}]}}]},
-    "hover_hint": {"type": "panel", "controls": [{"usual@common.highlight_slot_panel": {"layer": 2}}, {"if_empty": {"type": "panel", "layer": 1, "bindings": if_empty, "controls": [{
+            {"named": {"type": "panel", "bindings": if_named, "controls": [{"tip@common.hover_text": {"layer": 28, "bindings": [{**bound("#hover_text"), "binding_name_override": "#hover_text"}]}}]}}]}}]}}]},
+    "hover_hint": {"type": "panel", "controls": [{f"usual@{NSP}.hover_item": {}}, {"if_empty": {"type": "panel", "layer": 1, "bindings": if_empty, "controls": [{
         "box": {"type": "image", "texture": "textures/ui/purpleBorder", "size": ["100%c + 10px", "100%c + 10px"], "anchor_from": "top_left", "anchor_to": "top_right", "offset": [-4, 0], "layer": 28,
                 "controls": [{"text": {"type": "label", "text": "$hint", "localize": True, "size": [150, "default"], "color": [0.66, 0.66, 0.66], "layer": 1}}]}}]}}]},
     # the "0" on locked empty slots of the chest, three slots at a time
@@ -242,7 +249,7 @@ controls = {
     "heat": at_slot({"cell": {"type": "panel", "size": "$s", "collection_index": "$i", "controls": [{"colour": {
         "type": "image", "texture": "#texture", "size": "$s", "layer": 1, "bindings": [details, bound("#inventory_stack_count"),
                                                                                         {"binding_type": "view", "source_property_name": f"('{UI}heat/h' + #inventory_stack_count)", "target_property_name": "#texture"}]}}]}}),
-    "player_item@common.container_item": {"$background_images": "common.empty_panel"},
+    "player_item@common.container_item": {"$background_images": "common.empty_panel", "$highlight_control": NSP + ".hover_item"},
     "text": {"type": "label", **TL, "color": [0.251, 0.251, 0.251], "localize": True},
     # the panel with the shapes of a multiblock; closed until its button is clicked
     "shape_icon": {"type": "panel", "$light|default": False, "controls": [{"icon": {"type": "image", "texture": UI + "button/shape", "size": [20, 20], "layer": 1}},

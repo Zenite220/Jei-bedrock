@@ -47,5 +47,22 @@
         "guide@mi_guide.book": {}
       }
     ]
+  },
+  "long_form_dynamic_buttons_panel": {
+    "bindings": [
+      {
+        "binding_name": "#title_text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#title_text - '§3§a§b§r') = #title_text)",
+        "target_property_name": "#visible"
+      },
+      {
+        "binding_condition": "visible",
+        "binding_name": "#form_button_contents",
+        "binding_name_override": "#collection_length"
+      }
+    ]
   }
 }

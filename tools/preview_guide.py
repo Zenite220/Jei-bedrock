@@ -24,7 +24,7 @@ speak(args[1] if len(args) > 1 else "en_US")
 BOXES = []                                             # what paint() draws: (what, x, y, x2, y2, clip)
 UI = {k.split("@")[0]: (k.partition("@")[2], v) for k, v in load(f"{RP}/ui/mi/guide.json").items() if k != "namespace"}
 VAN = SAMPLES
-BIG = 1.6
+BIG = 2                                                # measured on a phone
 
 
 @functools.lru_cache(20000)
@@ -142,6 +142,9 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
         return
     if t == "image":
         if o.get("texture", "").endswith("white_background"):
+            if o.get("keep_ratio", True):              # as the game does it: the picture is a square
+                q = min(sw, sh)
+                x, y, sw, sh = x + (sw - q) / 2, y + (sh - q) / 2, q, q
             im = Image.new("RGBA", (max(1, round(sw * 2)), max(1, round(sh * 2))), tuple(round(c * 255) for c in o["color"]) + (round(o.get("alpha", 1) * 255),))
         else:
             BOXES.append((row[1] if row and "file" not in o else "close", x, y, x + sw, y + sh, clip))
@@ -153,6 +156,8 @@ def paint(k, o, x, y, w, h, row, rows, title, layer, clip, out):
             im = Image.open(f).convert("RGBA")
             if im.height > im.width and im.height % im.width == 0:
                 im = im.crop((0, 0, im.width, im.width))
+            q = min(sw / im.width, sh / im.height)     # the game keeps the proportions of a picture
+            x, y, sw, sh = x + (sw - im.width * q) / 2, y + (sh - im.height * q) / 2, im.width * q, im.height * q
             im = im.resize((round(sw * 2), round(sh * 2)), Image.Resampling.BOX if im.width > sw * 2 else 0)
             if "file" in o:
                 pad = Image.new("RGBA", im.size); q = im.resize((30, 30), 0); pad.paste(q, (6, 6)); im = pad

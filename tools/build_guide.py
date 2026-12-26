@@ -78,7 +78,8 @@ TEXT = {"binding_name": "#form_button_text", "binding_type": "collection", "bind
 when = lambda *marks: [TEXT, {"binding_type": "view", "source_property_name": "(not ((#form_button_text - '%s') = #form_button_text))" % marks[0], "target_property_name": "#visible"}]
 LINES = 20                                              # two lines of text
 TOP = {"anchor_from": "top_left", "anchor_to": "top_left"}
-color = lambda r, g, b, a=1.0, **k: {"type": "image", "texture": "textures/ui/white_background", "color": [round(x / 255, 3) for x in (r, g, b)], "alpha": a, **k}
+# without keep_ratio the game draws a plain colour as a square in the middle of its area
+color = lambda r, g, b, a=1.0, **k: {"type": "image", "texture": "textures/ui/white_background", "keep_ratio": False, "color": [round(x / 255, 3) for x in (r, g, b)], "alpha": a, **k}
 label = lambda **k: {"type": "label", "text": "#form_button_text", "color": [0.86, 0.87, 0.9], "shadow": False, "layer": 3, **TOP, **k, "bindings": [TEXT]}
 
 
@@ -91,56 +92,45 @@ def image(size, **k):
 hit = lambda size, **k: {f"hit@{N}.button": {"size": size, **k}}
 stack = lambda controls, **k: {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], **TOP, **k, "controls": controls}
 gap = lambda h, n="gap": {n: {"type": "panel", "size": ["100%", h]}}
+look = lambda k, size, controls: {k: {"type": "panel", "size": size, "bindings": when(KIND[k]), "controls": controls}}
+LEFT = {"anchor_from": "left_middle", "anchor_to": "left_middle"}
 
 
-def kind(k, controls, **o):
-    """One look of a row in the page. Hidden ones take no room in the stack."""
-    return {k: {**stack(controls, **o), "bindings": when(KIND[k])}}
+def line(px, **k):
+    """A small picture and a name, which can take two lines."""
+    return [{"picture": image([px, px], **LEFT, offset=[2, 0])}, {"text": label(size=[f"100% - {px + 8}px", "default"], max_size=["100%", LINES], **{**LEFT, "offset": [px + 6, 0]}, **k)}, hit(["100%", "100%"], layer=5)]
 
 
-def shown(k, w, h):
-    """A picture in the middle of the page that can be clicked, with its name under it."""
-    return kind(k, [gap(2), {"box": {"type": "panel", "size": ["100%", h], "controls": [*([{"back": color(104, 110, 126, size=[w, h], layer=2)}] if k in ("scene", "square") else []), {"picture": image([w, h])}, hit([w, h], layer=5)]}},
-                    gap(3, "above"), {"name": label(size=["100%", "default"], text_alignment="center", color=[0.68, 0.71, 0.78])}, gap(5, "end")])
-
-
-def link(k, h, px, tint):
-    """A line with a small picture; a long name takes two lines, for which there is always room."""
-    return kind(k, [{"line": {"type": "panel", "size": ["100%", h], "controls": [
-        {"picture": image([px, px], anchor_from="left_middle", anchor_to="left_middle", offset=[2, 0])},
-        {"text": label(size=[f"100% - {px + 8}px", "default"], max_size=["100%", LINES], anchor_from="left_middle", anchor_to="left_middle", offset=[px + 6, 0], color=tint)}, hit(["100%", "100%"], layer=5)]}}])
-
-
+# The rows are made only while their list is on the screen, as the game does it in its list of world templates. Without this every page would
+# also make all the rows of the game's own list, and every other form those of the book.
+rows_if = lambda book: [{"binding_name": "#title_text"}, {"binding_type": "view", "source_property_name": ("(not ((#title_text - '%s') = #title_text))" if book else "((#title_text - '%s') = #title_text)") % GUIDE, "target_property_name": "#visible"},
+                        {"binding_condition": "visible", "binding_name": "#form_button_contents", "binding_name_override": "#collection_length"}]
 rows_of = lambda row, **k: {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], **TOP, **k, "collection_name": FORM,
                             "factory": {"name": "buttons", "control_ids": {"button": f"@{N}.{row}"}},
-                            "bindings": [{"binding_name": "#form_button_contents", "binding_name_override": "#collection_length"}]}
+                            "bindings": rows_if(True)}
 scroll = lambda content, **k: {"scroll@common.scrolling_panel": {**TOP, "$show_background": False, "size": ["100%", "100%"], "$scrolling_content": f"{N}.{content}", "$scroll_size": [5, "100% - 4px"],
                                                                 "$scrolling_pane_size": ["100% - 4px", "100% - 2px"], "$scrolling_pane_offset": [2, 1], "$scroll_bar_right_padding_size": [0, 0], **k}}
-BLUE = [0.45, 0.75, 1.0]
-wide = lambda n, w: (w, round(sizes[n][1] * w / sizes[n][0]))
 NAV_W, BAR = 128, 22
+PIC_W, PIC_H = 160, 100                                  # every picture is fitted into this
 ui = {
     "namespace": N,
     "light": color(255, 255, 255, 0.16, size=["100%", "100%"], layer=1),
-    "nothing": {"type": "panel", "size": ["100%", "100%"]},
     "button@common.button": {"$pressed_button_name": "button.form_button_click", "bindings": [{"binding_type": "collection_details", "binding_collection_name": FORM}],
-                             "controls": [{f"default@{N}.nothing": {}}, {f"hover@{N}.light": {}}, {f"pressed@{N}.light": {}}]},
-    # rows of the page
+                             "default_control": "", "pressed_control": "hover", "controls": [{f"hover@{N}.light": {}}]},
+    # A row of the page. Every row of the form is made three times, once for each part of the screen, and most of it stays hidden:
+    # each control here counts some 30 times on a page, and phones feel it.
     "body_row": {**stack([
-        kind("p", [{"text": label(size=["100%", "default"], line_padding=1)}, gap(5)]),
-        kind("h1", [gap(2), {"text": label(size=["100%", "default"], font_size="large", color=[1.0, 1.0, 1.0])}, {"rule": color(90, 96, 110, size=["100%", 1], layer=2)}, gap(5, "end")]),
-        kind("h2", [gap(3), {"text": label(size=["100%", "default"], color=[1.0, 0.82, 0.35])}, gap(4, "end")]),
-        shown("recipe", 126, 66), shown("scene", 160, 120), shown("square", 126, 126), shown("wide", *wide("pipes_pipes_pipes", 160)),
-        link("item", 23, 16, BLUE), link("page", 23, 12, BLUE)]), "bindings": when(BODY)},
+        {"p": {**label(size=["100%", "default"], line_padding=1), "bindings": when(KIND["p"])}},
+        {"h1": {**label(size=["100%", "default"], font_size="large", color=[1.0, 1.0, 1.0]), "bindings": when(KIND["h1"])}},
+        {"pic": {**stack([{"picture": {**image(["100%", PIC_H]), "controls": [hit([PIC_W, PIC_H], layer=2)]}},
+                          {"name": label(size=["100%", "default"], text_alignment="center", color=[0.68, 0.71, 0.78])}]), "bindings": when(KIND["pic"])}},
+        look("link", ["100%", 19], line(16, color=[0.45, 0.75, 1.0])),
+        gap(5)]), "bindings": when(BODY)},
     "body_rows": rows_of("body_row", size=["100% - 8px", "100%c"], offset=[4, 4]),
     "body_content": stack([{f"rows@{N}.body_rows": {}}, gap(12)], size=["100%", "100%c"]),
     # rows of the list of pages
     "nav_row": {"type": "panel", "size": ["100%", 22], **TOP, "bindings": when(NAV), "controls": [
-        {"now": {**color(70, 110, 170, 0.55, size=["100%", "100%"], layer=1), "bindings": when(NOW)}},
-        *({k: {"type": "panel", "size": ["100%", "100%"], "bindings": when(KIND[k]), "controls": [
-            {"picture": image([px, px], anchor_from="left_middle", anchor_to="left_middle", offset=[x, 0])},
-            {"text": label(size=[f"100% - {x + px + 4}px", "default"], max_size=["100%", LINES], anchor_from="left_middle", anchor_to="left_middle", offset=[x + px + 3, 0])}]}} for k, x, px in (("root", 2, 12), ("child", 8, 10))),
-        hit(["100%", "100%"], layer=5)]},
+        {"now": {**color(70, 110, 170, 0.55, size=["100%", "100%"], layer=1), "bindings": when(NOW)}}, *line(12)]},
     "nav_rows": rows_of("nav_row"),
     # the buttons above the page
     "tool_row": {"type": "panel", "size": [18, BAR], "bindings": when(TOOL), "controls": [{"picture": image([16, 16])}, hit([16, 16], layer=5)]},
@@ -167,5 +157,6 @@ dump_pretty(f"{RP}/ui/server_form.json", {
         "long_form": "@server_form.mi_any_form", "custom_form": "@server_form.custom_form"}}}]},
     "mi_any_form": {"type": "panel", "size": ["100%", "100%"], "controls": [
         {"plain@server_form.long_form": {"bindings": [{"binding_name": "#title_text"}, {"binding_type": "view", "source_property_name": f"((#title_text - '{GUIDE}') = #title_text)", "target_property_name": "#visible"}]}},
-        {f"guide@{N}.book": {}}]}})
+        {f"guide@{N}.book": {}}]},
+    "long_form_dynamic_buttons_panel": {"bindings": rows_if(False)}})
 print(f"guide: {len(pics)} recipes, {len(scenes)} multiblocks, {len(icons)} icons, {sum(os.path.getsize(f) for f in glob.glob(ART + '/*.png')) // 1024} KB")

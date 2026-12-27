@@ -235,7 +235,7 @@ def picture_of(i):
         y += -(-len(uses) // 8) * 18 + 2
     if not parts:
         return None
-    w = max([x + im.width for im, x, _ in parts] + [150])
+    w = max([x + im.width for im, x, _ in parts] + [ROOM])
     out = Image.new("RGBA", (w, y))
     for im, x, y_ in parts:
         out.alpha_composite(im, (x, y_))
@@ -247,6 +247,9 @@ def picture(r):
     if k not in pics:
         pics[k] = drawn(r)
     return pics[k]
+
+
+ROOM = J.WINDOW[0] - 12 - 9                                # as wide as the page is, without the scroll bar; a narrower picture would stand in the middle
 
 
 def box():
@@ -267,7 +270,7 @@ def pages_of(c):
     for r in [r for r in RECIPES if r[0][0] == c] + [None]:
         h = picture(r).height + 18 if r else 0
         if l and (not r or y + h > LONG):
-            im = Image.new("RGBA", (max(q.width for q, _, _ in l), y))
+            im = Image.new("RGBA", (max([q.width for q, _, _ in l] + [ROOM]), y))
             for q, y_, _ in l:
                 im.alpha_composite(q, (0, y_ + 11))
             out.append((im, [(y_, i) for _, y_, i in l]))
@@ -389,12 +392,12 @@ def main():
     def title(i, y, name="title"):
         """The name of an item above its recipes; smaller if it is long in some language."""
         k = name_key(i)
-        small = int(20 * room / 5.5 / max([len(l[k]) for l in langs if k in l] or [1])) / 20
+        small = int(20 * room / 6 / max([len(l[k]) for l in langs if k in l] or [1])) / 20
         return {name: {"type": "label", "text": k, "color": [0.25, 0.25, 0.25], "text_alignment": "left", "size": [room, 10], **TL, "offset": [0, y], "layer": 1, **({"font_scale_factor": small} if small < 1 else {})}}
 
     leads_to = {c[0]: [] for c in CATS}                    # category -> the machines in recipes that lead to it
     index = len(ITEMS) + 1
-    room = J.WINDOW[0] - 12 - 9                            # as wide as a recipe page is, without the scroll bar
+    room = ROOM
     for n, i in enumerate(ITEMS, 1):
         same = FLUIDS.get(i, {}).get("b")                      # a fluid shows what its bucket shows
         found = picture_of(same or i)

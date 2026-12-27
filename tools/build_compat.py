@@ -108,8 +108,8 @@ shutil.copyfile(f"{ROOT}/BP/pack_icon.png", OUT + "/pack_icon.png")
 RES = ROOT + "/compat/Mekanism_RP"
 shutil.rmtree(RES, ignore_errors=True)
 os.makedirs(RES + "/ui")
-for f, space, screen in (("inventory_screen", "crafting", "inventory_screen_base"), ("inventory_screen_pocket", "crafting_pocket", "inventory_screen_pocket_base")):
-    json.dump({"namespace": space, screen: {"$mi_jei": False}}, open(f"{RES}/ui/{f}.json", "w"), indent=2)
+for f, space, end in (("inventory_screen", "crafting", ""), ("inventory_screen_pocket", "crafting_pocket", "_pocket")):
+    json.dump({"namespace": space, **{x + end: {"$screen_content": f"{space}.recipe_inventory_screen_content{end}"} for x in ("inventory_screen", "crafting_screen")}}, open(f"{RES}/ui/{f}.json", "w"), indent=2)
 json.dump({"format_version": 2, "header": {"name": "Modern Industrialization + Mekanism", "description": "Leaves the recipe list in the inventory to Mekanism.", "uuid": RP_ID, "version": V, "min_engine_version": main["header"]["min_engine_version"]},
            "modules": [{"type": "resources", "uuid": "c2f7be10-4a6d-47d8-b3a5-7e90d1f4682c", "version": V}], "metadata": main["metadata"]}, open(RES + "/manifest.json", "w"), indent=2)
 shutil.copyfile(f"{ROOT}/BP/pack_icon.png", RES + "/pack_icon.png")

@@ -1,6 +1,13 @@
 {
   "namespace": "crafting",
-  "inventory_screen_base": {
+  "crafting_screen": {
+    "$screen_content": "mi_jei.screen",
+    "$mi_under": "crafting.recipe_inventory_screen_content",
+    "$mi_jei_beside": true
+  },
+  "inventory_screen": {
+    "$screen_content": "mi_jei.screen",
+    "$mi_under": "crafting.recipe_inventory_screen_content",
     "$mi_jei_beside": true
   }
 }

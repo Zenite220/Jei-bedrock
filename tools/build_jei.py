@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The recipe viewer on the screens of the game itself: inventory, chests, furnaces, crafting table and every other container.
-Runs after build_tablet.py: RP/ui/ui_common.json (the one place where it hangs), RP/ui/mi/jei.json and the pictures of the recipes.
+Runs after build_tablet.py: RP/ui/*_screen.json (where it hangs), RP/ui/mi/jei.json and the pictures of the recipes.
 
 Scripts cannot see or change these screens, so everything here works inside the game's interface: toggles, bindings between
 controls and ready-made pictures. The screens of our own machines have the viewer of BP/scripts/ui/jei.js instead.
@@ -294,7 +294,7 @@ def main():
                 {"t": {"type": "label", "text": f"{p + 1}/{pages}", "localize": False, "shadow": True, "color": [1.0, 1.0, 1.0], "layer": 3}}]}} for p in range(pages)]}},
         # as wide as the screen, so that only what is above and below the ten rows is cut off, not the names
         {"rows": {"type": "panel", "clips_children": True, "size": ["100%", 18 * ROWS], **TL, "offset": [0, 14], "layer": 2, "controls": columns}},
-        {"field@common.text_edit_box": {"size": [w - 15, 14], **TL, "offset": [f"100% - {w}px", low], "layer": 6, "max_length": 32, "$text_box_name": "mi_v_search", "$text_edit_text_control": "mi_v_typed", "$magnifying_glass_enabled": False,
+        {"field@common.text_edit_box": {"size": [w - 15, 14], **TL, "offset": [f"100% - {w}px", low], "layer": 6, "max_length": 32, "$text_box_name": "mi_v_search", "$text_edit_box_content_binding_name": "#mi_v_query", "$text_edit_box_content_binding_type": "none", "property_bag": {"#property_field": "#item_name"}, "$text_edit_text_control": "mi_v_typed", "$magnifying_glass_enabled": False,
                                         "$text_edit_box_label_offset": [2, 0], "$place_holder_text": "", "$text_box_text_color": [1, 1, 1], "$text_background_default": ref("field"), "$text_background_hover": ref("field")}}]}
     W, H = J.WINDOW
     ui["window"] = {"type": "panel", **ALL, "layer": 20, "bindings": [of("mi_v_none", "(not #toggle_state)", "#visible")], "controls": [
@@ -303,7 +303,7 @@ def main():
             {"clip": {"type": "panel", "size": [W - 12, H - 12], **MID, "layer": 3, "controls": [{"scroll@common.scrolling_panel": {
                 **ALL, "$scrolling_content": ref("strips"), "$show_background": False, "$scroll_size": [5, "100%"], "$scrolling_pane_size": ["100%", "100%"], "$scrolling_pane_offset": [0, 0],
                 "$scroll_bar_right_padding_size": [0, 0], "$scroll_box_visible_touch": True, "$scroll_background_image_control": "common.empty_panel", "$allow_scrolling_even_when_content_fits": False}}]}}]}}]}
-    under = {"type": "panel", **ALL, "bindings": on("mi_v_none"), "controls": [{"root_screen_panel@$screen_content": {}}]}
+    under = {"type": "panel", **ALL, "bindings": on("mi_v_none"), "controls": [{"root_screen_panel@$mi_under": {}}]}
     ui["under"] = under
     shown = on("mi_v_show")
     ui["screen"] = {"type": "panel", **ALL, "$mi_jei_beside|default": False, "controls": [
@@ -323,12 +323,27 @@ def main():
     if "ui/mi/jei.json" not in defs["ui_defs"]:
         defs["ui_defs"].append("ui/mi/jei.json")
         dump_pretty(f"{RP}/ui/_ui_defs.json", defs)
-    # ---- where it hangs: the panel that holds the content of every screen. Only the common ancestor of all container screens turns it on
-    game = vanilla(GAME)["screen_panel"]["controls"]
-    assert game[0] == {"root_screen_panel@$screen_content": {}}, "the game has another screen_panel"
-    dump_pretty(f"{RP}/ui/ui_common.json", {"namespace": "common", "inventory_screen_common": {"$mi_jei|default": True}, "screen_panel": {"$mi_jei|default": False, "controls": [
-        {"root_screen_panel@$screen_content": {"ignored": "$mi_jei"}}, {f"mi_jei_screen@{ref('screen')}": {"ignored": "(not $mi_jei)"}}, *game[1:]]}})
-    dump_pretty(f"{RP}/ui/inventory_screen.json", {"namespace": "crafting", "inventory_screen_base": {"$mi_jei_beside": True}})
+    # ---- where it hangs: on every container screen of the game by itself, in the way the screens of the machines take the place of a chest.
+    # (1.14.0 changed the panel that all screens share instead; in the game that did nothing.)
+    hung = 0
+    for f, o in container_screens().items():
+        old = load(f"{RP}/ui/{f}") if f == "chest_screen.json" else {}
+        new = {"namespace": o.pop("namespace"), **{k: v for k, v in old.items() if k != "namespace"}}
+        for name, v in o.items():
+            hung += 1
+            if isinstance(v, dict):                        # the content stands in the screen itself
+                new[name] = v
+                continue
+            if name in new:                                # chests of other add-ons and machines have names; what they show comes after and wins
+                v = [{**x, "requires": f"({x['requires']} and (($mi_book_title - 'entity.') = $mi_book_title))"} for x in v]
+                l = new[name]["modifications"][0]["value"]
+                l[:] = v + [x for x in l if x.get("$screen_content") != ref("screen")]
+            else:
+                new[name] = {"modifications": [{"array_name": "variables", "operation": "insert_back", "value": v}]}
+        dump_pretty(f"{RP}/ui/{f}", new)
+    if os.path.exists(f"{RP}/ui/ui_common.json"):
+        os.remove(f"{RP}/ui/ui_common.json")
+    print("jei: on", hung, "screens of the game")
     count = lambda x: (("controls" in x or "type" in x or "texture" in x) if isinstance(x, dict) else 0) + sum(map(count, x.values() if isinstance(x, dict) else x)) if isinstance(x, (dict, list)) else 0
     parts = sum(count(ui[k]) for k in ("screen", "list", "window", "strips")) + len(ITEMS) * 6
     size = sum(os.path.getsize(f) for f in glob.glob(folder + "*.png")) // 1024
@@ -339,6 +354,24 @@ def vanilla(f):
     s = open(f, encoding="utf-8-sig").read()
     s = re.sub(r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*.*?\*/', lambda m: m[1] or "", s, flags=re.S)
     return json.loads(re.sub(r",(\s*[}\]])", r"\1", s))
+
+
+def container_screens():
+    """The container screens of the game: file -> name -> what shows the list there with the screen's own content below it."""
+    out, folder = {}, os.path.dirname(GAME)
+    for f in sorted(os.listdir(folder)):
+        if not f.endswith("_screen.json") and f != "inventory_screen_pocket.json" or f in ("data_driven_container_screen.json", "virtual_container_screen.json"):
+            continue                                       # those two belong to the scripts of other add-ons
+        d = vanilla(f"{folder}/{f}")
+        common = {k.split("@")[0] for k in d if k.endswith("@common.inventory_screen_common")}
+        for k, v in d.items():
+            name, _, base = k.partition("@")
+            hang = lambda c: {"$screen_content": ref("screen"), "$mi_under": c}
+            if (name in common or base.split(".")[-1] in common) and "variables" in v:
+                out.setdefault(f, {"namespace": d["namespace"]})[name] = [{"requires": x["requires"], **hang(x["$screen_content"])} for x in v["variables"] if "$screen_content" in x]
+            elif base.split(".")[-1] in common and "$screen_content" in v:
+                out.setdefault(f, {"namespace": d["namespace"]})[name] = {**hang(v["$screen_content"]), "$mi_jei_beside": True}
+    return out
 
 
 if __name__ == "__main__":

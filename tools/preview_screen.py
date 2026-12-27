@@ -13,7 +13,7 @@ sys.argv = sys.argv[:2]
 from preview_ui import *
 
 UI = {k.split("@")[0]: (k.partition("@")[2], v) for k, v in load(f"{RP}/ui/mi/jei.json").items() if k != "namespace"}
-TOP = load(f"{RP}/ui/ui_common.json")["screen_panel"]
+TOP = {"controls": [{"mi_jei_screen@mi_jei.screen": {}}]}
 PT = dict(l.split("=", 1) for l in open(f"{RP}/texts/pt_BR.lang", encoding="utf-8").read().splitlines() if "=" in l)
 STATE = {"page": 0, "item": 0, "typed": "", "hover": 0, "touch": False, "shown": True, "beside": False}
 CONTENT = [326, 166]
@@ -56,7 +56,7 @@ def toggle(name):
 
 
 def visible(o):
-    env = {"$pocket_screen": STATE["touch"], "$mi_jei_beside": STATE["beside"], "$mi_jei": True}
+    env = {"$pocket_screen": STATE["touch"], "$mi_jei_beside": STATE["beside"]}
     ig = o.get("ignored")
     if isinstance(ig, str) and value(ig, env) or ig is True or o.get("visible") is False:
         return False
@@ -127,7 +127,7 @@ def paint(k0, o0, x, y, w, h, env0, layer, clip, out):
     k, ref, o, env = full(k0, o0, env0)
     if ref == "common.text_edit_box":
         o = {**o, "controls": [{f"b@{env['$text_background_default']}": {}}, {"t": {"type": "label", "text": STATE["typed"], "color": [1, 1, 1], "shadow": True, "layer": 1, "size": ["100% - 6px", "default"], "text_alignment": "left"}}]}
-    if ref == "$screen_content":
+    if ref == "$mi_under":
         cw, ch = CONTENT if not STATE["touch"] else (w - 40, h - 30)
         out.append((layer, len(out), "content", Image.new("RGBA", (round(cw * 2), round(ch * 2)), (198, 198, 198, 255)), x + (w - cw) / 2, y + (h - ch) / 2, cw, ch, clip))
         return

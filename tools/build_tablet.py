@@ -130,13 +130,12 @@ ui = {
         *(x for x in inner if list(x)[0].split("@")[0] in ("inventory_selected_icon_button", "gamepad_cursor"))]}}]},
 }
 write(f"{RP}/ui/mi/book.json", json.dumps(ui, indent=1, ensure_ascii=False) + "\n")
-OTHERS = [t for l in load(f"{DATA}/other_screens.json").values() for t in l]
 hook = {"$mi_book_title|default": "$container_title", "modifications": [{"array_name": "variables", "operation": "insert_back", "value": [
-    {"requires": f"($mi_book_title = '{TITLE}')", "$mi_jei": False, "$screen_content": N + ".book", "$screen_bg_content": "common.screen_background", "$screen_background_alpha": 0.4},
+    # screens of other add-ons keep what they show there, also when this pack stands above theirs (build_jei.py puts the list on chests)
+    *({"requires": q, "$screen_content": c} for l in load(f"{DATA}/other_screens.json").values() for q, c in l.items()),
+    {"requires": f"($mi_book_title = '{TITLE}')", "$screen_content": N + ".book", "$screen_bg_content": "common.screen_background", "$screen_background_alpha": 0.4},
     # the machines: build_ui.py; the hatch of a large tank opens the screen of its tank
-    *({"requires": f"($mi_book_title = 'mi:{s}')", "$mi_jei": False, "$screen_content": f"mi_machine.{TANK if s == TANK_HATCH else s}", "$screen_bg_content": "common.screen_background", "$screen_background_alpha": 0.4} for s in load(f"{DATA}/machines.json")),
-    # screens of other add-ons, which have a recipe viewer of their own at the same place (build_jei.py)
-    *({"requires": f"($mi_book_title = '{t}')", "$mi_jei": False} for t in OTHERS)]}]}
+    *({"requires": f"($mi_book_title = 'mi:{s}')", "$screen_content": f"mi_machine.{TANK if s == TANK_HATCH else s}", "$screen_bg_content": "common.screen_background", "$screen_background_alpha": 0.4} for s in load(f"{DATA}/machines.json"))]}]}
 dump_pretty(f"{RP}/ui/chest_screen.json", {"namespace": "chest", "small_chest_screen": hook, "large_chest_screen": hook})
 defs = load(f"{RP}/ui/_ui_defs.json")
 if "ui/mi/book.json" not in defs["ui_defs"]:

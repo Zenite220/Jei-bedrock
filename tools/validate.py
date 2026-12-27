@@ -425,7 +425,6 @@ check("recipe viewer: machines, icons and names exist", [c[0] for c in cats if a
       + [(l, c[6]) for l in ("en_US", "pt_BR") for c in cats if c[6] + "=" not in open(f"{RP}/texts/{l}.lang", encoding="utf-8").read()], len(cats))
 # ---- and on the screens of the game: no script there, everything is looked up by name and number
 VJ = {k.split("@")[0]: (k.partition("@")[2], v) for k, v in load(f"{RP}/ui/mi/jei.json").items() if k != "namespace"}
-top = load(f"{RP}/ui/ui_common.json")
 parts_, asked = [], []
 
 
@@ -445,7 +444,6 @@ def vj_walk(o):
 
 
 vj_walk({k: v for k, (_, v) in VJ.items()})
-vj_walk(top)
 here = [n for n, _, _ in parts_ if n.startswith("mi_v_")]
 raw_vj = open(f"{RP}/ui/mi/jei.json", encoding="utf-8").read()
 items_ = {n: x["$toggle_group_forced_index"] for n, r, x in parts_ if r == "mi_jei.item"}
@@ -458,8 +456,31 @@ check("viewer on the game's screens: every item of this mod has a number and its
 check("viewer on the game's screens: pictures exist and have the size they are shown in", [x for x in set(re.findall(r'"(textures/[\w/.]+)"', raw_vj)) if x not in VANILLA_PICTURES and not exists(x)]
       + [k for k, x in strips_.items() if x["type"] == "image" and list(Image_.open(f"{RP}/{x['texture']}.png").size) != x["size"]]
       + [f for f in glob.glob(f"{RP}/textures/ui/mi/jei/r/*.png") if f'"textures/ui/mi/jei/r/{os.path.basename(f)[:-4]}"' not in raw_vj], len(strips_))
-check("viewer on the game's screens: only containers get it, everything else stays as the game has it", [] if set(top) == {"namespace", "inventory_screen_common", "screen_panel"} and top["screen_panel"]["$mi_jei|default"] is False
-      and top["screen_panel"]["controls"][0] == {"root_screen_panel@$screen_content": {"ignored": "$mi_jei"}} and len(top["screen_panel"]["controls"]) == 5 else ["ui_common.json"], 1)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_jei import container_screens
+from build_jei import vanilla as game_file
+GAME_UI = os.environ.get("SAMPLES", "/home/user/mojang/bedrock-samples") + "/resource_pack/ui/"
+hangs, off, defined = container_screens(), [], {}
+for f in glob.glob(GAME_UI + "*.json"):
+    if os.path.basename(f) != "_ui_defs.json":
+        o = game_file(f)
+        defined.setdefault(o.get("namespace"), set()).update(k.split("@")[0] for k in o)
+for f, o in hangs.items():
+    mine_ = load(f"{RP}/ui/{f}")
+    for n, v in o.items():
+        if n == "namespace":
+            off += [f] if mine_[n] != v else []
+            continue
+        got = mine_[n] if isinstance(v, dict) else [x for m in mine_[n]["modifications"] for x in m["value"]]
+        if isinstance(v, dict):
+            off += [n] if got != v else []
+            v = [v]
+        else:                                          # first in the list: names of machines and of other add-ons come later and win
+            l = [x for x in got if x["$screen_content"] == "mi_jei.screen"]
+            off += [n] if l != got[:len(v)] or [x["$mi_under"] for x in l] != [x["$mi_under"] for x in v] or any(x["requires"] not in y["requires"] for x, y in zip(v, l)) else []
+        off += [x["$mi_under"] for x in v if x["$mi_under"].split(".")[1] not in defined[x["$mi_under"].split(".")[0]]]
+check("viewer on the game's screens: it hangs on every container, with the screen's own content below it", off + [f for f in ("ui_common.json",) if os.path.exists(f"{RP}/ui/{f}")]
+      + [k for k in ("inventory_screen", "crafting_screen", "furnace_screen", "small_chest_screen", "barrel_screen", "shulker_box_screen", "anvil_screen", "hopper_screen") if not any(k in o for o in hangs.values())], sum(len(o) - 1 for o in hangs.values()))
 gui_ = load(f"{BP}/entities/machine_gui.json")["minecraft:entity"]["components"]["minecraft:inventory"]
 hook = json.dumps(load(RP + "/ui/chest_screen.json"))
 boxes = {s: json.dumps(bfiles[s]["components"]) for s in LAY}
@@ -508,8 +529,9 @@ gui, book_ui, hook = load(f"{BP}/entities/guide_gui.json")["minecraft:entity"]["
 indices = [int(i) for i in re.findall(r'"\$i": (\d+)', book_ui)]
 check("the screen of the guidebook shows slots that its entity has", ([] if gui["minecraft:inventory"]["inventory_size"] == tb("SLOTS") else ["inventory_size"]) + [i for i in indices if i >= tb("SLOTS")]
       + [i for i in range(1, tb("SLOTS")) if i not in indices], len(indices))
-check("only the chest screens with the names of the guidebook and the machines are changed", [k for k, v in hook.items() if k != "namespace" and (set(v) != {"$mi_book_title|default", "modifications"}
-      or sorted(x["requires"] for m in v["modifications"] for x in m["value"]) != sorted(f"($mi_book_title = '{x}')" for x in [tb("TITLE"), *(f"mi:{m}" for m in LAY), *(t for l in load(f"{DATA}/other_screens.json").values() for t in l)]))], len(hook) - 1)
+theirs_, named_ = [q for l in load(f"{DATA}/other_screens.json").values() for q in l], sorted(f"($mi_book_title = '{x}')" for x in [tb("TITLE"), *(f"mi:{m}" for m in LAY)])
+shown_ = {k: [x["requires"] for m in hook[k]["modifications"] for x in m["value"] if x["$screen_content"] != "mi_jei.screen"] for k in ("small_chest_screen", "large_chest_screen")}
+check("chests with the names of the guidebook, the machines and other add-ons keep their screens", [k for k, l in shown_.items() if l[:len(theirs_)] != theirs_ or sorted(l[len(theirs_):]) != named_], 2)
 
 # ---- the manual in the pause menu
 MU = {k.split("@")[0]: (k.partition("@")[2], v) for k, v in load(f"{RP}/ui/pause_screen.json").items() if k != "namespace"}

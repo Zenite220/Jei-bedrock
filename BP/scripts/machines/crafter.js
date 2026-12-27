@@ -107,9 +107,9 @@ export class Crafter {
       }
     }
     if (this.finished) { if (this.eff < this.maxEff) this.eff++; }
-    else if (eu < this.maxEu && this.eff > 0) { this.eff--; m.dirty = true; }
+    else if (eu < this.maxEu && this.eff > 0) { this.eff--; m.stale = true; }
     if (!this.finished && this.eff === 0 && this.used === 0) this.recipe = null;
-    if (active) m.dirty = true;
+    if (active) m.stale = true;
     return active;
   }
 
@@ -128,7 +128,7 @@ export class Crafter {
   }
   /** CrafterComponent.decreaseEfficiencyTicks: the multiblock is broken. */
   idle() {
-    if (this.eff > 0) { this.eff--; this.m.dirty = true; }
+    if (this.eff > 0) { this.eff--; this.m.stale = true; }
     this.lastEu = 0;
   }
 
@@ -295,7 +295,7 @@ export function consumeSteam(tanks, max, simulate) {
   for (const t of tanks) {
     if (t.f !== STEAM || !t.a) continue;
     const k = Math.min(left, t.a);
-    if (!simulate) { t.a -= k; if (!t.a) t.f = ""; t.h.dirty = true; }
+    if (!simulate) { t.a -= k; if (!t.a) t.f = ""; t.h.stale = true; }
     left -= k;
     if (!left) break;
   }

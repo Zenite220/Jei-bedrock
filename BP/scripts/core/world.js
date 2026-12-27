@@ -73,9 +73,11 @@ export class Inst {
     this.phase = seq++;
     this.beat = clock.t;
     this.limit = 45;                             // ticks without a heartbeat until it is parked; a change of the block state can delay one by 20 to 30
+    this.calm = false;                           // has nothing to do right now: the main loop comes by every fifth tick only
     this.live = false;
     this.gone = false;
-    this.dirty = false;
+    this.dirty = false;                          // something to save within a second
+    this.stale = false;                          // only energy or progress moved on: saved every few seconds
     this.saved = undefined;
     this.overflow = false;
     this.cover = undefined;                      // {n, s}: the block standing in front of this one
@@ -99,8 +101,8 @@ const overflowKey = (inst) => `mi:o:${inst.dim.id}:${inst.key}`;
 const storeOf = (inst) => inst.block.getComponent("minecraft:dynamic_properties");
 
 export function flush(inst) {
-  if (!inst.dirty) return;
-  if (inst.cover) { saveCover(inst); inst.dirty = false; return; }
+  if (!inst.dirty && !inst.stale) return;
+  if (inst.cover) { saveCover(inst); inst.dirty = inst.stale = false; return; }
   const s = JSON.stringify(inst.serialize());
   if (s !== inst.saved) {
     if (s.length > MAX_BLOCK_DATA) {
@@ -114,7 +116,7 @@ export function flush(inst) {
     }
     inst.saved = s;
   }
-  inst.dirty = false;
+  inst.dirty = inst.stale = false;
 }
 
 function load(inst) {
@@ -180,7 +182,7 @@ function park(inst) {
   inst.live = false;
   live.delete(inst);
   inst.parked();
-  try { if (inst.dirty && (inst.cover || (inst.block.isValid && inst.block.typeId === inst.id))) flush(inst); } catch { /* kept dirty */ }
+  try { if ((inst.dirty || inst.stale) && (inst.cover || (inst.block.isValid && inst.block.typeId === inst.id))) flush(inst); } catch { /* kept dirty */ }
 }
 
 export function discard(inst, player, drops = true) {
@@ -222,15 +224,16 @@ function report(inst, where, e) {
   if (n <= 3) console.error(`[MI] ${inst.id} at ${inst.key} failed in ${where}: ${e}\n${e?.stack ?? ""}`);
 }
 
-const FLUSH = 20;
+const FLUSH = 20, SLOW = 60;
 function mainLoop() {
   const t = (clock.t = system.currentTick);
   const start = Date.now();
   for (const inst of live) {
+    if (inst.calm && (t + inst.phase) % 5) continue;
     if (t - inst.beat > inst.limit || !inst.block.isValid) { park(inst); continue; }
     try {
       inst.tick(t);
-      if (inst.dirty && (t + inst.phase) % FLUSH === 0) flush(inst);
+      if ((inst.dirty && (t + inst.phase) % FLUSH === 0) || (inst.stale && (t + inst.phase) % SLOW === 0)) flush(inst);
     } catch (e) {
       let id;
       try { id = inst.block.typeId; } catch { /* unloaded this very tick */ }

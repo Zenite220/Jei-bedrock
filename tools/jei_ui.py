@@ -180,9 +180,14 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
             "font_scale_factor": scale, "bindings": [details, bound("#hover_text")]}}]}}
     icon = lambda x=0, y=0, px=16, layer=3: {f"icon": {"type": "panel", "size": [px, px], **TL, "offset": [x, y], "controls": [{"p@common.item_renderer": {"size": [px, px], "layer": layer}}]}}
     dark, white = rgb(J.DARK), [1.0, 1.0, 1.0]
-    o = lambda k, n=0: f"$o{O[k] + n}"
-    f = lambda k, n=0: f"$o{S[k] + n}"
-    b = lambda k, n=0: f"$j_{k}{n}"
+    o = lambda k, n=0: J.fixed("over", O[k] + n)
+    f = lambda k, n=0: J.fixed("over", S[k] + n)
+    b = lambda k, n=0: f"$j_saved{n}" if k == "saved" else J.page_slot(n) if k == "index" else J.fixed(k, n)
+
+    def later(name, controls_, bindings):
+        """Something that is made only when its slot says so: name -> how it stands there. The last binding is the test."""
+        controls[name] = {"type": "panel", **ALL, "controls": controls_}
+        return lazy(f"{NSP}.{name}", bindings[:-1], bindings[-1]["source_property_name"])
 
     for k, (w, h) in BAR_SIZE.items():
         controls[f"j_run_{k}"] = {"anim_type": "flip_book", "initial_uv": [0, 0], "frame_count": 20, "frame_step": h, "fps": 10, "reversible": False}
@@ -231,7 +236,7 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
             sx, sy = keep[0], top + keep[1]
             inside.append(slot(f"save{k}", o("save", k), sx, sy, *SAVE, [{f"{n}@{NSP}.j_word": {"$word": f"text.{MI}.be.Jei{w}", "bindings": test(MARK["lit"])}} for n, w, test in (("keep", "Save", lacks), ("drop", "Remove", has))], named))
             inside.append(hit(o("save", k), sx, sy, *SAVE, hover="none"))
-        pages.append({f"lay{n}": {"type": "panel", **ALL, **TL, "layer": 2, "bindings": has(J.lay_mark(n)), "controls": inside}})
+        pages.append({f"lay{n}": {**later(f"j_lay{n}", inside, has(J.lay_mark(n))), **TL, "layer": 2}})
     pair = lambda i, j, y, x0, x1: [{"l": image("left", 13, 13, x0, y, 2)}, {"r": image("right", 13, 13, x1, y, 2)}, hit(i, x0, y, 13, 13), hit(j, x1, y, 13, 13)]
     W, H = WINDOW
     bars = lambda i, y, name, n: [{"back": image("bar", W - 40, 12, 20, y, 1)}, slot(name, i, 20, y, W - 40, 12, [line(n, (W - 40) / 2, 2, W - 44, "center", white, shadow=True)], named, 3)]
@@ -267,10 +272,12 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
             {"paper": image("window", W, H, layer=1)},
             {"back": image("back", 13, 13, -18, 120, 2)}, {"search": image("search", 13, 13, -18, 136, 2)}, {"close": image("close", 13, 13, -18, 4, 2)},
             hit(o("back"), -18, 120, 13, 13), hit(o("search"), -18, 136, 13, 13), hit(o("close"), -18, 4, 13, 13),
-            slot("recipes", b("flag"), 0, 0, W, H, [{f"all@{NSP}.j_recipes": {}}], has(MARK["recipes"]), 2),
-            slot("find", b("flag"), 0, 0, W, H, [{f"all@{NSP}.j_search": {}}], has(MARK["search"]), 2)]}}]}
-    controls["j_window"] = {"type": "stack_panel", **ALL, **TL, "collection_name": C, "$item_collection_name": C, "controls": [
-        {"in": {"type": "panel", **ALL, "collection_index": b("flag"), "bindings": has(MARK["open"]), "controls": [{f"open@{NSP}.j_open": {}}]}}]}
+            slot("recipes", b("flag"), 0, 0, W, H, [{"all": lazy(f"{NSP}.j_recipes", has(MARK["recipes"])[:-1], has(MARK["recipes"])[-1]["source_property_name"])}], None, 2),
+            slot("find", b("flag"), 0, 0, W, H, [{"all": lazy(f"{NSP}.j_search", has(MARK["search"])[:-1], has(MARK["search"])[-1]["source_property_name"])}], None, 2)]}}]}
+    controls[f"j_open_aside@{NSP}.j_open"] = {"$middle": [14, 8]}                  # beside the places for upgrades
+    for aside in ("", "_aside"):
+        controls["j_window" + aside] = {"type": "stack_panel", **ALL, **TL, "collection_name": C, "$item_collection_name": C, "controls": [
+            {"in": {"type": "panel", **ALL, "collection_index": b("flag"), "controls": [{"open": lazy(f"{NSP}.j_open{aside}", has(MARK["open"])[:-1], has(MARK["open"])[-1]["source_property_name"])}]}}]}
     # whether it is open, for everything of the machine, which hides then
     controls["j_state"] = {"type": "stack_panel", "size": [1, 1], **TL, "collection_name": C, "$item_collection_name": C, "controls": [{"mi_jei_state": {"type": "panel", "size": [1, 1], "collection_index": b("flag"), "bindings": [details, bound("#hover_text")]}}]}
     closed = [{"binding_type": "view", "source_control_name": "mi_jei_state", "source_property_name": f"((#hover_text - '{MARK['open']}') = #hover_text)", "target_property_name": "#visible"}]
@@ -282,8 +289,11 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
     show_if = lambda test, parts: {"type": "panel", **ALL, "property_bag": {"#typed": ""}, "bindings": [*typed, view(test, "#visible")], "controls": parts}
     arrow = lambda n, sign, mark: {f"{sign}{n}": cp(b("index", n), 13, 13, f"((not (#typed = '')) and {said} and (not ((#hover_text - '{MARK[mark]}') = #hover_text)))", [
         {"p": image(sign, 13, 13, layer=2)}, hit(b("index", n), 0, 0, 13, 13)])}
-    jump = lambda sign, mark, x, order: {f"jump_{sign}": {"type": "panel", "clips_children": True, "size": [13, 13], **TL, "offset": [x, 0], "layer": 2, "controls": [
-        {"first": {"type": "stack_panel", "orientation": "vertical", "size": [13, "100%c"], **TL, "controls": [arrow(n, sign, mark) for n in order]}}]}}
+    def jump(sign, mark, x, order):
+        """The arrows that lead to a page with what is typed; there are none until something is."""
+        controls[f"j_jump_{sign}"] = {"type": "stack_panel", "orientation": "vertical", "size": [13, "100%c"], **TL, "controls": [arrow(n, sign, mark) for n in order]}
+        return {f"jump_{sign}": {"type": "panel", "clips_children": True, "size": [13, 13], **TL, "offset": [x, 0], "layer": 2, "controls": [
+            {"first": lazy(f"{NSP}.j_jump_{sign}", typed, "(not (#typed = ''))", property_bag={"#typed": ""}, size=[13, "100%c"], **TL)}]}}
     w, low = 18 * COLS, 15 + 18 * ROWS
     controls["j_field"] = {"type": "image", "texture": T + "query", **ALL, "nineslice_size": 1}
     controls["j_side"] = {"type": "panel", "size": [w, low + 16], "anchor_from": "right_middle", "anchor_to": "right_middle", "offset": [-1, 0], "controls": [
@@ -309,9 +319,7 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
         # the panel with the shapes of a multiblock opens in the same place: the list steps aside
         controls[f"j_saved{n}_shapes"] = {"type": "panel", **ALL, "bindings": controls["shape_closed"]["bindings"], "controls": [{f"list@{NSP}.j_saved{n}": {}}]}
 
-    def slots_of(first, saved, index):
-        """The numbers of the slots of one machine, as variables. A page the text field cannot jump to stands on a slot without the mark of such a page, so its arrow never shows."""
-        size = {"items": ITEMS, "names": ITEMS, "saved": saved}
-        return {**{f"$j_{k}{n}": first + B[k] + n for k in B if k != "over" for n in range(size.get(k, 1))}, **{f"$j_index{n}": first + (B["saved"] + saved + n if n < index else B["flag"]) for n in range(PAGES)},
-                **{f"$o{n}": first + B["over"] + n for n in sorted({*range(OVER), *O.values(), *S.values(), *(S["keys"] + k for k in range(len(KEYS)))})}}
+    def slots_of(first, saved):
+        """The slots of one machine that no other has at the same place, as variables: the saved recipes, right behind its own. All others are the same everywhere."""
+        return {f"$j_saved{n}": first + n for n in range(saved)}
     return slots_of, closed

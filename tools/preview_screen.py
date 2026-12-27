@@ -17,14 +17,14 @@ from preview_ui import *
 UI = {k.split("@")[0]: (k.partition("@")[2], v) for k, v in load(f"{RP}/ui/mi/jei.json").items() if k != "namespace"}
 TOP = {"controls": [{"mi_jei_screen@mi_jei.screen": {}}]}
 PT = dict(l.split("=", 1) for l in open(f"{RP}/texts/pt_BR.lang", encoding="utf-8").read().splitlines() if "=" in l)
-STATE = {"turn": "", "tap": "mi_v_none", "typed": "", "hover": 0, "look": "", "touch": False, "shown": True, "beside": False}
+STATE = {"turn": "", "tap": "mi_v_none", "way": "", "sheet": "", "typed": "", "hover": 0, "look": "", "touch": False, "shown": True, "beside": False}
 GAME = dict(l.split("=", 1) for l in open(os.environ.get("SAMPLES", "/home/user/mojang/bedrock-samples") + "/resource_pack/texts/pt_BR.lang", encoding="utf-8-sig").read().splitlines() if "=" in l)
 CONTENT = [326, 166]
 
 
 def value(e, bag):
-    """The expression of a binding: strings are taken from each other, compared and joined; toggles are true or false."""
-    toks, at = re.findall(r"'[^']*'|[#$]\w+|not|and|or|[()=\-]", e), 0
+    """The expression of a binding: strings are taken from each other, compared and joined; toggles are true or false, and count as 1 and 0."""
+    toks, at = re.findall(r"'[^']*'|[#$]\w+|not|and|or|\d+|[()=+\-]", e), 0
 
     def one():
         nonlocal at
@@ -36,19 +36,21 @@ def value(e, bag):
                 op = toks[at]
                 at += 1
                 w = one()
-                v = (v.replace(w, "") if w else v) if op == "-" else v == w if op == "=" else (v and w) if op == "and" else (v or w)
+                v = (v.replace(w, "") if w else v) if op == "-" else v + w if op == "+" else v == w if op == "=" else (v and w) if op == "and" else (v or w)
             at += 1
             return v
         if t == "not":
             return not one()
-        return t[1:-1] if t[0] == "'" else bag[t]
+        return t[1:-1] if t[0] == "'" else int(t) if t.isdigit() else bag[t]
     r = one()
     assert at == len(toks), e
     return r
 
 
 def toggle(name):
-    return STATE["shown"] if name == "mi_v_show" else name in (STATE["turn"], STATE["tap"])
+    if re.fullmatch(r"mi_v_s\d+_0", name):                       # the recipes of an item, until one of its machines is tapped
+        return not STATE["way"]
+    return STATE["shown"] if name == "mi_v_show" else name in (STATE["turn"], STATE["tap"], STATE["way"], STATE["sheet"])
 
 
 def visible(o):
@@ -56,7 +58,9 @@ def visible(o):
     ig = o.get("ignored")
     if isinstance(ig, str) and value(ig, env) or ig is True or o.get("visible") is False:
         return False
-    return bag_of(o).get("#visible", True)
+    bag = bag_of(o)
+    assert "factory" not in o or bag["#collection_length"] == int(bag["#visible"]), o["factory"]
+    return bag.get("#visible", True)
 
 
 IDLE = {}
@@ -65,6 +69,8 @@ IDLE = {}
 def bag_of(o):
     """What the bindings of a control come to. Most ask toggles that are all off: that answer is kept."""
     bs = o.get("bindings", [])
+    if bs and any(str(b.get("source_control_name")).startswith("$") for b in bs):
+        raise ValueError(bs)
     asks = [b["source_control_name"] for b in bs if "source_control_name" in b]
     if asks and "mi_v_typed" not in asks and not any(map(toggle, asks)):
         k = json.dumps(bs)
@@ -95,16 +101,19 @@ def full(k, o, env):
     while ref.startswith("mi_jei."):
         b, v = UI[ref[7:]]
         o, ref = {**v, **o}, b
+    o = opened(o)
     env = {**env, **{q.split("|")[0]: v for q, v in o.items() if q.startswith("$")}}
-    put = lambda v: env.get(v, v) if isinstance(v, str) and v.startswith("$") else v
-    o = {q: (put(v) if q not in ("controls", "bindings") else v) for q, v in o.items() if not q.startswith("$")}
+    put = lambda v: env.get(v, v) if isinstance(v, str) and v.startswith("$") else [put(x) for x in v] if isinstance(v, list) else v
+    if o.get("bindings"):
+        o = {**o, "bindings": [{q: put(v) for q, v in b.items()} for b in o["bindings"]]}
+    o = {q: (put(v) if q not in ("controls", "bindings", "factory") else v) for q, v in o.items() if not q.startswith("$")}
     return name, ref, o, env
 
 
 def kids(k, o, ref, env):
     if ref == "common.toggle":
         n = env["$toggle_group_forced_index"] if "$toggle_group_forced_index" in env else -1
-        hot = STATE["hover"] and k == f"mi_v_i{STATE['hover']}"
+        hot = STATE["hover"] and k in (f"mi_v_i{STATE['hover']}", f"mi_v_x{STATE['hover']}")
         on = toggle(k) if k.startswith("mi_v_") else False
         want = o[("" if on else "un") + "checked" + ("_hover" if hot else "") + "_control"]
         return [c for c in o["controls"] if list(c)[0] == want]
@@ -126,6 +135,11 @@ def say(t):
     return PT.get(t, GAME.get(t, t)).split("\t")[0]
 
 
+def wide(o):
+    s = o.get("size", ["default"])[0]
+    return o["max_size"][0] if "max_size" in o else s if isinstance(s, (int, float)) and o.get("font_scale_factor", 1) == 1 else 1e9
+
+
 def lines_of(t, wide):
     """A label as wide as its text, broken where it gets wider than allowed."""
     out = [""]
@@ -142,7 +156,7 @@ def size(k0, o0, w, h, env0):
     t = o.get("type")
     s = o.get("size", ["default", "default"] if t == "label" else ["100%", "100%"])
     if t == "label":
-        l = lines_of(say(o["text"]), o.get("max_size", [1e9])[0])
+        l = lines_of(say(o["text"]), wide(o))
         return length(s[0], w, lambda: max(sum(glyph(c)[1] for c in q) for q in l)), length(s[1], h, lambda: 10 * len(l) - 1)
 
     def inner(axis):
@@ -172,7 +186,8 @@ def paint(k0, o0, x, y, w, h, env0, layer, clip, out):
     x, y, layer = x + w * fx - sw * tx + ox, y + h * fy - sh * ty + oy, layer + o.get("layer", 0)
     t = o.get("type")
     if ref == "common.scrolling_panel":
-        paint(f"s@{env['$scrolling_content']}", {}, x, y, sw - 7, sh, env, layer, (x, y, x + sw, y + sh), out)
+        c = env["$scrolling_content"]
+        paint(f"s@{env.get(c, c)}", {}, x, y, sw - 7, sh, env, layer, (x, y, x + sw, y + sh), out)
         return
     if t == "image":
         q = (max(1, round(sw * 2)), max(1, round(sh * 2)))
@@ -193,7 +208,7 @@ def paint(k0, o0, x, y, w, h, env0, layer, clip, out):
         out.append((layer, len(out), k, im, x, y, sw, sh, clip))
     if t == "label":
         parts, small = [], o.get("font_scale_factor", 1)
-        for n, q in enumerate(lines_of(say(o["text"]), o.get("max_size", [1e9])[0])):
+        for n, q in enumerate(lines_of(say(o["text"]), wide(o))):
             text(parts, q, 0, 10 * n, round(sw / small), tuple(round(c * 255) for c in o["color"]), o.get("text_alignment", "center"), o.get("shadow"), 0)
         im = Image.new("RGBA", (round(sw / small) + 2, round(sh) + 2))
         for g, a, px, py in parts:
@@ -226,14 +241,43 @@ def scene(w, h):
 
 
 ITEM = {}                                              # number -> (picture, key of the name)
-for c in UI["list"][1]["controls"][1]["rows"]["controls"]:
-    for col in c.values():
-        for g in col["controls"]:
-            for p in g.values():
-                for i in p["controls"]:
-                    for k, v in i.items():
-                        ITEM[v["$toggle_group_forced_index"]] = (v["$p"], v["$n"])
+ON = {}                                                # number -> page of the list
+
+
+def every(o):
+    """Everything that stands in a control, without what factories make."""
+    for c in o.get("controls", []):
+        for k, v in c.items():
+            yield k, v
+            yield from every(v)
+
+
+for name_, (_, o_) in UI.items():
+    if re.fullmatch(r"p\d+", name_):
+        for k, v in every(o_):
+            if k.endswith("@mi_jei.item"):
+                n = int(k.split("@")[0][6:])
+                assert v["$toggle_group_forced_index"] == n and n not in ITEM
+                ITEM[n], ON[n] = (v["$p"], v["$n"]), int(name_[1:])
 FIND = {v[1].split(":")[1].split(".")[0]: k for k, v in ITEM.items()}
+WAYS = {}                                              # category -> [toggle that leads there]
+for name_, (_, o_) in UI.items():
+    if re.fullmatch(r"s\d+", name_):
+        for k, v in every(o_):
+            if "@mi_jei.c" not in k and "factory" in v:
+                for t in [v["$t"]] if "$t" in v else [b["source_control_name"] for b in v["bindings"] if "source_control_name" in b]:
+                    WAYS.setdefault(v["factory"]["control_name"][9:], []).append(t)
+COUNT = {c: sum(re.fullmatch(rf"g_{c}_\d+", q) is not None for q in UI) for c in WAYS}
+
+
+def alive(o, env={}):
+    """What the factories in a control make now, by name."""
+    out = []
+    for k, v in every(o):
+        _, _, f, _ = full(k, v, env)
+        if "factory" in f and visible(f):
+            out.append(f["factory"]["control_name"][7:])
+    return out
 
 
 def check():
@@ -242,56 +286,61 @@ def check():
     if sorted(ITEM) != list(range(1, n + 1)):
         say_("numbers")
     on_ = lambda o: visible(full("x", o, {})[2])
-    strips = {k: v for c in UI["strips"][1]["controls"] for k, v in c.items() if k != "room"}
-    heads = {k: v for c in UI["window"][1]["controls"][0]["window"]["controls"] if "heads" in c for d in c["heads"]["controls"] for k, v in d.items()}
     pages = -(-n // 60)
     want = [Image.open(f"{RP}/{ITEM[i][0]}.png").convert("RGBA").resize((32, 32), 0).tobytes() for i in range(1, n + 1)]
     icons = lambda: [j for j in scene(480, 270) if j[2] == "i" and j[6] == 16]
+    screen = UI["screen"][1]
+    opened_ = lambda: (alive(screen), on_(UI["under"][1]), on_(UI["window"][1]))
     for way, order in (("next", [("", 0)] + [(f"mi_v_n{p}", (p + 1) % pages) for p in range(pages)]), ("back", [(f"mi_v_b{p}", (p - 1) % pages) for p in range(pages)])):
         for name, page in order:                       # by tapping the arrows, all the way round
             STATE.update(turn=name, tap="mi_v_none", typed="")
+            if opened_() != ([f"p{page}"], True, False):
+                say_(way, name, page, opened_())
             l = icons()
             got = [j for j in l if j[8][1] - 1 <= j[5] and j[5] + 16 <= j[8][3] + 1 and 370 <= j[4] <= 464]
             if len(got) != len(l) or [j[3].tobytes() for j in sorted(got, key=lambda j: (j[5], j[4]))] != want[page * 60:page * 60 + 60]:
                 say_(way, name, page, len(l), len(got))
             if sum(j[2] == "label" and j[7] == 9 and j[5] < 60 for j in scene(480, 270)) != 1 or not any(j[2] == "content" for j in scene(480, 270)):
                 say_(way, name, "number or content")
-    STATE.update(turn="")
-
-    def opened():
-        return [k for k, v in strips.items() if on_(v)], [k for k, v in heads.items() if on_(v)], on_(UI["under"][1]), on_(UI["window"][1])
-    for tap in ("mi_v_none", "mi_v_close"):
-        STATE.update(tap=tap)
-        if opened() != ([], [], True, False):
-            say_(tap, opened())
-    leads, found = [], {}                              # every machine in every recipe, and all arrows of its pages
-    for i in range(1, n + 1):
-        STATE.update(tap=f"mi_v_i{i}")
-        if opened() != ([f"s{i}"], [], False, True):
-            say_(i, opened())
-        for c in strips[f"s{i}"].get("controls", []):
-            for k, v in c.items():
-                if k.startswith("mi_v_c"):
-                    leads.append((k.split("@")[0], re.match(r"mi_v_c\d+_(.*)@", k)[1]))
-    count = {}
-    for k in heads:
-        m = re.fullmatch(r"h(.*)_(\d+)", k)
-        count[m[1]] = max(count.get(m[1], 0), int(m[2]) + 1)
-    taps = [(k, c, 0) for k, c in leads] + [(f"mi_v_f{c}_{p}", c, (p + 1) % m) for c, m in count.items() if m > 1 for p in range(m)] + [(f"mi_v_r{c}_{p}", c, (p - 1) % m) for c, m in count.items() if m > 1 for p in range(m)]
-    sheets = {k: v for k, v in strips.items() if k[0] == "c"}
-    for tap, c, p in taps:
-        STATE.update(tap=tap)
-        if [k for k, v in sheets.items() if on_(v)] != [f"c{c}_{p}"] or [k for k, v in heads.items() if on_(v)] != [f"h{c}_{p}"] or on_(UI["under"][1]) or not on_(UI["window"][1]) or on_(strips["s1"]):
-            say_(tap, c, p)
-    STATE.update(tap="mi_v_none")
+    STATE.update(turn="", tap="mi_v_close")
+    if opened_() != (["p0"], True, False):
+        say_("close", opened_())
+    ways = arrows = 0
+    for i in range(1, n + 1):                          # every item, and every machine in its recipes
+        STATE.update(tap=f"mi_v_i{i}", turn=f"mi_v_n{ON[i] - 1}" if ON[i] else "")
+        if opened_() != ([f"p{ON[i]}"], False, True) or alive(UI[f"p{ON[i]}"][1]) != [f"s{i}"]:
+            say_(i, opened_())
+        sheet = UI[f"s{i}"][1]
+        shows = lambda: [k.split("@")[0] for k, v in every(sheet) if k.split("@")[0] in ("ways", "back") and visible(full(k, v, {})[2])]
+        machines = [(t, c) for c, l in WAYS.items() for t in l if t.startswith(f"mi_v_s{i}_")]
+        there = [k.split("@")[0] for k, v in every(UI[f"r{i}"][1]) if "@mi_jei.station" in k]
+        if alive(sheet) or shows() != (["ways"] if machines else []) or sorted(there) != sorted(t for t, _ in machines) or full(f"r{i}@mi_jei.r{i}", {}, {})[1]:
+            say_(i, "recipes", shows(), there)
+        for t, c in machines:
+            ways += 1
+            STATE.update(way=t)
+            if alive(sheet) != [f"c_{c}"] or shows() != ["back"]:
+                say_(i, t, alive(sheet), shows())
+            STATE.update(way="")
+    for c, m in COUNT.items():
+        for tap, p in [("", 0)] + ([(f"mi_v_f{c}_{p}", (p + 1) % m) for p in range(m)] + [(f"mi_v_r{c}_{p}", (p - 1) % m) for p in range(m)] if m > 1 else []):
+            STATE.update(sheet=tap)
+            arrows += tap != ""
+            if m > 1 and (alive(UI[f"c_{c}"][1]) != [f"q_{c}_{p}"] or [k for k, v in every(UI[f"c_{c}"][1]) if re.fullmatch(r"h\d+", k) and on_(v)] != [f"h{p}"]):
+                say_(tap, c, p)
+    STATE.update(tap="mi_v_none", sheet="", turn="")
     for t in ("bronze", "Engrenagem", "engrenagem", "oleo", "ação", "zzzz"):
         STATE.update(typed=t)
         l = icons()
-        if (not l) != (t in ("zzzz",)) and t != "ação" or len({(j[4], j[5]) for j in l}) != len(l):
+        if (not l) != (t in ("zzzz",)) and t != "ação" or len({(j[4], j[5]) for j in l}) != len(l) or alive(screen) != ["p0", "found"]:
             say_(t, len(l))
         print(t, len(l), end="; ")
-    STATE.update(typed="")
-    print("\n" + (f"wrong, {len(bad)}: " + str(bad[:6]) if bad else f"right: {n} items, {len(leads)} machines in recipes, {len(taps) - len(leads)} arrows"))
+    for i in range(1, n + 1, 7):
+        STATE.update(tap=f"mi_v_x{i}")
+        if alive(UI["found"][1]) != [f"s{i}"] or alive(UI["p0"][1]):
+            say_("found", i)
+    STATE.update(typed="", tap="mi_v_none")
+    print("\n" + (f"wrong, {len(bad)}: " + str(bad[:6]) if bad else f"right: {n} items, {ways} machines in recipes, {arrows} arrows"))
     return not bad
 
 
@@ -306,10 +355,12 @@ def main():
         if k == "page":
             STATE["turn"] = f"mi_v_n{int(v) - 2}" if v != "1" else ""
         elif k == "item":
-            STATE["tap"] = f"mi_v_i{FIND[v]}"
+            STATE["tap"], STATE["turn"] = f"mi_v_i{FIND[v]}", f"mi_v_n{ON[FIND[v]] - 1}" if ON[FIND[v]] else ""
         elif k == "machine":
             c, _, p = v.partition(":")
-            STATE["tap"] = f"mi_v_f{c}_{int(p) - 2}" if int(p or 1) > 1 else f"mi_v_c0_{c}"
+            STATE["way"] = WAYS[c][0]
+            i = int(re.match(r"mi_v_s(\d+)", STATE["way"])[1])
+            STATE["tap"], STATE["turn"], STATE["sheet"] = f"mi_v_i{i}", f"mi_v_n{ON[i] - 1}" if ON[i] else "", f"mi_v_f{c}_{int(p) - 2}" if int(p or 1) > 1 else ""
         elif k == "look":
             STATE["look"] = v
         elif k == "hover":

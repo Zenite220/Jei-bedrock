@@ -1,7 +1,7 @@
 // The recipe viewer beside the machine screens, as JEI in Java: the list of all items, recipes, search and the "+" button.
 // tools/jei_layout.py says which slot is what; they lie behind those of the machine.
 import { ItemStack, ItemTypes, system } from "@minecraft/server";
-import { B, OVER, ITEMS, PAGES, O, S, KEYS, FOUND, MARK, KINDS, CATS, LAYS } from "../data/jei.js";
+import { B, TAIL, OVER, ITEMS, PAGES, O, S, KEYS, FOUND, MARK, KINDS, CATS, LAYS } from "../data/jei.js";
 import { FLUIDS } from "../data/fluids.js";
 import { RECIPES } from "../data/recipes.js";
 import { SHAPES } from "../data/shapes.js";
@@ -336,15 +336,18 @@ function shown(id, amount = 1, small = "", more = [], mark = "") {
 
 const last = new Map();                                     // player -> the page of the list they saw last, as JEI keeps it
 export const forget = (id) => { last.delete(id); saves.delete(id); };
+/** Where the slots of the viewer lie in the container of machine d: the first ones at its end, the same for all machines, before them the pages, counted down, and the saved recipes behind the machine's own. */
+export const slotOf = (d, i) => (i < B.saved ? TAIL + i : i < B.saved + d.saved ? d.jei + i - B.saved : TAIL - 1 - (i - B.saved - d.saved));
 export class Viewer {
-  /** first: the slot of the container where the viewer's own begin. saved, index: how many saved recipes a page has, and how many pages of the list say what they hold. */
-  constructor(screen, { jei: first, saved, index }) {
+  /** jei: the slot of the container behind the machine's own. saved, index: how many saved recipes a page has, and how many pages of the list say what they hold. */
+  constructor(screen, d) {
     this.s = screen;
-    this.first = first;
+    const { jei: first, saved, index } = d;
+    this.size = screen.box.size - first;                     // the entity has as many slots as the largest screen; an item can land in any of them
+    this.at = Array.from({ length: this.size }, (_, i) => slotOf(d, i));
     this.places = saved;
     this.told = index;
     this.index = B.saved + saved;                            // the slot where the words of the pages begin
-    this.size = screen.box.size - first;                     // the entity has as many slots as the largest screen; an item can land in any of them
     const was = last.get(screen.by?.id);
     this.page = was?.page ?? 0;                              // of the list
     this.mine = !!was?.mine && categoriesOf(this.m.id).length > 0;    // only what this machine makes
@@ -388,7 +391,7 @@ export class Viewer {
     this.set(i, d && (same ? keep("s|" + key, () => this.s.stackOf(d)) : this.s.stackOf(d)), key);
   }
   set(i, stack, key) {
-    this.s.box.setItem(this.first + i, stack);
+    this.s.box.setItem(this.at[i], stack);
     this.keys[i] = key;
     this.now[i] = stack && [stack.typeId, stack.amount];
   }
@@ -432,9 +435,9 @@ export class Viewer {
   hits(foreign, from = 0, step = 1) {
     const out = [], { box } = this.s;
     for (let i = from; i < this.size; i += step) {
-      const s = box.getItem(this.first + i), want = this.now[i];
+      const s = box.getItem(this.at[i]), want = this.now[i];
       if (want ? s && s.typeId === want[0] && s.amount === want[1] : !s) continue;
-      if (s && !isShown(s)) { foreign.push(s); box.setItem(this.first + i, undefined); if (!want) continue; }
+      if (s && !isShown(s)) { foreign.push(s); box.setItem(this.at[i], undefined); if (!want) continue; }
       this.set(i, undefined, undefined);
       this.stale = true;
       if (want) out.push(i);

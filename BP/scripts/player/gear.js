@@ -13,7 +13,6 @@ import { managedAt } from "../core/world.js";
 const PROP = "mi:d";
 /** Base id of a gear item or of one of its variants. */
 export const baseOf = (id) => (GEAR[id] ? id : VARIANTS[id]);
-export const isGear = (id) => GEAR[id] !== undefined || VARIANTS[id] !== undefined;
 export function read(stack) {
   const s = stack.getDynamicProperty(PROP);
   const o = typeof s === "string" ? JSON.parse(s) : {}, k = GEAR[baseOf(stack.typeId)]?.k;

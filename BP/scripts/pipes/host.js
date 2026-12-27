@@ -204,10 +204,12 @@ export class PipeHost extends Inst {
       for (let d = 0; d < 6; d++) p = p.withState(STATES[d], (m & (1 << d)) !== 0);
       this.block.setPermutation(p);
       this.shown = m;
-    } else this.nextLook = Math.min(this.nextLook, clock.t + 1);
+    } else { this.nextLook = Math.min(this.nextLook, clock.t + 1); this.calm = false; }
   }
   tick(t) {
-    if (t < this.nextLook || !this.byEntity()) return;
+    this.calm = true;
+    if (t < this.nextLook) { this.calm = this.nextLook - t > 5; return; }
+    if (!this.byEntity()) return;
     this.nextLook = t + 100;
     const p = {};
     for (let i = 0; i < 3; i++) {

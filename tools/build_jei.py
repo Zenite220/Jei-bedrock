@@ -5,9 +5,10 @@ Runs after build_tablet.py: RP/ui/*_screen.json (where it hangs), RP/ui/mi/jei.j
 Scripts cannot see or change these screens, so everything here works inside the game's interface: toggles, bindings between
 controls and ready-made pictures. The screens of our own machines have the viewer of BP/scripts/ui/jei.js instead.
 
-To open quickly it has as few parts as possible. An item is a toggle, its picture, and a name that shows under the pointer; everything
-it is made of and used for is ONE picture, with places over it that say the name of what is drawn there. The list and the search are the
-same controls. A tap on the machine of a recipe leads to pages with everything made in it.
+The game makes every control of a screen each time it opens, and loads the pictures of all of them. So a container screen only gets the list
+frame and the page that shows; a recipe, a page of the list, the results of a search and the pages of a machine are made when somebody asks
+for them (lazy in common.py) and are gone when they close. One consequence: a recipe belongs to the page of the list its item stands on, and
+closes with it. All that an item is made of and used for is ONE picture, with places over it that say the name of what is drawn there.
 
 A rule learned in the game: of all toggles with the same number in a group only the one that was tapped is on. The others go off, but
 none goes on with it. So whatever shows after a tap asks every toggle that leads to it (any_of), never a hidden one that stands for them."""
@@ -349,14 +350,17 @@ def main():
     # an item: the picture, and under the pointer the same on a light ground with the name to the left of it
     states = {"unchecked_control": "i", "checked_control": "i", "unchecked_hover_control": "h", "checked_hover_control": "h", "unchecked_locked_control": "i", "checked_locked_control": "i",
               "unchecked_locked_hover_control": "h", "checked_locked_hover_control": "h"}
-    ui["item@common.toggle"] = {
+    face = {
         "size": [18, 18], "$toggle_name": "mi_v_item", "$radio_toggle_group": True, "$toggle_group_default_selected": 0, "$p|default": "", "$n|default": "", **states,
         "controls": [{"i": {"type": "image", "texture": "$p", "size": [16, 16], "layer": 2}},
                      {"h": {"type": "image", "texture": "textures/ui/white_background", "keep_ratio": False, "color": [1.0, 1.0, 1.0], "alpha": 0.5, "size": [16, 16], "layer": 1, "controls": [
                          {"p": {"type": "image", "texture": "$p", "size": [16, 16], "layer": 2}},
                          {"tip": {"type": "image", "texture": T + "tip", "nineslice_size": 3, "size": ["100%c + 8px", "100%c + 6px"], "anchor_from": "left_middle", "anchor_to": "right_middle", "offset": [-2, 0], "layer": 60, "controls": [
                              {"t": {"type": "label", "text": "$n", "color": [1.0, 1.0, 1.0], "shadow": True, "layer": 1}}]}}]}}],
-        "bindings": [{"binding_type": "global", "binding_condition": "visible", "binding_name": "#toggle_state", "binding_name_override": "#toggle_state"}, TYPED, own("((#typed = '') or (not ((#words - #typed) = #words)))")]}
+        "bindings": [{"binding_type": "global", "binding_condition": "visible", "binding_name": "#toggle_state", "binding_name_override": "#toggle_state"}]}
+    ui["item@common.toggle"] = face
+    # the same in the results of a search: there only if its words have what is typed
+    ui["find@common.toggle"] = {**face, "bindings": [*face["bindings"], TYPED, own("(not ((#words - #typed) = #words))")]}
     # a button that leads to a page or closes: the same number as the hidden toggle that everything else looks at
     plain = {"size": [13, 13], "$radio_toggle_group": True, "$toggle_group_default_selected": 0, **states, "$p|default": "", "controls": [
         {"i": {"type": "image", "texture": "$p", **ALL}}, {"h": {"type": "image", "texture": "$p", **ALL, "controls": [{"l": {"type": "image", "texture": "textures/ui/white_background", "keep_ratio": False, "alpha": 0.3, **ALL, "layer": 1}}]}}]}
@@ -367,7 +371,7 @@ def main():
     for k in (False, True):
         ui["look_r" if k else "look_l"] = {"type": "button", "$n|default": "", "$m|default": 100, "size": [16, 16], **TL, "layer": 5, "hover_control": "h", "pressed_control": "h",
                                            "button_mappings": [{"from_button_id": "button.menu_select", "to_button_id": "button.mi_look", "mapping_type": "pressed"}], "controls": [{"h": note(k)}]}
-    ui["station@common.toggle"] = {"size": [18, 18], **TL, "layer": 5, "$n|default": "", "$m|default": 150, "$toggle_name": "mi_v_item", "$radio_toggle_group": True, "$toggle_group_default_selected": 0, **states,
+    ui["station@common.toggle"] = {"size": [18, 18], **TL, "layer": 5, "$n|default": "", "$m|default": 150, "$radio_toggle_group": True, "$toggle_group_default_selected": 0, **states,
                                    "controls": [{"i": {"type": "panel"}}, {"h": note(False)}]}
     ui["state@common.toggle"] = {"size": [1, 1], "$radio_toggle_group": True, "$toggle_group_default_selected": 0, **states, "controls": [{"i": {"type": "panel"}}, {"h": {"type": "panel"}}]}
     turn = lambda p, name, pic, x, y=0, group="mi_v_page": {f"{name}@{ref('press')}": {"$toggle_name": group, "$toggle_group_forced_index": p, "$p": T + pic, **TL, "offset": [x, y], "layer": 3}}
@@ -378,32 +382,64 @@ def main():
     elsewhere = any_of([x for p in range(1, pages) for x in leads(p, pages)])
     page_on = [(elsewhere[0], f"(not ({elsewhere[1]}))")] + [(b, f"({e})") for b, e in (any_of(leads(p, pages)) for p in range(1, pages))]     # the first page: while no arrow has led to another one
 
-    columns, strips, no_recipe = [], [], 0
-    for c in range(COLS):
-        groups = []
-        for p in range(pages):
-            part = ITEMS[p * COLS * ROWS + c:(p + 1) * COLS * ROWS:COLS]
-            cells = [{f"mi_v_i{ITEMS.index(i) + 1}@{ref('item')}": {"$toggle_group_forced_index": ITEMS.index(i) + 1, "$p": path_of(i), "$n": key(i), "property_bag": {"#typed": "", "#words": words(i, langs)}}} for i in part]
-            if cells:
-                groups.append({f"p{p}": {"type": "stack_panel", "orientation": "vertical", "size": [18, "100%c"], "property_bag": {"#typed": ""},
-                                         "bindings": [TYPED, *page_on[p][0], own(f"({page_on[p][1]} or (not (#typed = '')))")], "controls": cells}})
-        columns.append({f"c{c}": {"type": "stack_panel", "orientation": "vertical", "size": [18, "100%c"], **TL, "offset": [f"100% - {18 * (COLS - c)}px", 0], "controls": groups}})
+    w, low = 18 * COLS, 15 + 18 * ROWS
+    side = {"type": "panel", "size": ["100%", low + 16], **RIGHT, "offset": [-1, 0], "layer": 30}
+    shown = on("mi_v_show")
+
+    def items(l, kind, name, bindings):
+        """Items in six columns at the right edge. As wide as the screen, so that only what is above and below the ten rows is cut off, not the names."""
+        number = {i: n for n, i in enumerate(ITEMS, 1)}
+        return {"type": "panel", **ALL, "bindings": shown, "controls": [{"side": {**side, "bindings": bindings, "controls": [{"rows": {"type": "panel", "clips_children": True, "size": ["100%", 18 * ROWS], **TL, "offset": [0, 14], "layer": 2, "controls": [
+            {f"c{c}": {"type": "stack_panel", "orientation": "vertical", "size": [18, "100%c"], **TL, "offset": [f"100% - {18 * (COLS - c)}px", 0], "controls": [
+                {f"mi_v_{name}{number[i]}@{ref(kind)}": {"$toggle_group_forced_index": number[i] + (0 if name == "i" else 2000), "$p": path_of(i), "$n": key(i), **({} if name == "i" else {"property_bag": {"#typed": "", "#words": words(i, langs)}})}}
+                for i in l[c::COLS]]}} for c in range(COLS)]}}]}}]}
+
+    def sheets_of(l, name):
+        """The recipes of these items: each is made when its item is tapped."""
+        return {"type": "panel", **ALL, "layer": 22, "controls": [{f"o{n}@{ref('ask')}": {"$t": f"mi_v_{name}{n}", "factory": makes(ref(f"s{n}"))}} for n, i in enumerate(ITEMS, 1) if i in l]}
+    for p in range(pages):
+        part = ITEMS[p * COLS * ROWS:(p + 1) * COLS * ROWS]
+        ui[f"p{p}"] = {"type": "panel", **ALL, "controls": [{"items": items(part, "item", "i", [TYPED, own("(#typed = '')")])}, {"sheets": sheets_of(part, "i")}]}
+    ui["found"] = {"type": "panel", **ALL, "controls": [{"items": items(ITEMS, "find", "x", [])}, {"sheets": sheets_of(ITEMS, "x")}]}
+    lists = [*({f"p{p}": lazy(ref(f"p{p}"), page_on[p][0], page_on[p][1])} for p in range(pages)), {"found": lazy(ref("found"), [TYPED], "(not (#typed = ''))", property_bag={"#typed": ""})}]
+    no_recipe = 0
+    W, H = J.WINDOW
+    # one scrolling page in the window
+    ui["paper"] = {"type": "panel", "size": [W - 12, H - 12], **MID, "layer": 3, "controls": [{"scroll@common.scrolling_panel": {
+        **ALL, "$scrolling_content": "$c", "$show_background": False, "$scroll_size": [5, "100%"], "$scrolling_pane_size": ["100%", "100%"], "$scrolling_pane_offset": [0, 0],
+        "$scroll_bar_right_padding_size": [0, 0], "$scroll_box_visible_touch": True, "$scroll_background_image_control": "common.empty_panel", "$allow_scrolling_even_when_content_fits": False}}]}
+    # moulds for what there is hundreds of
+    ui["ask"] = {k: v for k, v in lazy("x", [of("$t", "#toggle_state", "#on")], "#on").items() if k != "factory"}
+    ui["frame"] = {"type": "panel", "size": [W, H], **MID, "layer": 2}
+    ui["ground"] = image("window", W, H)
+    ui["room"] = {"type": "panel", "size": [1, 13]}
+    ui["strip"] = {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], **TL}
+    ui["title"] = {"type": "label", "color": [0.25, 0.25, 0.25], "text_alignment": "left", "size": [ROOM, 10], **TL, "layer": 1}
+    ui["ways"] = {"type": "panel", **ALL, "layer": 1, "bindings": on("$t"), "controls": [{f"paper@{ref('paper')}": {}}]}
+    ui["page"] = {"type": "panel", **ALL, "controls": [{f"paper@{ref('paper')}": {}}]}
+    ui["back"] = {"type": "panel", "size": [13, 13], **TL, "offset": [-18, 20], "layer": 3, "bindings": [of("$t", "(not #toggle_state)", "#visible")]}
+    ui[f"home@{ref('press')}"] = {"$toggle_group_forced_index": 0, "$toggle_default_state": True, "$p": T + "back"}
+    paper = lambda content: {f"paper@{ref('paper')}": {"$c": ref(content)}}
+
+    def content(name, control):
+        ui[f"{name}@{ref('strip')}"] = {"controls": [{f"room@{ref('room')}": {}}, {"strip": control}]}
     pixels, number = 0, {i: n for n, i in enumerate(ITEMS, 1)}
     def title(i, y, name="title"):
         """The name of an item above its recipes; smaller if it is long in some language."""
         k = name_key(i)
         small = int(20 * room / 6 / max([len(l[k]) for l in langs if k in l] or [1])) / 20
-        return {name: {"type": "label", "text": k, "color": [0.25, 0.25, 0.25], "text_alignment": "left", "size": [room, 10], **TL, "offset": [0, y], "layer": 1, **({"font_scale_factor": small} if small < 1 else {})}}
+        return {f"{name}@{ref('title')}": {"text": k, "offset": [0, y], **({"font_scale_factor": small} if small < 1 else {})}}
 
-    leads_to = {c[0]: [] for c in CATS}                    # category -> the machines in recipes that lead to it
-    index = len(ITEMS) + 1
+    used = {}                                              # category -> how many recipes lead to it
     room = ROOM
     for n, i in enumerate(ITEMS, 1):
         same = FLUIDS.get(i, {}).get("b")                      # a fluid shows what its bucket shows
         found = picture_of(same or i)
+        window = lambda more: {"type": "panel", **ALL, "controls": [{f"window@{ref('frame')}": {"controls": [{f"ground@{ref('ground')}": {}}, *more]}}]}
         if not found:
             no_recipe += 1
-            strips.append({f"s{n}": {"type": "label", "text": f"text.{MI}.be.JeiNone", "color": [0.25, 0.25, 0.25], "size": ["100%", "default"], "bindings": on(f"mi_v_i{n}")}})
+            content(f"r{n}", {"type": "label", "text": f"text.{MI}.be.JeiNone", "color": [0.25, 0.25, 0.25], "size": ["100%", "default"]})
+            ui[f"s{n}"] = window([paper(f"r{n}")])
             continue
         im, look, stations, words_y = found
         # its own name stands above, so the places where it is drawn itself need none
@@ -412,64 +448,69 @@ def main():
             right = x + w_ > room - x
             if o in (i, same):
                 continue
-            over.append({f"k{k}@{ref('look_r' if right else 'look_l')}": {"offset": [x, y], "size": [w_, h_], "$n": name_key(o), "$m": (x + w_ if right else room - x) - 10}})
-        for y, c in stations:
-            leads_to[c].append(f"mi_v_c{len(leads_to[c])}_{c}")
-            over.append({f"{leads_to[c][-1]}@{ref('station')}": {"offset": [0, y], "$n": name_key(station_of(next(q for q in CATS if q[0] == c))), "$toggle_group_forced_index": index}})
-            index += 1
+            over.append({f"k{k}@{ref('look_r' if right else 'look_l')}": {"offset": [x, y], **({"size": [w_, h_]} if (w_, h_) != (16, 16) else {}), "$n": name_key(o), "$m": (x + w_ if right else room - x) - 10}})
+        # The machines lead to their pages, the arrow at the side back to the item. They are a group of their own: the item stays chosen.
+        mine, own_ = {}, f"mi_v_s{n}_0"
+        for k, (y, c) in enumerate(stations, 1):
+            used[c] = used.get(c, 0) + 1
+            mine.setdefault(c, []).append(f"mi_v_s{n}_{k}")
+            over.append({f"mi_v_s{n}_{k}@{ref('station')}": {"offset": [0, y], "$n": name_key(station_of(next(q for q in CATS if q[0] == c))), "$toggle_name": f"mi_v_s{n}", "$toggle_group_forced_index": k}})
         if words_y is not None:
-            over.append({"uses": {"type": "label", "text": f"text.{MI}.be.JeiMakes", "color": [0.25, 0.25, 0.25], "text_alignment": "left", "size": [room, 10], **TL, "offset": [0, words_y + 1], "layer": 1}})
+            over.append({f"uses@{ref('title')}": {"text": f"text.{MI}.be.JeiMakes", "offset": [0, words_y + 1]}})
         if not same:
             pixels += im.width * im.height
             im.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(f"{folder}{n}.png", optimize=True)
-        strips.append({f"s{n}": {"type": "image", "texture": f"{PICS}{number[same or i]}", "size": list(im.size), "bindings": on(f"mi_v_i{n}"), "controls": over}})
-    # all recipes of a machine, page by page; the first page opens with the machine in any recipe, the others with the arrows
-    heads, sheets = [], 0
+        content(f"r{n}", {"type": "image", "texture": f"{PICS}{number[same or i]}", "size": list(im.size), "controls": over})
+        ui[f"s{n}"] = window([{f"ways@{ref('ways')}": {"$t": own_, "$c": ref(f"r{n}")}} if mine else paper(f"r{n}"),
+                              *({f"c{k}@{ref('ask')}": {"$t": l[0], "factory": makes(ref(f"c_{c}"))}} if len(l) == 1 else {f"c{k}": lazy(ref(f"c_{c}"), *any_of(l))} for k, (c, l) in enumerate(mine.items())),
+                              *([{f"back@{ref('back')}": {"$t": own_, "controls": [{f"{own_}@{ref('home')}": {"$toggle_name": f"mi_v_s{n}"}}]}}] if mine else [])])
+    # all recipes of a machine, page by page
+    sheets = 0
     for c in CATS:
-        l = pages_of(c[0]) if leads_to[c[0]] else []
+        l = pages_of(c[0]) if c[0] in used else []
+        if not l:
+            continue
+        turns = [any_of(leads(p, len(l), f"mi_v_f{c[0]}_", f"mi_v_r{c[0]}_")) for p in range(1, len(l))]
+        if turns:
+            others = any_of([x for p in range(1, len(l)) for x in leads(p, len(l), f"mi_v_f{c[0]}_", f"mi_v_r{c[0]}_")])
+            turns.insert(0, (others[0], f"(not ({others[1]}))"))
+        heads, bodies = [], []
         for p, (im, names_) in enumerate(l):
             sheets += 1
             pixels += im.width * im.height
             f = f"{PICS}{c[0]}_{p}"
             im.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(f"{RP}/{f}.png", optimize=True)
-            asks, test = any_of((leads_to[c[0]] if p == 0 else []) + (leads(p, len(l), f"mi_v_f{c[0]}_", f"mi_v_r{c[0]}_") if len(l) > 1 else []))
-            by = asks + [own(f"({test})")]
-            strips.append({f"c{c[0]}_{p}": {"type": "image", "texture": f, "size": list(im.size), "bindings": by, "controls": [
-                title(i, y, f"t{k}") for k, (y, i) in enumerate(names_)]}})
-            heads.append({f"h{c[0]}_{p}": {"type": "panel", **ALL, "bindings": by, "controls": [
-                {"t": {"type": "label", "text": c[6], "shadow": True, "color": [1.0, 1.0, 1.0], "size": ["100% - 34px", "default"], "text_alignment": "center", "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 1], "layer": 3}},
-                *([{"n": {"type": "label", "text": f"{p + 1}/{len(l)}", "localize": False, "shadow": True, "color": [1.0, 1.0, 1.0], "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "layer": 3}},
-                   turn(index, f"mi_v_r{c[0]}_{p}", "left", 0, 6, "mi_v_item"), turn(index + 1, f"mi_v_f{c[0]}_{p}", "right", J.WINDOW[0] - 13, 6, "mi_v_item")] if len(l) > 1 else [])]}})
-            index += 2
-    w, low = 18 * COLS, 15 + 18 * ROWS
+            content(f"g_{c[0]}_{p}", {"type": "image", "texture": f, "size": list(im.size), "controls": [title(i, y, f"t{k}") for k, (y, i) in enumerate(names_)]})
+            if not turns:
+                bodies.append(paper(f"g_{c[0]}_{p}"))
+                continue
+            ui[f"q_{c[0]}_{p}@{ref('page')}"] = {"$c": ref(f"g_{c[0]}_{p}")}
+            bodies.append({f"q{p}": lazy(ref(f"q_{c[0]}_{p}"), *turns[p])})
+            heads.append({f"h{p}": {"type": "panel", **ALL, "bindings": turns[p][0] + [own(f"({turns[p][1]})")], "controls": [
+                {"n": {"type": "label", "text": f"{p + 1}/{len(l)}", "localize": False, "shadow": True, "color": [1.0, 1.0, 1.0], "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "layer": 3}},
+                turn(2 * p + 1, f"mi_v_r{c[0]}_{p}", "left", 0, 6, f"mi_v_{c[0]}"), turn(2 * p + 2, f"mi_v_f{c[0]}_{p}", "right", W - 13, 6, f"mi_v_{c[0]}")]}})
+        ui[f"c_{c[0]}"] = {"type": "panel", **ALL, "controls": [
+            {"heads": {"type": "panel", "size": [W, 22], "anchor_from": "top_middle", "anchor_to": "bottom_middle", "offset": [0, -3], "layer": 3, "controls": [
+                {"t": {"type": "label", "text": c[6], "shadow": True, "color": [1.0, 1.0, 1.0], "size": ["100% - 34px", "default"], "text_alignment": "center", "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 1], "layer": 3}}, *heads]}}, *bodies]}
     tip = Image.new("RGBA", (8, 8), (40, 0, 127, 255))
     tip.paste((16, 0, 16, 255), (1, 1, 7, 7))
     tip.save(f"{RP}/{T}tip.png")
-    ui["strips"] = {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], **TL, "controls": [{"room": {"type": "panel", "size": [1, 13]}}, *strips]}
     ui["field"] = {"type": "image", "texture": T + "query", **ALL, "nineslice_size": 1}
     hidden = lambda name, controls: {name: {"type": "panel", "size": [1, 1], "visible": False, "controls": controls}}
-    ui["list"] = {"type": "panel", "size": ["100%", low + 16], **RIGHT, "offset": [-1, 0], "layer": 30, "controls": [
+    ui["list"] = {**side, "controls": [
         {"pages": {"type": "panel", "size": [w, 13], "anchor_from": "top_right", "anchor_to": "top_right", "property_bag": {"#typed": ""}, "bindings": [TYPED, own("(#typed = '')")], "controls": [
             {f"n{p}": {"type": "panel", **ALL, "bindings": page_on[p][0] + [own(page_on[p][1])], "controls": [
                 turn((p - 1) % pages, f"mi_v_b{p}", "left", 0), turn((p + 1) % pages, f"mi_v_n{p}", "right", w - 13),
                 {"t": {"type": "label", "text": f"{p + 1}/{pages}", "localize": False, "shadow": True, "color": [1.0, 1.0, 1.0], "layer": 3}}]}} for p in range(pages)]}},
-        # as wide as the screen, so that only what is above and below the ten rows is cut off, not the names
-        {"rows": {"type": "panel", "clips_children": True, "size": ["100%", 18 * ROWS], **TL, "offset": [0, 14], "layer": 2, "controls": columns}},
         {"field@common.text_edit_box": {"size": [w - 15, 14], **TL, "offset": [f"100% - {w}px", low], "layer": 6, "max_length": 32, "$text_box_name": "mi_v_search", "$text_edit_box_content_binding_name": "#mi_v_query", "$text_edit_box_content_binding_type": "none", "property_bag": {"#property_field": "#item_name"}, "$text_edit_text_control": "mi_v_typed", "$magnifying_glass_enabled": False,
                                         "$text_edit_box_label_offset": [2, 0], "$place_holder_text": "", "$text_box_text_color": [1, 1, 1], "$text_background_default": ref("field"), "$text_background_hover": ref("field")}}]}
-    W, H = J.WINDOW
-    # nothing is open at the start (mi_v_none) and after the X; that one is asked too, see any_of
+    # nothing is open at the start (mi_v_none) and after the X; that one is asked too, see any_of. Turning the page of the list takes an open recipe along: then the window says what to do.
     shut = any_of(["mi_v_none", "mi_v_close"])
     ui["window"] = {"type": "panel", **ALL, "layer": 20, "bindings": shut[0] + [own(f"(not ({shut[1]}))")], "controls": [
-        {"window": {"type": "panel", "size": [W, H], **MID, "layer": 2, "controls": [
-            {"paper": image("window", W, H)}, turn(0, "mi_v_close", "close", -18, 4, "mi_v_item"),
-            {"heads": {"type": "panel", "size": [W, 22], "anchor_from": "top_middle", "anchor_to": "bottom_middle", "offset": [0, -3], "layer": 3, "controls": heads}},
-            {"clip": {"type": "panel", "size": [W - 12, H - 12], **MID, "layer": 3, "controls": [{"scroll@common.scrolling_panel": {
-                **ALL, "$scrolling_content": ref("strips"), "$show_background": False, "$scroll_size": [5, "100%"], "$scrolling_pane_size": ["100%", "100%"], "$scrolling_pane_offset": [0, 0],
-                "$scroll_bar_right_padding_size": [0, 0], "$scroll_box_visible_touch": True, "$scroll_background_image_control": "common.empty_panel", "$allow_scrolling_even_when_content_fits": False}}]}}]}}]}
+        {"window": {"type": "panel", "size": [W, H], **MID, "layer": 1, "controls": [{"paper": image("window", W, H)}, turn(0, "mi_v_close", "close", -18, 4, "mi_v_item"),
+            {"choose": {"type": "label", "text": f"text.{MI}.be.JeiChoose", "color": [0.25, 0.25, 0.25], "text_alignment": "center", "size": [W - 40, "default"], "layer": 2}}]}}]}
     under = {"type": "panel", **ALL, "bindings": shown_by(["mi_v_none", "mi_v_close"]), "controls": [{"root_screen_panel@$mi_under": {}}]}
     ui["under"] = under
-    shown = on("mi_v_show")
     ui["screen"] = {"type": "panel", **ALL, "$mi_jei_beside|default": False, "controls": [
         hidden("states", [{f"mi_v_none@{ref('state')}": {"$toggle_name": "mi_v_item", "$toggle_group_forced_index": 0, "$toggle_default_state": True}}]),
         # wide screens (inventory with the recipe book, all of the touch layout) move over; the others stay in the middle, as in Java
@@ -478,6 +519,7 @@ def main():
         {f"middle@{ref('under')}": {"ignored": "($pocket_screen or $mi_jei_beside)"}},
         {f"window@{ref('window')}": {}},
         {"side": {"type": "panel", **ALL, "bindings": shown, "controls": [{f"list@{ref('list')}": {}}]}},
+        *lists,
         # the button in the corner puts the list away and brings it back
         {"mi_v_show@common.toggle": {"size": [13, 13], "$toggle_name": "mi_v_show_list", "$radio_toggle_group": False, "$toggle_default_state": True, **states, **{k: "h" for k in states if "un" not in k[:2]}, **{k: "i" for k in states if k[:2] == "un"},
                                      **RIGHT, "offset": [-1, low - (low + 16) // 2 + 7], "layer": 40, "controls": [{"i": {"type": "image", "texture": T + "book", **ALL}}, {"h": {"type": "image", "texture": T + "book", **ALL, "controls": [{"l": {"type": "image", "texture": T + "lit", **ALL, "layer": 1}}]}}]}}]}
@@ -521,9 +563,9 @@ def main():
                 r_ = k.partition("@")[2]
                 n += 1 + count(v) + (count(shape[r_[7:]]) if r_.startswith("mi_jei.") else 0)
         return n
-    parts = count(shape["screen"]) + count(shape["strips"])
+    parts = count(shape["screen"]) + count(shape["p0"])
     size = sum(os.path.getsize(f) for f in glob.glob(folder + "*.png")) // 1024
-    print(f"jei: {len(ITEMS)} items on {pages} pages, {len(pics)} of {len(RECIPES)} recipes, {no_recipe} items without any, {sheets} pages of {sum(map(bool, leads_to.values()))} machines, about {parts} controls, {os.path.getsize(RP + '/ui/mi/jei.json') // 1024} KB; pictures {size} KB, {pixels * 4 // 2 ** 20} MB if all were open")
+    print(f"jei: {len(ITEMS)} items on {pages} pages, {len(pics)} of {len(RECIPES)} recipes, {no_recipe} items without any, {sheets} pages of {len(used)} machines, about {parts} controls when a screen opens, {os.path.getsize(RP + '/ui/mi/jei.json') // 1024} KB; pictures {size} KB, only the open one is loaded")
 
 
 def vanilla(f):

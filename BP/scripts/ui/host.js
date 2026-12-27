@@ -120,7 +120,7 @@ export function tendHosts() {
     if (h.called) { h.called = 0; h.entity.teleport(h.place); }
     if (wanted.has(m)) h.seen = t;
     if (refused.has(m) || t - h.seen > STAY) h.end();
-    else if (t - h.born > 1) h.warm();
+    else if (t - h.born > 3) h.warm();                        // not for a glance in passing
   }
   for (const [m, p] of wanted) if (!hosts.has(m) && !refused.has(m)) new Host(m, p);
 }

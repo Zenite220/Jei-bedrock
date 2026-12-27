@@ -22,6 +22,18 @@ function colorOf(fluid) {
   }
   return c;
 }
+const looks = new Map();
+/** The variables of a mark. There are only a few different ones, so each is made once. */
+function lookOf(color, dir) {
+  const k = `${color.red},${color.green},${color.blue}|${dir ? `${dir.x},${dir.y},${dir.z}` : ""}`;
+  let v = looks.get(k);
+  if (!v) {
+    looks.set(k, (v = new MolangVariableMap()));
+    v.setColorRGB("variable.color", color);
+    if (dir) v.setVector3("variable.dir", dir);
+  }
+  return v;
+}
 const middle = (b) => [(b[0] + b[3]) / 32, (b[1] + b[4]) / 32, (b[2] + b[5]) / 32];
 
 /** -> [particle, position, colour, direction?] for one block with pipes */
@@ -65,10 +77,7 @@ export function drawMarks() {
     let left = tool ? MOST_TOOL : MOST;
     for (const h of hostsNear(player, tool)) {
       for (const [name, pos, color, dir] of marksOf(h, eye, tool)) {
-        const v = new MolangVariableMap();
-        v.setColorRGB("variable.color", color);
-        if (dir) v.setVector3("variable.dir", dir);
-        try { player.spawnParticle(NS + name, pos, v); } catch { /* chunk not loaded */ }
+        try { player.spawnParticle(NS + name, pos, lookOf(color, dir)); } catch { /* chunk not loaded */ }
         left--;
       }
       if (left <= 0) break;

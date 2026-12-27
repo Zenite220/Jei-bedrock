@@ -35,6 +35,7 @@ def res(k, o):
         env = {**{q: x for q, x in v.items() if q.startswith("$")}, **env}
         o = {**v, **o}
         base = b
+    o = opened(o)
     return base, fill({q: x for q, x in o.items() if not q.startswith("$")}, env) if env else o, env
 
 
@@ -69,7 +70,7 @@ def anim(ref, t):
 
 def on(o, state):
     for b in o.get("bindings", []):
-        if b.get("target_property_name") == "#visible" and (b["source_control_name"] in state) == b["source_property_name"].startswith("(not"):
+        if "source_control_name" in b and (b["source_control_name"] in state) == b["source_property_name"].startswith("(not"):
             return False
     return True
 

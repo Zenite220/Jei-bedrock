@@ -3,13 +3,13 @@ import { system } from "@minecraft/server";
 import { test, wait, stack, log, layout, count, view, shut } from "./kit.js";
 import { make, fill } from "./structure.js";
 import { SCREENS } from "../data/screens.js";
-import { B, ITEMS, O, S, KEYS, FOUND, CATS, LAYS, MARK } from "../data/jei.js";
+import { B, TAIL, ITEMS, O, S, KEYS, FOUND, CATS, LAYS, MARK } from "../data/jei.js";
 import { RECIPES } from "../data/recipes.js";
 import { FLUIDS } from "../data/fluids.js";
 import { MACHINES } from "../data/machines.js";
 import { SHAPES } from "../data/shapes.js";
 import { isShown, SHOWN } from "../core/util.js";
-import { recipesOf, cellsOf, plan, categoriesOf, lookUp, savedOf, forget, keyOf } from "../ui/jei.js";
+import { recipesOf, cellsOf, plan, categoriesOf, lookUp, savedOf, forget, keyOf, slotOf } from "../ui/jei.js";
 import { recipesFor } from "../ui/guide.js";
 
 const NS = "modern_industrialization:";
@@ -19,7 +19,7 @@ const cat = (id) => { const c = kinds.find((k) => k.id === id); return categorie
 
 // ------------------------------------------------------------------ clicks as the game does them
 /** k: a name of the outer slots, a string with a number for a place in the list, or a number within the window. */
-const at = (m, k) => SCREENS[m.id.slice(NS.length)].jei + (typeof k === "number" ? B.over + k : B[k] ?? B.items + +k);
+const at = (m, k) => slotOf(SCREENS[m.id.slice(NS.length)], typeof k === "number" ? B.over + k : B[k] ?? B.items + +k);
 const where = (m, kind, ...args) => { const d = SCREENS[m.id.slice(NS.length)], j = d.spec.findIndex((s) => s[0] === kind && args.every((a, i) => s[i + 1] === a)); if (j < 0) throw new Error(`${m.id} has no ${kind}`); return d.n + d.mod.length + j; };
 async function press(m, k, { shift } = {}) {
   const i = at(m, k), box = m.screen.box, had = box.getItem(i), [id, p] = [...m.viewers][0];
@@ -78,9 +78,9 @@ for (let part = 0; part < 4; part++) test(`the viewer on every machine, part ${p
   for (const name of ids.filter((_, i) => i % 4 === part)) {
     const m = t.put(5, 0, 5, name);
     empty(p); await watch(m, p);
-    const box = m.screen.box, d = SCREENS[name], look = () => { const l = []; for (let i = d.n; i < d.jei + B.items; i++) l.push(i === d.jei + B.flag ? "" : box.getItem(i)?.typeId ?? ""); return l; }, was = look(), cats = categoriesOf(m.id);
-    t.ok(box.size <= 256 && box.size >= d.jei + B.saved + d.saved + d.index, name + ": room for everything");
-    for (const k of [0, ITEMS - 1]) t.ok(id(m, String(k)) && isShown(item(m, String(k))) && isShown(box.getItem(d.jei + B.names + k)), `${name}: place ${k} of the list`);
+    const box = m.screen.box, d = SCREENS[name], look = () => { const l = []; for (let i = d.n - d.jei; i < B.items; i++) l.push(i === B.flag ? "" : box.getItem(i < 0 ? d.jei + i : slotOf(d, i))?.typeId ?? ""); return l; }, was = look(), cats = categoriesOf(m.id);
+    t.ok(box.size <= 256 && box.size === TAIL + B.saved && d.jei + d.saved + d.index <= TAIL, name + ": room for everything");
+    for (const k of [0, ITEMS - 1]) t.ok(id(m, String(k)) && isShown(item(m, String(k))) && isShown(box.getItem(slotOf(d, B.names + k))), `${name}: place ${k} of the list`);
     await press(m, "book");
     t.eq(m.screen.jei.open, "recipes", name + ": opens");
     t.ok(item(m, "flag").nameTag.includes(MARK.open + MARK.recipes), name + ": the flag says so");
@@ -149,7 +149,7 @@ async function press2(m, kind) { const i = where(m, kind), box = m.screen.box, p
 test("the text field: every item can be found by its words, every page says what it holds", async (t) => {
   const p = t.player(5, 0, 7), m = t.put(5, 0, 5, "electric_macerator");
   empty(p); await watch(m, p); await wait(40);
-  const j = m.screen.jei, d = SCREENS.electric_macerator, box = m.screen.box, words = (i) => { const s = box.getItem(d.jei + i); return s ? `${s.nameTag}\n${s.getLore().join("\n")}` : undefined; };
+  const j = m.screen.jei, d = SCREENS.electric_macerator, box = m.screen.box, words = (i) => { const s = box.getItem(slotOf(d, i)); return s ? `${s.nameTag}\n${s.getLore().join("\n")}` : undefined; };
   for (let k = 0; k < ITEMS; k++) { const w = words(B.names + k); t.ok(w && w.length < 400 && !/undefined/.test(w), `words of place ${k}`); }
   for (let q = 0; q < j.pages; q++) {
     const w = words(B.saved + d.saved + q);
@@ -158,7 +158,7 @@ test("the text field: every item can be found by its words, every page says what
     for (const i of j.list.slice(q * ITEMS, (q + 1) * ITEMS)) t.ok(w.includes(i.split(":")[1].split("_").at(-1).slice(0, 3)) || w.length > 500, `${i} on page ${q}`);
   }
   t.eq(words(B.saved + d.saved + j.pages), undefined, "no page too many");
-  const i = d.jei + B.saved + d.saved + 5, had = box.getItem(i); box.setItem(i, undefined); p.dimension.spawnItem(had, p.getHeadLocation()); await wait(4);
+  const i = slotOf(d, B.saved + d.saved + 5), had = box.getItem(i); box.setItem(i, undefined); p.dimension.spawnItem(had, p.getHeadLocation()); await wait(4);
   t.eq(j.page, 5, "a page can be pressed"); await wait(30);
   t.eq([words(B.saved + d.saved + 4).includes(MARK.behind), words(B.saved + d.saved + 6).includes(MARK.ahead)], [true, true], "the sides follow");
   show(m, "jei_page6");

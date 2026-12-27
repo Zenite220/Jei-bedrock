@@ -302,7 +302,7 @@ export class SteamMultiblock extends CraftingMultiblock {
     super.run(t);
     if (this.boost > 0) {
       this.boost--;
-      this.dirty = true;
+      this.stale = true;
       if (t % 10 === 0) this.dim.spawnParticle("minecraft:basic_smoke_particle", { x: this.x + 0.2 + Math.random() * 0.6, y: this.y + 1.05, z: this.z + 0.2 + Math.random() * 0.6 });
     }
   }
@@ -349,7 +349,7 @@ export class LargeBoiler extends Multiblock {
       this.burner.tick(v, v.tanksIn, on);
     }
     this.setActive(on && this.burner.eu > 0);
-    if (this.temp || this.burner.eu) this.dirty = true;
+    if (this.temp || this.burner.eu) this.stale = true;
   }
 }
 
@@ -367,7 +367,7 @@ export class LargeGenerator extends Multiblock {
       for (const h of out) room += h.addEu(Number.MAX_SAFE_INTEGER, true);
       let left = (this.produced = burnFluids(this, this.view.tanksIn, Math.min(room, this.d.prod)));
       for (const h of out) left -= h.addEu(left, false);
-      if (this.produced) this.dirty = true;
+      if (this.produced) this.stale = true;
     }
     this.setActive(this.produced > 0);
   }
@@ -417,4 +417,3 @@ export class LargeTank extends Multiblock {
     this.shown = s;
   }
 }
-export const isController = (i) => i instanceof Multiblock;

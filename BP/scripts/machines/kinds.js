@@ -42,7 +42,7 @@ export class SteamMachine extends CraftingMachine {
     super.work(t);
     if (this.boost > 0) {
       this.boost--;
-      this.dirty = true;
+      this.stale = true;
       if (t % 10 === 0) this.dim.spawnParticle("minecraft:basic_smoke_particle", { x: this.x + 0.2 + Math.random() * 0.6, y: this.y + 1.05, z: this.z + 0.2 + Math.random() * 0.6 });
     }
   }
@@ -75,7 +75,7 @@ export class Boiler extends Machine {
     if (this.fuel < this.d.heat.max && ((t + this.phase) % 4 === 0 || !this.fuel)) this.scan();
     this.burner.tick(this, [], true);
     this.setActive(this.fuel > 0);
-    if (this.temp || this.fuel) this.dirty = true;
+    if (this.temp || this.fuel) this.stale = true;
   }
   progress() { return this.burner.progress(); }
 }
@@ -93,7 +93,7 @@ export function burnFluids(m, tanks, max) {
     made += use * eu;
     t.a -= use;
     if (!t.a) t.f = "";
-    t.h.dirty = true;
+    t.h.stale = true;
     if (made >= max) { m.buffer += made - max; return max; }
   }
   return made;
@@ -108,7 +108,7 @@ export class Generator extends Machine {
     if (this.running()) { made = burnFluids(this, this.fluids, Math.min(this.capacity() - this.eu, this.d.prod)); this.addEu(made, false); }
     this.produced = made;
     this.setActive(made > 0);
-    if (made) this.dirty = true;
+    if (made) this.stale = true;
     this.pushEnergy(this.out, this.d.tier);
   }
   givesTier(t) { return t === this.d.tier; }
@@ -138,7 +138,7 @@ export class Pump extends Machine {
       const eu = this.consume(1, false);
       this.pumped += eu;
       this.setActive(eu > 0);
-      if (eu) this.dirty = true;
+      if (eu) this.stale = true;
       if (this.pumped >= 100) {
         this.sources = this.countSources();
         const n = Math.min(this.d.mul * this.sources * 125, free);

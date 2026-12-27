@@ -408,10 +408,9 @@ wrong = []
 for s, l in LAY.items():
     if s == TANK_HATCH:
         continue
-    w = json.dumps(uif.get(f"{s}@mi_machine.window"))
-    nums = {k: int(x) for k, x in re.findall(r'"\$(j_\w+|o\d+)": (\d+)', w)}
-    if len({x for k, x in nums.items()} | set(range(l["jei"], l["slots"]))) != l["slots"] - l["jei"] or l["index"] != len({nums[f"j_index{n}"] for n in range(l["index"])}) or l["jei"] < l["n"] + len(l["modules"]) + len(l["spec"]) or l["slots"] != l["jei"] + jei_layout.FIXED + l["saved"] + l["index"]:
-        wrong.append((s, l["jei"], len(nums)))
+    nums = [uif[f"{s}@mi_machine.window"].get(f"$j_saved{n}") for n in range(l["saved"])]
+    if nums != list(range(l["jei"], l["jei"] + l["saved"])) or l["jei"] + l["saved"] + l["index"] > jei_layout.TAIL or l["jei"] < l["n"] + len(l["modules"]) + len(l["spec"]) or l["saved"] < 6 or l["index"] < 10 or f"$j_saved{l['saved']}" in uif[f"{s}@mi_machine.window"]:
+        wrong.append((s, l["jei"], nums))
 check("recipe viewer: every machine has the slots it draws with", wrong, len(LAY) - 1)
 check("recipe viewer: no machine has more slots than one byte can name (a click, and items when the entity is saved)", [(s, l["slots"]) for s, l in LAY.items() if l["slots"] > jei_layout.LIMIT] + ([] if gui_["inventory_size"] <= 256 else ["entity"]), len(LAY))
 wrong, W_ = [], jei_layout.WINDOW[0]
@@ -440,7 +439,7 @@ def vj_walk(o):
                 parts_.append((k.partition("@")[0], k.partition("@")[2], x))
             elif k.startswith("mi_v_"):
                 parts_.append((k, "", x))
-            if k == "source_control_name":
+            if k in ("source_control_name", "$t") and not x.startswith("$"):
                 asked.append(x)
             vj_walk(x)
 
@@ -449,22 +448,97 @@ vj_walk({k: v for k, (_, v) in VJ.items()})
 here = [n for n, _, _ in parts_ if n.startswith("mi_v_")]
 raw_vj = open(f"{RP}/ui/mi/jei.json", encoding="utf-8").read()
 items_ = {n: x["$toggle_group_forced_index"] for n, r, x in parts_ if r == "mi_jei.item"}
-strips_ = {k: x for c in VJ["strips"][1]["controls"] for k, x in c.items()}
+strips_ = {k: v["controls"][1]["strip"] for k, (b, v) in VJ.items() if b == "mi_jei.strip"}
 from PIL import Image as Image_
 check("viewer on the game's screens: every name it asks for stands there once", [x for x in set(asked) if x != "mi_v_typed" and here.count(x) != 1] + [r for _, r, _ in parts_ if r.startswith("mi_jei.") and r[7:] not in VJ]
-      + [x for x in re.findall(r'"\$(?:scrolling_content|text_background_\w+)":"mi_jei\.(\w+)"', raw_vj) if x not in VJ], len(asked))
+      + [x for x in re.findall(r'"(?:\$scrolling_content|\$c|control_name|\$text_background_\w+)":"mi_jei\.(\w+)"', raw_vj) if x not in VJ], len(asked))
+to_first = {n for k in VJ if (m_ := re.fullmatch(r"q_(.+)_(\d+)", k)) and f"q_{m_[1]}_{int(m_[2]) + 1}" not in VJ for n in (f"mi_v_r{m_[1]}_1", f"mi_v_f{m_[1]}_{m_[2]}")}
 by_number = [(x.get("$toggle_name", "mi_v_item"), x["$toggle_group_forced_index"]) for n, _, x in parts_ if "$toggle_group_forced_index" in x and n != "mi_v_none"]
 check("viewer on the game's screens: everything that can be tapped has a name, and something asks for it (in the game no other toggle goes on with it)", [n for n, _, x in parts_ if "$toggle_group_forced_index" in x and (not n.startswith("mi_v_") or n not in asked)
-         and (x.get("$toggle_name"), x["$toggle_group_forced_index"]) != ("mi_v_page", 0)]            # the first page of the list is there while no other one is
+         and (x.get("$toggle_name"), x["$toggle_group_forced_index"]) != ("mi_v_page", 0) and n not in to_first]            # the first page is there while no other one is
       + [n for n, r, x in parts_ if r == "mi_jei.state" and n in asked and n not in ("mi_v_none", "mi_v_show")] + [i for i, n in collections.Counter(i for g, i in by_number if g == "mi_v_item").items() if n > 1], len(by_number))
 GAME_TEXTS = {l.split("=", 1)[0] for l in open(os.environ.get("SAMPLES", "/home/user/mojang/bedrock-samples") + "/resource_pack/texts/en_US.lang", encoding="utf-8-sig") if "=" in l}
 said = set(re.findall(r'"(?:\$n|text)":"((?:tile|item|fluid|mi|text|rei_categories|container)\.[^"]+)"', raw_vj))
 check("viewer on the game's screens: every name it shows is a text of this add-on or of the game", [(l, k) for l in ("en_US", "pt_BR") for k in said - GAME_TEXTS - langs[l].keys()], len(said))
-check("viewer on the game's screens: every item of this mod has a number and its recipes", ([] if sorted(items_.values()) == list(range(1, len(items_) + 1)) else ["numbers"]) + [n for n, i in items_.items() if n != f"mi_v_i{i}" or f"s{i}" not in strips_]
+check("viewer on the game's screens: every item of this mod has a number and its recipes", ([] if sorted(items_.values()) == list(range(1, len(items_) + 1)) else ["numbers"]) + [n for n, i in items_.items() if n != f"mi_v_i{i}" or f"s{i}" not in VJ or f"r{i}" not in strips_]
+      + [n for n, r, x in parts_ if r == "mi_jei.find" and (x["$toggle_group_forced_index"] != int(n[6:]) + 2000 or f"mi_v_i{n[6:]}" not in items_)]
       + [i for i in book_names() if i.startswith(MI + ":") and f'"{i}.name"' not in raw_vj.replace('"tile.', '"').replace('"item.', '"')], len(items_))
 check("viewer on the game's screens: pictures exist and have the size they are shown in", [x for x in set(re.findall(r'"(textures/[\w/.]+)"', raw_vj)) if x not in VANILLA_PICTURES and not exists(x)]
       + [k for k, x in strips_.items() if x["type"] == "image" and list(Image_.open(f"{RP}/{x['texture']}.png").size) != x["size"]]
       + [f for f in glob.glob(f"{RP}/textures/ui/mi/jei/r/*.png") if f'"textures/ui/mi/jei/r/{os.path.basename(f)[:-4]}"' not in raw_vj], len(strips_))
+# ---- what is made only when it is needed (lazy in common.py)
+OWN_UI = {}
+for f_ in ("mi/machine_screens", "mi/jei", "mi/book", "pause_screen"):
+    d_ = load(f"{RP}/ui/{f_}.json")
+    OWN_UI[d_["namespace"]] = {k.split("@")[0]: (k.partition("@")[2], v) for k, v in d_.items() if isinstance(v, dict)}
+lazy_bad, lazy_seen, lazy_fine = [], set(), set()
+
+
+def tree(name, ref, o, env, out):
+    """What the game makes at once of a control: names, questions to others, factories, and variables nobody has set."""
+    while ref.split(".")[0] in OWN_UI or ref.startswith("$"):
+        if ref.startswith("$"):
+            if ref not in env:
+                break
+            ref = env[ref]
+            continue
+        ns, _, n = ref.partition(".")
+        if n not in OWN_UI[ns]:
+            lazy_bad.append(("no such control", ref))
+            break
+        ref, v = OWN_UI[ns][n]
+        o = {**v, **o}
+    env = {**{k.split("|")[0]: v for k, v in o.items() if k.startswith("$") and "|" in k and k.split("|")[0] not in env}, **env}
+    env |= {k: env.get(v, v) if isinstance(v, str) else v for k, v in o.items() if k.startswith("$") and "|" not in k}
+    out["names"].append(name)
+    for k, v in o.items():
+        if k not in ("controls", "factory"):
+            out["free"] |= {x for x in re.findall(r"\$\w+", json.dumps(v)) if x not in env and x not in ("$touch", "$is_ps4")}
+    for b in o.get("bindings", []) if isinstance(o.get("bindings"), list) else []:
+        if b.get("source_control_name"):
+            q = b["source_control_name"]
+            out["asks"].add(env.get(q, q))
+    if "control_name" in o.get("factory", {}):
+        out["makes"].append((o["factory"]["control_name"], [b["target_property_name"] for b in o["bindings"] if "target_property_name" in b][-2:]))
+    for c in o.get("controls", []):
+        for k, v in c.items():
+            tree(k.partition("@")[0], k.partition("@")[2], v, env, out)
+    if ref == "common.scrolling_panel":
+        c = env["$scrolling_content"]
+        tree("content", c if c in env or not c.startswith("$") else env.get(c, c), {}, env, out)
+
+
+def made_later(ref, known, first=False):
+    if ref in lazy_fine:
+        return
+    out = {"names": [], "asks": set(), "makes": [], "free": set()}
+    tree("", ref, {}, {}, out)
+    names = set(out["names"]) | ({"mi_v_typed", "mi_jei_typed"} if first else set())
+    lazy_seen.add(ref)
+    if not first and out["free"]:
+        lazy_bad.append((ref, "variables from outside", sorted(out["free"])[:4]))
+    if out["asks"] - names - known:
+        lazy_bad.append((ref, "asks what is not there", sorted(out["asks"] - names - known)[:4]))
+    elif not first and not out["asks"] - names and not out["makes"]:
+        lazy_fine.add(ref)
+    if len(out["names"]) > 7000:
+        lazy_bad.append((ref, "makes too much at once", len(out["names"])))
+    COST[ref] = len(out["names"])
+    for r_, ends in out["makes"]:
+        if ends != ["#visible", "#collection_length"]:
+            lazy_bad.append((r_, ends))
+        made_later(r_, known | names)
+
+
+COST = {}
+sys.setrecursionlimit(5000)
+for r_ in ["mi_jei.screen", "mi_book.book", *(f"mi_machine.{s}" for s in LAY if s != TANK_HATCH)]:
+    made_later(r_, set(), True)
+OWN_UI["pause"]["top"] = ("", {"controls": OWN_UI["pause"]["pause_screen_content"][1]["modifications"][0]["value"]})
+made_later("pause.top", set(), True)
+check("parts made on demand: they exist, ask only what is there, and need no variable from outside", lazy_bad, len(lazy_seen))
+heavy = [(k, COST[k], n) for k, n in {"mi_jei.screen": 260, "mi_jei.p0": 520, "mi_book.book": 260, "pause.top": 30, **{f"mi_machine.{s}": 3000 for s in LAY if s != TANK_HATCH}}.items() if COST[k] > n]
+check("screens stay light: few controls are made when one opens", heavy, len(LAY) + 3)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_jei import container_screens
 from build_jei import vanilla as game_file
@@ -534,7 +608,7 @@ check("no file of the main pack needs PneumaticCraft", [f for d in ("recipes", "
 TB = open(f"{ROOT}/BP/scripts/data/tablet.js", encoding="utf-8").read()
 tb = lambda k: json.loads(re.search(rf"export const {k} = (.*);\n", TB)[1])
 gui, book_ui, hook = load(f"{BP}/entities/guide_gui.json")["minecraft:entity"]["components"], open(f"{RP}/ui/mi/book.json", encoding="utf-8").read(), load(f"{RP}/ui/chest_screen.json")
-indices = [int(i) for i in re.findall(r'"\$i": (\d+)', book_ui)]
+indices = [int(i) for i in re.findall(r'"(?:\$i|collection_index)": ?(\d+)', book_ui)]
 check("the screen of the guidebook shows slots that its entity has", ([] if gui["minecraft:inventory"]["inventory_size"] == tb("SLOTS") else ["inventory_size"]) + [i for i in indices if i >= tb("SLOTS")]
       + [i for i in range(1, tb("SLOTS")) if i not in indices], len(indices))
 theirs_, named_ = [q for l in load(f"{DATA}/other_screens.json").values() for q in l], sorted(f"($mi_book_title = '{x}')" for x in [tb("TITLE"), *(f"mi:{m}" for m in LAY)])
@@ -553,7 +627,7 @@ def look_at(name, o):
     elif isinstance(o, dict):
         refs.extend(v[7:] for q, v in o.items() if q in ("alpha", "offset", "next") and isinstance(v, str) and v[0] == "@")
         refs.extend(v[6:] for v in o.values() if isinstance(v, str) and v.startswith("pause."))
-        asks.extend(b["source_control_name"] for b in o.get("bindings", []) if b.get("binding_type") == "view")
+        asks.extend(b["source_control_name"] for b in o.get("bindings", []) if "source_control_name" in b)
         if o.get("type") == "image" and o["texture"].startswith("textures/ui/mi/"):
             pics.append((o["texture"], tuple(o.get("uv", ())) if isinstance(o.get("uv"), list) else (), tuple(o.get("uv_size", ()))))
         keys.extend(v for q, v in o.items() if q in ("text", "$name") and isinstance(v, str) and v[0] not in "#$")

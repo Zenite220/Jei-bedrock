@@ -101,7 +101,7 @@ def resolve_(k, o):
         if env:
             o = {**fill({q: x for q, x in o.items() if not q.startswith("$")}, env), **{q: x for q, x in o.items() if q.startswith("$")}}
         return resolve_("x@" + b if b else "x", o)
-    return ref, o
+    return ref, opened(o)
 
 
 def seen(o, row, title):
@@ -110,8 +110,8 @@ def seen(o, row, title):
     for b in o.get("bindings", []):
         if isinstance(b, dict) and b.get("target_property_name") == "#visible":
             if "#hover_text" in b["source_property_name"]:       # the screen of the entity: a row is a slot
-                m = re.fullmatch(r"\(\(not \(#hover_text = ''\)\) and \(\(#hover_text - '(.*)'\) = #hover_text\)\)|\(not \(\(#hover_text - '(.*)'\) = #hover_text\)\)|\(not \(#hover_text = ''\)\)", b["source_property_name"])
-                if not row[0] or m[1] and m[1] in row[0] or m[2] and m[2] not in row[0]:
+                e = re.sub(r"\(\(#hover_text - '([^']*)'\) = #hover_text\)", lambda m: str(m[1] not in row[0]), b["source_property_name"])
+                if not eval(e.replace("(#hover_text = '')", str(not row[0])), {}):       # only not, and, or are left
                     return False
                 continue
             m = re.fullmatch(r"(\(not )?\(\((#\w+) - '(.*)'\) = #\w+\)\)?", b["source_property_name"])
@@ -132,7 +132,7 @@ def length(v, whole, content):
 def children(o, row, rows, title):
     if o.get("type") == "grid":
         return [({f"g@{o['grid_item_template']}": {"grid": i}}, r) for i, r in enumerate(rows[:o["grid_dimensions"][0] * o["grid_dimensions"][1]])]
-    if "factory" in o:
+    if "control_ids" in o.get("factory", {}):
         return [({f"row{o['factory']['control_ids']['button']}": {}}, r) for r in rows]
     if "collection_index" in o:
         row = rows[o["collection_index"]] if o["collection_index"] < len(rows) else ("", "")

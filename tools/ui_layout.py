@@ -143,7 +143,7 @@ def layout(s, m, texts):
         els.append({**press(p["renderX"], p["renderY"], p["width"], "none", False), "h": p["height"], "i": first + next(i for i, x in enumerate(spec) if x[0] == "progress")})
     jei = first + len(spec)                                    # the first slot of the recipe viewer
     saved, index = jei_layout.share(jei)
-    return {"jei": jei, "saved": saved, "index": index, "width": w, "height": h, "invY": g["inventoryY"], "slots": jei + jei_layout.FIXED + saved + index, "n": n, "modules": modules, "spec": spec, "els": els, "titleWidth": bx + 22 - 8}
+    return {"jei": jei, "saved": saved, "index": index, "width": w, "height": h, "invY": g["inventoryY"], "slots": jei_layout.LIMIT, "n": n, "modules": modules, "spec": spec, "els": els, "titleWidth": bx + 22 - 8}
 
 
 # ------------------------------------------------------------------ display items

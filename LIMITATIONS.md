@@ -167,7 +167,8 @@ Inventory, chests, furnaces, crafting table and all other containers have the sa
 | All items | The 901 of this mod, on 16 pages. Vanilla items are in the list of the machines |
 | Recipes and uses are separate, every one is shown | One page to scroll: up to 6 recipes, then up to 24 things the item is used for. The machines show all of them |
 | A click on an item in a recipe leads on | The recipes are pictures with places that show the names; look the item up in the list. A tap on the machine does lead on, to everything made in it |
-| The machine's recipes: back to the item you came from | No way back, tap the item in the list again |
+| The machine's recipes: back to the item you came from | The arrow at the side of the window |
+| Turning the page of the list keeps the recipe open | It closes the recipe: since 1.17.0 a page and its recipes exist only while they are shown |
 | + puts the items into the grid | Not possible, a script would have to move them |
 | Bookmarks | Not possible, the interface can store nothing and tells no script what was tapped. On the machines recipes can be saved |
 | Search shows all matches | It searches all pages at once, by English and Portuguese names. Six columns fill up on their own, and only ten rows show, so very common words ("dust") do not show every match |
@@ -288,6 +289,8 @@ Works with PneumaticCraft for Bedrock (tested with 0.9.89) in the same world; no
 
 ## Still to be checked in the game client
 
+Energy, steam and progress of a machine are saved every 3 seconds since 1.17.0 (items, settings and finished recipes within a second, and everything when the chunk unloads). If the world is closed in between, a machine goes on from up to 3 seconds before.
+
 No game client could run here, and the free client library for tests cannot use the connection type of this server version (NetherNet over HTTP signalling). So no player has joined over a real network either. The converted geometry was drawn with a small off-line renderer and looked right, but only the client can confirm:
 
 1. Mirroring of machine and pipe models left to right, and orientation of the top and bottom faces.
@@ -297,6 +300,7 @@ No game client could run here, and the free client library for tests cannot use 
 5. Animation speed of the 165 animated block textures.
 6. **Machine screens, the first thing to look at.** The contents of all 108 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, tooltips, touch and controller are unconfirmed, except that the screens open and are laid out as intended on a phone (a player's picture of the Assembler). Names of touched items show since 1.8.1 (a player's picture). The way buttons work since 1.3.2, by dropping the item under them, works for that player in another add-on; in this one it is unconfirmed. The same goes for the hints on empty slots and for telling a shift click from an item put down with the pointer. Pipes, hammer, recipes, search, advancements and details, new in 1.9.0: opened and driven on the server and drawn off-line, not seen in the game. The line to type in the search needs a look first, because it could not be drawn off-line.
    The list in the inventory and on the crafting table shows, and a recipe takes the place of the screen (a player's pictures of 1.14.1). New in 1.15.0 and the first thing to try: turning the pages of the list, whether the X brings the screen back, a tap on the machine beside a recipe and the arrows of its pages, the names on items in a recipe, whether the search field filters, and how fast the inventory opens. The viewer has about 51,000 parts now, 1.14.1 had 6,600; the one of the Mekanism add-on has 153,000.
+   New in 1.17.0: the list, the recipes, the search, the guidebook and the manual in the pause menu are made by the interface only when they are shown (a `stack_panel` with a `factory` and `#collection_length`, as the Bedrock Wiki describes it; the game itself has no example with a binding of the kind used here). If one of them stays empty, that is the place to look, and 1.16.0 still has everything ready from the start.
    New in 1.16.0: whether + answers in the Assembler, whether Save and Remove answer, and whether the list at the left edge is free of the notch of a phone.
    New in 1.13.0: whether the button "Open" shows on touch, whether it opens at once, whether the list at the right edge is complete, and whether the text field filters.
 7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.

@@ -52,17 +52,32 @@ def name(h, x, right=4, **k):
     return {"clip": {"type": "panel", "clips_children": True, "size": [f"100% - {x + right}px", h], **LEFT, "offset": [x, 0], "layer": 3, "controls": [{"t": words(size=["100%", "default"], **LEFT, **k)}]}}
 
 
-row = lambda controls: {"type": "stack_panel", "orientation": "vertical", "$i|default": 0, "size": ["100%", "100%c"], **TOP, "collection_name": C, "$item_collection_name": C, "controls": controls}
-part = lambda n, h, bindings, controls: {n: {"type": "panel", "size": ["100%", h], "collection_index": "$i", "bindings": bindings, "controls": controls}}
+row = lambda controls: {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], **TOP, "collection_name": C, "$item_collection_name": C, "controls": controls}
+part = lambda i, h, controls: {"type": "panel", "size": ["100%", h], "collection_index": i, "controls": controls}
+made = {}                                               # what the game makes only when a slot asks for it
+
+
+def when(n, i, bindings, what):
+    """Something on slot i that is made when the bindings say so; what: the control, which names its collection again."""
+    made[n] = {"$i": i, **what}                             # the button on it asks for $i
+    return lazy(f"{N}.{n}", bindings[:-1], bindings[-1]["source_property_name"], size=["100%", "100%c"], collection_index=i)
+
 NAV_W, BAR = 140, 22
 WHITE, DARK = [1.0, 1.0, 1.0], [0.25, 0.25, 0.25]
-mode = lambda k, controls: {"type": "stack_panel", "size": ["100%", "100%"], **TOP, "collection_name": C, "controls": [
-    {"in": {"type": "panel", "size": ["100%", "100%"], "collection_index": AT["mode"], "bindings": marked(k), "controls": controls}}]}
+on_mode = lambda bindings, controls: {"type": "stack_panel", "size": ["100%", "100%"], **TOP, "collection_name": C, "controls": [
+    {"in": {"type": "panel", "size": ["100%", "100%"], "collection_index": AT["mode"], "bindings": bindings, "controls": controls}}]}
+
+
+def mode(k, controls):
+    made["mode_" + k] = {"type": "panel", "size": ["100%", "100%"], "controls": controls}
+    m = marked(k)
+    return on_mode([], [{"made": lazy(f"{N}.mode_{k}", m[:-1], m[-1]["source_property_name"])}])
+
 put = lambda x, y, i, what, **k: {f"s{i}@{N}.{what}": {"offset": [x, y], "$i": i, **k}}
-picture = lambda k, letter: part(k, "100%c", marked(k), [{"in": stack([
+picture = lambda i, letter: row([{"p": part(i, "100%c", [{"in": stack([
     {"image": {"type": "image", "texture": "#texture", "size": ["100%", PIC_H], "layer": 3, "bindings": [details, bound("#inventory_stack_count"), view(f"('textures/ui/mi/guidebook/{letter}' + #inventory_stack_count)", "#texture")],
                "controls": [hit([PIC_W, PIC_H], anchor_from="center", anchor_to="center")]}},
-    {"name": {"type": "panel", "size": ["100%", "100%c - 10px"], "controls": [{"t": words(size=["100%", "default"], offset=[0, -10], text_alignment="center", color=[0.68, 0.71, 0.78])}]}}, gap(4)])}])
+    {"name": {"type": "panel", "size": ["100%", "100%c - 10px"], "controls": [{"t": words(size=["100%", "default"], offset=[0, -10], text_alignment="center", color=[0.68, 0.71, 0.78])}]}}, gap(4)])}])}])
 PIC_W, PIC_H = 160, 100
 frame = [x for x in OLD["window"]["controls"] if not list(x)[0].startswith("jei_")]
 assert [list(x)[0].split("@")[0] for x in frame] == ["container_gamepad_helpers", "selected_item_details_factory", "item_lock_notification_factory", "root_panel"]
@@ -73,15 +88,15 @@ ui = {
     "namespace": N,
     "press": area,
     # ---- the list on the left
-    "left_row": row([part("in", 22, shown(FILLED), [
-        {"lit": {**color(70, 110, 170, 0.55, size=["100%", "100%"], layer=1), "bindings": marked("lit")}}, icon(16, **LEFT, offset=[2, 0]), name(22, 21, font_scale_factor=0.85), hit()])]),
-    "left_rows": {**stack([{f"r{k}@{N}.left_row": {"$i": AT["left"] + k}} for k in range(LEFT_N)]), "size": ["100%", "100%c"]},
+    "left_rows": {**row([{f"r{k}": when(f"left_{k}", i, shown(FILLED), row([{"in": part(i, 22, [
+        {"lit": {**color(70, 110, 170, 0.55, size=["100%", "100%"], layer=1), "bindings": marked("lit")}}, icon(16, **LEFT, offset=[2, 0]), name(22, 21, font_scale_factor=0.85), hit()])}]))}
+        for k, i in ((k, AT["left"] + k) for k in range(LEFT_N))])},
     # ---- a page: words, pictures and lines that lead on
-    "body_row": row([
-        part("text", "100%c - 2px", marked("text"), [{"t": words(size=["100%", "default"], offset=[0, -8], line_padding=1)}]),
-        picture("pic0", "a"), picture("pic1", "b"),
-        part("link", 22, marked("link"), [{"back": color(255, 255, 255, 0.06, size=["100%", 20], layer=1)}, icon(16, **LEFT, offset=[2, 0]), name(20, 22, font_scale_factor=0.85, color=[0.55, 0.8, 1.0]), hit(["100%", 20])])]),
-    "body_rows": {**stack([{f"r{k}@{N}.body_row": {"$i": AT["body"] + k}} for k in range(BODY_N)]), "size": ["100% - 8px", "100%c"], "offset": [4, 4]},
+    "body_rows": {**row([{f"{n}{k}": x} for k, i in ((k, AT["body"] + k) for k in range(BODY_N)) for n, x in (
+        ("text", {**part(i, "100%c - 2px", [{"t": words(size=["100%", "default"], offset=[0, -8], line_padding=1)}]), "bindings": marked("text")}),
+        ("pic0", when(f"pic0_{k}", i, marked("pic0"), picture(i, "a"))), ("pic1", when(f"pic1_{k}", i, marked("pic1"), picture(i, "b"))),
+        ("link", when(f"link_{k}", i, marked("link"), row([{"in": part(i, 22, [
+            {"back": color(255, 255, 255, 0.06, size=["100%", 20], layer=1)}, icon(16, **LEFT, offset=[2, 0]), name(20, 22, font_scale_factor=0.85, color=[0.55, 0.8, 1.0]), hit(["100%", 20])])}]))))]), "size": ["100% - 8px", "100%c"], "offset": [4, 4]},
     "body_content": stack([{f"rows@{N}.body_rows": {}}, gap(12)]),
     # ---- recipes
     "cell": cell([18, 18], shown(FILLED), [
@@ -121,15 +136,17 @@ ui = {
         {f"name@{N}.name": {"$i": AT["title"], "offset": [0, 1], "layer": 4}},
         {"tools": {"type": "panel", "size": [5 * 19, 18], "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-22, 3], "layer": 4, "controls": [
             put(19 * k, 0, AT["tools"] + k, "tool", **{"$t": "textures/ui/mi/guidebook/tool_" + t}) for k, t in enumerate(("home", "back", "next", "search", "goals"))]}},
-        {"page": {**mode("page", [{f"nav@{N}.nav": {}}, {f"right@{N}.right": {"controls": [scroll(N, "body_content")]}}]), "layer": 2}},
-        {"search": {**mode("keys", [{f"nav@{N}.nav": {}}, {f"right@{N}.right": {"controls": [{f"keys@{N}.keys": {}}]}}]), "layer": 2}},
+        {"list": {**on_mode(shown(f"((not ((#hover_text - '{M['page']}') = #hover_text)) or (not ((#hover_text - '{M['keys']}') = #hover_text)))"), [{f"nav@{N}.nav": {}}]), "layer": 2}},
+        {"page": {**mode("page", [{f"right@{N}.right": {"controls": [scroll(N, "body_content")]}}]), "layer": 2}},
+        {"search": {**mode("keys", [{f"right@{N}.right": {"controls": [{f"keys@{N}.keys": {}}]}}]), "layer": 2}},
         {"recipes": {**mode("recipes", [{"paper": light}, {f"recipes@{N}.recipes": {"layer": 3}}]), "layer": 2}}]},
     "book": {"type": "panel", "controls": [*frame[:3], {"root_panel@common.root_panel": {"size": ["100% - 8px", "100% - 4px"], "max_size": [460, 320], "layer": 1, "controls": [
         {f"content@{N}.content": {}}, {"close@common.light_close_button": {"$close_button_offset": [1, -1], "layer": 30}},
         {"container_panel": {"type": "panel", "layer": 5, "controls": [keep["inventory_take_progress_icon_button"], keep["flying_item_renderer"]]}},
         *(x for x in inner if list(x)[0].split("@")[0] in ("inventory_selected_icon_button", "gamepad_cursor"))]}}]},
 }
-write(f"{RP}/ui/mi/book.json", json.dumps(ui, indent=1, ensure_ascii=False) + "\n")
+ui |= made
+write(f"{RP}/ui/mi/book.json", json.dumps(ui, ensure_ascii=False, separators=(",", ":")) + "\n")
 hook = {"$mi_book_title|default": "$container_title", "modifications": [{"array_name": "variables", "operation": "insert_back", "value": [
     # screens of other add-ons keep what they show there, also when this pack stands above theirs (build_jei.py puts the list on chests)
     *({"requires": q, "$screen_content": c} for l in load(f"{DATA}/other_screens.json").values() for q, c in l.items()),

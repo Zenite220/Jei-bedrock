@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.16.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.17.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -28,6 +28,27 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 **Assets:** all block, item, fluid and interface textures of the mod, 165 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook, the recipe viewer, the search and the advancements have windows of their own in the look of the mod.
+
+## New in 1.17.0
+
+Faster, with nothing taken away. A player reported that screens hang when they open. The reason was the interface, not the scripts: the game built every page and every recipe of the viewer at once, on each opening.
+
+| Made by the game when a screen opens | 1.16.0 | 1.17.0 |
+|---|--:|--:|
+| Recipe viewer in the inventory, chests, crafting table... | 51,279 parts | about 650 |
+| Recipe pictures loaded with it | about 1,118 (242 MB unpacked) | only those of the open recipe |
+| Assembler screen | 9,403 parts | 3,135 (2,034 of them are the game's own chest screen) |
+| Guidebook | 3,861 parts | 226, and what the page shows |
+| Manual in the pause menu, before it is opened | 9,858 parts | one button |
+
+- **Parts are made when they are shown:** pages, recipes, search results, keyboard, saved recipes, chapters. The parts are counted from the files, not timed in a game.
+- **Machines and pipes take less time:** 200 running machines with 600 pipes 5.2 to 5.5 ms per tick instead of 7.0. Pipes at rest are looked at every fifth tick, cables share power without sorting when there is enough, and energy and progress are saved every 3 seconds instead of every second.
+- A machine screen is only prepared for somebody who really looks at the machine, not at a glance in passing.
+- **Left out of the pack because nothing uses it:** 607 pictures of the Java mod that this port shows in another way, 168 names of textures, 130 texts of functions that Bedrock has no place for, a few unused functions in the scripts. The JSON files are packed without blanks. 13.7 MB instead of 14.8, and 4 MB less to read for the blocks alone.
+- New: an arrow beside the recipes of a machine leads back to the item. Changed: turning the page of the list closes an open recipe.
+- All tests ran on the packs as they are shipped, not on the sources. `tools/validate.py` has two more checks: every part made on demand exists and asks only for what is there, and no screen grows heavy again.
+
+Not seen in the game. In the guidebook one Russian word is cut off on the smallest screen (320 x 240), as before.
 
 ## New in 1.16.0
 
@@ -249,12 +270,12 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `guide` | Every row, picture and link of the 39 pages, the way back and forward | passed |
 | `tablet` | The guidebook on its entity: following, opening, leaving; every page, link, recipe page of 1,585 items, tab, letter of the search and advancement; nothing left behind | passed |
 | `viewer` | Every recipe has its slots, text and pictures; the forms of items, search, structures, all 72 advancements | passed |
-| `upgrade` | Worlds made with 1.14.1 and 1.15.0 opened with 1.16.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `upgrade` | Worlds made with 1.15.0 and 1.16.0 opened with 1.17.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
-| `perf` | 200 running machines and 600 pipes: 5.7 to 6.4 ms per tick on average, 9 to 13 ms at worst, of 50 available; 1.3.2 took 5.9 ms on the same computer. The same with 200 of the pipes disguised. A flood from 100 sources over thousands of blocks adds 2 to 3 ms per tick while it runs, never more than about 6; liquids at rest cost nothing | passed |
+| `perf` | 200 running machines and 600 pipes: 5.2 to 5.9 ms per tick on average, 11 to 15 ms at worst, of 50 available; 1.3.2 took 5.9 ms on the same computer. The same with 200 of the pipes disguised. A flood from 100 sources over thousands of blocks adds 2 to 3 ms per tick while it runs, never more than about 6; liquids at rest cost nothing | passed |
 
-A separate check (`tools/validate.py`, 99 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
+A separate check (`tools/validate.py`, 101 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
 
 Not run by a test: the one smithing recipe (netherite hammer), because simulated players cannot use a smithing table. Multiblock recipes ran on a stand-in block without energy limits; in the real structures, up to three recipes per controller ran.
 

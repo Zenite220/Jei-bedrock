@@ -69,7 +69,8 @@ export class Net {
     for (const n of this.nodes) {
       const k = Math.floor(left / count--);
       left -= k;
-      if (n.amount !== k || n.fluid !== this.fluid) { n.amount = k; n.fluid = this.fluid; n.host.touch(); }
+      if (n.fluid !== this.fluid) { n.fluid = this.fluid; n.host.touch(); }
+      if (n.amount !== k) { n.amount = k; n.host.stale = true; }
     }
     this.shared = this.amount;
   }
@@ -113,7 +114,7 @@ export class Net {
     }
     if (!l.length) return;
     const max = TIERS[this.tier].max;
-    const got = spread(EXTRACT_EU, l, Math.min(max, this.capacity() - this.amount));
+    const got = this.amount < this.capacity() ? spread(EXTRACT_EU, l, Math.min(max, this.capacity() - this.amount)) : 0;
     this.amount += got;
     const put = spread(RECEIVE_EU, l, Math.min(max, this.amount));
     this.amount -= put;
@@ -220,11 +221,13 @@ const EXTRACT_EU = (h, m, s) => h.extract(m, s), RECEIVE_EU = (h, m, s) => (h.in
 function spread(op, targets, max) {
   if (max <= 0) return 0;
   if (targets.length === 1) return op(targets[0], max, false);
-  const l = shuffle(targets.map((g) => ({ g, n: op(g, max, true) }))).sort((a, b) => a.n - b.n);
-  let moved = 0;
+  let l = [], all = 0, moved = 0;
+  for (const g of targets) { const n = op(g, max, true); if (n) { l.push({ g, n }); all += n; } }
+  if (all <= max) { for (const x of l) moved += op(x.g, x.n, false); return moved; }        // enough for everybody: no need to share
+  l = shuffle(l).sort((a, b) => a.n - b.n);
   for (let i = 0; i < l.length; i++) {
     const share = Math.floor((max - moved) / (l.length - i));
-    if (l[i].n && share) moved += op(l[i].g, share, false);
+    if (share) moved += op(l[i].g, share, false);
   }
   return moved;
 }

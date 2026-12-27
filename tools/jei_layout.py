@@ -36,6 +36,11 @@ OVER = max(_o, _s)
 # ---- all slots of the viewer, counted from the first one behind the machine's. names: what the text field compares with; index: the same for whole pages
 B, FIXED = numbered("book", "keys", "mine", "flag", "number", "saved_title", over=OVER, items=ITEMS, names=ITEMS)
 B["saved"] = FIXED                                        # then the index; how many of both there are depends on the machine, see share()
+# Where they lie in the container: the first ones at its end, the same for every machine, so that one window serves all of them. The pages stand
+# before those, counted down, and the saved recipes right behind the slots of the machine.
+TAIL = LIMIT - FIXED
+fixed = lambda k, n=0: TAIL + B[k] + n
+page_slot = lambda n: TAIL - 1 - n
 _on = lambda n: B["names"] + n
 B |= {k: _on(32 + n) for n, k in enumerate(("prev", "next", "saved_prev", "saved_next"))}
 O |= {k: _on(n) - B["over"] for n, k in enumerate(("cat_prev", "cat_next", "page_prev", "page_next", "back", "search", "close"))}
@@ -171,4 +176,4 @@ def categories():
 
 def script_data():
     cats, lays, kinds = categories()
-    return {"B": B, "ITEMS": ITEMS, "OVER": OVER, "PAGES": PAGES, "O": O, "S": S, "KEYS": KEYS, "FOUND": FOUND, "MARK": MARK, "KINDS": kinds, "CATS": cats, "LAYS": [{"per": l["per"], "n": len(l["cells"]), "most": l["most"], "mark": lay_mark(i)} for i, l in enumerate(lays)]}
+    return {"B": B, "TAIL": TAIL, "ITEMS": ITEMS, "OVER": OVER, "PAGES": PAGES, "O": O, "S": S, "KEYS": KEYS, "FOUND": FOUND, "MARK": MARK, "KINDS": kinds, "CATS": cats, "LAYS": [{"per": l["per"], "n": len(l["cells"]), "most": l["most"], "mark": lay_mark(i)} for i, l in enumerate(lays)]}

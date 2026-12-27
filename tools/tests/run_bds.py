@@ -21,6 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE, BDS, WORK = os.path.dirname(os.path.abspath(__file__)), os.path.abspath(os.environ["BDS"]), ROOT + "/build/bds"
+PACKS = os.path.abspath(os.environ.get("PACKS", ROOT))                 # where BP and RP are: here, or as tools/package.py packs them
 LIMIT = int(os.environ.get("LIMIT", 100))
 
 
@@ -56,14 +57,14 @@ def prepare(suite, port):
     open(w + "/level.dat", "wb").write(struct.pack("<ii", 10, len(level)) + level)
     open(w + "/levelname.txt", "w").write("w")
     bp, rp = w + "/behavior_packs/p", w + "/resource_packs/p"
-    shutil.copytree(ROOT + "/BP", bp)
+    shutil.copytree(PACKS + "/BP", bp)
     if suite != "shipped.js":
         shutil.copytree(HERE, bp + "/scripts/tests", ignore=shutil.ignore_patterns("*.py", "__pycache__"))
         open(bp + "/scripts/main.js", "a").write(f'import "./tests/{suite}";\nimport {{ start }} from "./tests/kit.js";\nstart();\n')
         m = json.load(open(bp + "/manifest.json"))
         m["dependencies"].append({"module_name": "@minecraft/server-gametest", "version": "1.0.0-beta"})
         json.dump(m, open(bp + "/manifest.json", "w"))
-    shutil.copytree(ROOT + "/RP", rp)
+    shutil.copytree(PACKS + "/RP", rp)
     more = {"behavior": [], "resource": []}
     if suite.startswith("pneumatic"):
         for n, x in (("behavior", "BP"), ("resource", "RP")):
@@ -73,10 +74,10 @@ def prepare(suite, port):
         for n, x in (("behavior", "BP"), ("resource", "RP")):
             shutil.copytree(f"{os.environ['MEKANISM']}/Mekanism_{x}", f"{w}/{n}_packs/m")
             more[n].append(f"{w}/{n}_packs/m")
-        if os.path.isdir(ROOT + "/compat/Mekanism_BP"):
-            shutil.copytree(ROOT + "/compat/Mekanism_BP", w + "/behavior_packs/c")
+        if os.path.isdir(PACKS + "/compat/Mekanism_BP"):
+            shutil.copytree(PACKS + "/compat/Mekanism_BP", w + "/behavior_packs/c")
             more["behavior"].append(w + "/behavior_packs/c")
-            shutil.copytree(ROOT + "/compat/Mekanism_RP", w + "/resource_packs/c")
+            shutil.copytree(PACKS + "/compat/Mekanism_RP", w + "/resource_packs/c")
             more["resource"].append(w + "/resource_packs/c")
             rs = [v for f in sorted(os.listdir(w + "/behavior_packs/c/recipes")) for k, v in json.load(open(f"{w}/behavior_packs/c/recipes/{f}")).items() if k != "format_version"]
             open(bp + "/scripts/tests/compat_recipes.js", "w").write(f"export const COMPAT = {json.dumps(rs)};\n")

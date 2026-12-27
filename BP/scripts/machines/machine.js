@@ -355,12 +355,12 @@ export class Machine extends Inst {
   capacity() { return this.d.cas ? TIERS[this.casing].eu * 100 : this.d.eu ?? 0; }
   addEu(max, simulate) {
     const k = Math.max(0, Math.min(max, this.capacity() - this.eu));
-    if (k && !simulate) { this.eu += k; this.dirty = true; }
+    if (k && !simulate) { this.eu += k; this.stale = true; }
     return k;
   }
   useEu(max, simulate) {
     const k = Math.min(max, this.eu);
-    if (k && !simulate) { this.eu -= k; this.dirty = true; }
+    if (k && !simulate) { this.eu -= k; this.stale = true; }
     return k;
   }
   running() { return this.redstone === 0 || (this.redstone === 2) !== this.power > 0; }

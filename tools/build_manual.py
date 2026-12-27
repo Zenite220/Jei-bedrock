@@ -300,7 +300,7 @@ color = lambda r, g, b, a=1.0, **k: {"type": "image", "texture": WHITE, "keep_ra
 label = lambda t, c=(0.86, 0.87, 0.9), **k: {"type": "label", "text": t, "color": list(c), "layer": 2, "size": ["100%", "default"], **k}
 gap = lambda h: {"type": "panel", "size": ["100%", h]}
 stack = lambda l, **k: {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], **k, "controls": l}
-bound = lambda source, prop="#toggle_state": [{"binding_type": "view", "source_control_name": source, "source_property_name": prop, "target_property_name": "#visible"}]
+bound = lambda source, prop="#toggle_state", to="#visible": [{"binding_type": "view", "source_control_name": source, "source_property_name": prop, "target_property_name": to}]
 scroll = lambda content: {"scroll@common.scrolling_panel": {"$scrolling_content": f"pause.{content}", "$show_background": False, "$scroll_size": [5, "100%"], "$scroll_box_visible_touch": True, "$scroll_background_image_control": "common.empty_panel", "$allow_scrolling_even_when_content_fits": False}}
 HEAD, BLUE = (1.0, 0.72, 0.3), (0.55, 0.8, 1.0)
 UI = {}
@@ -645,9 +645,10 @@ def build_page(p, idx, cat):
         w = min(room[0], room[1] / 0.75 * r)
         left.append({"show": {"type": "image", "texture": f, "bilinear": True, "size": [f"{w * 100:.1f}%", f"{w / r * 100:.1f}%x"], "layer": 2, **({"anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, "-3%"]} if p.get("gui") else {})}})
     # ---- both together
-    return {f"page_{idx}": {"type": "panel", "size": ["100%", "100%"], "layer": 10, "bindings": bound(f"mi_m_ent_{idx}"), "controls": [{"body": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", "100%"], "controls": [
+    UI[f"mi_m_page_{idx}"] = {"type": "panel", "size": ["100%", "100%"], "controls": [{"body": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", "100%"], "controls": [
         {"left": color(30, 32, 39, size=["92%y" if p.get("mb") else "75%y", "100%"], max_size=["50%", "100%"], layer=1, controls=left)}, {"gap": {"type": "panel", "size": [4, "100%"]}},
-        {"right": {"type": "panel", "size": ["fill", "100%"], "controls": [scroll(f"mi_m_text_{idx}")]}}]}}]}}
+        {"right": {"type": "panel", "size": ["fill", "100%"], "controls": [scroll(f"mi_m_text_{idx}")]}}]}}]}
+    return {f"page_{idx}": {**lazy(f"pause.mi_m_page_{idx}", bound(f"mi_m_ent_{idx}", to="#on"), "#on"), "layer": 10}}
 
 
 def main():
@@ -715,7 +716,7 @@ def main():
     UI["skin_panel_interior"] = {"bindings": bound("mi_m_open", "(not #toggle_state)")}
     UI["pause_screen_content"] = {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [
         {"mi_m_book_button": {"type": "panel", "size": [30, 30], "layer": 190, **TL, "offset": [AT, 2], "controls": [{"mi_m_open@pause.mi_m_toggle": {"$look": "pause.mi_m_button_look", "$radio_toggle_group": False, "$toggle_name": "mi_m_book_open", "$bg_off": [0.07, 0.07, 0.07], "$bg_hover": [1, 1, 1], "$bg_on": [1, 1, 1]}}]}},
-        {"mi_m_book_area": {"type": "panel", "size": ["100%", "100%"], "layer": 110, "bindings": bound("mi_m_open"), "controls": [{"book@pause.mi_m_book": {}}]}}]}]}
+        {"mi_m_book_area": {"type": "panel", "size": ["100%", "100%"], "layer": 110, "controls": [{"book": lazy("pause.mi_m_book", bound("mi_m_open", to="#on"), "#on")}]}}]}]}
     dump_lines(f"{RP}/ui/pause_screen.json", UI)
     for f in glob.glob(ART + "/*.png"):
         if os.path.basename(f)[:-4] not in saved:

@@ -533,7 +533,7 @@ EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "JeiMove": "Move the items in",
     "JeiSearch": "Search with letters on the screen",
     "JeiMine": "Show only what this machine makes",
-    "JeiNone": "No recipe",
+    "JeiNone": "No recipe", "JeiChoose": "Tap an item in the list to see its recipes",
     "JeiSave": "Save",
     "JeiRemove": "Remove",
     "JeiSaved": "Saved",

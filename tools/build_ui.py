@@ -327,7 +327,7 @@ inside = next(c for c in frame if "root_panel@common.root_panel" in c)["root_pan
 box = next(c for c in inside if "container_panel" in c)["container_panel"]
 mine = [c for c in box["controls"] if not next(iter(c)).startswith(("inventory_take", "flying"))]
 assert len(mine) == 5
-box["controls"] = [{"of_machine": {"type": "panel", "size": ["100%", "100%"], **TL, "bindings": closed, "controls": mine}}, {f"jei@{NSP}.j_window": {"layer": 40}}] + [c for c in box["controls"] if c not in mine]
+box["controls"] = [{"of_machine": {"type": "panel", "size": ["100%", "100%"], **TL, "bindings": closed, "controls": mine}}, {"jei@$jei": {"layer": 40}}] + [c for c in box["controls"] if c not in mine]
 frame.insert(3, {f"jei_state@{NSP}.j_state": {}})
 frame.append({f"jei_list@{NSP}.j_side": {"layer": 60}})
 frame.append({"jei_saved@$saved": {"layer": 60}})
@@ -336,7 +336,7 @@ for s, l in L.items():
         continue
     inv = l["invY"]
     controls[s + "_content"] = {"type": "panel", "size": [l["width"], l["height"]], **TL, "controls": [c for e in l["els"] for c in element(e)]}
-    controls[f"{s}@{NSP}.window"] = {**slots_of(l["jei"], l["saved"], l["index"]), "$saved": f"{NSP}.j_saved{l['saved']}" + ("_shapes" if any(e["t"] == "shapes" for e in l["els"]) else ""), "$shift": [-14 if l["modules"] else 0, 0], "$middle": [14 if l["modules"] else 0, 8], "$size": [l["width"], l["height"]], "$background": f"{UI}machine/{s}", "$title": f"tile.{MI}:{s}.name", "$title_size": [l["titleWidth"], 10], "$content": f"{NSP}.{s}_content",
+    controls[f"{s}@{NSP}.window"] = {**slots_of(l["jei"], l["saved"]), "$jei": f"{NSP}.j_window" + ("_aside" if l["modules"] else ""), "$saved": f"{NSP}.j_saved{l['saved']}" + ("_shapes" if any(e["t"] == "shapes" for e in l["els"]) else ""), "$shift": [-14 if l["modules"] else 0, 0], "$size": [l["width"], l["height"]], "$background": f"{UI}machine/{s}", "$title": f"tile.{MI}:{s}.name", "$title_size": [l["titleWidth"], 10], "$content": f"{NSP}.{s}_content",
                                      "$label_at": [8, l["height"] - 94], "$inventory_at": [7, inv - 1], "$hotbar_at": [7, inv + 57]}
 dump_lines(f"{RP}/ui/mi/machine_screens.json", controls)
 for f in glob.glob(f"{RP}/texts/*.lang"):

@@ -106,8 +106,18 @@ test("every hatch takes in or gives out, and only that", async (t) => {
   console.warn(`PROBE INFO ${list.length} hatches`);
 });
 
+test("without Applied Energistics 2 an ME wire is a block that does nothing", async (t) => {
+  t.set(1, 0, 1, "me_wire"); t.set(2, 0, 1, "red_me_wire"); t.set(3, 0, 1, "item_pipe"); t.set(5, 0, 1, "energy_p2p_tunnel"); await wait(30);
+  t.eq([1, 2, 5].map((x) => t.block(x, 0, 1).typeId), ["me_wire", "red_me_wire", "energy_p2p_tunnel"].map((i) => NS + i), "they stay");
+  const h = t.inst(2, 0, 1); h.add("item_pipe"); await wait(3);
+  t.eq([t.block(2, 0, 1).typeId, h.nodeOf("item_pipe").links], [NS + "pipe_bundle", 32], "shares the block, the item pipe is joined");
+  h.remove(h.nodeOf("item_pipe")); await wait(2); t.eq(t.block(2, 0, 1).typeId, NS + "red_me_wire", "alone again");
+  for (const x of [1, 2, 5]) t.dim.runCommand(`setblock ${Object.values(t.at(x, 0, 1)).join(" ")} air destroy`);
+  await wait(3); const d = t.drops(3, 0, 1, 6); t.eq([d.me_wire, d.red_me_wire, d.energy_p2p_tunnel], [1, 1, 1], "drops");
+});
+
 test("every pipe and cable carries something", async (t) => {
-  const ids = Object.keys(PIPES), spot = (i) => [(i % 4) * 7, Math.floor(i / 48) * 3, (Math.floor(i / 4) % 12) * 2], bad = [], ends = [];
+  const ids = Object.keys(PIPES).filter((i) => PIPES[i].k !== "me"), spot = (i) => [(i % 4) * 7, Math.floor(i / 48) * 3, (Math.floor(i / 4) % 12) * 2], bad = [], ends = [];
   ids.forEach((id, i) => {
     const [x, y, z] = spot(i), { k, tier } = PIPES[id], at = (d) => [x + d, y, z];
     if (k === "electricity") { t.put(...at(0), TIERS[tier].id + "_storage_unit").setOutput(5); t.inst(...at(0)).eu = 5000; t.put(...at(4), TIERS[tier].id + "_storage_unit"); }

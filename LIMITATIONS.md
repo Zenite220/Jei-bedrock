@@ -271,9 +271,28 @@ Works with PneumaticCraft for Bedrock (tested with 0.9.89) in the same world; no
 | Its wrench works on this mod's blocks | It keeps the click for itself, so use the wrench of this mod |
 | No recipes for its materials | Four small ones added by this port: 16 iron ingots or 4 iron blocks with industrial TNT to compressed iron (implosion compressor), compressed iron gear (assembler), 250 mB of polyethylene to plastic (vacuum freezer) |
 
+## Together with Applied Energistics 2 (Project Energistics)
+
+Works with Project Energistics for Bedrock by yuuki (tested with 1.0.388, "v86"), a port of Applied Energistics 2, in the same world; no file of it is changed. Without it nothing changes: the ME wires and the tunnel appear in no list and no recipe gives them.
+
+| Java | Here |
+|---|---|
+| ME wires in 17 colours; the uncoloured one joins all | The same. That add-on's network consists of its own blocks only, so a placed ME wire is replaced by its glass cable of that colour. It joins the network, takes buses, terminals and covers, and gives back an ME wire however it is broken |
+| Up to three pipes of any kind share a block | One ME wire and up to two other pipes or cables. Java allows several ME wires in one block; here its network knows one cable per block |
+| Any part of a shared block can be clicked | Of the shared block only the small middle of its cable can be clicked. The pipe closest to that point is meant, those with a connection first. The wrench takes the pipes out first and the wire last, and the wire only when nothing is attached to it |
+| Pipes in a block with a wire can be disguised | They cannot |
+| 184 recipes | The same: 134 of machines, the dyeing of wires, and the wires from its items. The 17 crafting table recipes that need items of that add-on are left to the assembler, which makes the same: a crafting file that names a missing item is an error in a world without it |
+| EU P2P tunnel: a part on a cable, attuned with a superconductor cable | A block beside the cable, made in the packer from its ME tunnel; the superconductor cable is not used up. Its memory card links them: sneak and use it on the way in, then use it on the ways out. Only superconductor cables and storage connect, as in Java. The ways out are looked for again every 5 seconds, not across quantum bridges. It uses no channel and no power of the network, because no other add-on can ask for either |
+| Cables feed its energy acceptor | The same, and its controller, charger and inscriber, in BE |
+| Its buses and pattern providers serve this mod's machines | The same for everything with slots. An import bus takes from every slot, also from the inputs: set its filter to the products. An export bus or provider reaches the input slots |
+| Its buses reach tanks | The same for the tanks, with storage, import and export bus, in both directions. Its liquid tunnel uses the same place (not tested). Of a very large tank they see at most 500,000 buckets of contents and as much free space at a time. Barrels, tanks inside machines and its own buckets for this mod's liquids are not possible: it has no way to be told about them |
+| Pipes put items into the ME interface | That block has no container other add-ons can reach. Put a chest with a storage or import bus between them |
+
+On the test server the game itself refuses eight of its blocks: the crafting unit, accelerator, monitor and the five crafting storages ("too many input elements" in `bone_visibility`). That is inside that add-on, happens without this port as well, and only concerns its automatic crafting.
+
 ## Not portable
 
-- Recipes and textures for AE2 and Create: 228 recipes and 4 optional outputs. No add-on for them is known to this port yet.
+- Recipes and textures for Create: 44 recipes and 4 optional outputs. No add-on for it is known to this port yet.
 - One packer recipe for the furnace minecart, an item Bedrock does not have.
 - Shaders.
 - Animated item icons and entries in the controls menu: packs cannot add either.

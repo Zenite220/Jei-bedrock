@@ -138,6 +138,14 @@ for p, v in pipes.items():
         terrain[k] = {"textures": PREFIX + rel}
         render_pipes[p][e] = k
         report["pre-tinted pipe textures"] += 1
+# the ME wires, which only do something together with the port of Applied Energistics 2
+wires = {}
+for w in load(f"{DATA}/ae2.json")["wires"]:
+    rel, k = f"block/pipes/{w}/pipe", f"mi.block.pipes.{w}.pipe"
+    save(tint(rgba(f"{TEX}/block/pipes/me.png"), pipes[w.replace("me_wire", "item_pipe")]["color"]), "mi/" + rel)
+    terrain[k] = {"textures": PREFIX + rel}
+    wires[w] = k
+    report["pre-tinted pipe textures"] += 1
 
 # ------------------------------------------------------------- item textures
 icons, no_icon = {}, []
@@ -266,7 +274,7 @@ for s in blocks:
         render[s] = {"kind": "model", "geometry": "geometry.mi." + s, "materials": {"*": key(m["textures"][s])}}
     else:
         render[s] = {"kind": "cube", "geometry": FULL, "materials": cube_materials(m)}
-dump_lines(DATA + "/render.json", {"casings": casings, "pipes": render_pipes, "icons": icons, **{"block:" + k: v for k, v in render.items()}})
+dump_lines(DATA + "/render.json", {"casings": casings, "pipes": render_pipes, "wires": wires, "icons": icons, **{"block:" + k: v for k, v in render.items()}})
 
 # --------------------------------------------------------------------- atlas
 write(RP + "/textures/terrain_texture.json", json.dumps({"resource_pack_name": "mi", "texture_name": "atlas.terrain", "padding": 8, "num_mip_levels": 4,
@@ -547,6 +555,11 @@ EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "JeiNoFluid": "Fluid you do not carry:",
     "JeiNoRoom": "No room in the machine",
     "JeiShift": "Shift-click: as many as possible",
+    "TunnelSaved": "Way in %s: use the card on the ways out",
+    "TunnelOut": "Way out of tunnel %s",
+    "TunnelIn": "Way in of tunnel %s, ways out: %s",
+    "TunnelEmpty": "The card is empty: sneak and use it on the way in first.",
+    "WireHoldsParts": "First take off what is attached to the wire.",
     "SearchFor": "Name or id",
     "HeldItem": "Held item: %s",
     "NothingFound": "Nothing found.",
@@ -589,7 +602,7 @@ for j, b in LOCALES.items():
         assert k in base and v.count("%s") == base[k].count("%s"), k
         d[k] = v
     d.update({"text.modern_industrialization." + k: v for k, v in SHORT.get(b, {}).items()})
-    for n in load(f"{DATA}/render.json")["pipes"]:          # items in Java, but the game names a block that is an item after the block
+    for n in [*load(f"{DATA}/render.json")["pipes"], *wires, "energy_p2p_tunnel"]:          # items in Java, but the game names a block that is an item after the block
         if f"item.{MI}:{n}.name" in base:
             d[f"tile.{MI}:{n}.name"] = {**base, **d}[f"item.{MI}:{n}.name"]
     for c in [b] + [c for c, like in ALIASES.items() if like == b]:

@@ -263,13 +263,14 @@ check("every block and item is in the pack", [k for k in (set(D["items"]) | set(
 check("no recipe is left out", D["bp_report"]["crafting"]["skipped"] or ["machine recipes"] * D["bp_report"]["skippedRecipes"], sum(D["bp_report"]["recipes"].values()) + sum(D["bp_report"]["crafting"]["recipes"].values()))
 fits = lambda i: short(i) in have or short(i) in D["pipes"]["pipes"] if i.startswith(MI) else i in b_items
 bad, rfiles = [], glob.glob(BP + "/recipes/*.json")
+item_tags = {t for f in glob.glob(BP + "/items/*.json") for t in load(f)["minecraft:item"]["components"].get("minecraft:tags", {}).get("tags", [])}
 for f in rfiles:
     r = load(f)
     body = next(v for k, v in r.items() if k.startswith("minecraft:"))
     if body["description"]["identifier"] != f"{MI}:{os.path.basename(f)[:-5]}":
         bad.append((f, "identifier"))
     parts = list(body.get("key", {}).values()) + body.get("ingredients", []) + [body[k] for k in ("input", "template", "base", "addition", "result") if k in body] + ([{"item": body["output"]}] if "output" in body else [])
-    bad += [(os.path.basename(f), x["item"]) for x in parts if not fits(x["item"])]
+    bad += [(os.path.basename(f), x) for x in parts if not (fits(x["item"]) if "item" in x else x["tag"] in item_tags)]
     if "pattern" in body and (set("".join(body["pattern"])) - {" "} != set(body["key"]) or len({len(p) for p in body["pattern"]}) != 1 or len(body["pattern"]) > 3):
         bad.append((f, "pattern"))
 check("crafting files use existing items and full patterns", bad, len(rfiles))
@@ -359,6 +360,16 @@ COMMON = {"text_edit_box", "container_item", "item_renderer", "hover_text", "emp
           "inventory_take_progress_icon_button", "flying_item_renderer", "inventory_selected_icon_button", "gamepad_cursor_button", "screen_background", "highlight_slot_panel"}
 VANILLA_PICTURES = {"textures/ui/purpleBorder", "textures/ui/white_background"}
 bad, total = [], 0
+
+
+AE2 = load(f"{ROOT}/data/ae2.json")
+FOR_AE2 = {f"{MI}:{w}" for w in AE2["wires"]} | {f"{MI}:energy_p2p_tunnel"}
+aes = "applied_energistics_2:"
+known_ = lambda i: i in book_names_ if i.startswith(MI + ":") else i.startswith(aes) or i in b_items
+book_names_ = json.loads(re.search(r"export const NAMES = (.*?);\n", open(f"{BP}/scripts/data/book.js", encoding="utf-8").read())[1])
+check("Applied Energistics 2: every ME wire and the tunnel have a block and a name; the recipes name existing things", [i for i in FOR_AE2 if short(i) not in have or i not in book_names_]
+      + [(t, i) for t, l in AE2["recipes"].items() for r in l for x in [*r[3], *r[4]] for i in (x[0] if isinstance(x[0], list) else [x[0]]) if not known_(i)], len(FOR_AE2) + sum(map(len, AE2["recipes"].values())))
+check("no definition of the main pack names an item of another add-on", [os.path.relpath(f, ROOT) for d in ("blocks", "items", "recipes", "entities", "loot_tables", "trading", "features") for f in glob.glob(f"{BP}/{d}/**/*.json", recursive=True) if re.search(r'"(applied_energistics_2|mekanism|pneumaticcraft):', open(f, encoding="utf-8").read())], 7)
 
 
 def book_names():
@@ -462,7 +473,7 @@ said = set(re.findall(r'"(?:\$n|text)":"((?:tile|item|fluid|mi|text|rei_categori
 check("viewer on the game's screens: every name it shows is a text of this add-on or of the game", [(l, k) for l in ("en_US", "pt_BR") for k in said - GAME_TEXTS - langs[l].keys()], len(said))
 check("viewer on the game's screens: every item of this mod has a number and its recipes", ([] if sorted(items_.values()) == list(range(1, len(items_) + 1)) else ["numbers"]) + [n for n, i in items_.items() if n != f"mi_v_i{i}" or f"s{i}" not in VJ or f"r{i}" not in strips_]
       + [n for n, r, x in parts_ if r == "mi_jei.find" and (x["$toggle_group_forced_index"] != int(n[6:]) + 2000 or f"mi_v_i{n[6:]}" not in items_)]
-      + [i for i in book_names() if i.startswith(MI + ":") and f'"{i}.name"' not in raw_vj.replace('"tile.', '"').replace('"item.', '"')], len(items_))
+      + [i for i in book_names() if i.startswith(MI + ":") and i not in FOR_AE2 and f'"{i}.name"' not in raw_vj.replace('"tile.', '"').replace('"item.', '"')], len(items_))
 check("viewer on the game's screens: pictures exist and have the size they are shown in", [x for x in set(re.findall(r'"(textures/[\w/.]+)"', raw_vj)) if x not in VANILLA_PICTURES and not exists(x)]
       + [k for k, x in strips_.items() if x["type"] == "image" and list(Image_.open(f"{RP}/{x['texture']}.png").size) != x["size"]]
       + [f for f in glob.glob(f"{RP}/textures/ui/mi/jei/r/*.png") if f'"textures/ui/mi/jei/r/{os.path.basename(f)[:-4]}"' not in raw_vj], len(strips_))

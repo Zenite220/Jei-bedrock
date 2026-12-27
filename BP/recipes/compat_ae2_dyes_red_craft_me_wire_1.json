@@ -1,0 +1,79 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modern_industrialization:compat_ae2_dyes_red_craft_me_wire_1"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modern_industrialization:me_wire"
+      },
+      {
+        "item": "modern_industrialization:white_me_wire"
+      },
+      {
+        "item": "modern_industrialization:light_gray_me_wire"
+      },
+      {
+        "item": "modern_industrialization:gray_me_wire"
+      },
+      {
+        "item": "modern_industrialization:black_me_wire"
+      },
+      {
+        "item": "modern_industrialization:brown_me_wire"
+      },
+      {
+        "item": "modern_industrialization:red_me_wire"
+      },
+      {
+        "item": "modern_industrialization:orange_me_wire"
+      },
+      {
+        "item": "modern_industrialization:yellow_me_wire"
+      },
+      {
+        "item": "modern_industrialization:lime_me_wire"
+      },
+      {
+        "item": "modern_industrialization:green_me_wire"
+      },
+      {
+        "item": "modern_industrialization:cyan_me_wire"
+      },
+      {
+        "item": "modern_industrialization:light_blue_me_wire"
+      },
+      {
+        "item": "modern_industrialization:blue_me_wire"
+      },
+      {
+        "item": "modern_industrialization:purple_me_wire"
+      },
+      {
+        "item": "modern_industrialization:magenta_me_wire"
+      },
+      {
+        "item": "modern_industrialization:pink_me_wire"
+      }
+    ],
+    "pattern": [
+      "pd"
+    ],
+    "key": {
+      "d": {
+        "item": "minecraft:red_dye"
+      },
+      "p": {
+        "tag": "modern_industrialization:me_wires"
+      }
+    },
+    "result": {
+      "item": "modern_industrialization:red_me_wire",
+      "count": 1
+    }
+  }
+}

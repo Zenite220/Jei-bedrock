@@ -31,7 +31,8 @@
       "minecraft:map_color": "#a7a7a7",
       "minecraft:tags": [
         "minecraft:is_pickaxe_item_destructible",
-        "minecraft:stone_tier_destructible"
+        "minecraft:stone_tier_destructible",
+        "dorios:fluid"
       ],
       "minecraft:geometry": {
         "identifier": "geometry.mi.tank"

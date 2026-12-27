@@ -558,6 +558,114 @@
             "$screen_content": "mek_modification_station.utility_panel"
           },
           {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_drive.name')",
+            "$screen_content": "ae2n.drive_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_qnb.name')",
+            "$screen_content": "ae2n.qnb_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_io_port.name')",
+            "$screen_content": "ae2n.io_port_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_inscriber.name')",
+            "$screen_content": "ae2n.inscriber_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_condenser.name')",
+            "$screen_content": "ae2n.condenser_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_vibration.name')",
+            "$screen_content": "ae2n.vibration_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_wap.name')",
+            "$screen_content": "ae2n.wap_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_spatial.name')",
+            "$screen_content": "ae2n.spatial_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_workbench.name')",
+            "$screen_content": "ae2n.workbench_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_skychest.name')",
+            "$screen_content": "ae2n.skychest_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_assembler.name')",
+            "$screen_content": "ae2n.assembler_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_provider.name')",
+            "$screen_content": "ae2n.provider_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_knife.name')",
+            "$screen_content": "ae2n.knife_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_terminal.name')",
+            "$screen_content": "ae2n.terminal_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_cterminal.name')",
+            "$screen_content": "ae2n.cterminal_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_nettool.name')",
+            "$screen_content": "ae2n.nettool_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_patterns.name')",
+            "$screen_content": "ae2n.patterns_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_anchor.name')",
+            "$screen_content": "ae2n.anchor_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_encoder.name')",
+            "$screen_content": "ae2n.encoder_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_chest.name')",
+            "$screen_content": "ae2n.chest_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_interface.name')",
+            "$screen_content": "ae2n.interface_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_storagebus.name')",
+            "$screen_content": "ae2n.storagebus_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_importbus.name')",
+            "$screen_content": "ae2n.importbus_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_exportbus.name')",
+            "$screen_content": "ae2n.exportbus_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_planebus.name')",
+            "$screen_content": "ae2n.planebus_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_emitter.name')",
+            "$screen_content": "ae2n.emitter_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_eemitter.name')",
+            "$screen_content": "ae2n.eemitter_panel"
+          },
+          {
             "requires": "($mi_book_title = 'mi:guide')",
             "$screen_content": "mi_book.book",
             "$screen_bg_content": "common.screen_background",
@@ -1771,6 +1879,114 @@
           {
             "requires": "($mi_book_title = 'entity.mekanism:modification_station_gui.name')",
             "$screen_content": "mek_modification_station.utility_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_drive.name')",
+            "$screen_content": "ae2n.drive_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_qnb.name')",
+            "$screen_content": "ae2n.qnb_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_io_port.name')",
+            "$screen_content": "ae2n.io_port_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_inscriber.name')",
+            "$screen_content": "ae2n.inscriber_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_condenser.name')",
+            "$screen_content": "ae2n.condenser_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_vibration.name')",
+            "$screen_content": "ae2n.vibration_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_wap.name')",
+            "$screen_content": "ae2n.wap_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_spatial.name')",
+            "$screen_content": "ae2n.spatial_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_workbench.name')",
+            "$screen_content": "ae2n.workbench_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_skychest.name')",
+            "$screen_content": "ae2n.skychest_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_assembler.name')",
+            "$screen_content": "ae2n.assembler_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_provider.name')",
+            "$screen_content": "ae2n.provider_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_knife.name')",
+            "$screen_content": "ae2n.knife_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_terminal.name')",
+            "$screen_content": "ae2n.terminal_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_cterminal.name')",
+            "$screen_content": "ae2n.cterminal_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_nettool.name')",
+            "$screen_content": "ae2n.nettool_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_patterns.name')",
+            "$screen_content": "ae2n.patterns_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_anchor.name')",
+            "$screen_content": "ae2n.anchor_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_encoder.name')",
+            "$screen_content": "ae2n.encoder_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_chest.name')",
+            "$screen_content": "ae2n.chest_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_interface.name')",
+            "$screen_content": "ae2n.interface_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_storagebus.name')",
+            "$screen_content": "ae2n.storagebus_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_importbus.name')",
+            "$screen_content": "ae2n.importbus_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_exportbus.name')",
+            "$screen_content": "ae2n.exportbus_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_planebus.name')",
+            "$screen_content": "ae2n.planebus_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_emitter.name')",
+            "$screen_content": "ae2n.emitter_panel"
+          },
+          {
+            "requires": "($mi_book_title = 'tile.applied_energistics_2:ui_eemitter.name')",
+            "$screen_content": "ae2n.eemitter_panel"
           },
           {
             "requires": "($mi_book_title = 'mi:guide')",

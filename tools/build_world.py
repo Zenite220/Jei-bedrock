@@ -241,6 +241,8 @@ def build_world(module, known, tags, misc, fluids, gear, variants):
     ores()
     trader(known)
     names = {f"{MI}:{k}": v["name"] for k, v in load(f"{DATA}/items.json").items()} | {f"{MI}:{k}": v["name"] for k, v in fluids.items() if "name" in v and ":" not in k}
+    ae2 = load(f"{DATA}/ae2.json")
+    names |= {f"{MI}:{w}": v["name"] for w, v in ae2["wires"].items()} | {f"{MI}:energy_p2p_tunnel": ae2["tunnel"]}
     strip = {}
     for b in sorted(BLOCKS):
         n = b.split(":")[1]

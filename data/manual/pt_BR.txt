@@ -854,6 +854,13 @@ Lingotes, pós, pepitas, minérios e blocos dos dois valem como iguais, e a ener
 > Canos e cabos daqui servem as máquinas de lá. Os líquidos ficam separados.
 > Instale também o pacote **Modern Industrialization + Mekanism** para as receitas de bancada com itens dos dois.
 * Use esse pacote extra só em mundos que têm os dois add-ons.
+[ae2] Com o AE2 (Project Energistics)
+Não precisa de pacote extra: basta ter os dois no mundo. Aí aparecem os **fios ME**, que se montam na {assembler}.
+> Um fio ME colocado vira cabo de verdade da rede ME e divide o bloco com até dois canos ou cabos daqui.
+> Os cabos daqui dão energia ao aceitador, controlador, carregador e gravador de lá.
+> Os barramentos de lá alcançam as máquinas e os tanques daqui.
+* No barramento de importação, escolha no filtro o que sai: sem filtro ele tira também o que está entrando.
+* A chave tira primeiro os canos e por último o fio.
 [pneumaticcraft] Com o PneumaticCraft
 Não precisa de pacote extra: basta ter os dois no mundo.
 > A energia passa para os compressores e geradores de lá, e os canos daqui servem os baús, tanques e máquinas.

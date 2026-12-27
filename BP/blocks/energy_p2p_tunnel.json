@@ -1,0 +1,53 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "modern_industrialization:energy_p2p_tunnel",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 2.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.0
+      },
+      "minecraft:map_color": "#a7a7a7",
+      "minecraft:light_dampening": 0,
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:block_entity": {
+        "dynamic_properties": true
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          20,
+          20
+        ],
+        "looping": true
+      },
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible",
+        "dorios:energy"
+      ],
+      "minecraft:loot": "loot_tables/blocks/scripted.json",
+      "modern_industrialization:machine": {},
+      "minecraft:geometry": {
+        "identifier": "geometry.mi.p2p_tunnel"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "mi.block.superconductor_coil_side",
+          "render_method": "alpha_test"
+        },
+        "end": {
+          "texture": "mi.block.superconductor_coil_top",
+          "render_method": "alpha_test"
+        }
+      }
+    }
+  }
+}

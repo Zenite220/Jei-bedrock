@@ -182,7 +182,7 @@ out.append("""
 
 | What | Why |
 |---|---|
-| Recipes and textures for AE2 and Create | No add-on for them is known to this port yet. The 4 recipes for Mekanism are in the game when its add-on is |
+| Recipes and textures for Create | No add-on for it is known to this port yet. The 4 recipes for Mekanism and the 184 for AE2 are in the game when their add-ons are |
 | Packer recipe `furnace_minecart` | The item does not exist on Bedrock |
 | `gradient_maps`, `materialsets`, `template`, `datagen_texture_overrides` | Inputs the authors use to generate textures; the generated textures are in the jar and were converted |
 | `gui/jei`, `gui/rei` atlases | Parts of the JEI and REI mods' screens |

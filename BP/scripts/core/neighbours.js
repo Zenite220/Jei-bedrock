@@ -5,6 +5,7 @@ import { vanillaHandler } from "./items.js";
 import { CableEnd, cableRate } from "../compat/energy.js";
 import { machineOf } from "../compat/mekanism.js";
 import { pneumaticAt } from "../compat/pneumatic.js";
+import { AE, ae2At } from "../compat/ae2.js";
 
 /** A block of another add-on on the side `d` of `inst`. -> undefined (none that is known) | {entity, energy, items, fluids, wait: its entity is not there yet} */
 export function machineAt(block, inst, d) {
@@ -12,6 +13,7 @@ export function machineAt(block, inst, d) {
   if (id.startsWith("minecraft:")) return undefined;
   const rate = cableRate(id);
   if (rate) return { energy: new CableEnd(inst, rate), items: null };
+  if (id.startsWith(AE)) return ae2At(block);
   return id.startsWith("pneumaticcraft:") ? pneumaticAt(block, d) : machineOf(block, d);
 }
 

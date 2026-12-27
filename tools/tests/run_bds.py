@@ -7,7 +7,8 @@ terrain.js runs in a normally generated world, all others in a flat one. shipped
 suite.js:2 runs the suite twice on the same world (a real server stop and start in between). The server folder is
 only read; instances live in build/bds/. MEKANISM=/path/to/unpacked/addon (Mekanism_BP and Mekanism_RP) adds that add-on
 to the world of mekanism*.js, which needs it, and compat/Mekanism_BP; that add-on's own log errors do not count.
-PNEUMATIC=/path/to/unpacked/addon (BP and RP) does the same for pneumatic.js and the PneumaticCraft add-on. Exits non-zero when a test fails, a suite does not finish, or the content
+PNEUMATIC=/path/to/unpacked/addon (BP and RP) does the same for pneumatic.js and the PneumaticCraft add-on. AE2=/path/to/unpacked/addon (ABK_BP and
+ABK_RP) does it for ae2*.js and Project Energistics. Exits non-zero when a test fails, a suite does not finish, or the content
 log or the scripts report an error."""
 import json
 import os
@@ -70,6 +71,12 @@ def prepare(suite, port):
         for n, x in (("behavior", "BP"), ("resource", "RP")):
             shutil.copytree(f"{os.environ['PNEUMATIC']}/{x}", f"{w}/{n}_packs/m")
             more[n].append(f"{w}/{n}_packs/m")
+    if suite.startswith("ae2"):
+        for n, x in (("behavior", "BP"), ("resource", "RP")):
+            shutil.copytree(f"{os.environ['AE2']}/ABK_{x}", f"{w}/{n}_packs/m")
+            more[n].append(f"{w}/{n}_packs/m")
+        shutil.copy(HERE + "/ae2_probe.js", w + "/behavior_packs/m/scripts/")          # the copy for the test only
+        open(w + "/behavior_packs/m/scripts/main.js", "a").write('\nimport "./ae2_probe.js";\n')
     if suite.startswith("mekanism"):
         for n, x in (("behavior", "BP"), ("resource", "RP")):
             shutil.copytree(f"{os.environ['MEKANISM']}/Mekanism_{x}", f"{w}/{n}_packs/m")
@@ -123,7 +130,7 @@ def suite(job):
         times = 0
     for n in range(int(times if times != "" else 1)):
         x = start(d, n)
-        if name.startswith("mekanism"):
+        if name.startswith(("mekanism", "ae2")):
             x = "\n".join(line for line in x.splitlines() if "PROBE" in line or "modern_industrialization" in line or "[MI]" in line or "Scripting" in line)
         out += [re.sub(r"^\[\S+ \S+ ", "", line)[:900] for line in x.splitlines() if re.search(SHOW, line)]
         r = re.search(r"PROBE RESULT (\d+) of (\d+)", x)

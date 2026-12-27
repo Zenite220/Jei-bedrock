@@ -3,12 +3,12 @@
     "cube": 1903,
     "machine": 16116,
     "hatch": 3300,
-    "pipe": 2817,
+    "pipe": 2835,
     "liquid": 2700
   },
-  "total": 26836,
-  "blocks": 332,
-  "items": 1166,
+  "total": 26854,
+  "blocks": 350,
+  "items": 1183,
   "machineTypes": 109,
   "recipes": {
     "assembler": 300,
@@ -48,6 +48,6 @@
     },
     "skipped": []
   },
-  "craftingFiles": 2671,
+  "craftingFiles": 2705,
   "features": 20
 }

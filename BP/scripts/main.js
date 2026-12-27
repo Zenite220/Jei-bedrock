@@ -27,12 +27,15 @@ import { joinRecipes } from "./compat/join.js";
 import { startEnergy } from "./compat/energy.js";
 import { startMekanism } from "./compat/mekanism.js";
 import { startPneumatic } from "./compat/pneumatic.js";
+import { startAe2, Tunnel } from "./compat/ae2.js";
+import { TUNNEL } from "./data/ae2.js";
 import { LIQUID, registerLiquids } from "./player/liquids.js";
 
 for (const [id, d] of Object.entries(MACHINES)) register(NS + id, (b) => new KINDS[d.k](b));
 for (const [id, d] of Object.entries(STORAGE)) register(NS + id, d.k === "tank" ? (b) => new Tank(b) : (b) => new Barrel(b));
 for (const id of Object.keys(PIPES)) register(NS + id, (b) => new PipeHost(b));
 register(BUNDLE, (b) => new PipeHost(b));
+register(TUNNEL, (b) => new Tunnel(b));
 
 const common = {
   onTick: (e) => heartbeat(e.block),
@@ -77,6 +80,7 @@ world.afterEvents.worldLoad.subscribe(() => system.runTimeout(() => system.runJo
 startEnergy();
 startMekanism();
 startPneumatic();
+startAe2();
 registerEvents();
 registerOres();
 setGearForm(gearForm);

@@ -2,7 +2,7 @@
   "counts": {
     "block/fluid textures": 332,
     "liquid flow textures": 54,
-    "pre-tinted pipe textures": 190,
+    "pre-tinted pipe textures": 207,
     "item icons": 552,
     "animated item icons reduced to frame 0": 1,
     "geometries": 80,
@@ -15,7 +15,7 @@
     "languages": 13,
     "outdated recipe links dropped from guide translations": 9,
     "guidebook pages": 304,
-    "terrain keys": 605,
+    "terrain keys": 622,
     "flipbooks": 165
   },
   "itemsDrawnFromBlockOrModel": 277,

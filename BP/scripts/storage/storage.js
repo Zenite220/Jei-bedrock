@@ -6,6 +6,7 @@ import { short, full, maxStack, spawn, num, tr, join, fluidName, isCreative } fr
 import { showEntity, hideEntity } from "../core/visual.js";
 import { Inst, clock } from "../core/world.js";
 import { isPlain, sameItem, keepItem, keptItem, dropItem, nameWithData } from "../core/itemstore.js";
+import { TankLink, wantsLink } from "../compat/fluid.js";
 import { updateComparator, fillSignal } from "../core/comparator.js";
 
 class Storage extends Inst {
@@ -64,25 +65,36 @@ class Storage extends Inst {
 const LEVELS = 32;
 const FLUID_INDEX = new Map(Object.keys(FLUIDS).map((k, i) => [k, i]));
 export class Tank extends Storage {
-  constructor(block) { super(block); this.shown = undefined; this.nextLook = 0; }
+  constructor(block) { super(block); this.shown = undefined; this.nextLook = 0; this.nextSide = 0; this.link = undefined; }
   capacity() { return this.d.cr ? Infinity : this.d.cap; }
   resName() { return fluidName(this.res); }
   amountText() { return `${num(this.amount)} / ${num(this.d.cap)} mB`; }
   fluidHandler() {
     return (this.h ??= { tank: this, fill: (f, m, s) => (this.claimed ? 0 : this.put(f, m, s)), drain: (f, m, s) => (this.claimed ? 0 : this.pull(f, m, s)), peek: () => (this.isEmpty() ? "" : this.res) });
   }
+  /** With a tank other add-ons can reach, what they did counts first. */
+  put(f, max, simulate, ignoreLock) { this.link?.read(); return this.link?.foreign ? 0 : super.put(f, max, simulate, ignoreLock); }
+  pull(f, max, simulate) { this.link?.read(); return super.pull(f, max, simulate); }
+  changed() { super.changed(); this.link?.write(); }
   tick(t) {
+    this.link?.read();
     super.tick(t);
     if (t < this.nextLook) return;
+    if (t >= this.nextSide) { this.nextSide = t + 20; this.connect(wantsLink(this)); }
     this.nextLook = t + 5;
     const level = this.isEmpty() ? 0 : this.d.cr ? LEVELS : Math.max(1, Math.round((this.amount / this.d.cap) * LEVELS));
     const want = level ? FLUID_INDEX.get(this.res) * 64 + level : 0;
     if (want === this.shown && t % 100 >= 5) return;
     this.show(want, level);
   }
-  activated() { super.activated(); this.nextLook = clock.t + 10; this.shown = undefined; }   // entities load a little after their chunk
+  connect(wanted) {
+    if (this.link && (!wanted || !this.link.valid)) { this.link.end(); this.link = undefined; this.shown = undefined; }
+    if (wanted && !this.link) this.link = new TankLink(this, showEntity(this, "tank_fluid", {}));
+  }
+  activated() { super.activated(); this.nextLook = clock.t + 10; this.nextSide = 0; this.shown = undefined; }
+  parked() { if (this.link?.valid) this.link.read(); this.link = undefined; }   // entities load a little after their chunk
   show(want, level) {
-    if (want) showEntity(this, "tank_fluid", { "mi:fluid": FLUID_INDEX.get(this.res), "mi:level": level });
+    if (want || this.link) showEntity(this, "tank_fluid", { "mi:fluid": want ? FLUID_INDEX.get(this.res) : 0, "mi:level": level });
     else hideEntity(this, "tank_fluid");
     this.shown = want;
   }

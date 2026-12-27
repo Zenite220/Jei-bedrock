@@ -10,6 +10,7 @@ export function showEntity(inst, type, properties) {
   for (let i = 1; i < l.length; i++) l[i].remove();
   const e = l[0] ?? inst.dim.spawnEntity(NS + type, at(inst));
   for (const [k, v] of Object.entries(properties)) if (e.getProperty(k) !== v) e.setProperty(k, v);
+  return e;
 }
 export function hideEntity(inst, type) {
   try { for (const e of find(inst, type)) e.remove(); } catch { /* the chunk is unloading */ }

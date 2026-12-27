@@ -17,7 +17,7 @@ from ui_layout import NAMELESS, SCRIPT_TEXTS, layouts, display_items, screen_tex
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 17, 0]
+VERSION = [1, 18, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -136,6 +136,8 @@ for s, b in B.items():
             storage[s] = {"k": "tank" if "capacityMb" in b else "barrel", "cap": 0 if cap == "creative" else cap, "cr": int(cap == "creative")}
         if b["class"] == "TankBlock":
             comp["minecraft:light_dampening"] = 0
+            if s in storage and not storage[s]["cr"]:
+                comp["minecraft:tags"] = comp.get("minecraft:tags", []) + ["dorios:fluid"]       # other add-ons look for a tank here, see scripts/compat/fluid.js
     if b["class"] not in STATEFUL and b["class"] != "ForgeHammerBlock":
         plain_cubes.append(f"{MI}:{s}")
     desc, ps, count = {"menu_category": CATEGORY}, [], 1
@@ -349,6 +351,24 @@ for p, t in R["pipes"].items():
           {**pipe_common, **({f"{MI}:screen": {}} if P["pipes"][p]["opensGui"] else {}), "minecraft:geometry": {"identifier": "geometry.mi.pipe.m0"}, "minecraft:material_instances": material, "minecraft:collision_box": pipe_boxes(0),
            "minecraft:selection_box": union(pipe_boxes(0), 1),
            "minecraft:item_visual": {"geometry": {"identifier": pipe_item}, "material_instances": mats({"*": t["pipe"]})}}, ps, 64, "pipe")
+# ME wires: placed, the block makes way for a cable of the port of Applied Energistics 2 (scripts/compat/ae2.js). Without that add-on it only stands there
+AE2 = load(f"{DATA}/ae2.json")
+for p, t in R["wires"].items():
+    block(p, {"menu_category": {"category": "none"}},
+          {**pipe_common, "minecraft:geometry": {"identifier": "geometry.mi.pipe.m0"}, "minecraft:material_instances": mats({"*": t, "center": t}), "minecraft:collision_box": pipe_boxes(0),
+           "minecraft:selection_box": union(pipe_boxes(0), 1), "minecraft:item_visual": {"geometry": {"identifier": pipe_item}, "material_instances": mats({"*": t})}}, kind="pipe")
+coil = lambda x: R["block:superconductor_coil"]["materials"][x]
+face = lambda t, u, v, w, h: {"uv": [u, v], "uv_size": [w, h], "material_instance": t}
+plate = lambda o, s: {"origin": o, "size": s, "uv": {d: face("end", 4, 4, 8, 8) for d in DIRS}}
+dump_pretty(f"{RP}/models/blocks/p2p_tunnel.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [{"description": {
+    "identifier": "geometry.mi.p2p_tunnel", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
+    "bones": [{"name": "tunnel", "pivot": [0, 0, 0], "cubes": [
+        {"origin": [-6, 2, -6], "size": [12, 12, 12], "uv": {d: face("*", 2, 2, 12, 12) for d in DIRS}},
+        plate([-4, 0, -4], [8, 2, 8]), plate([-4, 14, -4], [8, 2, 8]), plate([-4, 4, -8], [8, 8, 2]), plate([-4, 4, 6], [8, 8, 2]), plate([-8, 4, -4], [2, 8, 8]), plate([6, 4, -4], [2, 8, 8])]}]}]})
+block("energy_p2p_tunnel", {"menu_category": {"category": "none"}},
+      {**{k: v for k, v in pipe_common.items() if k not in (f"{MI}:pipe", "minecraft:liquid_detection")}, f"{MI}:machine": {}, "minecraft:geometry": {"identifier": "geometry.mi.p2p_tunnel"},
+       "minecraft:tags": pipe_common.get("minecraft:tags", []) + ["dorios:energy"],          # the cables of that add-on reach out to blocks with this tag
+       "minecraft:material_instances": mats({"*": coil("*"), "end": coil("up")})}, kind="pipe")
 # up to three pipes in one block: drawn by the entity pipe_bundle, the block itself is invisible
 block("pipe_bundle", {"menu_category": {"category": "none"}},
       {**pipe_common, f"{MI}:screen": {}, "minecraft:geometry": {"identifier": "geometry.mi.empty"}, "minecraft:material_instances": mats({"*": R["pipes"]["item_pipe"]["pipe"]}),
@@ -666,7 +686,7 @@ for i, v in I.items():
 module("nuclear", NUCLEAR={"maxTemp": NUC["constants"]["MAX_TEMPERATURE"], "euPerDegree": NUC["constants"]["EU_PER_DEGREE"], "fastEu": NUC["constants"]["EU_FOR_FAST_NEUTRON"]}, NUCLEAR_ITEMS=NUC_ITEMS,
        NUCLEAR_FLUIDS={k: {**nuclear(n), "product": n["product"], "amount": n["productAmount"], "prob": n["productProbability"]} for k, n in NUC["fluids"].items()})
 module("liquids", LIQUIDS=LIQUIDS)
-module("pipes", PIPES={p: {"k": v["kind"], **({"tier": CABLE.index(v["tier"])} if "tier" in v else {})} for p, v in P["pipes"].items()},
+module("pipes", PIPES={p: {"k": v["kind"], **({"tier": CABLE.index(v["tier"])} if "tier" in v else {})} for p, v in P["pipes"].items()} | {w: {"k": "me"} for w in AE2["wires"]},
        TIERS=[{"id": k, "name": v["name"], "short": v["short"], "eu": v["eu"], "max": v["maxTransfer"], "hull": f"{MI}:{v['hull']}" if v["hull"] else None} for k, v in P["cableTiers"].items()],
        PIPE_UPGRADES={f"{MI}:{k}": v for k, v in P["itemPipeUpgrades"].items()}, FLUID_NODE_MB=1000, ITEM_BASE=MISC["code"]["MIServerConfig"]["baseItemPipeTransfer"],
        ITEM_INTERVAL=MISC["code"]["MIServerConfig"]["itemPipeIntervalTicks"])
@@ -719,6 +739,8 @@ for full, ticks in MISC["furnaceFuels"].items():
     b = full.split(":")[1]
     if b in B:                                               # a block item burns only when it has an item file of its own
         item(b, {"minecraft:display_name": {"value": f"tile.{full}.name"}, "minecraft:fuel": {"duration": ticks / 20}, "minecraft:block_placer": {"block": full, "replace_block_item": True}})
+for w, v in AE2["wires"].items():                            # an item file too: only items can have a tag, and any ME wire can be dyed
+    item(w, {"minecraft:display_name": {"value": f"tile.{MI}:{w}.name"}, "minecraft:tags": {"tags": [f"{MI}:me_wires"]}, "minecraft:block_placer": {"block": f"{MI}:{w}", "replace_block_item": True}})
 crafting = build_world(module, known, TAGS, MISC, F, GEAR, VARIANTS)
 
 
@@ -753,6 +775,15 @@ bucket = lambda i: f"{MI}:{F[short(i)]['bucket']}"
 module("pneumatic", TWINS={**twins(PNC["tags"]), **{bucket(f): b for b, f in PNC["buckets"].items()}}, ALIKE=[PNC["tags"][t] for t in PNC_TAGS], INPUTS={k: v for k, v in pnc_inputs.items() if v},
        HAMMER=[[i, t] for i, _, t in tag_rows("forge_hammer", lambda r: [(0, r["ingredient"])], PNC_TAGS)], CRAFT_INPUTS={}, EXTRA=PNC["recipes"],
        BUCKETS=PNC["buckets"], POWER=PNC["power"], SLOTS=PNC["machines"])
+
+row = lambda r: [r["id"], [[r["key"][k], r["count"][k]] for k in sorted(r["key"], key="".join(r["pattern"]).index)], r["out"], r["n"],
+                 ["".join(" " if c == " " else chr(65 + sorted(r["key"], key="".join(r["pattern"]).index).index(c)) for c in p) for p in r["pattern"]]]
+for r in AE2["crafting"]:
+    name = r["id"].replace("/", "_")
+    dump_pretty(f"{BP}/recipes/{name}.json", {"format_version": "1.21.0", "minecraft:recipe_shaped": {"description": {"identifier": f"{MI}:{name}"}, "tags": ["crafting_table"], "unlock": [{"item": f"{MI}:{w}"} for w in AE2["wires"]], "pattern": r["pattern"],
+        "key": {k: {"tag": f"{MI}:me_wires"} if isinstance(v, list) else {"item": v} for k, v in r["key"].items()}, "result": {"item": r["out"], "count": r["n"]}}})
+module("ae2", CABLES={w: v["cable"] for w, v in AE2["wires"].items()}, DEVICES=AE2["devices"], TAKERS=AE2["takers"], ALIKE=[], INPUTS={}, HAMMER=[], CRAFT_INPUTS={}, EXTRA=AE2["recipes"], CRAFTS={"crafting": [row(r) for r in AE2["crafting"]]},
+       TUNNEL=f"{MI}:energy_p2p_tunnel", TUNNEL_EU=P["cableTiers"]["superconductor"]["maxTransfer"])
 
 rp = load(f"{RP}/manifest.json")
 rp["header"]["version"] = rp["modules"][0]["version"] = VERSION

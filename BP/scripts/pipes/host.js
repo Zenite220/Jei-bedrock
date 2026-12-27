@@ -8,9 +8,12 @@ import { Inst, clock, swapType, instAt, isManaged, managedAt, setCover, flush } 
 import { neighbour, energyHandler, fluidHandler, itemHandler } from "../core/neighbours.js";
 import { showEntity, hideEntity } from "../core/visual.js";
 import { seeThrough } from "./camouflage.js";
+import { cableOf, wiresWork, wireArms } from "../compat/ae2.js";
 import { IN, OUT, queue, link, unlink, resolve } from "./network.js";
 
 const ORDER = new Map(Object.keys(PIPES).map((k, i) => [k, i]));
+/** An ME wire comes first: the cable that stands for it lies in the middle of the block. */
+const first = (a, b) => (b.kind === "me") - (a.kind === "me") || ORDER.get(a.type) - ORDER.get(b.type);
 const STATES = ["mi:down", "mi:up", "mi:north", "mi:south", "mi:west", "mi:east"];
 export const BUNDLE = NS + "pipe_bundle";
 export const FILTER_SLOTS = 21;
@@ -30,6 +33,7 @@ export class Node {
     this.net = null;
   }
   canConnect(d) {
+    if (this.kind === "me") return false;                    // the cable that stands for it does that
     const h = this.kind === "electricity" ? energyHandler(this.host, d) : this.kind === "fluid" ? fluidHandler(this.host, d) : itemHandler(this.host, d);
     return !!h && (this.kind !== "electricity" || h.can(this.tier));
   }
@@ -81,6 +85,8 @@ export class PipeHost extends Inst {
     this.shown = undefined;
     this.nextLook = 0;
   }
+  /** The ME wire in this block, if there is one. */
+  get wire() { return this.nodes[0]?.kind === "me" ? this.nodes[0] : undefined; }
   nodeOf(type) { return this.nodes.find((n) => n.type === type); }
   serialize() { return { p: this.nodes.map((n) => n.save()) }; }
   deserialize(o) {
@@ -89,7 +95,7 @@ export class PipeHost extends Inst {
   }
   activated() {
     hosts.add(this);
-    for (const n of this.nodes) queue(n);
+    for (const n of this.nodes) if (n.kind !== "me") queue(n);
     if (this.fresh) {
       this.fresh = false;
       this.dirty = true;
@@ -109,6 +115,7 @@ export class PipeHost extends Inst {
   parked() { hosts.delete(this); for (const n of this.nodes) n.net?.dissolve(); }
   blockAt(d) { try { return this.dim.getBlock({ x: this.x + DX[d], y: this.y + DY[d], z: this.z + DZ[d] }); } catch { return undefined; } }
   initNode(n) {
+    if (n.kind === "me") return;
     for (let d = 0; d < 6; d++) {
       const b = this.blockAt(d);
       if (b && managedAt(b)) instAt(b);           // a pipe placed in the same tick may not have announced itself yet
@@ -118,16 +125,17 @@ export class PipeHost extends Inst {
   }
 
   // ------------------------------------------------------------ changes
-  canAdd(type) { return this.nodes.length < 3 && !this.nodeOf(type); }
+  canAdd(type) { return this.nodes.length < 3 && !this.nodeOf(type) && !(PIPES[type].k === "me" && (this.wire || this.cover)); }
   add(type) {
     const n = new Node(this, type);
     this.nodes.push(n);
-    this.nodes.sort((a, b) => ORDER.get(a.type) - ORDER.get(b.type));
+    this.nodes.sort(first);
     if (this.nodes.length === 2) swapType(this, BUNDLE);
-    queue(n);
+    if (n.kind !== "me") queue(n);
     this.initNode(n);
     this.updateConnections();
     this.connectionsChanged();
+    this.calm = false;
   }
   /** Removes one pipe with its upgrades; the caller hands out the pipe item. */
   remove(n) {
@@ -138,6 +146,7 @@ export class PipeHost extends Inst {
       hideEntity(this, "pipe_bundle");
       swapType(this, NS + this.nodes[0].type);
     }
+    if (n.kind === "me" && this.cover) this.dress(undefined);
     if (this.nodes.length) this.connectionsChanged();
     resolve();
   }
@@ -182,11 +191,12 @@ export class PipeHost extends Inst {
     this.refresh();
   }
   /** Bundles and pipes behind glass are drawn by an entity. */
-  byEntity() { return this.cover ? seeThrough(this.cover) : this.nodes.length > 1; }
-  mask(n) { let m = n.links; for (const d in n.conns) m |= 1 << d; return m; }
+  byEntity() { return this.wire ? this.nodes.length > 1 : this.cover ? seeThrough(this.cover) : this.nodes.length > 1; }
+  mask(n) { let m = n.kind === "me" ? this.arms ?? 0 : n.links; for (const d in n.conns) m |= 1 << d; return m; }
   /** PipePartBuilder.getRenderType */
   renderType(slot, d) {
     const n = this.nodes[slot];
+    if (n.kind === "me") return 0;
     if (n.conns[d]) return 1;
     if (!(n.links & (1 << d))) return 0;
     let before = 0;
@@ -197,6 +207,7 @@ export class PipeHost extends Inst {
     return 1;
   }
   refresh() {
+    if (this.wire && this.nodes.length === 1) return;
     if (this.nodes.length === 1 && !this.cover) {
       const m = this.mask(this.nodes[0]);
       if (m === this.shown) return;
@@ -208,15 +219,17 @@ export class PipeHost extends Inst {
   }
   tick(t) {
     this.calm = true;
+    if (this.wire && !this.cover && wiresWork()) this.dress(cableOf(this.wire.type));
     if (t < this.nextLook) { this.calm = this.nextLook - t > 5; return; }
     if (!this.byEntity()) return;
-    this.nextLook = t + 100;
+    this.nextLook = t + (this.wire ? 20 : 100);
+    if (this.wire) this.arms = wireArms(this.block);
     const p = {};
     for (let i = 0; i < 3; i++) {
       const n = this.nodes[i];
       let a = 0;
       for (let d = 5; n && d >= 0; d--) a = a * 5 + this.renderType(i, d);
-      p["mi:t" + i] = n ? ORDER.get(n.type) + 1 : 0;
+      p["mi:t" + i] = n && n.kind !== "me" ? ORDER.get(n.type) + 1 : 0;
       p["mi:a" + i] = a;
     }
     showEntity(this, "pipe_bundle", p);
@@ -237,7 +250,14 @@ export class PipeHost extends Inst {
     const o = [(eye.x - this.x) * 16, (eye.y - this.y) * 16, (eye.z - this.z) * 16];
     const v = [(point.x - this.x) * 16 - o[0], (point.y - this.y) * 16 - o[1], (point.z - this.z) * 16 - o[2]];
     let best, near = Infinity;
-    const parts = this.parts();
+    let parts = this.parts();
+    if (this.wire && this.nodes.length > 1) {                // only the small middle of the cable can be clicked: the pipe closest to that line is meant, never the wire
+      parts = parts.filter((p) => p.n.kind !== "me");
+      const len = Math.hypot(...v), away = (b) => { const c = [0, 1, 2].map((i) => (b[i] + b[i + 3]) / 2 - o[i]), k = c.reduce((s, x, i) => s + x * v[i], 0) / len; return Math.sqrt(Math.max(0, c.reduce((s, x) => s + x * x, 0) - k * k)); };
+      for (const p of parts) p.far = Math.min(...p.boxes.map(away));
+      parts.sort((a, b) => (b.d !== undefined && !!b.n.conns[b.d]) - (a.d !== undefined && !!a.n.conns[a.d]) || a.far - b.far);
+      face = -1;
+    }
     for (const p of parts) for (const b of p.boxes) {
       let lo = 0, hi = Infinity;
       for (let i = 0; i < 3; i++) {

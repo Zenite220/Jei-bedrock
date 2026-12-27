@@ -35,7 +35,7 @@ def data(f, n):
 CATS, LAYS, _ = J.categories()
 NAMES, FLUIDS, SHAPES = data("book", "NAMES"), data("fluids", "FLUIDS"), data("shapes", "SHAPES")
 DRAWN, FLAT = set(json.loads(re.search(r'DRAWN = (".*?");', open(f"{ROOT}/BP/scripts/data/icons.js", encoding="utf-8").read())[1]).split("|")), data("icons", "FLAT")
-ITEMS = [i for i in NAMES if i.startswith(MI + ":")]
+ITEMS = [i for i in NAMES if i.startswith(MI + ":") and not re.search(r":(\w+_)?me_wire$|:energy_p2p_tunnel$", i)]      # those exist for the port of Applied Energistics 2; a list without a script cannot know whether it is there
 many = lambda x: [x] if isinstance(x, str) else x
 
 # ---------------------------------------------------------------- every recipe: (category, id, [(ids, n, chance)] in, out, fluids in, fluids out, grid, BE/t, ticks)

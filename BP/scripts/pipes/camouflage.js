@@ -5,10 +5,12 @@ import { FULL_BLOCKS, SEE_THROUGH } from "../data/camouflage.js";
 import { NS, tr, join, itemName, spawn, isCreative, heldItem, inventoryOf, actionBar } from "../core/util.js";
 import { covers, coverKey, setCover, instAt, heartbeat, discard, isManaged, managedAt } from "../core/world.js";
 import { fetchItems } from "../ui/forms.js";
+import { isWire, followWire } from "../compat/ae2.js";
 
 const FULL = new Set(FULL_BLOCKS), CLEAR = new Set(SEE_THROUGH);
 const plain = (id) => (id.startsWith("minecraft:") ? id.slice(10) : id);
-export const seeThrough = (cover) => CLEAR.has(plain(cover.n));
+/** The cable of another add-on that stands for an ME wire leaves the pipes beside it visible, see compat/ae2.js. */
+export const seeThrough = (cover) => CLEAR.has(plain(cover.n)) || isWire(cover.n);
 export const coverable = (block) => FULL.has(plain(block.typeId)) && !managedAt(block);
 /** What a block looks like. Leaves are kept from decaying, as a disguised pipe never does. */
 export function coverOf(block) {
@@ -32,7 +34,7 @@ export function pickCover(player, cover) {
 }
 /** PipeBlockEntity.tryApplyCamouflage: takes one of the block from the player. */
 export function applyCover(player, host, cover) {
-  if (host.gone || (host.cover && equal(host.cover, cover))) return;
+  if (host.gone || host.wire || (host.cover && equal(host.cover, cover))) return;
   const other = host.cover?.n !== cover.n, item = stackOf(cover);
   if (!item) return;
   if (other && !isCreative(player) && !fetchItems(player, item.typeId, 1)) { actionBar(player, join("§c", tr("ConfigCardNoCamouflageInInventory", nameOf(cover)))); return; }
@@ -58,6 +60,7 @@ export function breakCovered(player, block) {
 
 /** The covering block changed without a player's hand: grass died, copper turned green, an enderman or a piston took it. */
 function follow(host, block) {
+  if (host.wire) { followWire(host, block); return; }
   if (block.typeId === "minecraft:moving_block") return;
   if (FULL.has(plain(block.typeId))) setCover(host, coverOf(block));
   else if (block.isAir || block.isLiquid) host.dress(undefined);
@@ -83,6 +86,6 @@ export function startCamouflage() {
     }
   }, 1);
   world.afterEvents.blockExplode.subscribe(({ block, dimension }) => {
-    if (covers.has(coverKey(dimension.id, block.x, block.y, block.z)) && !isManaged(block.typeId)) discard(instAt(block), undefined, true);
+    if (covers.has(coverKey(dimension.id, block.x, block.y, block.z)) && !isManaged(block.typeId)) { const h = instAt(block); if (h.wire) followWire(h, block); else discard(h, undefined, true); }
   });
 }

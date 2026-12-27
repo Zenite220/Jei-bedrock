@@ -60,7 +60,7 @@ for r in load(f"{DATA}/recipes/crafting_shapeless.json"):
             seen.add((r["id"], *l))
 
 # ---- the other way round: what Mekanism makes from ingots, dusts... also takes those of this port
-grid = lambda pattern, key: "/".join(",".join(key[c]["item"] if c != " " else "" for c in row) for row in pattern)
+grid = lambda pattern, key: "/".join(",".join((key[c].get("item") or key[c]["tag"]) if c != " " else "" for c in row) for row in pattern)
 bag = lambda l: "+".join(sorted(x["item"] for x in l for _ in range(x.get("count", 1))))
 mine, others = {}, 0
 for f in os.listdir(f"{ROOT}/BP/recipes"):

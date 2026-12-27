@@ -17,6 +17,7 @@ import { baseOf, gearAtStorage, gearAtTank, takesEnergy, takesFluid, toolUse } f
 import { hammerForm } from "../ui/gear.js";
 import { beckon, hostOf, startHosts, GUI } from "../ui/host.js";
 import { upgradeToSteel, wax } from "./upgrade.js";
+import { ofCable, takesMemoryCard, useMemoryCard, wireHoldsParts } from "../compat/ae2.js";
 import { scoop } from "./liquids.js";
 
 const WRENCH = NS + "wrench", CARD = NS + "config_card", LUBRICANT = NS + "lubricant", HAMMER = NS + "forge_hammer";
@@ -44,8 +45,10 @@ function plan(player, block, item, face, at) {
   if (managed) {
     const inst = lookup(block.dimension.id, block.x, block.y, block.z);
     if (!inst) return () => { instAt(block); };                       // not announced yet: load it, the next click works
-    if (inst.cover) return coveredUse(player, inst, block, item, face, sneak, pipe, act);
-    if (id === CARD && !sneak && inst instanceof PipeHost && readCard(item)?.k === "camo") return act((i) => applyCover(player, i, readCard(item)));
+    if (inst.cover && !inst.wire) return coveredUse(player, inst, block, item, face, sneak, pipe, act);
+    if (inst.wire && inst.cover && (!ofCable(at) || (id && !id.startsWith(NS)))) return undefined;      // buses, covers and items of the other add-on
+    if (id === CARD && !sneak && inst instanceof PipeHost && !inst.wire && readCard(item)?.k === "camo") return act((i) => applyCover(player, i, readCard(item)));
+    if (takesMemoryCard(id, inst)) return act((i) => useMemoryCard(player, i));
     if (id === WRENCH) return act((i) => wrench(player, i, face, at, i instanceof PipeHost ? i.hit(eye, point, face) : undefined, sneak, point));
     if (id && !sneak && baseOf(id)) {
       const tank = takesFluid(id) && tankOf(inst);
@@ -55,6 +58,7 @@ function plan(player, block, item, face, at) {
     if (id === NS + "steel_upgrade" && inst instanceof Machine && upgradeToSteel(player, inst, true)) return act((i) => upgradeToSteel(player, i));
     if (inst instanceof PipeHost) {
       const part = inst.hit(eye, point, face);
+      if (part.n.kind === "me") return pipe ? placePipe(player, block, face, pipe) : undefined;      // the other add-on's cable: its parts, its tools
       const conn = part.d === undefined ? undefined : part.n.conns[part.d];
       const opens = conn && part.n.kind !== "electricity";
       if (opens && id === CARD) return act((i) => useCard(player, i, part.n, part.d, sneak));
@@ -148,6 +152,7 @@ function installModule(player, m, kind, id) {
 // ------------------------------------------------------------------ wrench
 function wrench(player, inst, face, at, part, sneak, point) {
   if (inst instanceof PipeHost) {
+    if (part.n.kind === "me" && (!sneak || wireHoldsParts(inst.block))) { if (sneak) actionBar(player, tr("be.WireHoldsParts")); return; }
     if (sneak) {
       const last = inst.nodes.length === 1, dim = inst.dim;
       if (last) { discard(inst, undefined, false); part.n.net?.dissolve(); dropUpgrades(part.n); inst.block.setType("minecraft:air"); }
@@ -362,6 +367,7 @@ export function registerEvents() {
   // Java never lets a player mine a filled barrel from the side: use the top, the bottom or a wrench
   world.beforeEvents.playerBreakBlock.subscribe((e) => {
     if (!isManaged(e.block.typeId) && managedAt(e.block)) {
+      if (lookup(e.block.dimension.id, e.block.x, e.block.y, e.block.z)?.wire) return;      // broken like any cable of that add-on, see compat/ae2.js
       e.cancel = true;
       const { player, block } = e;
       system.run(() => { breakCovered(player, block); if (player.isValid) wearTool(player); });

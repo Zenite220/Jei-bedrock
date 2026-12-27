@@ -727,6 +727,9 @@
   "mi.block.pipes.black_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/black_item_pipe/pipe"
   },
+  "mi.block.pipes.black_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/black_me_wire/pipe"
+  },
   "mi.block.pipes.blue_fluid_pipe.block": {
    "textures": "textures/mi/block/pipes/blue_fluid_pipe/block"
   },
@@ -757,6 +760,9 @@
   "mi.block.pipes.blue_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/blue_item_pipe/pipe"
   },
+  "mi.block.pipes.blue_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/blue_me_wire/pipe"
+  },
   "mi.block.pipes.brown_fluid_pipe.block": {
    "textures": "textures/mi/block/pipes/brown_fluid_pipe/block"
   },
@@ -786,6 +792,9 @@
   },
   "mi.block.pipes.brown_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/brown_item_pipe/pipe"
+  },
+  "mi.block.pipes.brown_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/brown_me_wire/pipe"
   },
   "mi.block.pipes.copper_cable.block": {
    "textures": "textures/mi/block/pipes/copper_cable/block"
@@ -828,6 +837,9 @@
   },
   "mi.block.pipes.cyan_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/cyan_item_pipe/pipe"
+  },
+  "mi.block.pipes.cyan_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/cyan_me_wire/pipe"
   },
   "mi.block.pipes.electrum_cable.block": {
    "textures": "textures/mi/block/pipes/electrum_cable/block"
@@ -880,6 +892,9 @@
   "mi.block.pipes.gray_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/gray_item_pipe/pipe"
   },
+  "mi.block.pipes.gray_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/gray_me_wire/pipe"
+  },
   "mi.block.pipes.green_fluid_pipe.block": {
    "textures": "textures/mi/block/pipes/green_fluid_pipe/block"
   },
@@ -909,6 +924,9 @@
   },
   "mi.block.pipes.green_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/green_item_pipe/pipe"
+  },
+  "mi.block.pipes.green_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/green_me_wire/pipe"
   },
   "mi.block.pipes.item_pipe.block": {
    "textures": "textures/mi/block/pipes/item_pipe/block"
@@ -961,6 +979,9 @@
   "mi.block.pipes.light_blue_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/light_blue_item_pipe/pipe"
   },
+  "mi.block.pipes.light_blue_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/light_blue_me_wire/pipe"
+  },
   "mi.block.pipes.light_gray_fluid_pipe.block": {
    "textures": "textures/mi/block/pipes/light_gray_fluid_pipe/block"
   },
@@ -990,6 +1011,9 @@
   },
   "mi.block.pipes.light_gray_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/light_gray_item_pipe/pipe"
+  },
+  "mi.block.pipes.light_gray_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/light_gray_me_wire/pipe"
   },
   "mi.block.pipes.lime_fluid_pipe.block": {
    "textures": "textures/mi/block/pipes/lime_fluid_pipe/block"
@@ -1021,6 +1045,9 @@
   "mi.block.pipes.lime_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/lime_item_pipe/pipe"
   },
+  "mi.block.pipes.lime_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/lime_me_wire/pipe"
+  },
   "mi.block.pipes.magenta_fluid_pipe.block": {
    "textures": "textures/mi/block/pipes/magenta_fluid_pipe/block"
   },
@@ -1050,6 +1077,12 @@
   },
   "mi.block.pipes.magenta_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/magenta_item_pipe/pipe"
+  },
+  "mi.block.pipes.magenta_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/magenta_me_wire/pipe"
+  },
+  "mi.block.pipes.me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/me_wire/pipe"
   },
   "mi.block.pipes.orange_fluid_pipe.block": {
    "textures": "textures/mi/block/pipes/orange_fluid_pipe/block"
@@ -1081,6 +1114,9 @@
   "mi.block.pipes.orange_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/orange_item_pipe/pipe"
   },
+  "mi.block.pipes.orange_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/orange_me_wire/pipe"
+  },
   "mi.block.pipes.pink_fluid_pipe.block": {
    "textures": "textures/mi/block/pipes/pink_fluid_pipe/block"
   },
@@ -1110,6 +1146,9 @@
   },
   "mi.block.pipes.pink_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/pink_item_pipe/pipe"
+  },
+  "mi.block.pipes.pink_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/pink_me_wire/pipe"
   },
   "mi.block.pipes.platinum_cable.block": {
    "textures": "textures/mi/block/pipes/platinum_cable/block"
@@ -1147,6 +1186,9 @@
   "mi.block.pipes.purple_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/purple_item_pipe/pipe"
   },
+  "mi.block.pipes.purple_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/purple_me_wire/pipe"
+  },
   "mi.block.pipes.red_fluid_pipe.block": {
    "textures": "textures/mi/block/pipes/red_fluid_pipe/block"
   },
@@ -1176,6 +1218,9 @@
   },
   "mi.block.pipes.red_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/red_item_pipe/pipe"
+  },
+  "mi.block.pipes.red_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/red_me_wire/pipe"
   },
   "mi.block.pipes.silver_cable.block": {
    "textures": "textures/mi/block/pipes/silver_cable/block"
@@ -1225,6 +1270,9 @@
   "mi.block.pipes.white_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/white_item_pipe/pipe"
   },
+  "mi.block.pipes.white_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/white_me_wire/pipe"
+  },
   "mi.block.pipes.yellow_fluid_pipe.block": {
    "textures": "textures/mi/block/pipes/yellow_fluid_pipe/block"
   },
@@ -1254,6 +1302,9 @@
   },
   "mi.block.pipes.yellow_item_pipe.pipe": {
    "textures": "textures/mi/block/pipes/yellow_item_pipe/pipe"
+  },
+  "mi.block.pipes.yellow_me_wire.pipe": {
+   "textures": "textures/mi/block/pipes/yellow_me_wire/pipe"
   },
   "mi.block.plasma_handling_iridium_machine_casing": {
    "textures": "textures/mi/block/plasma_handling_iridium_machine_casing"

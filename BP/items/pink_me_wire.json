@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modern_industrialization:pink_me_wire",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "tile.modern_industrialization:pink_me_wire.name"
+      },
+      "minecraft:tags": {
+        "tags": [
+          "modern_industrialization:me_wires"
+        ]
+      },
+      "minecraft:block_placer": {
+        "block": "modern_industrialization:pink_me_wire",
+        "replace_block_item": true
+      }
+    }
+  }
+}

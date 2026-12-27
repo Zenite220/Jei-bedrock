@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Packs BP/ and RP/ with licence, attribution and guide into dist/Modern_Industrialization_Complete.mcaddon, and
-compat/Mekanism_* into dist/Modern_Industrialization_Mekanism.mcaddon.
+compat/Mekanism_RP into dist/Modern_Industrialization_Mekanism_List.mcpack (see tools/build_compat.py).
 
 What the game never asks for stays out of the archives: pictures and texts of the Java mod that nothing here shows (they are kept in RP/,
 because the checklist compares them with the jar), and the blanks in the JSON files. build/packed/ holds what was packed, for the tests
@@ -70,8 +70,7 @@ gone = unused()
 print("left out because nothing uses it:", len(gone[0]), "pictures,", len(gone[1]) + len(gone[2]), "names of textures,", len(gone[3]), "texts")
 slim("BP", OUT + "/BP")
 slim("RP", OUT + "/RP", gone)
-for p_ in ("Mekanism_BP", "Mekanism_RP", "AE2_BP"):
-    slim("compat/" + p_, f"{OUT}/compat/{p_}")
+slim("compat/Mekanism_RP", OUT + "/compat/Mekanism_RP")
 asked = "".join(open(f, encoding="utf-8").read() for f in glob.glob(OUT + "/?P/**/*.js*", recursive=True) if "/recipes/" not in f)
 lost = [p for p in set(re.findall(r"textures/[\w/.\-]+", asked)) if os.path.exists(f"{ROOT}/RP/{p}.png") and not os.path.exists(f"{OUT}/RP/{p}.png")]
 assert not lost, lost[:9]
@@ -86,20 +85,19 @@ def add(z, path, name):
         z.writestr(info, f.read(), compresslevel=9)
 
 
-def pack(name, folders):
-    out = f"{ROOT}/dist/{name}.mcaddon"
+def pack(name, folders, kind="mcaddon"):
+    out = f"{ROOT}/dist/{name}.{kind}"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for src, to in folders.items():
             for d, dirs, files in os.walk(f"{OUT}/{src}"):
                 dirs.sort()
                 for f in sorted(files):
                     full = os.path.join(d, f)
-                    add(z, full, f"{to}/" + os.path.relpath(full, f"{OUT}/{src}").replace(os.sep, "/"))
+                    add(z, full, to + os.path.relpath(full, f"{OUT}/{src}").replace(os.sep, "/"))
             for f in ("LICENSE", "NOTICE.md"):
-                add(z, f"{ROOT}/{f}", f"{to}/{f}")
+                add(z, f"{ROOT}/{f}", to + f)
     print(out, os.path.getsize(out), "bytes, version", ".".join(map(str, load(f"{ROOT}/{next(iter(folders))}/manifest.json")["header"]["version"])))
 
 
-pack("Modern_Industrialization_Complete", {"BP": "MI_BP", "RP": "MI_RP"})
-pack("Modern_Industrialization_AE2", {"compat/AE2_BP": "MI_AE2_BP"})
-pack("Modern_Industrialization_Mekanism", {"compat/Mekanism_BP": "MI_Mekanism_BP", "compat/Mekanism_RP": "MI_Mekanism_RP"})
+pack("Modern_Industrialization_Complete", {"BP": "MI_BP/", "RP": "MI_RP/"})
+pack("Modern_Industrialization_Mekanism_List", {"compat/Mekanism_RP": ""}, "mcpack")

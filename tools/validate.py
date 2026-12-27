@@ -369,7 +369,7 @@ known_ = lambda i: i in book_names_ if i.startswith(MI + ":") else i.startswith(
 book_names_ = json.loads(re.search(r"export const NAMES = (.*?);\n", open(f"{BP}/scripts/data/book.js", encoding="utf-8").read())[1])
 check("Applied Energistics 2: every ME wire and the tunnel have a block and a name; the recipes name existing things", [i for i in FOR_AE2 if short(i) not in have or i not in book_names_]
       + [(t, i) for t, l in AE2["recipes"].items() for r in l for x in [*r[3], *r[4]] for i in (x[0] if isinstance(x[0], list) else [x[0]]) if not known_(i)], len(FOR_AE2) + sum(map(len, AE2["recipes"].values())))
-check("no definition of the main pack names an item of another add-on", [os.path.relpath(f, ROOT) for d in ("blocks", "items", "recipes", "entities", "loot_tables", "trading", "features") for f in glob.glob(f"{BP}/{d}/**/*.json", recursive=True) if re.search(r'"(applied_energistics_2|mekanism|pneumaticcraft):', open(f, encoding="utf-8").read())], 7)
+check("no definition of the main pack names an item of another add-on", [os.path.relpath(f, ROOT) for d in ("blocks", "items", "recipes", "entities", "loot_tables", "trading", "features") for f in glob.glob(f"{BP}/{d}/**/*.json", recursive=True) if "/recipes/with_" not in f and re.search(r'"(applied_energistics_2|mekanism(tools|generators)?|pneumaticcraft):', open(f, encoding="utf-8").read())], 7)
 
 
 def book_names():
@@ -603,19 +603,18 @@ check("pictures of the forms exist", [x for x in wanted if not x.endswith("/") a
 
 # ---- the Mekanism add-on
 MK = load(f"{DATA}/mekanism.json")
-cf = {f: load(f) for f in glob.glob(ROOT + "/compat/Mekanism_BP/recipes/*.json")}
+cf = {f: load(f) for f in glob.glob(BP + "/recipes/with_mekanism/*.json")}
 named = [(os.path.basename(f), i) for f, r in cf.items() for i in re.findall(r'"item": ?"([^"]+)"', json.dumps(r))]
-check("the pack for Mekanism names existing items", [x for x in named if x[1].startswith("modern_industrialization:") and x[1].split(":")[1] not in ifiles and x[1].split(":")[1] not in bfiles], len(named))
-check("and has the version of the main pack", [] if load(ROOT + "/compat/Mekanism_BP/manifest.json")["dependencies"][0] == {k: load(BP + "/manifest.json")["header"][k] for k in ("uuid", "version")} else ["manifest"], 1)
-check("no file of the main pack needs Mekanism", [f for d in ("recipes", "items", "blocks", "loot_tables") for f in glob.glob(f"{BP}/{d}/**/*.json", recursive=True) if "mekanism:" in open(f).read()], 1)
+check("the recipes for Mekanism name existing items, and each needs one of Mekanism, so that it is gone without it", [x for x in named if x[1].startswith("modern_industrialization:") and x[1].split(":")[1] not in ifiles and x[1].split(":")[1] not in bfiles] + [f for f, r in cf.items() if not re.search(r'"mekanism(tools|generators)?:', json.dumps(r))], len(named))
+check("only the recipes in with_mekanism name things of Mekanism", [f for d in ("recipes", "items", "blocks", "loot_tables") for f in glob.glob(f"{BP}/{d}/**/*.json", recursive=True) if "/recipes/with_mekanism/" not in f and re.search(r"mekanism(tools|generators)?:", open(f).read())], 1)
 
-# ---- the extra pack for Applied Energistics 2
+# ---- the recipes for Applied Energistics 2
 AE = load(f"{DATA}/ae2.json")
-cf = {f: load(f)["minecraft:recipe_shaped"] for f in glob.glob(ROOT + "/compat/AE2_BP/recipes/*.json")}
+cf = {f: load(f)["minecraft:recipe_shaped"] for f in glob.glob(BP + "/recipes/with_ae2/*.json")}
 named = [(os.path.basename(f), i) for f, r in cf.items() for i in re.findall(r'"item": ?"([^"]+)"', json.dumps(r))]
-check("the pack for Applied Energistics 2 has all 17 recipes and names existing items", [x for x in named if x[1].startswith("modern_industrialization:") and x[1].split(":")[1] not in {**ifiles, **bfiles}]
+check("the recipes for Applied Energistics 2: all 17, with existing items, each with one of that add-on", [x for x in named if x[1].startswith("modern_industrialization:") and x[1].split(":")[1] not in {**ifiles, **bfiles}]
       + [r["id"] for r in AE["crafting_with_theirs"] if sum(x["result"]["item"] == r["out"] for x in cf.values()) < 17]
-      + ([] if load(ROOT + "/compat/AE2_BP/manifest.json")["dependencies"][0] == {k: load(BP + "/manifest.json")["header"][k] for k in ("uuid", "version")} else ["manifest"]), len(cf))
+      + [f for f, r in cf.items() if "applied_energistics_2:" not in json.dumps(r["key"])], len(cf))
 
 # ---- the PneumaticCraft add-on
 PN = load(f"{DATA}/pneumatic.json")

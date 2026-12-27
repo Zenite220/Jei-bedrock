@@ -22,7 +22,6 @@ export function joinRecipes() {
   if (here.mekanism) join(MEKANISM);
   if (here.pneumatic) join(PNEUMATIC);
   if (here.ae2) join(AE2);
-  if (here.ae2 && ItemTypes.get("modern_industrialization:pack_for_ae2")) for (const [type, rows] of Object.entries(AE2.CRAFTS_PACK)) CRAFT[type].push(...rows);
 }
 function join({ ALIKE, INPUTS, HAMMER, CRAFT_INPUTS, EXTRA, CRAFTS = {} }) {
   const more = (l, k, tag) => { l[k] = [...new Set([l[k], ALIKE[tag]].flat())]; };

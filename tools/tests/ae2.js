@@ -22,7 +22,7 @@ test("every id this port knows exists", async (t) => {
   t.eq([...new Set(ids)].filter((i) => !ItemTypes.get(i)), [], "items");
   // in version 1.0.388 the game itself refuses the blocks of the crafting CPUs (too many entries in bone_visibility)
   t.eq([...DEVICES, ...TAKERS, ...Object.values(CABLES)].filter((i) => !BlockTypes.get(i) && !/:(crafting_(unit|accelerator|monitor)|\d+k_crafting_storage)$/.test(i)), [], "blocks");
-  t.eq(Object.values(EXTRA).flat().length + CRAFTS.crafting.length, 184 - 17 + 1, "recipes");
+  t.eq(Object.values(EXTRA).flat().length + CRAFTS.crafting.length, 184 + 1, "recipes");
   for (const [type, rows] of Object.entries(EXTRA)) for (const r of rows) t.eq(recipeBook(type).all.filter((x) => x[0] === r[0]).length, 1, r[0]);
 });
 

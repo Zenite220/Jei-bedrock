@@ -1,0 +1,37 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modern_industrialization:compat_ae2_dyes_red_craft_me_wire_direct_orange"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "pattern": [
+      "qCq",
+      "GdG",
+      "qCq"
+    ],
+    "key": {
+      "C": {
+        "item": "modern_industrialization:bronze_curved_plate"
+      },
+      "G": {
+        "item": "applied_energistics_2:orange_glass_cable"
+      },
+      "d": {
+        "item": "minecraft:red_dye"
+      },
+      "q": {
+        "item": "applied_energistics_2:quartz_fiber"
+      }
+    },
+    "result": {
+      "item": "modern_industrialization:red_me_wire",
+      "count": 16
+    }
+  }
+}

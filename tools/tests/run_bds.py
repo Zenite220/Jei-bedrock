@@ -6,12 +6,13 @@
 terrain.js runs in a normally generated world, all others in a flat one. shipped.js is no suite: it loads the packs exactly as they ship, in a world without experiments, and expects a clean log.
 suite.js:2 runs the suite twice on the same world (a real server stop and start in between). The server folder is
 only read; instances live in build/bds/. MEKANISM=/path/to/unpacked/addon (Mekanism_BP and Mekanism_RP) adds that add-on
-to the world of mekanism*.js, which needs it, and compat/Mekanism_BP; that add-on's own log errors do not count.
+to the world of mekanism*.js, which needs it; that add-on's own log errors do not count.
 PNEUMATIC=/path/to/unpacked/addon (BP and RP) does the same for pneumatic.js and the PneumaticCraft add-on. AE2=/path/to/unpacked/addon (ABK_BP and
 ABK_RP) does it for ae2*.js and Project Energistics, PIPEZ=/path/to/unpacked/addon (Pipez_BP and Pipez_RP) for pipez*.js. PORT=20000 and SLOTS=/folder let several callers
 share a computer: other ports, and three servers at most between them. Exits non-zero when a test fails, a suite does not finish, or the content
 log or the scripts report an error."""
 import fcntl
+import glob
 import json
 import os
 import re
@@ -81,21 +82,17 @@ def prepare(suite, port):
         for n, x in (("behavior", "BP"), ("resource", "RP")):
             shutil.copytree(f"{os.environ['AE2']}/ABK_{x}", f"{w}/{n}_packs/m")
             more[n].append(f"{w}/{n}_packs/m")
-        shutil.copytree(PACKS + "/compat/AE2_BP" if os.path.isdir(PACKS + "/compat") else ROOT + "/compat/AE2_BP", w + "/behavior_packs/c")
-        more["behavior"].append(w + "/behavior_packs/c")
         shutil.copy(HERE + "/ae2_probe.js", w + "/behavior_packs/m/scripts/")          # the copy for the test only
         open(w + "/behavior_packs/m/scripts/main.js", "a").write('\nimport "./ae2_probe.js";\n')
     if suite.startswith("mekanism"):
         for n, x in (("behavior", "BP"), ("resource", "RP")):
             shutil.copytree(f"{os.environ['MEKANISM']}/Mekanism_{x}", f"{w}/{n}_packs/m")
             more[n].append(f"{w}/{n}_packs/m")
-        if os.path.isdir(PACKS + "/compat/Mekanism_BP"):
-            shutil.copytree(PACKS + "/compat/Mekanism_BP", w + "/behavior_packs/c")
-            more["behavior"].append(w + "/behavior_packs/c")
+        if os.path.isdir(PACKS + "/compat/Mekanism_RP"):
             shutil.copytree(PACKS + "/compat/Mekanism_RP", w + "/resource_packs/c")
             more["resource"].append(w + "/resource_packs/c")
-    if os.path.isdir(w + "/behavior_packs/c"):
-        rs = [v for f in sorted(os.listdir(w + "/behavior_packs/c/recipes")) for k, v in json.load(open(f"{w}/behavior_packs/c/recipes/{f}")).items() if k != "format_version"]
+    if os.path.isdir(bp + "/scripts/tests"):
+        rs = [v for x in ("mekanism", "ae2") if suite.startswith(x) or suite == "absent.js" for f in sorted(glob.glob(f"{bp}/recipes/with_{x}/*.json")) for k, v in json.load(open(f)).items() if k != "format_version"]
         open(bp + "/scripts/tests/compat_recipes.js", "w").write(f"export const COMPAT = {json.dumps(rs)};\n")
     for n, p in (("behavior", bp), ("resource", rp)):
         hs = [json.load(open(q + "/manifest.json"))["header"] for q in [p, *more[n]]]
@@ -153,17 +150,24 @@ def run(d, n, until, more):
 SHOW = r"PROBE (?!ok|END)|ERROR|\[MI\]|\[(Blocks|Item|Recipes|Json|Molang|Texture|Geometry|Entity|Components)\]"
 
 
+def expected(name, line):
+    """The game leaves out recipes that name items of an add-on that is not in the world, and says so."""
+    m = re.search(r"\[Recipes\] recipes/with_(mekanism|ae2)/.*(missing or invalid, can't make the recipe|Recipe result malformed|is missing \(unknown\) ingredient)", line)
+    return bool(m) and not name.startswith(m[1])
+
+
 def suite(job):
     i, spec = job
     name, _, times = spec.partition(":")
     d, out, bad, t = prepare(name, int(os.environ.get("PORT", 20000)) + 10 * i), [], False, time.time()
+    clean = lambda x: "\n".join(line for line in x.splitlines() if not expected(name, line))
     if name == "shipped.js":
-        x = start(d, 0, "Server started.", 5)
+        x = clean(start(d, 0, "Server started.", 5))
         out = [re.sub(r"^\[\S+ \S+ ", "", line)[:900] for line in x.splitlines() if re.search(r" (WARN|ERROR)\]", line)]
         bad = bool(out) or "Server started." not in x
         times = 0
     for n in range(int(times if times != "" else 1)):
-        x = start(d, n)
+        x = clean(start(d, n))
         if name.startswith(("mekanism", "ae2", "pipez")):
             x = "\n".join(line for line in x.splitlines() if "PROBE" in line or "modern_industrialization" in line or "[MI]" in line or "Scripting" in line)
         out += [re.sub(r"^\[\S+ \S+ ", "", line)[:900] for line in x.splitlines() if re.search(SHOW, line)]
@@ -174,6 +178,6 @@ def suite(job):
 
 
 names = [n if ".js" in n else n + ".js" for n in sys.argv[1:]]                        # the name decides the world, so "terrain" has to mean terrain.js
-jobs = list(enumerate(names or ["screens.js", "extras.js", "multiblocks.js", "factory.js", "coverage.js", "controllers.js", "crafting.js", "multiplayer.js", "terrain.js", "machines.js", "recipes.js", "pipes.js", "players.js", "gear.js", "world.js", "persist.js:2", "tablet.js", "guide.js", "viewer.js", "energy.js", "liquids.js", "single.js", "single_persist.js:2", "multi.js", "reactor.js", "multi_persist.js:2", "pipework.js", "pipefill.js", "life.js:2", "filter_persist.js:2", "storage.js", "clicks.js", "modules.js", "tools.js", "blocks.js", "blocks_more.js", "texts.js", "progression.js", "shipped.js"]))
+jobs = list(enumerate(names or ["screens.js", "extras.js", "multiblocks.js", "factory.js", "coverage.js", "controllers.js", "crafting.js", "multiplayer.js", "terrain.js", "machines.js", "recipes.js", "pipes.js", "players.js", "gear.js", "world.js", "persist.js:2", "tablet.js", "guide.js", "viewer.js", "energy.js", "liquids.js", "absent.js", "single.js", "single_persist.js:2", "multi.js", "reactor.js", "multi_persist.js:2", "pipework.js", "pipefill.js", "life.js:2", "filter_persist.js:2", "storage.js", "clicks.js", "modules.js", "tools.js", "blocks.js", "blocks_more.js", "texts.js", "progression.js", "shipped.js"]))
 with ThreadPoolExecutor(max(1, min(3, (os.cpu_count() or 2) - 1))) as ex:
     sys.exit(any(list(ex.map(suite, jobs))))

@@ -17,7 +17,7 @@ from ui_layout import NAMELESS, SCRIPT_TEXTS, layouts, display_items, screen_tex
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 20, 0]
+VERSION = [1, 21, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -803,7 +803,7 @@ for r in AE2["crafting"]:
     name = r["id"].replace("/", "_")
     dump_pretty(f"{BP}/recipes/{name}.json", {"format_version": "1.21.0", "minecraft:recipe_shaped": {"description": {"identifier": f"{MI}:{name}"}, "tags": ["crafting_table"], "unlock": [{"item": f"{MI}:{w}"} for w in AE2["wires"]], "pattern": r["pattern"],
         "key": {k: {"tag": f"{MI}:me_wires"} if isinstance(v, list) else {"item": v} for k, v in r["key"].items()}, "result": {"item": r["out"], "count": r["n"]}}})
-module("ae2", CABLES={w: v["cable"] for w, v in AE2["wires"].items()}, DEVICES=AE2["devices"], TAKERS=AE2["takers"], ALIKE=[], INPUTS={}, HAMMER=[], CRAFT_INPUTS={}, EXTRA=AE2["recipes"], CRAFTS={"crafting": [row(r) for r in AE2["crafting"]]}, CRAFTS_PACK={"crafting": [row(r) for r in AE2["crafting_with_theirs"]]},
+module("ae2", CABLES={w: v["cable"] for w, v in AE2["wires"].items()}, DEVICES=AE2["devices"], TAKERS=AE2["takers"], ALIKE=[], INPUTS={}, HAMMER=[], CRAFT_INPUTS={}, EXTRA=AE2["recipes"], CRAFTS={"crafting": [row(r) for r in AE2["crafting"] + AE2["crafting_with_theirs"]]},
        TUNNEL=f"{MI}:energy_p2p_tunnel", TUNNEL_EU=P["cableTiers"]["superconductor"]["maxTransfer"])
 
 rp = load(f"{RP}/manifest.json")
@@ -820,6 +820,6 @@ write(f"{BP}/texts/en_US.lang", "".join(l for l in open(f"{RP}/texts/en_US.lang"
 write(f"{BP}/texts/languages.json", '["en_US"]\n')
 summary = {"permutations": dict(perms), "total": sum(perms.values()), "blocks": len(os.listdir(f"{BP}/blocks")), "items": len(os.listdir(f"{BP}/items")),
            "machineTypes": len(machines), "recipes": {k: len(v) for k, v in recipes.items()}, "skippedRecipes": skipped,
-           "crafting": crafting, "craftingFiles": len(os.listdir(f"{BP}/recipes")), "features": len(os.listdir(f"{BP}/features"))}
+           "crafting": crafting, "craftingFiles": sum(f.endswith(".json") for f in os.listdir(f"{BP}/recipes")), "features": len(os.listdir(f"{BP}/features"))}
 dump_pretty(f"{DATA}/bp_report.json", summary)
 print(summary)

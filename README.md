@@ -11,9 +11,11 @@ See [NOTICE.md](NOTICE.md) and [LICENSE](LICENSE).
 
 On a dedicated server, unpack the file (it is a zip archive), put `MI_BP` into `behavior_packs` and `MI_RP` into `resource_packs`, and list both in the world's `world_behavior_packs.json` and `world_resource_packs.json`. Set `texturepack-required=true`, or players without the resource pack see blocks without textures.
 
-**With Mekanism:** activate both add-ons, and also [`dist/Modern_Industrialization_Mekanism.mcaddon`](dist/Modern_Industrialization_Mekanism.mcaddon), which holds the crafting recipes that use items of both. Use that one only in worlds that have both. [LIMITATIONS.md](LIMITATIONS.md) says what is shared. Mekanism 3.0.0 as published stops with a script error on current Minecraft versions: line 55 of its `scripts/liquids.js` uses the event `itemUseOn`, which no longer exists. Without a fixed version, its blocks do not work, with or without this port.
+The extra packs `Modern_Industrialization_AE2` and `Modern_Industrialization_Mekanism` of versions before 1.21.0 are part of the main one now: take them out of the world.
 
-**With Applied Energistics 2 (Project Energistics):** activate both add-ons. For the ME wires on the crafting table, activate [`dist/Modern_Industrialization_AE2.mcaddon`](dist/Modern_Industrialization_AE2.mcaddon) too, only in worlds that have both; everything else works without it. [LIMITATIONS.md](LIMITATIONS.md#together-with-applied-energistics-2-project-energistics) says what is shared.
+**With Mekanism:** activate both add-ons; the recipes with items of both come by themselves. Both have a recipe list at the same place in the inventory: the small book in the corner hides this one, or activate the optional resource pack [`dist/Modern_Industrialization_Mekanism_List.mcpack`](dist/Modern_Industrialization_Mekanism_List.mcpack) above the main one, which leaves that place to Mekanism. [LIMITATIONS.md](LIMITATIONS.md) says what is shared. Mekanism 3.0.0 as published stops with a script error on current Minecraft versions: line 55 of its `scripts/liquids.js` uses the event `itemUseOn`, which no longer exists. Without a fixed version, its blocks do not work, with or without this port.
+
+**With Applied Energistics 2 (Project Energistics):** activate both add-ons; nothing else is needed. [LIMITATIONS.md](LIMITATIONS.md#together-with-applied-energistics-2-project-energistics) says what is shared.
 
 **With Pipez:** activate both add-ons; nothing else is needed. [LIMITATIONS.md](LIMITATIONS.md#together-with-pipez) says what is shared.
 
@@ -72,7 +74,7 @@ Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated play
 | `dist/` | The finished add-on |
 | `BP/` | Behaviour pack: blocks, items and `scripts/` with all machine logic |
 | `RP/` | Resource pack: textures, models, animations, interface artwork, translations |
-| `compat/` | The extra packs for worlds with Mekanism and with Applied Energistics 2 |
+| `compat/` | The optional resource pack that leaves the recipe list in the inventory to Mekanism |
 | `data/` | Game data converted to Bedrock ids: machines, multiblocks, recipes, fluids, materials and more |
 | `source/` | The original jar and the dump of its run-time registries |
 | `tools/` | Scripts that produce and check all of the above |
@@ -93,7 +95,7 @@ python3 tools/build_guide.py     # -> pages, pictures and RP/ui of the guidebook
 python3 tools/build_panels.py    # -> RP/ui of all other forms (always after build_guide.py)
 python3 tools/build_tablet.py    # -> screen of the guidebook (always after build_guide.py)
 python3 tools/build_jei.py       # -> recipe viewer on the screens of the game (always after build_tablet.py)
-python3 tools/build_compat.py    # -> compat/Mekanism_BP, Mekanism_RP and AE2_BP (always after build_bp.py)
+python3 tools/build_compat.py    # -> BP/recipes/with_mekanism, BP/recipes/with_ae2 and compat/Mekanism_RP (always after build_bp.py)
 python3 tools/build_manual.py    # -> the guide in the pause menu, from data/manual/ and tools/manual_pages.py (always last)
 python3 tools/validate.py        # consistency checks
 python3 tools/build_checklist.py # -> CHECKLIST.md

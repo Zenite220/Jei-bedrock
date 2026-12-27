@@ -29,6 +29,10 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook, the recipe viewer, the search and the advancements have windows of their own in the look of the mod.
 
+## New in 1.21.0
+
+**No extra packs for Mekanism and Applied Energistics 2 any more.** Their 221 and 289 crafting recipes are in the main pack and work by themselves when the other add-on is in the world. Without it the game leaves them out; a new test tries all of them in such a world. Only one optional file is left, a small resource pack for people who see the recipe lists of both add-ons in the inventory and want only the one of Mekanism.
+
 ## New in 1.20.0
 
 **Works together with Pipez** for Bedrock by JakeF0xx: its item pipes put ingredients into machines and take only products out, and reach barrels, hatches and the item pipes of this mod; its energy pipes join generators, storage units and machines; a cauldron joins its fluid pipes with those of this mod. Nothing changes in a world without it.
@@ -295,7 +299,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 
 ## Gameplay tests
 
-611 tests with 47,221 checks in 49 suites (counted; suites that restart the world count once for each run) (including `multiplayer`, `mekanism` and `pneumatic`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
+612 tests with 47,670 checks in 50 suites (counted; suites that restart the world count once for each run) (including `multiplayer`, `mekanism` and `pneumatic`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
 
 | Suite | What it does | Result |
 |---|---|---|
@@ -309,15 +313,16 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `screens` | Every machine screen is opened; gauges, clicks, buckets, modules, lock editing, reactor views, two viewers; nothing of a screen stays behind when it is closed, broken or blown up | passed |
 | `jei` | All 2,386 machine recipes and the others have a slot for everything; the viewer on 107 machine screens; list, tabs, uses, search; + with items, fluids, shift, missing items, locks, hatches; the machine broken while it is open | passed |
 | `host` | The entity in front of a machine: when it is there; closing, leaving, killing, removing, breaking, unloading while the screen is open; hoppers and foreign pipes meanwhile; two players at random with every item counted | passed |
-| `mekanism` | Together with the Mekanism add-on, in a copy with its script error corrected: shared recipes, energy both ways, cables, pipes and transporters both ways, all 135 crafting recipes of the extra pack | passed |
+| `mekanism` | Together with the Mekanism add-on, in a copy with its script error corrected: shared recipes, energy both ways, cables, pipes and transporters both ways, all crafting recipes with items of both | passed |
 | `liquids` | Poured liquids: distance, holes, columns, speed, drying up, plants, water, pipes, buckets, explosions, a pool of forty sources | passed |
 | `pneumatic` | Together with the PneumaticCraft add-on, unchanged: energy both ways, items into and out of its machines, liquids both ways with every mB counted, fuel, buckets, recipes, charging | passed |
 | `energy` | Blocks that share energy the way other add-ons do: what gives, what takes, exact amounts | passed |
 | `guide` | Every row, picture and link of the 39 pages, the way back and forward | passed |
 | `tablet` | The guidebook on its entity: following, opening, leaving; every page, link, recipe page of 1,585 items, tab, letter of the search and advancement; nothing left behind | passed |
 | `viewer` | Every recipe has its slots, text and pictures; the forms of items, search, structures, all 72 advancements | passed |
-| `upgrade` | Worlds made with 1.18.0 and 1.19.0 opened with 1.20.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
-| `ae2`, `ae2_crafting`, `ae2_persist` | Together with Project Energistics, unchanged but for a helper that sets its buses: products only, barrels and pipes at its buses with every item counted, all recipes of the extra pack in crafters, wires in its network, sharing blocks, every way of breaking one, its buses with machines and tanks with every mB counted, energy, tunnels, memory card, recipes, a restart | passed |
+| `upgrade` | Worlds made with 1.19.0 and 1.20.0 opened with 1.21.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `absent` | The recipes for Mekanism and Applied Energistics 2 in a world without them: none works, none has become cheaper | passed |
+| `ae2`, `ae2_crafting`, `ae2_persist` | Together with Project Energistics, unchanged but for a helper that sets its buses: products only, barrels and pipes at its buses with every item counted, all its recipes in crafters, wires in its network, sharing blocks, every way of breaking one, its buses with machines and tanks with every mB counted, energy, tunnels, memory card, recipes, a restart | passed |
 | `pipez`, `pipez_persist` | Together with Pipez, unchanged: raw iron in and dust out with the slowest and fastest upgrades, every item counted; full machines, open screens, pipes taken away, broken machines, barrels, this mod's pipes, energy, cauldrons, restart | passed |
 | `single`, `single_persist` | Every tick of single-block machines and boilers compared with the formulas of the Java code; output chances, redstone, sleep, restart in the middle of 60 recipes | passed |
 | `multi`, `reactor`, `multi_persist` | Every controller in 4 directions, breaking and rebuilding while running, shared walls, exact energy and steam; reactors compared with a transcription of the Java code; restart, chunk border | passed |
@@ -333,7 +338,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `persist` | Everything is still there after a server restart | passed |
 | `perf` | 200 running machines and 600 pipes: 3.5 ms per tick on average, 7 ms at worst, of 50 available, on the computer used for 1.20.0; 1.3.2 took 5.9 ms on another one. The same with 200 of the pipes disguised. A flood from 100 sources over thousands of blocks adds 2 to 3 ms per tick while it runs, never more than about 6; liquids at rest cost nothing | passed |
 
-A separate check (`tools/validate.py`, 104 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
+A separate check (`tools/validate.py`, 103 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
 
 Not run by a test: the one smithing recipe (netherite hammer), because simulated players cannot use a smithing table. Multiblock recipes ran on a stand-in block without energy limits; in the real structures, up to three recipes per controller ran.
 

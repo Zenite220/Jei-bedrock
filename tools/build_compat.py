@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Builds the small behaviour pack for worlds with this port and the Mekanism add-on: crafting recipes that take Mekanism's
-ingots, dusts... too, Mekanism's own recipes with the items of this port, and a stonecutter swap between the twins of both mods. It is a pack of its own because a recipe that
-names an item the world does not have is an error. Run after tools/build_bp.py."""
+"""Writes the crafting recipes that name items of other add-ons: BP/recipes/with_mekanism (this port's recipes with Mekanism's ingots,
+dusts..., Mekanism's own recipes with the items of this port, and a stonecutter swap between the twins of both mods) and BP/recipes/with_ae2 (ME wires).
+The game itself leaves out a recipe whose items the world does not have, so they are there exactly when the other add-on is. It also writes a line
+about each into the content log, which only shows for people who have switched that on.
+And compat/Mekanism_RP, a small resource pack that leaves the recipe list in the inventory to Mekanism. Run after tools/build_bp.py."""
+import glob
 import json
 import os
 import re
@@ -10,12 +13,12 @@ from itertools import combinations
 
 from common import DATA, ROOT, load, load_tags
 
-MI, OUT = "modern_industrialization", ROOT + "/compat/Mekanism_BP"
+MI, OUT = "modern_industrialization", ROOT + "/BP/recipes/with_mekanism"
 TAGS, MEK = load_tags(), load(f"{DATA}/mekanism.json")
 own = lambda t: [i["id"] if isinstance(i, dict) else i for i in TAGS[t]]
 known = {f"{MI}:{f[:-5]}" for d in ("items", "blocks") for f in os.listdir(f"{ROOT}/BP/{d}")}
 shutil.rmtree(OUT, ignore_errors=True)
-os.makedirs(OUT + "/recipes")
+os.makedirs(OUT)
 names, clashes, seen = set(), [], set()
 
 
@@ -32,7 +35,7 @@ def put(name, kind, body, station):
     name = name.replace("/", "_").replace(":", "_")
     assert name not in names, name
     names.add(name)
-    json.dump({"format_version": "1.21.0", f"minecraft:{kind}": {"description": {"identifier": f"{MI}:mekanism_{name}"}, "tags": [station], "unlock": {"context": "AlwaysUnlocked"}, **body}}, open(f"{OUT}/recipes/{name}.json", "w"), separators=(",", ":"))
+    json.dump({"format_version": "1.21.0", f"minecraft:{kind}": {"description": {"identifier": f"{MI}:mekanism_{name}"}, "tags": [station], "unlock": {"context": "AlwaysUnlocked"}, **body}}, open(f"{OUT}/{name}.json", "w"), separators=(",", ":"))
 
 
 def variants(inputs):
@@ -63,8 +66,8 @@ for r in load(f"{DATA}/recipes/crafting_shapeless.json"):
 grid = lambda pattern, key: "/".join(",".join((key[c].get("item") or key[c]["tag"]) if c != " " else "" for c in row) for row in pattern)
 bag = lambda l: "+".join(sorted(x["item"] for x in l for _ in range(x.get("count", 1))))
 mine, others = {}, 0
-for f in os.listdir(f"{ROOT}/BP/recipes"):
-    for kind, r in load(f"{ROOT}/BP/recipes/{f}").items():
+for f in glob.glob(f"{ROOT}/BP/recipes/*.json"):
+    for kind, r in load(f).items():
         if kind == "minecraft:recipe_shaped":
             mine[grid(r["pattern"], r["key"])] = f
         elif kind == "minecraft:recipe_shapeless" and "crafting_table" in r["tags"]:
@@ -98,38 +101,24 @@ for t, theirs in MEK["tags"].items():
                     swaps += 1
 main, RP_ID = load(f"{ROOT}/BP/manifest.json"), "5d0f8a57-93c1-4d2e-8f6b-1c7be4a90d32"
 V = main["header"]["version"]
-json.dump({"format_version": 2,
-           "header": {"name": "Modern Industrialization + Mekanism", "description": "Lets both add-ons share ingots, dusts, ores and blocks. Needs Modern Industrialization Complete and Mekanism for Bedrock (by NYX77BR).",
-                      "uuid": "7b7e2c55-2f0d-4f5c-8b0c-0d5f0f7e41a3", "version": V, "min_engine_version": main["header"]["min_engine_version"]},
-           "modules": [{"type": "data", "uuid": "e0a5b9d2-6c33-4a8e-9f4e-5d1a7c9b26f8", "version": V}],
-           "dependencies": [{"uuid": main["header"]["uuid"], "version": V}, {"uuid": RP_ID, "version": V}], "metadata": main["metadata"]}, open(OUT + "/manifest.json", "w"), indent=2)
-shutil.copyfile(f"{ROOT}/BP/pack_icon.png", OUT + "/pack_icon.png")
 # ---- Mekanism has a recipe viewer of its own in the inventory and on the crafting table, at the same edge. There is no room for two, so this port's stays away there
 RES = ROOT + "/compat/Mekanism_RP"
 shutil.rmtree(RES, ignore_errors=True)
 os.makedirs(RES + "/ui")
 for f, space, end in (("inventory_screen", "crafting", ""), ("inventory_screen_pocket", "crafting_pocket", "_pocket")):
     json.dump({"namespace": space, **{x + end: {"$screen_content": f"{space}.recipe_inventory_screen_content{end}"} for x in ("inventory_screen", "crafting_screen")}}, open(f"{RES}/ui/{f}.json", "w"), indent=2)
-json.dump({"format_version": 2, "header": {"name": "Modern Industrialization + Mekanism", "description": "Leaves the recipe list in the inventory to Mekanism.", "uuid": RP_ID, "version": V, "min_engine_version": main["header"]["min_engine_version"]},
+json.dump({"format_version": 2, "header": {"name": "MI: one list with Mekanism", "description": "Only for worlds with Mekanism, and only if two recipe lists show in the inventory: leaves that place to the one of Mekanism.", "uuid": RP_ID, "version": V, "min_engine_version": main["header"]["min_engine_version"]},
            "modules": [{"type": "resources", "uuid": "c2f7be10-4a6d-47d8-b3a5-7e90d1f4682c", "version": V}], "metadata": main["metadata"]}, open(RES + "/manifest.json", "w"), indent=2)
 shutil.copyfile(f"{ROOT}/BP/pack_icon.png", RES + "/pack_icon.png")
-# ---- the pack for worlds with the port of Applied Energistics 2: ME wires on the crafting table
-AE, AEP = load(f"{DATA}/ae2.json"), ROOT + "/compat/AE2_BP"
+# ---- for worlds with the port of Applied Energistics 2: ME wires on the crafting table
+AE, AEP = load(f"{DATA}/ae2.json"), ROOT + "/BP/recipes/with_ae2"
 shutil.rmtree(AEP, ignore_errors=True)
-os.makedirs(AEP + "/recipes")
-os.makedirs(AEP + "/items")
+os.makedirs(AEP)
 for r in AE["crafting_with_theirs"]:
     (many, colours), = [(k, v) for k, v in r["key"].items() if isinstance(v, list)]          # all cables of one colour: they have no tag a recipe could use
     for c in colours:
         name = r["id"].replace("/", "_") + "_" + c.split(":")[1].replace("_glass_cable", "")
-        json.dump({"format_version": "1.21.0", "minecraft:recipe_shaped": {"description": {"identifier": f"{MI}:{name}"}, "tags": ["crafting_table"], "unlock": [{"item": c}], "pattern": r["pattern"],
-                   "key": {k: {"item": c if k == many else v} for k, v in r["key"].items()}, "result": {"item": r["out"], "count": r["n"]}}}, open(f"{AEP}/recipes/{name}.json", "w"), indent=2)
-json.dump({"format_version": "1.21.0", "minecraft:item": {"description": {"identifier": f"{MI}:pack_for_ae2", "menu_category": {"category": "none"}}, "components": {"minecraft:icon": f"{MI}:wrench"}}}, open(AEP + "/items/pack_for_ae2.json", "w"), indent=2)      # tells the scripts that this pack is there
-json.dump({"format_version": 2,
-           "header": {"name": "Modern Industrialization + AE2", "description": "ME wires on the crafting table. Needs Modern Industrialization Complete and Project Energistics (by yuuki).",
-                      "uuid": "2d1f0a64-7f5b-4a0e-9c1d-6a9b3e58c7d4", "version": V, "min_engine_version": main["header"]["min_engine_version"]},
-           "modules": [{"type": "data", "uuid": "94c6e0b3-1a7d-4b52-8e2f-d30c5b7a61f8", "version": V}],
-           "dependencies": [{"uuid": main["header"]["uuid"], "version": V}], "metadata": main["metadata"]}, open(AEP + "/manifest.json", "w"), indent=2)
-shutil.copyfile(f"{ROOT}/BP/pack_icon.png", AEP + "/pack_icon.png")
-print(len(os.listdir(AEP + "/recipes")), "crafting recipes with items of Applied Energistics 2")
+        json.dump({"format_version": "1.21.0", "minecraft:recipe_shaped": {"description": {"identifier": f"{MI}:{name}"}, "tags": ["crafting_table"], "unlock": {"context": "AlwaysUnlocked"}, "pattern": r["pattern"],
+                   "key": {k: {"item": c if k == many else v} for k, v in r["key"].items()}, "result": {"item": r["out"], "count": r["n"]}}}, open(f"{AEP}/{name}.json", "w"), indent=2)
+print(len(os.listdir(AEP)), "crafting recipes with items of Applied Energistics 2")
 print(len(names) - swaps - others, "crafting recipes of this port,", others, "of Mekanism (not:", ", ".join(sorted(set(both))) or "none", "- this port makes something else that way),", swaps, "swaps in the stonecutter; left to Mekanism:", sorted(set(clashes)))

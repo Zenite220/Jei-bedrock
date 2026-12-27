@@ -1,4 +1,4 @@
-// Every crafting recipe of the extra pack for worlds with Mekanism, in crafters. Needs MEKANISM=/path/to/unpacked/addon.
+// Every crafting recipe for worlds with Mekanism, in crafters. Needs MEKANISM=/path/to/unpacked/addon.
 import { ItemTypes } from "@minecraft/server";
 import { test, wait, layout } from "./kit.js";
 import { COMPAT } from "./compat_recipes.js";

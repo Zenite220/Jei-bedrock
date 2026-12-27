@@ -849,12 +849,12 @@ This add-on works on its own. If there are others in the same world, it works to
 > The energy **BE** is the one of several add-ons. Cables and generators from here can feed machines from there, if the other add-on allows it.
 > Equal items, such as steel ingots and copper dust, are accepted by the machines here even when they come from the other add-on.
 [mekanism] With Mekanism
-Ingots, dusts, nuggets, ores and blocks of both count as equal, and energy goes both ways.
+No extra pack is needed. Ingots, dusts, nuggets, ores and blocks of both count as equal, and energy goes both ways.
 > Pipes and cables from here serve the machines there. Fluids stay separate.
-> Also install the pack **Modern Industrialization + Mekanism** for crafting table recipes with items of both.
-* Use that extra pack only in worlds that have both add-ons.
+> On the crafting table, the recipes of both take the items of the other. The stonecutter swaps equal items, one for one.
+* If two recipe lists show in the inventory, the small book in the corner hides the one from here.
 [ae2] With AE2 (Project Energistics)
-Just have both in the world. Then there are **ME wires**, made in the {assembler}, or on the crafting table with the extra pack.
+Just have both in the world. Then there are **ME wires**, made in the {assembler}, or on the crafting table.
 > A placed ME wire becomes a real cable of the ME network and shares its block with up to two pipes or cables from here.
 > Cables from here power its acceptor, controller, charger and inscriber.
 > Its buses reach machines, tanks and barrels, and an import bus takes products only.

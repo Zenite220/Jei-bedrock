@@ -5,14 +5,17 @@ import { MACHINES } from "../data/machines.js";
 import { FLUIDS } from "../data/fluids.js";
 import { TIERS } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
-import { NS, short, full, relToAbs, absToRel, OPP, maxStack, drop, give, spawn, isShown } from "../core/util.js";
-import { Inst, flush, clock } from "../core/world.js";
+import { NS, short, full, relToAbs, absToRel, maxStack, drop, give, spawn, isShown } from "../core/util.js";
+import { Inst, flush, clock, standIn, BOXED } from "../core/world.js";
 import { powerAround } from "../core/comparator.js";
 import { neighbour, itemHandler, fluidHandler, energyHandler } from "../core/neighbours.js";
 import { drawEnergy } from "../compat/energy.js";
 import { insert, moveItems } from "../core/items.js";
+import { hoppersAt } from "../core/hoppers.js";
 import { here } from "../compat/join.js";
 import { touched } from "../compat/ae2.js";
+import { crateBox, crateOf, dropCrate, keepArms, labelCrate, pipesAround } from "../compat/pipez.js";
+import { moduleStack } from "../player/modules.js";
 import { Vault } from "./vault.js";
 
 export const P_IN = 1, P_OUT = 2, P_LOCK = 4, PIPE_IN = 8, PIPE_OUT = 16;
@@ -22,7 +25,7 @@ const RECHECK = 4;
 export class Machine extends Inst {
   constructor(block) {
     super(block);
-    const d = (this.d = MACHINES[short(block.typeId)]);
+    const d = (this.d = MACHINES[short(this.id)]);
     this.n = d.it.length;
     this.ni = d.ni ?? 0;                         // how many slots and tanks are recipe inputs
     this.nf = d.nf ?? 0;
@@ -54,6 +57,10 @@ export class Machine extends Inst {
     this.cont = undefined;
     this.vault = undefined;                      // vault.js, while a bus of another add-on is attached; what it held before the container was there
     this.nextSide = 0;
+    this.boxed = block.typeId.endsWith(BOXED);   // the items lie in an entity, while pipes of Pipez are joined: compat/pipez.js
+    this.crate = undefined;
+    this.labels = "";
+    this.apart = 0;                              // how often in a row no pipe was there any more
     this.slots = [];
     this.facing = 2;
     this.out = 2;
@@ -67,7 +74,7 @@ export class Machine extends Inst {
     if (this.home?.isValid) return;              // the container of the screen may be gone already; host.js brings the items back
     if (!this.cont?.isValid) {
       this.home = undefined;
-      this.cont = this.block.getComponent("minecraft:inventory")?.container;
+      const late = this.bind();
       if (!this.cont) return;
       // display items a crash or a server stop left behind. Without a screen the slots behind the machine's own hold what other add-ons pushed in
       if (this.cont.emptySlotsCount !== this.cont.size) for (let i = 0; i < this.cont.size; i++) {
@@ -77,7 +84,62 @@ export class Machine extends Inst {
       if (this.panel) { this.panel = false; this.dirty = true; }
       if (this.vault) this.cont = this.vault = new Vault(this, this.cont, this.vault.held);
       this.use(this.cont);
+      if (late) this.readAnew();
     }
+  }
+  /** Finds the container. -> true when it is an entity: that may come later than the block */
+  bind() {
+    this.boxed = this.block.typeId.endsWith(BOXED);
+    if (!this.boxed) { this.cont = this.block.getComponent("minecraft:inventory")?.container; return false; }
+    this.crate = this.crate?.isValid ? this.crate : crateOf(this);
+    this.cont = this.crate && crateBox(this.crate);
+    this.labels = "";
+    return true;
+  }
+  /** What lies in the slots is the machine's own. */
+  readAnew() { this.settled = false; this.scan(); this.settled = true; this.contentsChanged(); }
+  /** With an entity instead of the container of the block, or back. */
+  setBoxed(on) {
+    if (on === this.boxed || this.home || this.viewers.size || !this.cont?.isValid) return;
+    this.guard(false);
+    const { cont } = this, items = [];
+    for (let i = 0; i < cont.size; i++) { const s = cont.getItem(i); if (s) { items.push([i, s]); cont.setItem(i, undefined); } }
+    dropCrate(this);
+    standIn(this, on ? this.id + BOXED : this.id);
+    if (on) this.crate = crateOf(this, true);
+    this.bind();
+    let k = this.n;
+    for (const [i, s] of items) {
+      const to = i < this.n ? i : k++;
+      if (to < this.cont.size) this.cont.setItem(to, s); else spawn(this.dim, s, this.pos);
+    }
+    this.use(this.cont);
+    this.waited = "";
+    this.readAnew();
+    if (on) this.label();
+  }
+  /** Pipes put items into a few slots behind the own ones, from where they move in. What the machine never takes, they may fetch again. */
+  label() {
+    keepArms(this, this.crate);
+    const box = this.home ?? this.cont, ins = [], outs = [];
+    let takes = 0;
+    for (let i = 0; i < this.n; i++) { if (this.flagsOf(i) & PIPE_OUT) outs.push(i); if (this.flagsOf(i) & PIPE_IN) takes++; }
+    for (let k = this.n; k < box.size; k++) {
+      if (k < this.n + Math.max(2, takes)) ins.push(k);
+      const s = box.getItem(k);
+      if (s && !this.wants(s.typeId)) outs.push(k);
+    }
+    const now = `${ins}|${outs}`;
+    if (now !== this.labels) labelCrate(this.crate, ins, outs);
+    this.labels = now;
+  }
+  wants(id) { for (let i = 0; i < this.n; i++) if (this.welcome(i, id)) return true; return false; }
+  /** What stands beside the machine decides where its items lie. */
+  lookAround(t) {
+    const bus = touched(this, t < this.wary), p = pipesAround(this), box = !!this.d.pz && !bus && p.joined;
+    this.apart = box ? 0 : this.apart + 1;
+    if (box !== this.boxed && (box || bus || this.apart > 2)) this.setBoxed(box);
+    this.guard(!this.boxed && (bus || p.takes));
   }
   /** Whether what lies in the input slots is out of reach for buses, see vault.js. */
   guard(on) {
@@ -161,7 +223,7 @@ export class Machine extends Inst {
   }
   setState(name, value) {
     const p = this.block.permutation;
-    if (p.getState(name) !== value) this.block.setPermutation(p.withState(name, value));
+    if (p.getState(name) !== value) { this.block.setPermutation(p.withState(name, value)); this.beat = clock.t; }
   }
   serialize() {
     const o = {};
@@ -193,19 +255,24 @@ export class Machine extends Inst {
   removed() {
     // the engine drops the container contents itself; modules and hulls live in script data (MachineBlockEntity.dropExtra),
     // except while the screen is open: then its container holds everything, and nobody else drops that
+    if (this.boxed) {
+      const c = this.crate?.isValid && crateBox(this.crate);
+      for (let i = 0; c && i < c.size; i++) { const s = c.getItem(i); if (s) { c.setItem(i, undefined); spawn(this.dim, s, this.pos); } }
+      dropCrate(this);
+    }
     if (this.home) {
       for (let i = 0; i < this.n + (this.screen?.mod.length ?? 0); i++) { const s = this.cont.isValid && this.cont.getItem(i); if (s) { this.cont.setItem(i, undefined); if (!isShown(s)) spawn(this.dim, s, this.pos); } }
       this.home = undefined;
       return;
     }
     if (this.vault instanceof Vault) this.vault.scatter();
-    for (const [id, n] of this.modules()) drop(this.dim, id, n, this.pos);
+    for (const [id, n, low] of this.modules()) if (low) for (const s of moduleStack(id, n, true)) spawn(this.dim, s, this.pos); else drop(this.dim, id, n, this.pos);
   }
   modules() {
     const l = [];
     if (this.d.cas && this.casing) l.push([TIERS[this.casing].hull, 1]);
     if (this.upgrade) l.push(this.upgrade);
-    if (this.redstone) l.push([NS + "redstone_control_module", 1]);
+    if (this.redstone) l.push([NS + "redstone_control_module", 1, this.redstone === 2]);
     if (this.overdrive) l.push([NS + "overdrive_module", 1]);
     return l;
   }
@@ -226,6 +293,7 @@ export class Machine extends Inst {
   /** Reads the container. While a player has it open, items that break the slot rules are handed back. */
   scan() {
     let changed = false;
+    if (this.n && (!this.slots.length || (this.boxed && !this.cont?.isValid))) return false;      // the entity with the items is not there yet
     if (this.vault && !this.home) this.vault.gather();
     const guard = this.viewers.size > 0;
     const editing = guard && this.screen?.lock;  // ui/screen.js watches these slots then
@@ -266,8 +334,9 @@ export class Machine extends Inst {
   }
   /** Items in the waiting slots move in as soon as there is room. Until then they keep those slots busy, so the other pipe stops by itself. */
   tidy() {
-    const used = this.cont.size - this.cont.emptySlotsCount - this.counts.reduce((k, c) => k + (c ? 1 : 0), 0);
+    let used = this.cont.size - this.cont.emptySlotsCount - this.counts.reduce((k, c) => k + (c ? 1 : 0), 0);
     this.waiting = Math.max(0, used);
+    if (this.waiting) for (let k = this.n; k < this.cont.size; k++) { const s = this.cont.getSlot(k); if (s.hasItem()) used += s.amount * 100; }
     if (!this.waiting || this.waited === `${this.changes} ${used}`) return;
     let into;
     for (let k = this.n; k < this.cont.size; k++) {
@@ -291,6 +360,7 @@ export class Machine extends Inst {
       if (!s) continue;
       this.cont.setItem(k, undefined);
       if (isShown(s)) continue;
+      if (this.boxed && this.wants(s.typeId)) { this.cont.setItem(k, s); continue; }
       try { give(player, s); } catch { spawn(this.dim, s, this.pos); }
     }
     this.waited = "";
@@ -306,7 +376,7 @@ export class Machine extends Inst {
     back.amount = n - allowed;
     if (allowed) this.slots[i].amount = allowed;
     else this.cont.setItem(i, undefined);
-    const player = this.viewers.values().next().value;
+    const player = this.screen?.whose(id) ?? this.viewers.values().next().value;
     try { give(player, back); } catch { spawn(this.dim, back, this.pos); }
     return allowed;
   }
@@ -324,7 +394,8 @@ export class Machine extends Inst {
   /** Items that still use an aux value on Bedrock (coloured beds): the API cannot create them, the replaceitem command can. */
   setSlotWithData(i, id, n, data) {
     if (this.counts[i]) { this.setSlot(i, id, n); return; }
-    if (this.home) this.lodging.runCommand(`replaceitem entity @s slot.inventory ${i} ${id} ${n} ${data}`);
+    if (this.boxed && !this.home) this.crate.runCommand(`replaceitem entity @s slot.inventory ${i} ${id} ${n} ${data}`);
+    else if (this.home) this.lodging.runCommand(`replaceitem entity @s slot.inventory ${i} ${id} ${n} ${data}`);
     else this.dim.runCommand(`replaceitem block ${this.x} ${this.y} ${this.z} slot.container ${i} ${id} ${n} ${data}`);
     const s = this.slots[i];
     if (!s.hasItem()) { this.setSlot(i, id, n); return; }
@@ -437,19 +508,7 @@ export class Machine extends Inst {
     }
   }
   /** Vanilla hoppers ignore custom containers, so the machine does their work: one item every 8 ticks. */
-  hoppers(only) {
-    for (let d = 1; d < 6; d++) {
-      if (only !== undefined && d !== only) continue;
-      const n = neighbour(this, d);
-      if (n?.typeId !== "minecraft:hopper" || !n.container.isValid) continue;
-      const p = n.block.permutation;
-      if (p.getState("facing_direction") !== OPP[d] || p.getState("toggle_bit")) continue;
-      moveOne({ c: n.container, ext: () => [0, 1, 2, 3, 4], done() {} }, this.itemHandler(d));
-    }
-    if (only !== undefined) return;
-    const n = neighbour(this, 0);
-    if (n?.typeId === "minecraft:hopper" && n.container.isValid && !n.block.permutation.getState("toggle_bit")) moveOne(this.itemHandler(0), itemHandler(this, 0) ?? undefined);
-  }
+  hoppers(only) { hoppersAt(this, only); }
 
   setActive(on) {
     if (on) { this.idleTicks = 0; if (!this.active) { this.active = true; this.setState("mi:active", true); } }
@@ -457,8 +516,13 @@ export class Machine extends Inst {
   }
 
   tick(t) {
+    if (this.boxed) {
+      if (this.home) { if (!this.home.isValid) this.home = crateBox(this.crate = crateOf(this, true)); }      // somebody has killed the entity
+      else if (!this.cont?.isValid) { this.rebind(); if (!this.cont?.isValid) return; }
+      if ((t + this.phase) % 8 === 0) this.label();
+    }
     if (this.n && this.viewers.size && t % 2 === 0) this.scan();
-    if (this.n && (here.ae2 || this.vault) && t >= this.nextSide) { this.nextSide = t + 20; this.guard(touched(this, t < this.wary)); }
+    if (this.n && (here.ae2 || here.pipez || this.vault || this.boxed) && t >= this.nextSide) { this.nextSide = t + 20; this.lookAround(t); }
     if (this.takesEu) drawEnergy(this, t, neighbour);
     this.work(t);
     this.autoTransfer(t);
@@ -480,6 +544,7 @@ export class Machine extends Inst {
     let p = this.block.permutation.withState("minecraft:cardinal_direction", FACING[dir]);
     if (this.d.out) p = p.withState("mi:output", absToRel(this.out, dir));   // the output side stays where it is
     this.block.setPermutation(p);
+    this.beat = clock.t;
     this.orientationChanged();
     return true;
   }
@@ -563,11 +628,6 @@ export class Machine extends Inst {
     this.changes++;
     this.dirty = true;
   }
-}
-
-function moveOne(src, dst) {
-  if (!src || !dst || dst.sink) return;
-  moveItems(src, dst, 1);
 }
 
 // ---------------------------------------------------------------- lists of tanks

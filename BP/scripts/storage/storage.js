@@ -8,6 +8,8 @@ import { Inst, clock, swapType } from "../core/world.js";
 import { isPlain, sameItem, keepItem, keptItem, dropItem, nameWithData } from "../core/itemstore.js";
 import { here } from "../compat/join.js";
 import { touched } from "../compat/ae2.js";
+import { pipesAround } from "../compat/pipez.js";
+import { hoppersAt } from "../core/hoppers.js";
 import { TankLink, wantsLink } from "../compat/fluid.js";
 import { updateComparator, fillSignal } from "../core/comparator.js";
 
@@ -20,9 +22,10 @@ class Storage extends Inst {
     this.res = "";
     this.amount = 0;
     this.locked = false;
+    this.name = undefined;                       // given on an anvil
   }
-  serialize() { return { ...(this.res ? { f: short(this.res), a: this.amount } : {}), ...(this.locked ? { l: 1 } : {}) }; }
-  deserialize(o) { this.res = o.f ? full(o.f) : ""; this.amount = o.a ?? 0; this.locked = !!o.l; }
+  serialize() { return { ...(this.res ? { f: short(this.res), a: this.amount } : {}), ...(this.locked ? { l: 1 } : {}), ...(this.name ? { n: this.name } : {}) }; }
+  deserialize(o) { this.res = o.f ? full(o.f) : ""; this.amount = o.a ?? 0; this.locked = !!o.l; this.name = o.n; }
   accepts(res, ignoreLock) { return !this.d.cr && (this.res ? this.res === res : ignoreLock || !this.locked); }
   put(res, max, simulate, ignoreLock = false) {
     if (!this.accepts(res, ignoreLock)) return 0;
@@ -49,6 +52,7 @@ class Storage extends Inst {
   toStack() {
     const stack = new ItemStack(this.id.replace(OPEN, ""), 1);
     const o = this.serialize();
+    if (this.name) { stack.nameTag = this.name; delete o.n; }
     if (Object.keys(o).length) {
       stack.getComponent("minecraft:block_dynamic_properties").set("s", JSON.stringify(o));
       stack.setLore(this.lore());
@@ -126,10 +130,11 @@ export class Barrel extends Storage {
   rebind() { if (this.open && !this.box?.isValid) this.box = this.block.getComponent("minecraft:inventory")?.container; }
   tick(t) {
     super.tick(t);
-    if ((!here.ae2 && !this.open) || this.d.cr) return;
+    if ((t + this.phase) % 8 === 0) hoppersAt(this);
+    if ((!here.ae2 && !here.pipez && !this.open) || this.d.cr) return;
     if (t >= this.nextSide) {
       this.nextSide = t + 20;
-      const open = touched(this);
+      const open = touched(this) || pipesAround(this).near;
       if (open !== this.open) this.setOpen(open);
     }
     if (this.box && (t + this.phase) % 4 === 0) { this.count(); this.fill(true); }
@@ -225,6 +230,7 @@ export class Barrel extends Storage {
     return (this.h ??= {
       put: (stack, n) => this.putStack(stack, n),
       ext: () => (this.isEmpty() ? [] : [0]),
+      has: () => (this.d.cr ? 1e9 : this.amount),
       get: () => this.make(this.d.cr ? 64 : this.amount),
       take: (_i, n) => this.pull(this.res, n, false),
     });

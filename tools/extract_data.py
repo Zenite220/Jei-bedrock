@@ -551,7 +551,7 @@ vf = {}
 for f in glob.glob(VANILLA + "/neoforge/data/neoforge/data_maps/item/furnace_fuels.json"):
     for k, v in load(f)["values"].items():
         for i in (tag_items(k[1:]) if k.startswith("#") else [bedrock_item(k)]):
-            if i:
+            if i and not re.search("crimson_|warped_", i["id"]):          # the same file takes #minecraft:non_flammable_wood out again
                 vf.setdefault(i["id"], v["burn_time"])
 dump_pretty(DATA + "/misc.json", {
     "machineUpgrades": {short(k): v["extraMaxEu"] for k, v in dm(MI, "item/machine_upgrades").items()},

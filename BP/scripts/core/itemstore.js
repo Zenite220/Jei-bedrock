@@ -20,12 +20,14 @@ function withBox(place, fn) {
 }
 
 const plainOf = new Map();
+/** An item out of a saved world says that its damage is 0, a fresh one says nothing, and the game calls them different. A copy that says it. */
+const told = (stack) => { const s = stack.clone(), d = s.getComponent("minecraft:durability"); if (d && !d.damage) { d.damage = 1; d.damage = 0; } return s; };
 /** Same item, same data; the amounts do not matter. */
 export function sameItem(a, b, place) {
   if (a.typeId !== b.typeId || (a.nameTag ?? "") !== (b.nameTag ?? "")) return false;
   if (a.maxAmount > 1) return a.isStackableWith(b);
   if (a.getComponent("minecraft:durability")?.damage !== b.getComponent("minecraft:durability")?.damage) return false;
-  return withBox(place, (c) => { c.setItem(0, a); return c.contains(b); });
+  return withBox(place, (c) => { c.setItem(0, told(a)); return c.contains(told(b)); });
 }
 /** True when the id alone describes the item. */
 export function isPlain(stack, place) {

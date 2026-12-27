@@ -1,4 +1,5 @@
 // Ore drops: with silk touch the engine itself drops the block, whatever its loot table says; everything else happens here.
+import { baseId } from "../core/world.js";
 import { ItemStack, system, world } from "@minecraft/server";
 import { ORES, TOOL_LOOT } from "../data/misc.js";
 import { NS, drop, isCreative } from "../core/util.js";
@@ -25,7 +26,7 @@ export function registerOres() {
     for (let n = r.xp; n > 0; n--) e.dimension.spawnEntity("minecraft:xp_orb", pos);
   });
   world.afterEvents.blockExplode.subscribe((e) => {
-    const id = e.explodedBlockPermutation.type.id, item = ORES[id]?.[1] ?? (needsTool.has(id) ? id : undefined);   // the loot table wants a pickaxe, an explosion has none
+    const id = baseId(e.explodedBlockPermutation.type.id), item = ORES[id]?.[1] ?? (needsTool.has(id) ? id : undefined);   // the loot table wants a pickaxe, an explosion has none
     if (item) system.run(() => drop(e.dimension, item, 1, { x: e.block.x + 0.5, y: e.block.y + 0.5, z: e.block.z + 0.5 }));
   });
 }

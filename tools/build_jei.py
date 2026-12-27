@@ -343,7 +343,7 @@ def main():
         k = game_key(i, game)
         if not k:
             k = "mi.v." + short(i)
-            extra[k] = (short(i).replace("_", " ").title(), portuguese.get(i))
+            extra[k] = (i.split(":")[1].replace("_", " ").title(), portuguese.get(i))
         return k
 
     ui = {"namespace": NSP}

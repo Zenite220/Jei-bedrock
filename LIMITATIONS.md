@@ -33,7 +33,7 @@ Everything below describes version 1.5.0 as it works now.
 
 ### Permutation budget
 
-The behaviour pack registers **26,836** block permutations, 41 % of the server's warning limit. A hatch offers its own casing and the 11 casings that finished multiblocks give to hatches, instead of every casing of the mod, and has no facing (as in Java). That is what keeps the number low. Tanks, barrels and storage units have extra states for comparators (6,000 of the total), the liquids 2,700.
+The behaviour pack registers **37,447** block permutations, 57 % of the server's warning limit. A hatch offers its own casing and the 11 casings that finished multiblocks give to hatches, instead of every casing of the mod, and has no facing (as in Java). That is what keeps the number low. Tanks, barrels and storage units have extra states for comparators (6,000 of the total), the liquids 2,700.
 
 ## Features and their alternatives
 
@@ -86,7 +86,8 @@ The behaviour pack registers **26,836** block permutations, 41 % of the server's
 | Java | Bedrock alternative | Difference |
 |---|---|---|
 | Comparators read tanks, barrels, storage units and large tanks | Same signal strength from 0 to 15 | The comparator must touch the block; Java also reads through one solid block. With two comparators on neighbouring sides, redstone dust on the other sides sees the signal too. As in Java, transformers and machines give none |
-| Hoppers use the block's inventory directly | Script moves 1 item every 8 ticks, the hopper's normal speed | Works only for vanilla hoppers directly next to the block |
+| Hoppers use the block's inventory directly | Script moves 1 item every 8 ticks, the hopper's normal speed | For machines, barrels and the trash can. Works only for vanilla hoppers directly next to the block |
+| Droppers push into any item handler | They keep their items | The game only lets them reach containers of its own. A hopper works |
 | Machines look for a recipe as soon as their inventory changes | Idle machines read their inventory every 4 ticks | A recipe can start up to 0.2 s later |
 | Automatic output and input every tick | Every 4 ticks | Same amounts in practice |
 | Tank level drawn exactly | 32 steps | Visual only |
@@ -291,10 +292,29 @@ Works with Project Energistics for Bedrock by yuuki (tested with 1.0.388, "v86")
 
 On the test server the game itself refuses eight of its blocks: the crafting unit, accelerator, monitor and the five crafting storages ("too many input elements" in `bone_visibility`). That is inside that add-on, happens without this port as well, and only concerns its automatic crafting.
 
+## Together with Pipez
+
+Works with Pipez for Bedrock by JakeF0xx (tested with "v2") in the same world; no file of it is changed and no extra pack is needed. Without it nothing changes.
+
+| Pipez | With this port |
+|---|---|
+| Item and universal pipes at a machine | They put ingredients in and take only products out, with every upgrade level. Its pipes see every slot of a block with a container, also what they have just brought. So while one is joined to a machine with ingredients and products (27 machines), that machine is a block without a container, `<name>_with_pipe`, and keeps its items in an invisible entity whose tags tell the pipes which slots are which. It changes back a few seconds after the last pipe is gone. Nothing is lost on the way, and breaking it gives the ordinary machine |
+| At hatches, boilers, generators, the configurable chest | Input hatches and fuel are not drained; the rest is as with any chest |
+| At barrels and item pipes of this mod | They get a container while such a pipe is beside them, as with the buses of Applied Energistics 2 |
+| Screens | While somebody has the screen of a machine open, those pipes wait. What they bring meanwhile stays in the waiting slots and moves in afterwards |
+| Energy pipes | They take from generators and storage units and fill machines, in BE. The side at the generator has to be set to extraction with its wrench, as with any source |
+| Fluid pipes | They only know water and lava, and as ends only cauldrons, source blocks and tanks of a few named add-ons; there is no way for another add-on to be one. A cauldron between one of its pipes and a fluid pipe of this mod joins both, a bucket at a time. Liquids of this mod cannot go through its pipes |
+| Extraction after loading a world | Its pipes forget that a side was set to extract when the entity of a machine loads after the pipe. This port remembers it and sets it again |
+
+A machine that touches a pipe of Pipez and an item pipe of Mekanism or PneumaticCraft at once is seen by Pipez only.
+
 ## Not portable
 
+- Experience from smelting: furnace recipes of add-ons have no field for it. Java gives 0.7 or 0.08 per item for the dusts of this mod.
 - Recipes and textures for Create: 44 recipes and 4 optional outputs. No add-on for it is known to this port yet.
 - One packer recipe for the furnace minecart, an item Bedrock does not have.
+- Industrialists out of spawn eggs: on Bedrock an egg gives a villager with a random profession, and nothing can take that away. Villagers without one, as in villages, are hired.
+- Piglins do not pick up this mod's gold parts: Bedrock lists what they like inside the piglin, and replacing the piglin would break other add-ons that do the same.
 - Shaders.
 - Animated item icons and entries in the controls menu: packs cannot add either.
 - The `en_AU` translation; Bedrock has no such language.
@@ -309,7 +329,7 @@ On the test server the game itself refuses eight of its blocks: the crafting uni
 
 ## Still to be checked in the game client
 
-Energy, steam and progress of a machine are saved every 3 seconds since 1.17.0 (items, settings and finished recipes within a second, and everything when the chunk unloads). If the world is closed in between, a machine goes on from up to 3 seconds before.
+Energy, steam and progress of a machine are saved every 3 seconds, items, settings and finished recipes within a second, and everything when the chunk unloads or the world is closed. Only after a crash or when the app is killed can a machine go on from up to 3 seconds before, and a barrel or tank from up to one second before.
 
 No game client could run here, and the free client library for tests cannot use the connection type of this server version (NetherNet over HTTP signalling). So no player has joined over a real network either. The converted geometry was drawn with a small off-line renderer and looked right, but only the client can confirm:
 

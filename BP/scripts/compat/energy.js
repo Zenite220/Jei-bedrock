@@ -5,6 +5,7 @@
 import { system, world } from "@minecraft/server";
 import { NS, BE, DX, DY, DZ } from "../core/util.js";
 import { clock, instAt } from "../core/world.js";
+import { keepArms } from "./pipez.js";
 
 const score = (name) => { try { return world.scoreboard.getObjective(name); } catch { return undefined; } };
 const read = (objective, id) => { try { return objective?.getScore(id); } catch { return undefined; } };
@@ -98,6 +99,7 @@ function linkOf(inst, role) {
     inst.feeder = e;
     inst.linkRole = undefined;
   }
+  keepArms(inst, e);
   if (inst.linkRole !== role) {
     for (const r of ["pipez:in", "pipez:out"]) if (r === role) e.addTag(r); else e.removeTag(r);
     inst.linkRole = role;

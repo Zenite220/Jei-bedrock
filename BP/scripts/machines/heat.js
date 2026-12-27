@@ -65,6 +65,7 @@ export class FuelBurner {
   progress() { return Math.min(1, this.eu / (this.total || 100 * this.heater.h.max)); }
   /** `slots` is a view with `ni` input slots. */
   tick(slots, tanks, refuel) {
+    this.lit = false;                             // took an item: to be saved at once, the item is gone from the container
     const { h } = this.heater;
     const burn = Math.min(this.eu, h.max, Math.max(0, Math.ceil(h.deg * (h.tmax - this.heater.temp))));
     if (burn > 0) { this.eu -= burn; this.heater.setTemp(this.heater.temp + burn / h.deg); }
@@ -77,6 +78,7 @@ export class FuelBurner {
         this.total = Math.floor(ticks * 20 * this.mul);
         this.eu += this.total;
         burnOne(slots, i);
+        this.lit = true;
         continue items;
       }
       break;

@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.19.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.20.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -28,6 +28,30 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 **Assets:** all block, item, fluid and interface textures of the mod, 165 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook, the recipe viewer, the search and the advancements have windows of their own in the look of the mod.
+
+## New in 1.20.0
+
+**Works together with Pipez** for Bedrock by JakeF0xx: its item pipes put ingredients into machines and take only products out, and reach barrels, hatches and the item pipes of this mod; its energy pipes join generators, storage units and machines; a cauldron joins its fluid pipes with those of this mod. Nothing changes in a world without it.
+
+**Ten new rounds of tests**, one for each area of the mod, found these faults, which are corrected:
+
+- Closing the world could cost running machines the ingredients they were working on, and boilers and replicators the item just used.
+- The same within the last second for barrels, tanks and settings. They are now also written when the world closes and when a chunk unloads at once.
+- After loading a world, filters and barrels did not recognise undamaged tools, armour and bows as the same.
+- Machines that switched on and off several times a second, or stood beside a comparator with a changing signal, stood still for about an eighth of the time.
+- Empty drills, chainsaws, storage units, jetpacks and gravichestplates broke for good after a few blows.
+- About 110 new pipes in one tick (`/fill`) stopped the server.
+- Machine screens: with two players at a machine, items that did not fit went to the wrong one; an item put on a button or into the list right before closing was lost; two quick actions could overwrite an item; a picture could count as a real item.
+- Crafting with a water or lava bucket did not give the bucket back.
+- Hoppers did not work with barrels and the trash can.
+- Item pipes took at most one stack at a time from barrels, whatever the motors.
+- Tanks and the trash can as items did nothing on a tank; tanks could not be locked; two clicks with the wrench emptied a creative barrel; barrels and tanks forgot their name.
+- The 3x3 drill destroyed spawners, bells and other blocks Java leaves alone.
+- Crimson and warped wood burned as fuel.
+- A redstone module set to a low signal forgot it when its machine was broken, and could not be swapped for one set to high.
+- A multiblock rebuilt for another product could wait forever for room for the old one.
+- A book used on an ore of this mod becomes the guidebook, and lignite coal makes campfires.
+- Wrong facts and words in the guidebook, and names like "Minecraft:Stone Bricks" in the recipe list.
 
 ## New in 1.19.0
 
@@ -271,7 +295,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 
 ## Gameplay tests
 
-272 tests with 35,533 checks in 32 suites (counted; earlier reports gave an estimate) (including `multiplayer`, `mekanism` and `pneumatic`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
+611 tests with 47,221 checks in 49 suites (counted; suites that restart the world count once for each run) (including `multiplayer`, `mekanism` and `pneumatic`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
 
 | Suite | What it does | Result |
 |---|---|---|
@@ -292,11 +316,22 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `guide` | Every row, picture and link of the 39 pages, the way back and forward | passed |
 | `tablet` | The guidebook on its entity: following, opening, leaving; every page, link, recipe page of 1,585 items, tab, letter of the search and advancement; nothing left behind | passed |
 | `viewer` | Every recipe has its slots, text and pictures; the forms of items, search, structures, all 72 advancements | passed |
-| `upgrade` | Worlds made with 1.17.0 and 1.18.0 opened with 1.19.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `upgrade` | Worlds made with 1.18.0 and 1.19.0 opened with 1.20.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
 | `ae2`, `ae2_crafting`, `ae2_persist` | Together with Project Energistics, unchanged but for a helper that sets its buses: products only, barrels and pipes at its buses with every item counted, all recipes of the extra pack in crafters, wires in its network, sharing blocks, every way of breaking one, its buses with machines and tanks with every mB counted, energy, tunnels, memory card, recipes, a restart | passed |
+| `pipez`, `pipez_persist` | Together with Pipez, unchanged: raw iron in and dust out with the slowest and fastest upgrades, every item counted; full machines, open screens, pipes taken away, broken machines, barrels, this mod's pipes, energy, cauldrons, restart | passed |
+| `single`, `single_persist` | Every tick of single-block machines and boilers compared with the formulas of the Java code; output chances, redstone, sleep, restart in the middle of 60 recipes | passed |
+| `multi`, `reactor`, `multi_persist` | Every controller in 4 directions, breaking and rebuilding while running, shared walls, exact energy and steam; reactors compared with a transcription of the Java code; restart, chunk border | passed |
+| `pipework`, `pipefill` | Networks cut, joined and exploded at random with every item and mB counted; motors, priorities, cable tiers, disguises, unloaded chunks; hundreds of pipes in one tick | passed |
+| `life`, `filter_persist` | 125 kinds of blocks with every setting, chunks unloading right after a change, three dimensions, four players at one machine, a restart; tools in filters and barrels after a restart | passed |
+| `storage` | Every tank and barrel by hand, bucket, hopper, piston, explosion, comparator, two players at once | passed |
+| `clicks`, `modules` | Machine screens with badly timed clicks, two players, death, 5,072 pairs of machine and recipe with +, random clicking with every item counted | passed |
+| `tools` | Tools and armour: 3x3, fuels, blows, falls, death, refuelling with two players | passed |
+| `blocks`, `blocks_more` | Drops with 7 tools, mining times, redstone, pistons, water and lava, hoppers, furnaces, fuels | passed |
+| `texts` | Advancements, the search by English and Portuguese names of 827 items, names in the manual | passed |
+| `progression` | From the first boiler to fusion: everything can be reached step by step, one real production chain for each age | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
-| `perf` | 200 running machines and 600 pipes: 5.2 to 5.9 ms per tick on average, 11 to 15 ms at worst, of 50 available; 1.3.2 took 5.9 ms on the same computer. The same with 200 of the pipes disguised. A flood from 100 sources over thousands of blocks adds 2 to 3 ms per tick while it runs, never more than about 6; liquids at rest cost nothing | passed |
+| `perf` | 200 running machines and 600 pipes: 3.5 ms per tick on average, 7 ms at worst, of 50 available, on the computer used for 1.20.0; 1.3.2 took 5.9 ms on another one. The same with 200 of the pipes disguised. A flood from 100 sources over thousands of blocks adds 2 to 3 ms per tick while it runs, never more than about 6; liquids at rest cost nothing | passed |
 
 A separate check (`tools/validate.py`, 104 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
 

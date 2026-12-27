@@ -34,10 +34,10 @@ test("every block places, and an explosion drops the right item once", async (t)
     const part = ids.slice(from, from + 25), at = (i) => [(i % 5) * 6 + 1, 0, Math.floor(i / 5) * 6 + 1];
     part.forEach((id, i) => { t.set(...at(i), id); });
     await wait(2);
-    part.forEach((id, i) => { if (t.block(...at(i)).typeId !== id.replace("_with_bus", "")) bad.push(id + " did not stay"); const c = t.at(...at(i)); t.dim.createExplosion({ x: c.x + 0.5, y: c.y + 1.1, z: c.z + 0.5 }, 3, { breaksBlocks: true }); });
+    part.forEach((id, i) => { if (![id, id.replace(/_with_(bus|pipe)$/, "")].includes(t.block(...at(i)).typeId)) bad.push(id + " did not stay"); const c = t.at(...at(i)); t.dim.createExplosion({ x: c.x + 0.5, y: c.y + 1.1, z: c.z + 0.5 }, 3, { breaksBlocks: true }); });
     await wait(6);
     part.forEach((id, i) => {
-      const b = t.block(...at(i)), name = id.replace(NS, "").replace("_with_bus", "");              // without Applied Energistics 2 that one turns back into the barrel
+      const b = t.block(...at(i)), name = id.replace(NS, "").replace(/_with_(bus|pipe)$/, "");              // without the other add-ons those turn back into the barrel and the machine
       if (!b.isAir) { hard++; b.setType("minecraft:air"); } else {
         const all = t.drops(...at(i), 3); delete all["minecraft:cobblestone"]; const got = JSON.stringify(all);
         if (got === JSON.stringify({ [name]: 1 }) || (ORES[id] && got === JSON.stringify({ [ORES[id][1].replace(NS, "")]: 1 }))) t.checks++; else odd[name] = got;

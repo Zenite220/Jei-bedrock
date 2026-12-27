@@ -4,7 +4,7 @@
 // every tick. When the heartbeat stops, its chunk no longer ticks: the instance is parked, keeping any state that
 // could not be written, and continues when the chunk returns. State lives in the block's own dynamic property,
 // so it is saved in the same chunk record as the block's inventory.
-import { system, world } from "@minecraft/server";
+import { BlockPermutation, system, world } from "@minecraft/server";
 
 const dims = new Map();
 const types = new Map();
@@ -12,6 +12,9 @@ const live = new Set();
 const afterMachines = [];
 export const clock = { t: 0 };
 export const stats = { ticks: 0, ms: 0, worst: 0 };
+/** Ending of the block that stands for a machine while its items lie in an entity, see compat/pipez.js. For everybody else it is the same machine. */
+export const BOXED = "_with_pipe";
+export const baseId = (id) => (id.endsWith(BOXED) ? id.slice(0, -BOXED.length) : id);
 const MAX_BLOCK_DATA = 900; // measured limit is 1 KB per block and pack
 let seq = 0;
 
@@ -64,7 +67,7 @@ export const lookup = (dimId, x, y, z) => dims.get(dimId)?.get(keyOf(x, y, z));
 export class Inst {
   constructor(block) {
     this.block = block;
-    this.id = block.typeId;
+    this.id = baseId(block.typeId);
     this.dim = block.dimension;
     this.x = block.x;
     this.y = block.y;
@@ -72,7 +75,7 @@ export class Inst {
     this.key = keyOf(this.x, this.y, this.z);
     this.phase = seq++;
     this.beat = clock.t;
-    this.limit = 45;                             // ticks without a heartbeat until it is parked; a change of the block state can delay one by 20 to 30
+    this.limit = 45;                             // ticks without a heartbeat until it is parked. Each change of the block state starts the wait for the next one anew, so it counts as one
     this.calm = false;                           // has nothing to do right now: the main loop comes by every fifth tick only
     this.live = false;
     this.gone = false;
@@ -101,8 +104,28 @@ export class Inst {
 const overflowKey = (inst) => `mi:o:${inst.dim.id}:${inst.key}`;
 const storeOf = (inst) => inst.block.getComponent("minecraft:dynamic_properties");
 
+// When the world closes, or a chunk goes before its blocks were saved, the data can no longer be written to the blocks. The world still takes it.
+const LATE = "mi:late:", lateKey = (inst) => `${LATE}${inst.dim.id}:${inst.key}`;
+let lates;                                      // which there are
+const lateOnes = () => (lates ??= new Set(world.getDynamicPropertyIds().filter((k) => k.startsWith(LATE))));
+function saveLate(inst) {
+  if (!inst.dirty && !inst.stale) return;
+  if (inst.cover) { flush(inst); return; }
+  const k = lateKey(inst);
+  world.setDynamicProperty(k, `${inst.id}\n${JSON.stringify(inst.serialize())}`);
+  lateOnes().add(k);
+}
+function dropLate(inst) {
+  const k = lateKey(inst);
+  if (lateOnes().delete(k)) world.setDynamicProperty(k, undefined);
+}
+system.beforeEvents.shutdown.subscribe(() => {
+  for (const inst of live) try { saveLate(inst); } catch (e) { console.warn(`[MI] ${inst.id} at ${inst.key} was not saved: ${e}`); }
+});
+
 export function flush(inst) {
   if (!inst.dirty && !inst.stale) return;
+  if (lates?.size) dropLate(inst);
   if (inst.cover) { saveCover(inst); inst.dirty = inst.stale = false; return; }
   const s = JSON.stringify(inst.serialize());
   if (s !== inst.saved) {
@@ -126,9 +149,13 @@ function load(inst) {
     inst.overflow = true;
     s = world.getDynamicProperty(overflowKey(inst));
   }
+  inst.saved = s;
+  if (lateOnes().has(lateKey(inst))) {
+    const [id, ...rest] = (world.getDynamicProperty(lateKey(inst)) ?? "").split("\n");
+    if (id === inst.id) { s = rest.join("\n"); inst.dirty = true; } else dropLate(inst);
+  }
   if (typeof s !== "string") return;
   try { inst.deserialize(JSON.parse(s)); } catch (e) { console.error(`[MI] unreadable data in ${inst.id} at ${inst.key}: ${e}`); }
-  inst.saved = s;
 }
 
 /** The instance for a block, created on first contact. */
@@ -141,7 +168,7 @@ export function instAt(block) {
   const key = keyOf(block.x, block.y, block.z);
   let inst = m.get(key);
   if (inst) {
-    if (inst.cover ? !types.has(typeId) : inst.id === typeId) return inst;
+    if (inst.cover ? !types.has(typeId) : inst.id === baseId(typeId)) return inst;
     discard(inst, undefined, !!inst.cover);
   } else if (hidden && !types.has(typeId)) {
     inst = types.get(hidden.i)(block);
@@ -183,7 +210,7 @@ function park(inst) {
   inst.live = false;
   live.delete(inst);
   inst.parked();
-  try { if ((inst.dirty || inst.stale) && (inst.cover || (inst.block.isValid && inst.block.typeId === inst.id))) flush(inst); } catch { /* kept dirty */ }
+  try { if ((inst.dirty || inst.stale) && (inst.cover || (inst.block.isValid && baseId(inst.block.typeId) === inst.id))) flush(inst); else if (!inst.block.isValid) saveLate(inst); } catch { /* kept dirty */ }
 }
 
 export function discard(inst, player, drops = true) {
@@ -193,6 +220,7 @@ export function discard(inst, player, drops = true) {
   const m = dims.get(inst.dim.id);
   if (m?.get(inst.key) === inst) m.delete(inst.key);
   if (inst.overflow) world.setDynamicProperty(overflowKey(inst), undefined);
+  if (lates?.size) dropLate(inst);
   if (inst.cover) setCover(inst, undefined);
   inst.removed(player, drops);
 }
@@ -202,7 +230,7 @@ export function blockBroken(block, player) {
   const inst = lookup(block.dimension.id, block.x, block.y, block.z);
   if (!inst || inst.cover) return;                 // the hidden pipe's own block just made room for the cover
   let now;
-  try { now = block.typeId; } catch { now = undefined; }
+  try { now = baseId(block.typeId); } catch { now = undefined; }
   if (now !== inst.id) discard(inst, player);
 }
 
@@ -215,6 +243,18 @@ export function swapType(inst, id) {
   inst.overflow = false;
   inst.saved = undefined;
   inst.dirty = true;
+  inst.beat = clock.t;
+  flush(inst);
+}
+
+/** Another block for the same instance; its id, states and data stay. */
+export function standIn(inst, id) {
+  inst.block.setPermutation(BlockPermutation.resolve(id, inst.block.permutation.getAllStates()));
+  if (inst.overflow) world.setDynamicProperty(overflowKey(inst), undefined);
+  inst.overflow = false;
+  inst.saved = undefined;
+  inst.dirty = true;
+  inst.beat = clock.t;
   flush(inst);
 }
 
@@ -237,7 +277,7 @@ function mainLoop() {
       if ((inst.dirty && (t + inst.phase) % FLUSH === 0) || (inst.stale && (t + inst.phase) % SLOW === 0)) flush(inst);
     } catch (e) {
       let id;
-      try { id = inst.block.typeId; } catch { /* unloaded this very tick */ }
+      try { id = baseId(inst.block.typeId); } catch { /* unloaded this very tick */ }
       if (id === inst.id || inst.cover) report(inst, "tick", e);          // otherwise the block was just replaced; onBreak follows
     }
   }

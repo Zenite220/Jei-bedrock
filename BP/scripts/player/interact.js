@@ -2,6 +2,9 @@
 // Decisions are made in the before-event (nothing may change there); the action runs right after it.
 import { EntityEquippableComponent, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { PIPES, TIERS } from "../data/pipes.js";
+import { STORAGE } from "../data/machines.js";
+import { ORES } from "../data/misc.js";
+import { containerOf } from "./containers.js";
 import { NS, short, FACE, DX, DY, DZ, OPP, spawn, tr, join, text, num, energy, fluidName, isCreative, heldItem, inventoryOf, takeHeld, exchangeHeld, give, actionBar } from "../core/util.js";
 import { instAt, lookup, discard, isManaged, managedAt, clock } from "../core/world.js";
 import { Machine } from "../machines/machine.js";
@@ -18,6 +21,7 @@ import { hammerForm } from "../ui/gear.js";
 import { beckon, hostOf, startHosts, GUI } from "../ui/host.js";
 import { upgradeToSteel, wax } from "./upgrade.js";
 import { expectBus, ofCable, takesMemoryCard, useMemoryCard, wireHoldsParts } from "../compat/ae2.js";
+import { wrenched } from "../compat/pipez.js";
 import { scoop } from "./liquids.js";
 
 const WRENCH = NS + "wrench", CARD = NS + "config_card", LUBRICANT = NS + "lubricant", HAMMER = NS + "forge_hammer";
@@ -68,7 +72,7 @@ function plan(player, block, item, face, at) {
     }
     if (inst instanceof Barrel) return face > 1 ? barrelUse(player, inst, item, sneak) : undefined;
     if (inst instanceof Tank) {
-      if (item && !sneak && (fluidInBucket(id) || id === "minecraft:bucket")) return act((i) => tankUse(player, i));
+      if (item && !sneak && (fluidInBucket(id) || id === "minecraft:bucket" || pourable(id))) return act((i) => tankUse(player, i));
     } else if (inst instanceof Machine && !(sneak && item)) {
       if (item) {
         const kind = inst.moduleFor(id);
@@ -83,6 +87,7 @@ function plan(player, block, item, face, at) {
     }
   }
   if (id === "minecraft:bucket" && !managed) { const s = scoop(player, block); if (s) return s; }
+  if (id === "minecraft:book" && !managed && block.typeId.startsWith(NS) && ORES[block.typeId]) return () => { if (takeHeld(player, id)) give(player, new ItemStack(NS + "guidebook", 1)); };
   if (id === CARD && sneak && coverable(block)) return () => pickCover(player, coverOf(block));
   if (item && !managed) {
     const use = id === NS + "wax" ? wax(player, block) : id && baseOf(id) ? toolUse(player, block, item) : undefined;
@@ -178,9 +183,10 @@ function wrench(player, inst, face, at, part, sneak, point) {
     discard(inst, undefined, false);
     inst.block.setType("minecraft:air");
     spawn(dim, stack, point);
-  } else if (inst instanceof Barrel) {
+  } else if (!inst.d.cr) {
     inst.locked = !inst.locked;
     if (!inst.locked && !inst.amount) inst.res = "";
+    inst.shown = inst instanceof Tank ? undefined : inst.shown;
     inst.changed();
     actionBar(player, tr(inst.locked ? "Locked" : "Unlocked"));
   }
@@ -266,12 +272,29 @@ export function clearCard(player) {
 }
 
 // ------------------------------------------------------------------ tanks and barrels
+/** Tanks as items and the trash can: Java lets them exchange fluid with a tank as a bucket does. */
+const pourable = (id) => id === NS + "trash_can" || (id.startsWith(NS) && STORAGE[short(id)]?.k === "tank");
 function tankUse(player, tank) {
   if (tank.d.cr) {
     const f = fluidInBucket(heldItem(player)?.typeId);
     if (f && !tank.res) { tank.res = f; tank.changed(); return; }
   }
+  const held = heldItem(player);
+  if (held && pourable(held.typeId)) { pourInto(player, tank, held); return; }
   useBucket(player, (f, n, s) => tank.put(f, n, s), (f, n, s) => tank.pull(f, n, s), () => (tank.res ? [tank.res] : []));
+}
+/** FluidUtil.interactWithFluidHandler: first out of the block into the item, else the other way. */
+function pourInto(player, tank, held) {
+  const c = containerOf(held);
+  let to, n = 0;
+  if (tank.res && (!c.fluid || c.fluid === tank.res)) { [n, to] = c.fill(tank.res, tank.pull(tank.res, Number.MAX_SAFE_INTEGER, true)); if (n) tank.pull(tank.res, n, false); }
+  if (!n && c.fluid) { n = tank.put(c.fluid, Math.min(c.amount, Number.MAX_SAFE_INTEGER), true); if (n) { [n, to] = c.drain(n); tank.put(c.fluid, n, false); } }
+  if (!n) return;
+  if (!isCreative(player) && held.typeId !== NS + "trash_can") {
+    const inv = inventoryOf(player), i = player.selectedSlotIndex;
+    if (held.amount > 1) { held.amount--; inv.setItem(i, held); give(player, to); } else inv.setItem(i, to);
+  }
+  player.playSound("bucket.fill_water");
 }
 /** A barrel item in the hand exchanges its contents with the barrel block. */
 function heldBarrel(player) {
@@ -282,6 +305,7 @@ function heldBarrel(player) {
   return { b, store: () => {
     const o = b.serialize(), n = new ItemStack(s.typeId, 1);
     if (Object.keys(o).length) { n.getComponent("minecraft:block_dynamic_properties").set("s", JSON.stringify(o)); n.setLore(b.lore()); }
+    if (s.nameTag) n.nameTag = s.nameTag;
     inventoryOf(player).setItem(player.selectedSlotIndex, n);
   } };
 }
@@ -334,12 +358,13 @@ function wearTool(player) {
 }
 
 // ------------------------------------------------------------------ events
+const names = new Map();                                   // player -> name of the item they last used on a block
 /** onPlayerInteract of blocks that open a screen: makes them clickable with an empty hand on every platform. */
 export let useEmptyHanded = () => {};
 export function registerEvents() {
   world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
     let action;
-    if (e.itemStack) expectBus(e.itemStack.typeId, e.block);
+    if (e.itemStack) { names.set(e.player.id, e.itemStack.nameTag); expectBus(e.itemStack.typeId, e.block); wrenched(e.itemStack.typeId, e.block); }
     try { action = plan(e.player, e.block, e.itemStack, FACE[e.blockFace], e.faceLocation); } catch (err) { console.error(`[MI] interaction: ${err}\n${err?.stack}`); }
     if (!action) return;
     e.cancel = true;
@@ -393,6 +418,10 @@ export function registerEvents() {
   });
   const touched = (e) => { const { x, y, z } = e.block; blockChanged(e.dimension.id, x, y, z); };
   world.afterEvents.playerPlaceBlock.subscribe(touched);
+  world.afterEvents.playerPlaceBlock.subscribe(({ player, block }) => {
+    const name = names.get(player.id), inst = name && managedAt(block) ? instAt(block) : undefined;
+    if (inst instanceof Tank || inst instanceof Barrel) { inst.name = name; inst.dirty = true; }
+  });
   world.afterEvents.playerBreakBlock.subscribe(touched);
   world.afterEvents.blockExplode.subscribe(touched);
   world.beforeEvents.explosion.subscribe((e) => {
@@ -402,7 +431,7 @@ export function registerEvents() {
 
   world.beforeEvents.playerInteractWithEntity.subscribe((e) => { if (e.target.typeId === GUI && !mayOpen(e.player, hostOf(e.target), e.itemStack)) e.cancel = true; });
   startHosts();
-  world.beforeEvents.playerLeave.subscribe(({ player }) => { lastUse.delete(player.id); lastClick.delete(player.id); });
+  world.beforeEvents.playerLeave.subscribe(({ player }) => { names.delete(player.id); lastUse.delete(player.id); lastClick.delete(player.id); });
 
   // Java draws the contents on tanks and barrels, and shows pipe data to players looking at them with a wrench
   system.runInterval(() => {

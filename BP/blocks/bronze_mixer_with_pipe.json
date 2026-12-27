@@ -1,0 +1,263 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "modern_industrialization:bronze_mixer_with_pipe",
+      "menu_category": {
+        "category": "none"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "mi:active": [
+          false,
+          true
+        ],
+        "mi:output": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "mi:item_auto": [
+          false,
+          true
+        ],
+        "mi:fluid_auto": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 4.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.0
+      },
+      "minecraft:map_color": "#a7a7a7",
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible",
+        "minecraft:stone_tier_destructible"
+      ],
+      "minecraft:geometry": {
+        "identifier": "geometry.mi.machine",
+        "bone_visibility": {
+          "overlay_front": true,
+          "output_front": "query.block_state('mi:output') == 0",
+          "item_auto_front": "query.block_state('mi:output') == 0 && query.block_state('mi:item_auto')",
+          "fluid_auto_front": "query.block_state('mi:output') == 0 && query.block_state('mi:fluid_auto')",
+          "overlay_back": true,
+          "output_back": "query.block_state('mi:output') == 1",
+          "item_auto_back": "query.block_state('mi:output') == 1 && query.block_state('mi:item_auto')",
+          "fluid_auto_back": "query.block_state('mi:output') == 1 && query.block_state('mi:fluid_auto')",
+          "overlay_left": true,
+          "output_left": "query.block_state('mi:output') == 2",
+          "item_auto_left": "query.block_state('mi:output') == 2 && query.block_state('mi:item_auto')",
+          "fluid_auto_left": "query.block_state('mi:output') == 2 && query.block_state('mi:fluid_auto')",
+          "overlay_right": true,
+          "output_right": "query.block_state('mi:output') == 3",
+          "item_auto_right": "query.block_state('mi:output') == 3 && query.block_state('mi:item_auto')",
+          "fluid_auto_right": "query.block_state('mi:output') == 3 && query.block_state('mi:fluid_auto')",
+          "overlay_top": true,
+          "output_top": "query.block_state('mi:output') == 4",
+          "item_auto_top": "query.block_state('mi:output') == 4 && query.block_state('mi:item_auto')",
+          "fluid_auto_top": "query.block_state('mi:output') == 4 && query.block_state('mi:fluid_auto')",
+          "overlay_bottom": false,
+          "output_bottom": "query.block_state('mi:output') == 5",
+          "item_auto_bottom": "query.block_state('mi:output') == 5 && query.block_state('mi:item_auto')",
+          "fluid_auto_bottom": "query.block_state('mi:output') == 5 && query.block_state('mi:fluid_auto')"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "mi.block.bronze_machine_casing",
+          "render_method": "alpha_test"
+        },
+        "casing_side": {
+          "texture": "mi.block.bronze_machine_casing",
+          "render_method": "alpha_test"
+        },
+        "casing_top": {
+          "texture": "mi.block.bronze_machine_casing",
+          "render_method": "alpha_test"
+        },
+        "casing_bottom": {
+          "texture": "mi.block.bronze_machine_casing",
+          "render_method": "alpha_test"
+        },
+        "front": {
+          "texture": "mi.block.machines.mixer.overlay_front",
+          "render_method": "alpha_test"
+        },
+        "left": {
+          "texture": "mi.block.machines.mixer.overlay_side",
+          "render_method": "alpha_test"
+        },
+        "back": {
+          "texture": "mi.block.machines.mixer.overlay_side",
+          "render_method": "alpha_test"
+        },
+        "right": {
+          "texture": "mi.block.machines.mixer.overlay_side",
+          "render_method": "alpha_test"
+        },
+        "top": {
+          "texture": "mi.block.machines.mixer.overlay_top",
+          "render_method": "alpha_test"
+        },
+        "output": {
+          "texture": "mi.block.overlays.output",
+          "render_method": "alpha_test"
+        },
+        "item_auto": {
+          "texture": "mi.block.overlays.item_auto",
+          "render_method": "alpha_test"
+        },
+        "fluid_auto": {
+          "texture": "mi.block.overlays.fluid_auto",
+          "render_method": "alpha_test"
+        },
+        "bottom": {
+          "texture": "mi.block.bronze_machine_casing",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:loot": "loot_tables/blocks/bronze_mixer.json",
+      "minecraft:block_entity": {
+        "dynamic_properties": true
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          10,
+          10
+        ],
+        "looping": true
+      },
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "modern_industrialization:machine": {},
+      "modern_industrialization:screen": {},
+      "minecraft:display_name": "tile.modern_industrialization:bronze_mixer.name"
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:active')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "mi.block.bronze_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_side": {
+              "texture": "mi.block.bronze_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_top": {
+              "texture": "mi.block.bronze_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "casing_bottom": {
+              "texture": "mi.block.bronze_machine_casing",
+              "render_method": "alpha_test"
+            },
+            "front": {
+              "texture": "mi.block.machines.mixer.overlay_front_active_over_overlay_front",
+              "render_method": "alpha_test"
+            },
+            "left": {
+              "texture": "mi.block.machines.mixer.overlay_side_active_over_overlay_side",
+              "render_method": "alpha_test"
+            },
+            "back": {
+              "texture": "mi.block.machines.mixer.overlay_side_active_over_overlay_side",
+              "render_method": "alpha_test"
+            },
+            "right": {
+              "texture": "mi.block.machines.mixer.overlay_side_active_over_overlay_side",
+              "render_method": "alpha_test"
+            },
+            "top": {
+              "texture": "mi.block.machines.mixer.overlay_top_active_over_overlay_top",
+              "render_method": "alpha_test"
+            },
+            "output": {
+              "texture": "mi.block.overlays.output",
+              "render_method": "alpha_test"
+            },
+            "item_auto": {
+              "texture": "mi.block.overlays.item_auto",
+              "render_method": "alpha_test"
+            },
+            "fluid_auto": {
+              "texture": "mi.block.overlays.fluid_auto",
+              "render_method": "alpha_test"
+            },
+            "bottom": {
+              "texture": "mi.block.bronze_machine_casing",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

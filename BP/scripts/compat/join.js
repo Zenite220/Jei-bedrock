@@ -7,7 +7,7 @@ import { RECIPES } from "../data/recipes.js";
 import { HAMMER_RECIPES } from "../data/gear.js";
 import { CRAFT } from "../data/book.js";
 
-export const here = { mekanism: false, pneumatic: false, ae2: false };
+export const here = { mekanism: false, pneumatic: false, ae2: false, pipez: false };
 let asked = false;
 /** Adds the recipes and lets the ingots, dusts... of the other add-ons stand in for the mod's own wherever Java takes a common tag. */
 export function joinRecipes() {
@@ -16,6 +16,7 @@ export function joinRecipes() {
     here.mekanism = !!ItemTypes.get("mekanism:osmium_ingot");
     here.pneumatic = !!ItemTypes.get("pneumaticcraft:ingot_iron_compressed");
     here.ae2 = !!ItemTypes.get("applied_energistics_2:fluix_crystal");
+    here.pipez = !!ItemTypes.get("pipez:wrench");
   } catch { return; }                                      // too early to ask
   asked = true;
   if (here.mekanism) join(MEKANISM);

@@ -1,7 +1,7 @@
 // Item access shared by machines, pipes and hoppers. A "handler" describes one side of an inventory:
 //   { c: Container, ins(id): slot[] , ext(): slot[], cap(slot, max): number, done(), as(stack)?: what it becomes there,
 //     takes(stack)?: whether it takes this very stack }
-// Barrels have no container and provide put(stack, amount), get(slot) and take(slot, n) instead of `c`.
+// Barrels have no container and provide put(stack, amount), get(slot), has(slot): amount and take(slot, n) instead of `c`.
 import { FUELS } from "../data/misc.js";
 
 const all = new Map();
@@ -81,7 +81,7 @@ export function moveItems(src, dst, limit, accept) {
     if (moved >= limit) break;
     const stack = src.get ? src.get(i) : src.c.getItem(i);
     if (!stack || (accept && !accept(stack))) continue;
-    const n = insert(dst, stack, Math.min(stack.amount, limit - moved));
+    const n = insert(dst, stack, Math.min(src.has?.(i) ?? stack.amount, limit - moved));
     if (n > 0) { take(src, i, n); moved += n; }
   }
   return moved;

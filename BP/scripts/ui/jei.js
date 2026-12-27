@@ -251,6 +251,7 @@ function pour(m, player, fluid, want) {
 }
 /** Moves one more set of the ingredients, or as many as there are. Nothing moves while an item is missing, as in JEI. -> "moved", "done" or the plan with what is missing */
 export function transfer(m, r, player, many) {
+  (m.view ?? m).scan();                           // what somebody has put in within this tick
   let sets = 1;
   while (sets < MAX_SETS && !plan(m, r, sets).missing.length && !plan(m, r, sets).dry.length) sets++;        // what it already holds
   let p = plan(m, r, sets, player);
@@ -432,11 +433,11 @@ export class Viewer {
     }
   }
   /** Which buttons have lost their item, and what else has been put in. */
-  hits(foreign, from = 0, step = 1) {
+  hits(foreign, from = 0, step = 1, strict = false) {
     const out = [], { box } = this.s;
     for (let i = from; i < this.size; i += step) {
       const s = box.getItem(this.at[i]), want = this.now[i];
-      if (want ? s && s.typeId === want[0] && s.amount === want[1] : !s) continue;
+      if (want ? s && s.typeId === want[0] && s.amount === want[1] && !(strict && !isShown(s)) : !s) continue;
       if (s && !isShown(s)) { foreign.push(s); box.setItem(this.at[i], undefined); if (!want) continue; }
       this.set(i, undefined, undefined);
       this.stale = true;

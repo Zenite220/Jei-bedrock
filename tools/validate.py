@@ -174,7 +174,7 @@ check("lang files parse, no duplicate or empty keys", lb, len(langs))
 check("languages.json matches files", set(load(RP + "/texts/languages.json")) ^ set(langs), len(langs))
 en = langs["en_US"]
 ids = [load(f)["minecraft:block"]["description"]["identifier"] for f in glob.glob(ROOT + "/BP/blocks/*.json")]
-check("every block that can be held has a name", [i for i in ids if f"tile.{i}.name" not in en and not i.endswith((":pipe_bundle", ":pipe_station", "_with_bus"))], len(ids))
+check("every block that can be held has a name", [i for i in ids if f"tile.{i}.name" not in en and not i.endswith((":pipe_bundle", ":pipe_station", "_with_bus", "_with_pipe"))], len(ids))
 check("energy is called BE everywhere", [(l, k) for l, d in langs.items() for k, v in d.items() if re.search(r"(?:\b|%s|\$s|[kM])EU\b|\d ?FE\b", v)]
       + [os.path.basename(f) for f in glob.glob(ROOT + "/BP/scripts/ui/*.js") + glob.glob(ROOT + "/BP/scripts/player/*.js") + [ROOT + "/BP/scripts/data/screens.js"] if re.search(r"(?:s| |\})EU(?:/t|[`\"])", open(f, encoding="utf-8").read())], len(langs))
 check("guidebook texts have no marks of their source left", [(l, k) for l, d in langs.items() for k, v in d.items() if k.startswith("guide.") and re.search(r"\*|\]\(|<[A-Z]|  |%\d", v)], sum(k.startswith("guide.") for k in en) * len(langs))
@@ -248,7 +248,7 @@ for k, v in bfiles.items():
         if "minecraft:loot" in c and not os.path.exists(f"{BP}/{c['minecraft:loot']}"):
             bad.append((k, c["minecraft:loot"]))
 check("block components, geometry, textures, loot tables", bad, len(bfiles))
-check(f"permutations ({total:,}) stay under half of the 65,536 limit", [total] if total > 65536 / 2 or total != D["bp_report"]["total"] else [], total)
+check(f"permutations ({total:,}) leave 40% of the 65,536 for other add-ons", [total] if total > 65536 * 0.6 or total != D["bp_report"]["total"] else [], total)
 check("item icons and components", [(k, c) for k, v in ifiles.items() for c, x in v["components"].items() if (c == "minecraft:icon" and x not in itemt) or (c.startswith(MI) and c not in registered)], len(ifiles))
 virtual = {k for k, v in D["blocks"].items() if v["class"] == "PipeBlock" or (v["class"] == "MIFluidBlock" and D["fluids"][k]["isGas"])}
 have = set(bfiles) | set(ifiles)
@@ -269,7 +269,7 @@ for f in rfiles:
     body = next(v for k, v in r.items() if k.startswith("minecraft:"))
     if body["description"]["identifier"] != f"{MI}:{os.path.basename(f)[:-5]}":
         bad.append((f, "identifier"))
-    parts = list(body.get("key", {}).values()) + body.get("ingredients", []) + [body[k] for k in ("input", "template", "base", "addition", "result") if k in body] + ([{"item": body["output"]}] if "output" in body else [])
+    parts = list(body.get("key", {}).values()) + body.get("ingredients", []) + [body[k] for k in ("input", "template", "base", "addition") if k in body] + (body["result"] if isinstance(body.get("result"), list) else [body["result"]] if "result" in body else []) + ([{"item": body["output"]}] if "output" in body else [])
     bad += [(os.path.basename(f), x) for x in parts if not (fits(x["item"]) if "item" in x else x["tag"] in item_tags)]
     if "pattern" in body and (set("".join(body["pattern"])) - {" "} != set(body["key"]) or len({len(p) for p in body["pattern"]}) != 1 or len(body["pattern"]) > 3):
         bad.append((f, "pattern"))

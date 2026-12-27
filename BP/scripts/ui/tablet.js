@@ -8,6 +8,7 @@ import { BARS } from "../data/panels.js";
 import { SHAPES } from "../data/shapes.js";
 import { BODY_N, COLS, KEYS, LEFT_N, MARK, SLOT, SLOTS, TITLE } from "../data/tablet.js";
 import { NS, SHOWN, UI, heldItem, inventoryOf, itemName, join, short, tr } from "../core/util.js";
+import { hideFromPipes } from "../compat/pipez.js";
 import { advancementTitle, done } from "../player/progress.js";
 import { be } from "./panel.js";
 import { openBook } from "./book.js";
@@ -208,6 +209,7 @@ export class Tablet {
     const at = this.place();
     if (!this.live) {
       this.entity = this.player.dimension.spawnEntity(GUI, at);
+      hideFromPipes(this.entity);
       this.entity.nameTag = TITLE;
       this.box = this.entity.getComponent("minecraft:inventory").container;
       this.spot = at;
@@ -247,7 +249,7 @@ export function tendTablets() {
         if (!t) tablets.set(p.id, (t = new Tablet(p)));
         t.show();
       } else if (t?.live) t.hide();
-    } catch (e) { console.warn(`[MI] guidebook: ${e}\n${e?.stack}`); }
+    } catch (e) { if (!/Unloaded/.test(`${e?.name} ${e}`)) console.warn(`[MI] guidebook: ${e}\n${e?.stack}`); }      // a chunk that is still on its way
   }
   for (const [id, t] of tablets) if (!here.has(id)) { try { t.hide(); } catch { /* unloaded */ } tablets.delete(id); }
 }

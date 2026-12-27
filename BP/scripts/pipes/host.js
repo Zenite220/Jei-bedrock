@@ -8,6 +8,7 @@ import { Inst, clock, swapType, instAt, isManaged, managedAt, setCover, flush } 
 import { neighbour, energyHandler, fluidHandler, itemHandler } from "../core/neighbours.js";
 import { showEntity, hideEntity } from "../core/visual.js";
 import { seeThrough } from "./camouflage.js";
+import { pipeAt } from "../compat/pipez.js";
 import { cableOf, wiresWork, wireArms, touches } from "../compat/ae2.js";
 import { here } from "../compat/join.js";
 import { IN, OUT, queue, link, unlink, resolve } from "./network.js";
@@ -80,6 +81,7 @@ export class Node {
   }
 }
 
+const placed = [];                                          // new pipes that still have to look around
 export class PipeHost extends Inst {
   constructor(block) {
     super(block);
@@ -132,8 +134,13 @@ export class PipeHost extends Inst {
     if (this.fresh) {
       this.fresh = false;
       this.dirty = true;
-      for (const n of this.nodes) this.initNode(n);
-      this.updateConnections();
+      // one after the other: each brings the pipes beside it here, and a long row placed in one tick would go too deep
+      placed.push(this);
+      if (placed.length === 1) for (let i = 0; i < placed.length; i++) {
+        const h = placed[i];
+        try { for (const n of h.nodes) h.initNode(n); h.updateConnections(); h.refresh(); } catch (e) { console.error(`[MI] new pipe at ${h.key}: ${e}\n${e?.stack}`); }
+        if (i === placed.length - 1) placed.length = 0;
+      }
     } else {
       for (const n of this.nodes) for (let d = 0; d < 6; d++) {
         if (!(n.links & (1 << d))) continue;
@@ -237,7 +244,16 @@ export class PipeHost extends Inst {
     if (slot === 2 && before === 1) return 4;
     return 1;
   }
+  /** Taken away and placed again by a script within one tick: the same pipe for us, but its new block shows no arms. */
+  placedAgain() {
+    if (this.byEntity() || this.cover || this.block.typeId !== this.id) return;
+    const p = this.block.permutation;
+    if (this.shown !== undefined && STATES.every((s, d) => p.getState(s) === ((this.shown & (1 << d)) !== 0))) return;
+    this.shown = undefined;
+    this.refresh();
+  }
   refresh() {
+    if (!this.cover && this.block.typeId !== this.id) { this.shown = undefined; return; }      // replaced within this tick
     if (this.wire && this.nodes.length === 1) return;
     if (!this.byEntity()) {
       if (this.cover || !this.nodes.length) return;
@@ -246,15 +262,16 @@ export class PipeHost extends Inst {
       let p = this.block.permutation;
       for (let d = 0; d < 6; d++) p = p.withState(STATES[d], (m & (1 << d)) !== 0);
       this.block.setPermutation(p);
+      this.beat = clock.t;
       this.shown = m;
     } else { this.nextLook = Math.min(this.nextLook, clock.t + 1); this.calm = false; }
   }
   tick(t) {
     this.calm = true;
     if (this.wire && !this.cover && wiresWork()) this.dress(cableOf(this.wire.type));
-    if ((here.ae2 || this.open) && t >= this.nextSide && !this.cover) {
+    if ((here.ae2 || here.pipez || this.open) && t >= this.nextSide && !this.cover) {
       this.nextSide = t + 20;
-      const open = this.nodes.some((n) => n.kind === "item" && Object.keys(n.conns).some((d) => touches(this, +d)));
+      const open = this.nodes.some((n) => n.kind === "item" && Object.keys(n.conns).some((d) => touches(this, +d) || pipeAt(this, +d)));
       if (open !== this.open) this.settle(open);
     }
     if (t < this.nextLook) { this.calm = this.nextLook - t > 5; return; }

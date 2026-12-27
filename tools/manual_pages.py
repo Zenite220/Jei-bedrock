@@ -177,7 +177,7 @@ CHAPTERS = [
         P("villager", icon="minecraft:emerald", show=["minecraft:emerald", "forge_hammer", "minecraft:villager_spawn_egg"]),
     ]},
     {"id": "addons", "icon": "transistor", "pages": [
-        P("addons", icon="and_gate", show=["tin_cable", "fluid_pipe", "steel_ingot"]), P("mekanism", icon="steel_dust", show=["steel_ingot", "bronze_ingot", "lv_steam_turbine"]), P("ae2", icon="electronic_circuit", show=["lv_storage_unit", "tin_cable", "bronze_tank"]), P("pneumaticcraft", icon="diesel_bucket", show=["diesel_bucket", "crude_oil_bucket", "lubricant_bucket", "copper_nugget"]),
+        P("addons", icon="and_gate", show=["tin_cable", "fluid_pipe", "steel_ingot"]), P("mekanism", icon="steel_dust", show=["steel_ingot", "bronze_ingot", "lv_steam_turbine"]), P("ae2", icon="electronic_circuit", show=["lv_storage_unit", "tin_cable", "bronze_tank"]), P("pipez", icon="item_pipe", show=["item_pipe", "electric_macerator", "bronze_barrel", "lv_storage_unit"]), P("pneumaticcraft", icon="diesel_bucket", show=["diesel_bucket", "crude_oil_bucket", "lubricant_bucket", "copper_nugget"]),
     ]},
 ]
 _all = load(f"{DATA}/items.json") | load(f"{DATA}/blocks.json")

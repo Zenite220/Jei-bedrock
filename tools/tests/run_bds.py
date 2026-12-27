@@ -8,8 +8,10 @@ suite.js:2 runs the suite twice on the same world (a real server stop and start 
 only read; instances live in build/bds/. MEKANISM=/path/to/unpacked/addon (Mekanism_BP and Mekanism_RP) adds that add-on
 to the world of mekanism*.js, which needs it, and compat/Mekanism_BP; that add-on's own log errors do not count.
 PNEUMATIC=/path/to/unpacked/addon (BP and RP) does the same for pneumatic.js and the PneumaticCraft add-on. AE2=/path/to/unpacked/addon (ABK_BP and
-ABK_RP) does it for ae2*.js and Project Energistics. Exits non-zero when a test fails, a suite does not finish, or the content
+ABK_RP) does it for ae2*.js and Project Energistics, PIPEZ=/path/to/unpacked/addon (Pipez_BP and Pipez_RP) for pipez*.js. PORT=20000 and SLOTS=/folder let several callers
+share a computer: other ports, and three servers at most between them. Exits non-zero when a test fails, a suite does not finish, or the content
 log or the scripts report an error."""
+import fcntl
 import json
 import os
 import re
@@ -71,6 +73,10 @@ def prepare(suite, port):
         for n, x in (("behavior", "BP"), ("resource", "RP")):
             shutil.copytree(f"{os.environ['PNEUMATIC']}/{x}", f"{w}/{n}_packs/m")
             more[n].append(f"{w}/{n}_packs/m")
+    if suite.startswith("pipez"):
+        for n, x in (("behavior", "BP"), ("resource", "RP")):
+            shutil.copytree(f"{os.environ['PIPEZ']}/Pipez_{x}", f"{w}/{n}_packs/m")
+            more[n].append(f"{w}/{n}_packs/m")
     if suite.startswith("ae2"):
         for n, x in (("behavior", "BP"), ("resource", "RP")):
             shutil.copytree(f"{os.environ['AE2']}/ABK_{x}", f"{w}/{n}_packs/m")
@@ -97,7 +103,32 @@ def prepare(suite, port):
     return d
 
 
+def slot():
+    """With SLOTS=/folder, at most three servers of all callers run at a time: whoever comes later waits here. -> the open lock, or None"""
+    if not os.environ.get("SLOTS"):
+        return None
+    os.makedirs(os.environ["SLOTS"], exist_ok=True)
+    while True:
+        for i in range(3):
+            f = open(f"{os.environ['SLOTS']}/{i}", "w")
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return f
+            except OSError:
+                f.close()
+        time.sleep(0.5)
+
+
 def start(d, n, until="PROBE END", more=0.0):
+    held = slot()
+    try:
+        return run(d, n, until, more)
+    finally:
+        if held:
+            held.close()
+
+
+def run(d, n, until, more):
     log = f"{d}/run{n}.txt"
     read = lambda: open(log, errors="replace").read()
     with open(log, "w") as out:
@@ -125,7 +156,7 @@ SHOW = r"PROBE (?!ok|END)|ERROR|\[MI\]|\[(Blocks|Item|Recipes|Json|Molang|Textur
 def suite(job):
     i, spec = job
     name, _, times = spec.partition(":")
-    d, out, bad, t = prepare(name, 20000 + 10 * i), [], False, time.time()
+    d, out, bad, t = prepare(name, int(os.environ.get("PORT", 20000)) + 10 * i), [], False, time.time()
     if name == "shipped.js":
         x = start(d, 0, "Server started.", 5)
         out = [re.sub(r"^\[\S+ \S+ ", "", line)[:900] for line in x.splitlines() if re.search(r" (WARN|ERROR)\]", line)]
@@ -133,7 +164,7 @@ def suite(job):
         times = 0
     for n in range(int(times if times != "" else 1)):
         x = start(d, n)
-        if name.startswith(("mekanism", "ae2")):
+        if name.startswith(("mekanism", "ae2", "pipez")):
             x = "\n".join(line for line in x.splitlines() if "PROBE" in line or "modern_industrialization" in line or "[MI]" in line or "Scripting" in line)
         out += [re.sub(r"^\[\S+ \S+ ", "", line)[:900] for line in x.splitlines() if re.search(SHOW, line)]
         r = re.search(r"PROBE RESULT (\d+) of (\d+)", x)
@@ -143,6 +174,6 @@ def suite(job):
 
 
 names = [n if ".js" in n else n + ".js" for n in sys.argv[1:]]                        # the name decides the world, so "terrain" has to mean terrain.js
-jobs = list(enumerate(names or ["screens.js", "extras.js", "multiblocks.js", "factory.js", "coverage.js", "controllers.js", "crafting.js", "multiplayer.js", "terrain.js", "machines.js", "recipes.js", "pipes.js", "players.js", "gear.js", "world.js", "persist.js:2", "tablet.js", "guide.js", "viewer.js", "energy.js", "liquids.js", "shipped.js"]))
+jobs = list(enumerate(names or ["screens.js", "extras.js", "multiblocks.js", "factory.js", "coverage.js", "controllers.js", "crafting.js", "multiplayer.js", "terrain.js", "machines.js", "recipes.js", "pipes.js", "players.js", "gear.js", "world.js", "persist.js:2", "tablet.js", "guide.js", "viewer.js", "energy.js", "liquids.js", "single.js", "single_persist.js:2", "multi.js", "reactor.js", "multi_persist.js:2", "pipework.js", "pipefill.js", "life.js:2", "filter_persist.js:2", "storage.js", "clicks.js", "modules.js", "tools.js", "blocks.js", "blocks_more.js", "texts.js", "progression.js", "shipped.js"]))
 with ThreadPoolExecutor(max(1, min(3, (os.cpu_count() or 2) - 1))) as ex:
     sys.exit(any(list(ex.map(suite, jobs))))

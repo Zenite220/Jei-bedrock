@@ -17,7 +17,7 @@ from ui_layout import NAMELESS, SCRIPT_TEXTS, layouts, display_items, screen_tex
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 19, 0]
+VERSION = [1, 20, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -126,6 +126,8 @@ for s, b in B.items():
         box = [{"min": [round(16 * n) for n in (a, y, c)], "max": [round(16 * n) for n in (d, e, f)]} for a, y, c, d, e, f in b["shape"]]
         comp.update({"minecraft:selection_box": {"origin": [-7, 0, -7], "size": [14, 15, 14]}, "minecraft:collision_box": box, "minecraft:light_dampening": 0, "minecraft:tick": {"interval_range": [100, 100], "looping": True},
                      f"{MI}:screen": {}, f"{MI}:forge_hammer": {}})
+    if s == "trash_can":
+        comp.update({"minecraft:tick": {"interval_range": [8, 8], "looping": True}, f"{MI}:trash": {}})
     if b["class"] in STATEFUL:
         comp["minecraft:block_entity"] = {"dynamic_properties": True}
         comp["minecraft:tick"] = {"interval_range": [10, 10], "looping": True}
@@ -249,12 +251,18 @@ def machine_block(s):
         comp["minecraft:redstone_consumer"] = {"min_power": 0, "propagates_power": False}
         comp[f"{MI}:redstone"] = {}
     block(s, desc, comp, ps, count, "hatch" if hatch else "machine")
+    flags = [set(x["flags"]) for x in items]
+    boxed = not hatch and kind in ("steam", "electric", "replicator") and any("pipesExtract" in f for f in flags) and any("pipesInsert" in f for f in flags)
+    if boxed:                                         # stands there while pipes of Pipez are joined to it: no container, see scripts/compat/pipez.js
+        block(s + "_with_pipe", {**desc, "menu_category": {"category": "none"}}, {**comp, "minecraft:display_name": f"tile.{MI}:{s}.name", "minecraft:block_entity": {"dynamic_properties": True}}, ps, count)
 
     def slot(x):
         f = sum(FLAG[k] for k in x["flags"])
         return [f] + ([x.get("capacity", 0)] if "capacity" in x or "locked" in x else []) + ([x["locked"]] if "locked" in x else [])
     e = {"k": kind, "it": [slot(x) for x in items], "fl": [slot(x) for x in m.get("fluids", [])], "face": int(facing), "out": int(orient["hasOutput"]),
          "xi": int(orient["hasExtractItems"]), "xf": int(orient["hasExtractFluids"]), "act": int(bool(m.get("hasActiveState"))), "rs": int(bool(m.get("redstoneControl")))}
+    if boxed:
+        e["pz"] = 1
     if kind in ("steam", "electric"):
         if kind == "electric":
             e.update(up=1, od=1)
@@ -427,6 +435,7 @@ STEPS = 32
 helper("tank_fluid", {"mi:fluid": len(FLUID_IDS) - 1, "mi:level": STEPS})
 helper("large_tank_fluid", {"mi:fluid": len(FLUID_IDS) - 1, "mi:level": STEPS, "mi:x": 5, "mi:y": 5, "mi:z": 5})
 helper("energy_link", {})                               # invisible: hands energy to the cables of other add-ons, see scripts/compat/energy.js
+helper("machine_crate", {}, **{"minecraft:inventory": {"container_type": "container", "inventory_size": 27, "private": False, "restrict_to_owner": False, "can_be_siphoned_from": False}})      # the items of a machine beside pipes of Pipez, see scripts/compat/pipez.js
 helper("guide_gui", {}, **{"minecraft:inventory": {"container_type": "container", "inventory_size": 185, "private": False, "restrict_to_owner": False, "can_be_siphoned_from": False},
                           "minecraft:collision_box": {"width": 1.6, "height": 1.6}, "minecraft:health": {"value": 1000000, "max": 1000000}, 
                           "minecraft:knockback_resistance": {"value": 1, "max": 1}})      # the screen of the guidebook, see scripts/ui/tablet.js
@@ -448,6 +457,7 @@ for i, f in enumerate(FLUID_IDS):
     assert os.path.exists(f"{RP}/{path}.png"), f
     tex[f"f{i}"] = path
 client("energy_link", "entity_alphatest", {"default": "textures/mi/block/pipes/copper_cable/pipe"}, "geometry.mi.empty", ["controller.render.mi.energy_link"])
+client("machine_crate", "entity_alphatest", {"default": "textures/mi/block/pipes/copper_cable/pipe"}, "geometry.mi.empty", ["controller.render.mi.energy_link"])
 client("tank_fluid", "entity_alphablend", tex, "geometry.mi.tank_fluid", ["controller.render.mi.tank_fluid"],
        {"animations": {"level": "animation.mi.tank_fluid.level"}, "scripts": {"animate": ["level"]}})
 client("large_tank_fluid", "entity_alphablend", tex, "geometry.mi.large_tank_fluid", ["controller.render.mi.tank_fluid"],
@@ -501,7 +511,13 @@ CODE = MISC["code"]
 GEAR, VARIANTS = {}, {}
 
 
+# what Java puts into a tag of the game: material for campfires and the like
+VANILLA_TAGS = {"lignite_coal": ["coals"]}
+
+
 def item(i, comp, hidden=False):
+    if i in VANILLA_TAGS:
+        comp = {**comp, "minecraft:tags": {"tags": comp.get("minecraft:tags", {"tags": []})["tags"] + [f"minecraft:{t}" for t in VANILLA_TAGS[i]]}}
     dump_pretty(f"{BP}/items/{i}.json", {"format_version": FV, "minecraft:item": {"description": {"identifier": f"{MI}:{i}", "menu_category": {"category": "none" if hidden else "items"}}, "components": comp}})
 
 

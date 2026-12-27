@@ -362,8 +362,7 @@ It cools. Turns hot ingots into normal ones and makes {fluid|modern_industrializ
 [distillation_tower]
 Splits a fluid into **all** its parts at once, one per layer.
 > The fluid goes in at the bottom. Each layer above needs an output hatch and gives one of the products, in the order of the recipe.
-> Choose the height on the screen, from 2 to 10 floors. A tower with fewer layers loses the last products.
-* It needs more than 320 BE/t, so use an MV hatch or better.
+> Choose the height on the screen, from 1 to 9 floors. A tower with fewer layers loses the last products.
 
 [pressurizer]
 Presses water and steam to **high pressure**, and back again. 1 mB of high pressure steam is worth 8 mB of the normal one.
@@ -397,7 +396,7 @@ Burns liquid fuel and makes up to 163,840 BE/t.
 
 [implosion_compressor]
 Uses explosions to press the hardest materials: tungsten, beryllium, blastproof alloys, iridium plates and **diamonds**.
-> Every recipe uses one {industrial_tnt}. The explosion stays inside the machine.
+> Almost every recipe uses {industrial_tnt}. The explosion stays inside the machine.
 * Diamond dust becomes a diamond again here.
 
 [nuclear_reactor]
@@ -528,7 +527,7 @@ One block of ore can give much more than one ingot.
 > **Furnace:** 1 raw ore gives 1 ingot.
 > **Macerator:** 3 raw ores give 4.5 dusts, and each dust gives 1 ingot.
 > **Ore block** (with Silk Touch) on the {forge_hammer} with a hammer or in the macerator: 3 raw ores or crushed dusts.
-> **Centrifuge and electrolyzer:** separate by-products, such as silver from lead and manganese from iron.
+> **Centrifuge and electrolyzer:** separate by-products, such as manganese from iron. Silver comes from raw lead in the macerator.
 * Aluminum, titanium, chromium and the nuclear metals need the {electric_blast_furnace}, not a furnace.
 
 [part_types] Kinds of parts
@@ -861,6 +860,12 @@ Just have both in the world. Then there are **ME wires**, made in the {assembler
 > Its buses reach machines, tanks and barrels, and an import bus takes products only.
 * A pipe at a bus: insert towards import or storage, extract from export or an interface.
 * The wrench takes the pipes first and the wire last.
+[pipez] With Pipez
+No extra pack is needed: just have both in the world.
+> **Items:** its pipes only put ingredients into machines and only take products out. They reach barrels, hatches and the pipes from here.
+> **Energy:** its cables join generators, storage units and machines from here. Set the side at the generator to extract, with its wrench.
+> **Liquids:** those pipes only carry water and lava and do not see the tanks from here. Put a cauldron between them and a {fluid_pipe}.
+* While the screen of the machine is open, those pipes wait.
 [pneumaticcraft] With PneumaticCraft
 No extra pack is needed: just have both in the world.
 > Energy goes to its compressors and generators, and the pipes from here serve its chests, tanks and machines.

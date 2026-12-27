@@ -68,6 +68,9 @@ export function make(base, o, old, sneaking = false) {
   s.setLore(lore(d, o));
   const [v, max] = level(d, o), bar = s.getComponent("minecraft:durability");
   if (bar) bar.damage = Math.min(bar.maxDurability - 1, Math.max(0, Math.round(bar.maxDurability * (1 - (max ? v / max : 0)))));
+  // blows wear these items although their chance of damage is 0. Each blow sets the bar anew (wear, worn), so that only matters at its end: an empty
+  // one would break. The game shows no bar on what cannot break
+  if (bar && bar.maxDurability - bar.damage < 60) bar.unbreakable = true;
   const ench = (d.k === "diesel" && o.a > 0) || (d.k === "drill" && !o.x) ? s.getComponent("minecraft:enchantable") : undefined;
   if (ench) {
     if (d.k === "diesel" && o.x) ench.addEnchantment({ type: FORTUNE(), level: 3 });
@@ -111,6 +114,10 @@ function drillFuel(player, o) {
   return true;
 }
 const waterIn = (s) => s && fluidInBucket(s.typeId) === "minecraft:water";
+/** What is on the chest was hit. */
+const worn = (player) => editChest(player, () => true);
+/** Blocks without hardness: Java's tools break them for nothing. */
+const INSTANT = /(?:torch|_tulip|_sapling|_mushroom|_fungus|_roots|_coral\w*|_grass|fern|dandelion|poppy|_orchid|allium|azure_bluet|_daisy|cornflower|lily_of_the_valley|wither_rose|torchflower|sunflower|lilac|_bush|peony|deadbush|wheat|carrots|potatoes|beetroot|sugar_cane|redstone_wire|(?:un)?powered_(?:repeater|comparator)|trip_?wire|tripwire_hook|tnt|slime|honey_block|scaffolding|end_rod|flower_pot|fire|kelp|seagrass|nether_wart|waterlily|frog_spawn|pink_petals|wildflowers|leaf_litter|sprouts|spore_blossom|decorated_pot|crop|stem)$/;
 /** One mined block or one hit. */
 export function wear(player) {
   if (isCreative(player)) return;
@@ -118,7 +125,7 @@ export function wear(player) {
     const d = GEAR[base];
     if (d.k === "diesel") { if (!o.a) return false; burnFuel(o); }
     else if (d.k === "drill") return drillFuel(player, o);
-    else return false;
+    return true;
   });
 }
 
@@ -173,6 +180,8 @@ const pickaxe = (o) => {
   return s;
 };
 const mineable = (b) => b && !b.isAir && !b.isLiquid && (b.hasTag("minecraft:is_pickaxe_item_destructible") || b.hasTag("minecraft:is_shovel_item_destructible")) && !managedAt(b) && !b.getComponent("minecraft:inventory");
+/** Blocks with a block entity on Java and no inventory component here: the drill leaves them alone unless it is them it mines. */
+const HAS_DATA = /^minecraft:(?:mob_spawner|trial_spawner|vault|bell|enchanting_table|ender_chest|conduit|crafter|beacon|end_gateway|end_portal|sculk_\w+|calibrated_sculk_sensor|creaking_heart|decorated_pot|jukebox|lectern|campfire|soul_campfire|beehive|bee_nest|skull|\w+_(?:head|skull)|daylight_detector\w*|\w*(?:standing|wall|hanging)_sign|(?:standing|wall)_banner|chiseled_bookshelf|lodestone|flower_pot|\w*shelf|\w*copper_golem_statue|suspicious_\w+|unpowered_comparator|powered_comparator|command_block|structure_block|jigsaw|\w*brewing_stand|frame|glow_frame|bed|border_block)$/;
 /** Experience of blocks that Java lets drop some: [least, most] */
 const XP = { coal: [0, 2], diamond: [3, 7], emerald: [3, 7], lapis: [2, 5], redstone: [1, 5], quartz: [2, 5], nether_gold: [0, 1] };
 const xpOf = (id) => { const m = /^minecraft:(?:deepslate_|lit_|lit_deepslate_)?(\w+?)_ore$/.exec(id); return m && XP[m[1]]; };
@@ -189,7 +198,7 @@ export function mineArea(player, pos, face, o) {
   for (const p of [pos, ...area(pos, face)]) {
     let b;
     try { b = dimension.getBlock(p); } catch { b = undefined; }
-    if (!mineable(b)) continue;
+    if (!mineable(b) || (p !== pos && HAS_DATA.test(b.typeId))) continue;
     const id = b.typeId;
     if (!creative) {
       let drops;
@@ -425,7 +434,8 @@ export function registerGear() {
       }
     }
   });
-  world.afterEvents.playerBreakBlock.subscribe(({ player, itemStackBeforeBreak: s }) => { busy.delete(player.id); if (s && baseOf(s.typeId)) wear(player); });
+  world.afterEvents.playerBreakBlock.subscribe(({ player, itemStackBeforeBreak: s, brokenBlockPermutation: p }) => { busy.delete(player.id); if (s && baseOf(s.typeId) && !(GEAR[baseOf(s.typeId)].k === "diesel" && INSTANT.test(p.type.id))) wear(player); });
+  world.afterEvents.entityHurt.subscribe(({ hurtEntity: p }) => { if (p.isValid) worn(p); }, { entityTypes: ["minecraft:player"] });
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity }) => {
     if (p.typeId !== "minecraft:player") return;
     const s = heldItem(p);

@@ -32,6 +32,11 @@ def crafting(known, tags):
         name = name.replace("/", "_")
         write(f"{BP}/recipes/{name}.json", json.dumps({"format_version": "1.21.0", f"minecraft:{kind}": {"description": {"identifier": f"{MI}:{name}"}, "tags": [station], **body}}, separators=(",", ":")) + "\n")
 
+    def with_buckets(out, used):
+        """On Bedrock the empty buckets are results like any other."""
+        main, n = {"item": out["item"], "count": out["count"]}, sum(i.endswith("_bucket") for i in used)
+        return [main, {"item": "minecraft:bucket", "count": n}] if n else main
+
     def variants(inputs):
         """One set per item of each tag; when a recipe has two such tags, only one of them differs from its plain item."""
         first, out = {k: v[0] for k, v in inputs.items()}, {}
@@ -50,7 +55,7 @@ def crafting(known, tags):
                 continue
             if "dyes/" in r["id"] and out["item"] in key.values():
                 continue                                         # a pipe that already has the colour
-            put(r["id"] + extra, "recipe_shaped", {"unlock": CONTEXT, "pattern": r["pattern"], "key": {k: {"item": v} for k, v in key.items()}, "result": {"item": out["item"], "count": out["count"]}}, "crafting_table")
+            put(r["id"] + extra, "recipe_shaped", {"unlock": CONTEXT, "pattern": r["pattern"], "key": {k: {"item": v} for k, v in key.items()}, "result": with_buckets(out, [key[c] for c in "".join(r["pattern"]) if c in key])}, "crafting_table")
         order = sorted(inputs, key="".join(r["pattern"]).index)
         cells = "".join(r["pattern"])
         letters = {k: chr(65 + n) for n, k in enumerate(order)}
@@ -64,7 +69,7 @@ def crafting(known, tags):
             out = {**out, "item": VANILLA_TWINS.get(out["item"], out["item"])}
         for extra, key in variants(dict(enumerate(inputs))):
             count = collections.Counter(key.values())
-            put(r["id"] + extra, "recipe_shapeless", {"unlock": CONTEXT, "ingredients": [{"item": i, "count": n} for i, n in count.items()], "result": {"item": out["item"], "count": out["count"]}}, "crafting_table")
+            put(r["id"] + extra, "recipe_shapeless", {"unlock": CONTEXT, "ingredients": [{"item": i, "count": n} for i, n in count.items()], "result": with_buckets(out, key.values())}, "crafting_table")
         count = collections.Counter(tuple(i) for i in inputs)
         rows["crafting"].append([r["id"], [[list(i) if len(i) > 1 else i[0], n] for i, n in count.items()], out["item"], out["count"]])
     for kind, station in (("smelting", "furnace"), ("blasting", "blast_furnace")):

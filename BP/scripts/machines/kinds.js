@@ -5,6 +5,7 @@ import { neighbour } from "../core/neighbours.js";
 import { updateComparator, fillSignal, powerAround } from "../core/comparator.js";
 import { emptyBox } from "../core/itemstore.js";
 import { Machine } from "./machine.js";
+import { flush } from "../core/world.js";
 import { Crafter, consumeSteam } from "./crafter.js";
 import { SteamHeater, FuelBurner, FLUID_EU } from "./heat.js";
 
@@ -76,6 +77,7 @@ export class Boiler extends Machine {
     this.burner.tick(this, [], true);
     this.setActive(this.fuel > 0);
     if (this.temp || this.fuel) this.stale = true;
+    if (this.burner.lit) flush(this);
   }
   progress() { return this.burner.progress(); }
 }
@@ -205,6 +207,7 @@ export class Replicator extends Machine {
       this.counts[1] = 1;
       this.changes++;
     }
+    flush(this);
   }
   progress() { return this.steps / 20; }
 }

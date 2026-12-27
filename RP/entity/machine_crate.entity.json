@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "modern_industrialization:machine_crate",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/mi/block/pipes/copper_cable/pipe"
+      },
+      "geometry": {
+        "default": "geometry.mi.empty"
+      },
+      "render_controllers": [
+        "controller.render.mi.energy_link"
+      ]
+    }
+  }
+}

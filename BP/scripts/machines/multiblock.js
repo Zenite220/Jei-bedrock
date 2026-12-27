@@ -350,6 +350,7 @@ export class LargeBoiler extends Multiblock {
     }
     this.setActive(on && this.burner.eu > 0);
     if (this.temp || this.burner.eu) this.stale = true;
+    if (this.burner.lit) flush(this);
   }
 }
 

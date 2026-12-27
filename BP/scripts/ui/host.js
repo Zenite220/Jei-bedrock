@@ -3,7 +3,8 @@
 // into the block. With a wrench in the hand, while sneaking and while somebody mines the block it is not there.
 import { system, world } from "@minecraft/server";
 import { NS, actionBar, heldItem, isCreative, isShown, short, spawn, tr } from "../core/util.js";
-import { instAt, lookup } from "../core/world.js";
+import { baseId, instAt, lookup } from "../core/world.js";
+import { hideFromPipes } from "../compat/pipez.js";
 import { Machine } from "../machines/machine.js";
 import { Screen, hasScreen } from "./screen.js";
 import { SCREENS } from "../data/screens.js";
@@ -29,6 +30,7 @@ class Host {
     this.entity = m.dim.spawnEntity(GUI, this.place);
     this.id = this.entity.id;
     this.entity.nameTag = `mi:${short(m.id)}`;
+    hideFromPipes(this.entity);
     this.entity.setDynamicProperty(AT, { x: m.x, y: m.y, z: m.z });
     this.box = this.entity.getComponent("minecraft:inventory").container;
     hosts.set(m, this);
@@ -59,6 +61,7 @@ class Host {
     hosts.delete(m);
     if (m.home || m.screen) {
       if (!m.gone && !items) m.scan();
+      if (m.screen && !items) m.screen.handBack();
       m.screen?.stop();
       m.viewers.clear();
       if (!m.gone) {
@@ -134,7 +137,7 @@ function recover(entity, tries = 0) {
   if (items.length) {
     try { block = at && entity.dimension.getBlock(at); } catch { /* not loaded */ }
     if (at && !block && tries < 20) { system.runTimeout(() => recover(entity, tries + 1), 10); return; }
-    m = block?.typeId === NS + name ? instAt(block) : undefined;
+    m = block && baseId(block.typeId) === NS + name ? instAt(block) : undefined;
   }
   const where = at ? { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 } : entity.location;
   for (const [i, s] of items) if (!m?.takeBack(i, s)) spawn(entity.dimension, s, where);
@@ -143,7 +146,7 @@ function recover(entity, tries = 0) {
 }
 
 export function startHosts() {
-  const safe = (fn) => { try { fn(); } catch (e) { console.error(`[MI] machine screen: ${e}\n${e?.stack}`); } };
+  const safe = (fn) => { try { fn(); } catch (e) { console.error(`[MI] machine screen: ${e} ${String(e?.stack).replace(/\n/g, " <")}`); } };
   system.runInterval(() => safe(tendHosts), 2);
   system.runInterval(() => { for (const [m, h] of hosts) if (h.open) safe(() => m.gather()); }, 8);
   world.afterEvents.entityContainerOpened.subscribe(({ entity, openSource }) => {

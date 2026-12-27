@@ -4,7 +4,7 @@ import { system, world } from "@minecraft/server";
 import { MACHINES, STORAGE } from "./data/machines.js";
 import { PIPES } from "./data/pipes.js";
 import { NS, FACE, short, absToRel, horizontalDirection, viewDirection, OPP, DIR_NAME } from "./core/util.js";
-import { register, instAt, heartbeat, blockBroken, startLoop, lookup } from "./core/world.js";
+import { register, instAt, heartbeat, blockBroken, startLoop, lookup, BOXED } from "./core/world.js";
 import { KINDS } from "./machines/registry.js";
 import { Tank, Barrel, OPEN } from "./storage/storage.js";
 import { startCamouflage } from "./pipes/camouflage.js";
@@ -27,11 +27,13 @@ import { joinRecipes } from "./compat/join.js";
 import { startEnergy } from "./compat/energy.js";
 import { startMekanism } from "./compat/mekanism.js";
 import { startPneumatic } from "./compat/pneumatic.js";
+import { hoppersAtTrash } from "./core/hoppers.js";
+import { startPipez } from "./compat/pipez.js";
 import { startAe2, Tunnel } from "./compat/ae2.js";
 import { TUNNEL } from "./data/ae2.js";
 import { LIQUID, registerLiquids } from "./player/liquids.js";
 
-for (const [id, d] of Object.entries(MACHINES)) register(NS + id, (b) => new KINDS[d.k](b));
+for (const [id, d] of Object.entries(MACHINES)) for (const end of d.pz ? ["", BOXED] : [""]) register(NS + id + end, (b) => new KINDS[d.k](b));
 for (const [id, d] of Object.entries(STORAGE)) if (d.k === "barrel" && !d.cr) register(NS + id + OPEN, (b) => new Barrel(b));
 for (const [id, d] of Object.entries(STORAGE)) register(NS + id, d.k === "tank" ? (b) => new Tank(b) : (b) => new Barrel(b));
 for (const id of Object.keys(PIPES)) register(NS + id, (b) => new PipeHost(b));
@@ -41,7 +43,7 @@ register(TUNNEL, (b) => new Tunnel(b));
 
 const common = {
   onTick: (e) => heartbeat(e.block),
-  onPlace: (e) => { instAt(e.block)?.neighbourChanged?.(); },
+  onPlace: (e) => { const i = instAt(e.block); i?.neighbourChanged?.(); i?.placedAgain?.(); },
   onBreak: (e) => blockBroken(e.block, e.entitySource?.typeId === "minecraft:player" ? e.entitySource : undefined),
 };
 const changed = (e) => { const i = lookup(e.block.dimension.id, e.block.x, e.block.y, e.block.z); if (i?.neighbourChanged) i.neighbourChanged(); else i?.forgetNeighbours(); };
@@ -66,6 +68,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRe
   blockComponentRegistry.registerCustomComponent(NS + "forge_hammer", { onTick: (e) => { hireAt(e.block); } });
   blockComponentRegistry.registerCustomComponent(NS + "pipe", { ...common, onNeighborChanged: changed });
   blockComponentRegistry.registerCustomComponent(NS + "liquid", LIQUID);
+  blockComponentRegistry.registerCustomComponent(NS + "trash", { onTick: hoppersAtTrash });
   itemComponentRegistry.registerCustomComponent(NS + "tool", {
     onUse: ({ source, itemStack }) => {
       if (itemStack?.typeId === REDSTONE_MODULE) { if (!usedBlockJustNow(source)) toggleModule(source); }
@@ -83,6 +86,7 @@ startEnergy();
 startMekanism();
 startPneumatic();
 startAe2();
+startPipez();
 registerEvents();
 registerOres();
 setGearForm(gearForm);

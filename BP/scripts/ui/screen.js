@@ -7,7 +7,7 @@ import { TIERS } from "../data/pipes.js";
 import { UPGRADES } from "../data/misc.js";
 import { NUCLEAR, NUCLEAR_ITEMS } from "../data/nuclear.js";
 import { NS, short, tr, join, give, itemName, inventoryOf, isShown, BE, SHOWN as MARK, UI } from "../core/util.js";
-import { flush } from "../core/world.js";
+import { baseId, flush } from "../core/world.js";
 import { EU } from "../machines/crafter.js";
 import { P_IN, P_OUT, P_LOCK } from "../machines/machine.js";
 import { TANK_SIZES, shapeCount } from "../machines/multiblock.js";
@@ -20,7 +20,7 @@ const TOGGLE = "§8§8";                                // in the name of a fram
 const LAVA = "minecraft:lava", NONE = UI + "none", FREE = UI + "slot", CHEST = NS + "configurable_chest", TANK_HATCH = NS + "large_tank_hatch";
 const OVERDRIVE = NS + "overdrive_module";
 export const screens = new Set();
-export const hasScreen = (id) => !!SCREENS[short(id)];
+export const hasScreen = (id) => !!SCREENS[short(baseId(id))];
 
 // ------------------------------------------------------------------ texts and numbers, formatted as in TextHelper
 const NUMS = [1e3, 1e6, 1e9, 1e12, 1e15, 1e18], UNITS = ["k", "M", "G", "T", "P", "E"];
@@ -315,7 +315,41 @@ export class Screen {
     this.speak();
     this.jei = new Viewer(this, d);
   }
-  get viewers() { return [...this.m.viewers.values()]; }
+  get viewers() { return [...this.m.viewers.values()].filter((p) => p.isValid); }
+  /** With several players at one screen: who has just lost an item of this kind? It goes back to them. */
+  whose(id) {
+    const l = this.viewers;
+    if (l.length < 2 || !id) return l[0];
+    this.watchBags();
+    const x = this.lost.get(id);
+    return x && system.currentTick - x.t <= 5 && l.find((p) => p.id === x.id) || l[0];
+  }
+  watchBags() {
+    const { viewers } = this.m;
+    if (viewers.size < 2) { this.bags = undefined; return; }
+    const old = this.bags ?? new Map();
+    this.bags = new Map();
+    this.lost ??= new Map();
+    for (const p of viewers.values()) {
+      const has = new Map(), add = (s) => { if (s && !isShown(s)) has.set(s.typeId, (has.get(s.typeId) ?? 0) + s.amount); };
+      try { const c = inventoryOf(p); for (let i = 0; i < c.size; i++) if (c.getSlot(i).hasItem()) add(c.getItem(i)); add(p.getComponent("minecraft:cursor_inventory")?.item); } catch { continue; }
+      this.bags.set(p.id, has);
+      for (const [id, n] of old.get(p.id) ?? []) if ((has.get(id) ?? 0) < n) this.lost.set(id, { id: p.id, t: system.currentTick });
+    }
+  }
+  /** The screen closes: what somebody has put on a button or into the list within the last ticks goes back to them. */
+  handBack() {
+    const { m, box, mod } = this;
+    if (!box.isValid) return;
+    if (!m.gone && m.block.isValid && baseId(m.block.typeId) === m.id) for (let j = 0; j < mod.length; j++) this.syncModule(j);
+    for (let i = m.n + mod.length; i < box.size; i++) {
+      const s = box.getSlot(i).hasItem() ? box.getItem(i) : undefined;
+      if (!s || isShown(s)) continue;
+      box.setItem(i, undefined);
+      const p = this.whose(s.typeId) ?? [...this.guests.values()].pop();
+      try { give(p, s); } catch { m.dim.spawnItem(s, m.pos); }
+    }
+  }
   speak() { try { this.locale = (this.viewers[0] ?? this.by)?.clientSystemInfo.locale; } catch { this.locale = undefined; } }
   say(key, ...args) { return say(this.locale, key, ...args); }
   /** {id, n, name, lore} -> the item */
@@ -352,18 +386,19 @@ export class Screen {
   /** Every tick: what did the viewers take or put? */
   poll() {
     const { m, mod, spec, slots } = this, now = system.currentTick;
-    if (!this.box.isValid || !m.block.isValid || m.block.typeId !== m.id) return;                      // blown up or removed just now
-    for (const p of m.viewers.values()) { try { const c = p.getComponent("minecraft:cursor_inventory")?.item; if (c) this.held.set(c.typeId, now); } catch { /* left */ } }
-    let hits;
+    if (!this.box.isValid || !m.block.isValid || baseId(m.block.typeId) !== m.id) return;                      // blown up or removed just now
+    let hits, strict = false;                                 // strict: somebody holds a picture, and may have put the real item in its place
+    for (const p of m.viewers.values()) { try { const c = p.getComponent("minecraft:cursor_inventory")?.item; if (c) { this.held.set(c.typeId, now); strict ||= isShown(c); } } catch { /* left */ } }
+    this.watchBags();
     for (let j = 0; j < spec.length; j++) {
       const s = slots[mod.length + j], want = this.now[j];
       if (spec[j][0] === "inbox") { if (s?.hasItem()) { const got = s.getItem(); s.setItem(undefined); if (!isShown(got)) this.sort(got); } continue; }
       if (!s || !want) break;
-      if (s.hasItem() && s.typeId === want[0] && s.amount === want[1]) continue;
+      if (s.hasItem() && s.typeId === want[0] && s.amount === want[1] && !(strict && !isShown(s.getItem()))) continue;
       (hits ??= []).push(j);
     }
     // the viewer has far more slots, so they are only all looked through when the number of filled ones has changed, else a part each tick
-    const foreign = [], pressed = this.box.emptySlotsCount !== this.empty ? this.jei.hits(foreign) : this.jei.hits(foreign, now % 8, 8);
+    const foreign = [], pressed = strict || this.box.emptySlotsCount !== this.empty ? this.jei.hits(foreign, 0, 1, strict) : this.jei.hits(foreign, now % 8, 8);
     if (hits || pressed.length) this.clicked(hits ?? [], pressed);
     for (const s of foreign) this.sort(s);
     for (let j = 0; j < mod.length; j++) this.syncModule(j);
@@ -395,9 +430,10 @@ export class Screen {
     const have = o.get(m) || undefined, key = have ? have.join() : "";
     const write = () => { const now = o.get(m) || undefined; s.setItem(now ? moduleStack(now[0], now[1], now[2])[0] : undefined); this.modKeys[j] = now ? now.join() : ""; };
     if (this.modKeys[j] !== key) { write(); return; }           // installed by hand, taken out on the form
-    const stack = s.hasItem() ? s : undefined;
-    if (stack ? have && stack.typeId === have[0] && stack.amount === have[1] : !have) return;
-    const by = this.viewers[0], item = stack && s.getItem(), added = item ? (!have ? item.amount : item.typeId === have[0] ? item.amount - have[1] : 0) : 0;
+    let stack = s.hasItem() ? s : undefined;
+    if (stack ? have && stack.typeId === have[0] && stack.amount === have[1] && (have[2] === undefined || wantsLow(s.getItem()) === have[2]) : !have) return;
+    if (stack && isShown(s.getItem())) { s.setItem(undefined); stack = undefined; }
+    const item = stack && s.getItem(), by = this.whose(item?.typeId), added = item ? (!have ? item.amount : item.typeId === have[0] ? item.amount - have[1] : 0) : 0;
     if (added > 0 && !isShown(item) && this.shifted(item.typeId, o.ok(item.typeId))) { write(); item.amount = added; this.sort(item); return; }
     if (item && !o.ok(item.typeId)) {
       s.setItem(undefined);
@@ -423,10 +459,11 @@ export class Screen {
       const s = m.slots[i], id = m.types[i], n = m.counts[i], got = s.hasItem() ? s.getItem() : undefined;
       if (!n) {
         if (got?.typeId === FREE || (got && isShown(got))) { if (this.ghosts[i] !== (m.lockOf(i) ?? "-")) this.putGhost(i); continue; }
-        if (this.ghosts[i] === undefined) { this.putGhost(i); if (got) for (const p of this.viewers.slice(0, 1)) give(p, got); continue; }
+        if (this.ghosts[i] === undefined) { this.putGhost(i); const p = got && this.whose(got.typeId); if (p) give(p, got); continue; }
         this.viewers.forEach(sweep);
         m.lockItem(i, m.locks[i] === undefined || (m.locks[i] === "" && got) ? got?.typeId ?? "" : undefined);      // togglePlayerLock
-        if (got && this.viewers[0]) give(this.viewers[0], got);
+        const p = got && this.whose(got.typeId);
+        if (p) give(p, got);
         this.putGhost(i);
         continue;
       }
@@ -501,7 +538,9 @@ export class Screen {
       const s = m.slots[i];
       if (!s.hasItem() || this.isGhost(i) || (this.lock && m.flagsOf(i) & P_LOCK)) continue;
       const id = s.typeId, n = s.amount, had = m.types[i] === id ? m.counts[i] : 0;
-      if (n <= had || (m.counts[i] && !had) || !this.shifted(id, !!(m.flagsOf(i) & P_IN) && m.allows(i, id) && m.acceptsItem(i, id))) continue;
+      if (n <= had) continue;
+      if (isShown(s.getItem())) { m.cont.setItem(i, undefined); continue; }
+      if ((m.counts[i] && !had) || !this.shifted(id, !!(m.flagsOf(i) & P_IN) && m.allows(i, id) && m.acceptsItem(i, id))) continue;
       const got = s.getItem();
       got.amount = n - had;
       if (had) s.amount = had; else m.cont.setItem(i, undefined);
@@ -510,7 +549,7 @@ export class Screen {
   }
   /** ConfigurableScreenHandler.handleShiftClick: into a tank, or into the machine (equal stacks first), or into one slot of the side panel. The rest goes back. */
   sort(stack) {
-    const { m } = this, by = this.viewers[0], id = stack.typeId, max = stack.maxAmount;
+    const { m } = this, id = stack.typeId, by = this.whose(id), max = stack.maxAmount;
     if (!by) { m.dim.spawnItem(stack, m.pos); return; }
     for (const i of m.tanksWith(P_IN)) {
       const was = m.fluids[i].a;
@@ -521,7 +560,8 @@ export class Screen {
     for (const free of [false, true]) {
       for (let i = 0; i < m.n && left; i++) {
         if (!(m.flagsOf(i) & P_IN) || !m.allows(i, id) || !m.acceptsItem(i, id)) continue;
-        const have = m.counts[i], k = Math.min(left, m.capOf(i, max) - have);
+        const have = m.counts[i], k = Math.min(left, m.capOf(i, max) - have), s = m.slots[i], there = s.hasItem() && !this.isGhost(i);
+        if (there ? s.typeId !== m.types[i] || s.amount !== have : have) continue;      // a click of this very tick, not looked at yet
         if (k <= 0 || (free ? have : !have || m.types[i] !== id || !m.slots[i].isStackableWith(stack))) continue;
         if (have) m.slots[i].amount = have + k;
         else { const part = stack.clone(); part.amount = k; m.cont.setItem(i, part); if (this.ghosts) delete this.ghosts[i]; }
@@ -578,7 +618,7 @@ export class Screen {
 
 export function startScreens() {
   system.runInterval(() => {
-    for (const s of screens) try { s.poll(); if (!s.lock && !s.chest) s.dropGhosts(); } catch (e) { console.error(`[MI] screen of ${s.m.id}: ${e}\n${e?.stack}`); }
+    for (const s of screens) try { s.poll(); if (!s.lock && !s.chest) s.dropGhosts(); } catch (e) { console.error(`[MI] screen of ${s.m.id}: ${e} ${String(e?.stack).replace(/\n/g, " <")}`); }
   }, 1);
   // Nothing of a screen may end up in the world or in an inventory, whatever happened to the block.
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {

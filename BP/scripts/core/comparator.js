@@ -1,6 +1,7 @@
 // Comparators. A stable add-on cannot answer a comparator, but a block may be a redstone source, and a vanilla comparator
 // reads any source behind it. So a tank, barrel or storage unit becomes a source of the right strength (mi:signal), and only
 // on the faces where a comparator has its back (mi:read); nothing else next to the block sees a signal.
+import { system } from "@minecraft/server";
 import { DX, DY, DZ, DIR_NAME, OPP } from "./util.js";
 
 const COMPARATOR = /^minecraft:(un)?powered_comparator$/, REPEATER = /^minecraft:(un)?powered_(repeater|comparator)$/;
@@ -25,7 +26,7 @@ export function updateComparator(inst, t, level) {
   const signal = inst.readers ? level() : 0;
   if (inst.shownReaders === inst.readers && inst.shownSignal === signal) return;
   const p = inst.block.permutation;
-  if (p.getState("mi:read") !== inst.readers || p.getState("mi:signal") !== signal) inst.block.setPermutation(p.withState("mi:read", inst.readers).withState("mi:signal", signal));
+  if (p.getState("mi:read") !== inst.readers || p.getState("mi:signal") !== signal) { inst.block.setPermutation(p.withState("mi:read", inst.readers).withState("mi:signal", signal)); inst.beat = system.currentTick; }
   inst.shownReaders = inst.readers;
   inst.shownSignal = signal;
 }

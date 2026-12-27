@@ -15,6 +15,11 @@
       },
       "minecraft:fuel": {
         "duration": 80.0
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:coals"
+        ]
       }
     }
   }

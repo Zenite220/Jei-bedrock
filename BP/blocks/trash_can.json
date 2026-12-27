@@ -28,7 +28,15 @@
           "render_method": "alpha_test"
         }
       },
-      "minecraft:loot": "loot_tables/blocks/trash_can.json"
+      "minecraft:loot": "loot_tables/blocks/trash_can.json",
+      "minecraft:tick": {
+        "interval_range": [
+          8,
+          8
+        ],
+        "looping": true
+      },
+      "modern_industrialization:trash": {}
     }
   }
 }

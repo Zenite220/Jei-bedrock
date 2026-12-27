@@ -198,7 +198,7 @@ export class Net {
         const stack = s.h.get ? s.h.get(i) : s.h.c.getItem(i);
         if (!stack || !passes(s.e, stack)) continue;
         const kind = isPlain(stack, s.e.host) ? stack.typeId : undefined;
-        let have = Math.min(stack.amount, left);
+        let have = Math.min(s.h.has?.(i) ?? stack.amount, left);
         for (const g of targets) {
           if (g.e.c === s.e.c || (kind && g.refused.has(kind)) || !passes(g.e, stack)) continue;
           const n = insert(g.h, stack, have);

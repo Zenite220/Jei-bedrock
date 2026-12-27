@@ -18,5 +18,7 @@ Portuguese names of Minecraft's items in the recipe search come from the game's 
 The optional pack for worlds with **Mekanism for Bedrock** by NYX77BR names items of that add-on and repeats the patterns of some of its crafting recipes. No file of it is included. Mekanism is a
 mod by its own authors; they have no part in this port.
 
+For worlds with **Pipez** for Bedrock by JakeF0xx, the scripts of this port name blocks, block states and tags of that add-on. No file, picture or model of it is included, and its author has no part in this port.
+
 For worlds with **Project Energistics** by yuuki, a Bedrock port of Applied Energistics 2, the scripts and recipes of this port name items and blocks of that add-on. No file, picture or model of it is included. Its author and
 the authors of Applied Energistics 2 have no part in this port.

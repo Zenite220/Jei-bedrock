@@ -40,6 +40,7 @@ export class Crafter {
     this.book = recipeBook(machine.d.type);
     this.recipe = null;
     this.used = 0;
+    this.paid = false;                            // the ingredients are taken
     this.total = 0;
     this.maxEu = 0;
     this.eff = 0;
@@ -53,12 +54,13 @@ export class Crafter {
     this.lastEu = 0;
   }
   save() {
-    return { ...(this.recipe ? { i: this.recipe[ID], u: this.used, t: this.total, m: this.maxEu } : {}), ...(this.eff ? { e: this.eff } : {}), ...(this.maxEff ? { x: this.maxEff } : {}), ...(this.finished ? { f: 1 } : {}) };
+    return { ...(this.recipe ? { i: this.recipe[ID], u: this.used, ...(this.paid ? { p: 1 } : {}), t: this.total, m: this.maxEu } : {}), ...(this.eff ? { e: this.eff } : {}), ...(this.maxEff ? { x: this.maxEff } : {}), ...(this.finished ? { f: 1 } : {}) };
   }
   load(o) {
     this.recipe = (o.i && this.book.byId.get(o.i)) || null;
     if (!this.recipe) return;                     // recipe no longer exists: start over, as Java does
     this.used = o.u ?? 0;
+    this.paid = !!o.p || this.used > 0;
     this.total = o.t ?? 0;
     this.maxEu = o.m ?? 0;
     this.eff = o.e ?? 0;
@@ -72,7 +74,7 @@ export class Crafter {
     if (this.finished) { this.finished = false; this.v.clearReserved(); }
     const enabled = m.running();
     let started = false;
-    if (this.used === 0 && enabled && m.consume(1, true) === 1) started = this.search();
+    if (this.used === 0 && enabled && m.consume(1, true) === 1) started = this.paid || this.search();
     if (this.recipe) this.wait = 0;
     let eu = 0, active = false;
     const r = this.recipe;
@@ -87,6 +89,7 @@ export class Crafter {
           this.putItems(r, false, false);
           this.putFluids(r, false, false);
           this.used = 0;
+          this.paid = false;
           this.finished = true;
           m.dirty = true;
           this.commit();                          // inputs are gone and outputs exist: never replay this after a crash
@@ -108,7 +111,7 @@ export class Crafter {
     }
     if (this.finished) { if (this.eff < this.maxEff) this.eff++; }
     else if (eu < this.maxEu && this.eff > 0) { this.eff--; m.stale = true; }
-    if (!this.finished && this.eff === 0 && this.used === 0) this.recipe = null;
+    if (!this.finished && this.eff === 0 && this.used === 0 && !this.paid) this.recipe = null;
     if (active) m.stale = true;
     return active;
   }
@@ -128,7 +131,9 @@ export class Crafter {
   }
   /** CrafterComponent.decreaseEfficiencyTicks: the multiblock is broken. */
   idle() {
+    if (this.finished) { this.finished = false; this.v.clearReserved(); }
     if (this.eff > 0) { this.eff--; this.m.stale = true; }
+    if (this.eff === 0 && this.used === 0 && !this.paid) this.recipe = null;
     this.lastEu = 0;
   }
 
@@ -173,6 +178,7 @@ export class Crafter {
     if (this.recipe !== found || this.eff === 0) this.maxEff = this.maxEfficiency(found);
     this.recipe = found;
     this.used = 0;
+    this.paid = true;
     this.total = totalEu(found);
     this.maxEu = this.recipeMaxEu(found[EU], this.total, this.eff);
     m.dirty = true;

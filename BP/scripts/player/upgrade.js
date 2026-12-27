@@ -13,6 +13,7 @@ export function upgradeToSteel(player, m, simulate = false) {
   if (!takeHeld(player, NS + "steel_upgrade")) return false;
   closeScreen(m);
   m.handOver(player);
+  m.setBoxed(false);
   const { block } = m, states = block.permutation.getAllStates(), data = m.serialize(), items = [];
   for (let i = 0; i < m.n; i++) { items.push(m.cont.getItem(i)); m.cont.setItem(i, undefined); }
   m.modules = () => [];                            // they travel with the data

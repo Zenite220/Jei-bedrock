@@ -296,7 +296,7 @@ used = set(re.findall(r'\btr\("([\w.]+)"', code)) | {"be." + k for k in re.finda
 check("text keys used by scripts exist", [k for k in used if "text." + MI + "." + k not in en and k not in ("be.", "be.Side", "be.Dir")], len(used))
 strings = set(re.findall(r'["`](\w+|be\.\w+)["`]', code)) | {k.partition(f"text.{MI}.")[2] for k in display_items().values() if k}
 prefixes = tuple(re.findall(r"`(\w+)\$\{", code))
-strings |= set(re.findall(r"text\.modern_industrialization\.(be\.\w+)", open(f"{RP}/ui/mi/jei.json", encoding="utf-8").read()))
+strings |= set(re.findall(r"text\.modern_industrialization\.(be\.\w+)", open(f"{RP}/ui/mi/jei.json", encoding="utf-8").read() + open(f"{RP}/ui/mi/machine_screens.json", encoding="utf-8").read()))
 check("no unused port-specific text", [k for k in en if (n := k.partition(f"text.{MI}.be.")[2]) and not {n, "be." + n, re.sub(r"\d$", "", n)} & strings and not n.startswith(prefixes)], len(en))
 check("scripts parse", [k for k in js if subprocess.run(["node", "--check", f"{BP}/scripts/{k}"], capture_output=True).returncode], len(js))
 bad, total = [], 0
@@ -401,6 +401,7 @@ if os.path.exists(vanilla_ui):
     raw = open(vanilla_ui, encoding="utf-8").read()
     check("the game has the controls the screens build on", [c for c in COMMON if not re.search(rf'"{c}(@[\w.]+)?"\s*:', raw)], len(COMMON))
 # ---- the recipe viewer beside them
+gui_ = load(f"{BP}/entities/machine_gui.json")["minecraft:entity"]["components"]["minecraft:inventory"]
 import jei_layout
 cats, lays, _ = jei_layout.categories()
 wrong = []
@@ -408,15 +409,16 @@ for s, l in LAY.items():
     if s == TANK_HATCH:
         continue
     w = json.dumps(uif.get(f"{s}@mi_machine.window"))
-    nums = sorted(int(x) for x in re.findall(r'"\$(?:j_\w+|o\d+)": (\d+)', w))
-    if len(set(nums)) != len(nums) or not nums or nums[0] != l["jei"] or nums[-1] != l["jei"] + jei_layout.SIZE - 1 or l["jei"] < l["n"] + len(l["modules"]) + len(l["spec"]) or l["slots"] != l["jei"] + jei_layout.SIZE:
-        wrong.append((s, l["jei"], nums[:2], nums[-2:], len(nums)))
+    nums = {k: int(x) for k, x in re.findall(r'"\$(j_\w+|o\d+)": (\d+)', w)}
+    if len({x for k, x in nums.items()} | set(range(l["jei"], l["slots"]))) != l["slots"] - l["jei"] or l["index"] != len({nums[f"j_index{n}"] for n in range(l["index"])}) or l["jei"] < l["n"] + len(l["modules"]) + len(l["spec"]) or l["slots"] != l["jei"] + jei_layout.FIXED + l["saved"] + l["index"]:
+        wrong.append((s, l["jei"], len(nums)))
 check("recipe viewer: every machine has the slots it draws with", wrong, len(LAY) - 1)
+check("recipe viewer: no machine has more slots than one byte can name (a click, and items when the entity is saved)", [(s, l["slots"]) for s, l in LAY.items() if l["slots"] > jei_layout.LIMIT] + ([] if gui_["inventory_size"] <= 256 else ["entity"]), len(LAY))
 wrong, W_ = [], jei_layout.WINDOW[0]
 for i, l in enumerate(lays):
-    left = (W_ - l["w"]) // 2
+    left, *at_ = jei_layout.place(l)
     cells = [(left + x, t + y, 16, 16) for t in l["tops"] for _, x, y in l["cells"]]
-    plus = [((182, t + l["h"] + 1) if l["w"] > 178 else (min(left + l["w"] + 2, W_ - 17), t + l["h"] - 13)) + (13, 13) for t in l["tops"]] if l["icon"] else []
+    plus = [(p[0], t + p[1], *size) for t in l["tops"] for p, size, there in zip(at_, ((13, 13), jei_layout.SAVE, (12, 12)), (l["icon"], True, l["icon"])) if there]
     all_ = cells + plus
     wrong += [(i, a, b) for n, a in enumerate(all_) for b in all_[:n] if a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]]
     wrong += [(i, a) for a in all_ if a[0] < 3 or a[1] < jei_layout.AREA[0] or a[0] + a[2] > W_ - 3 or a[1] + a[3] > jei_layout.WINDOW[1] - 3]
@@ -488,7 +490,6 @@ for f, o in hangs.items():
         off += [x["$mi_under"] for x in v if x["$mi_under"].split(".")[1] not in defined[x["$mi_under"].split(".")[0]]]
 check("viewer on the game's screens: it hangs on every container, with the screen's own content below it", off + [f for f in ("ui_common.json",) if os.path.exists(f"{RP}/ui/{f}")]
       + [k for k in ("inventory_screen", "crafting_screen", "furnace_screen", "small_chest_screen", "barrel_screen", "shulker_box_screen", "anvil_screen", "hopper_screen") if not any(k in o for o in hangs.values())], sum(len(o) - 1 for o in hangs.values()))
-gui_ = load(f"{BP}/entities/machine_gui.json")["minecraft:entity"]["components"]["minecraft:inventory"]
 hook = json.dumps(load(RP + "/ui/chest_screen.json"))
 boxes = {s: json.dumps(bfiles[s]["components"]) for s in LAY}
 check("every machine has its screen in the chest screen, and the entity all of its slots", [s for s, l in LAY.items() if f"'mi:{s}'" not in hook or l["slots"] > gui_["inventory_size"] or s.replace(TANK_HATCH, TANK) + "_content" not in own]

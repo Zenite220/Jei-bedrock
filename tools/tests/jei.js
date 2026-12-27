@@ -3,13 +3,13 @@ import { system } from "@minecraft/server";
 import { test, wait, stack, log, layout, count, view, shut } from "./kit.js";
 import { make, fill } from "./structure.js";
 import { SCREENS } from "../data/screens.js";
-import { B, SIZE, ITEMS, O, S, KEYS, FOUND, CATS, LAYS, MARK } from "../data/jei.js";
+import { B, ITEMS, O, S, KEYS, FOUND, CATS, LAYS, MARK } from "../data/jei.js";
 import { RECIPES } from "../data/recipes.js";
 import { FLUIDS } from "../data/fluids.js";
 import { MACHINES } from "../data/machines.js";
 import { SHAPES } from "../data/shapes.js";
 import { isShown, SHOWN } from "../core/util.js";
-import { recipesOf, cellsOf, plan, categoriesOf, lookUp } from "../ui/jei.js";
+import { recipesOf, cellsOf, plan, categoriesOf, lookUp, savedOf, forget, keyOf } from "../ui/jei.js";
 import { recipesFor } from "../ui/guide.js";
 
 const NS = "modern_industrialization:";
@@ -79,7 +79,7 @@ for (let part = 0; part < 4; part++) test(`the viewer on every machine, part ${p
     const m = t.put(5, 0, 5, name);
     empty(p); await watch(m, p);
     const box = m.screen.box, d = SCREENS[name], look = () => { const l = []; for (let i = d.n; i < d.jei + B.items; i++) l.push(i === d.jei + B.flag ? "" : box.getItem(i)?.typeId ?? ""); return l; }, was = look(), cats = categoriesOf(m.id);
-    t.ok(box.size >= d.jei + SIZE, name + ": room for everything");
+    t.ok(box.size <= 256 && box.size >= d.jei + B.saved + d.saved + d.index, name + ": room for everything");
     for (const k of [0, ITEMS - 1]) t.ok(id(m, String(k)) && isShown(item(m, String(k))) && isShown(box.getItem(d.jei + B.names + k)), `${name}: place ${k} of the list`);
     await press(m, "book");
     t.eq(m.screen.jei.open, "recipes", name + ": opens");
@@ -152,16 +152,15 @@ test("the text field: every item can be found by its words, every page says what
   const j = m.screen.jei, d = SCREENS.electric_macerator, box = m.screen.box, words = (i) => { const s = box.getItem(d.jei + i); return s ? `${s.nameTag}\n${s.getLore().join("\n")}` : undefined; };
   for (let k = 0; k < ITEMS; k++) { const w = words(B.names + k); t.ok(w && w.length < 400 && !/undefined/.test(w), `words of place ${k}`); }
   for (let q = 0; q < j.pages; q++) {
-    const w = words(B.index + q);
+    const w = words(B.saved + d.saved + q);
     t.ok(w, "page " + q);
     t.eq([w.includes(MARK.ahead), w.includes(MARK.behind)], [q > j.page, q < j.page], `page ${q}: on which side`);
     for (const i of j.list.slice(q * ITEMS, (q + 1) * ITEMS)) t.ok(w.includes(i.split(":")[1].split("_").at(-1).slice(0, 3)) || w.length > 500, `${i} on page ${q}`);
   }
-  t.eq(words(B.index + j.pages), undefined, "no page too many");
-  await press(m, "index"); t.eq(j.page, 0, "the first one is the first");
-  const i = d.jei + B.index + 5, had = box.getItem(i); box.setItem(i, undefined); p.dimension.spawnItem(had, p.getHeadLocation()); await wait(4);
+  t.eq(words(B.saved + d.saved + j.pages), undefined, "no page too many");
+  const i = d.jei + B.saved + d.saved + 5, had = box.getItem(i); box.setItem(i, undefined); p.dimension.spawnItem(had, p.getHeadLocation()); await wait(4);
   t.eq(j.page, 5, "a page can be pressed"); await wait(30);
-  t.eq([words(B.index + 4).includes(MARK.behind), words(B.index + 6).includes(MARK.ahead)], [true, true], "the sides follow");
+  t.eq([words(B.saved + d.saved + 4).includes(MARK.behind), words(B.saved + d.saved + 6).includes(MARK.ahead)], [true, true], "the sides follow");
   show(m, "jei_page6");
 });
 test("search with letters", async (t) => {
@@ -305,6 +304,60 @@ test("breaking the machine while recipes are open drops only what is real", asyn
   const drops = t.dim.getEntities({ type: "minecraft:item", location: t.at(5, 0, 5), maxDistance: 5 }).map((e) => e.getComponent("minecraft:item").itemStack);
   t.eq(drops.filter((s) => isShown(s)).length, 0, "no picture lies about");
   t.eq(drops.filter((s) => s.typeId === "minecraft:gold_ingot").reduce((a, s) => a + s.amount, 0) + count(p, "minecraft:gold_ingot"), 5, "the gold is there");
+});
+test("saved recipes", async (t) => {
+  const p = t.player(5, 0, 7), m = t.put(5, 0, 5, "assembler");
+  empty(p); await watch(m, p);
+  const PLACES = SCREENS.assembler.saved, j = m.screen.jei, list = recipesOf(categoriesOf(m.id)[0]), keys = () => savedOf(p);
+  t.ok(!item(m, "saved_title") && !item(m, "saved"), "nothing shows at first");
+  const r = list.find((x) => x.in.length >= 4 && x.in.every((o) => !FLUIDS[o[0][0]] && o[0].length === 1 && o[1] <= 16 && o[2] === undefined)), save = async (x) => { const k = (await goTo(m, x)) - O.plus + O.save; await press(m, k); return k; };
+  const k = await save(r);
+  t.eq(keys(), [keyOf(j.group.cat, r)], "saved");
+  t.ok(item(m, k).nameTag.includes(MARK.lit), "the button takes it away now");
+  t.eq(id(m, "saved"), id(m, B.saved - B.over), "stands in the list"); t.ok(item(m, "saved").typeId.includes(r.out[0][0].split(":")[1]) && isShown(item(m, "saved")), "with what it makes: " + id(m, "saved"));
+  t.ok(item(m, "saved_title").nameTag, "with a title");
+  show(m, "jei_saved");
+  // a click there: the usual window, with the +
+  await press(m, O.close); await press(m, "saved");
+  t.ok(j.open === "recipes" && j.view.id === r.out[0][0] && j.rows.some((x) => x.id === r.id), "a click opens it");
+  const at_ = j.rows.findIndex((x) => x.id === r.id);
+  t.ok(item(m, O.plus + at_).nameTag.includes(MARK.off), "+ is there, gray");
+  t.ok(item(m, O.save + at_).nameTag.includes(MARK.lit), "and Remove");
+  r.in.forEach(([[i], n]) => give(p, stack(i, n)));
+  await press(m, O.close); await press(m, "saved"); await press(m, O.plus + at_);
+  t.eq([j.open, total(p)], [undefined, 0], "+ moves the items in");
+  // kept with the player: another machine, and after they were away
+  await shut(m); forget(p.id);
+  const n = t.put(9, 0, 5, "bronze_boiler"); await watch(n, p);
+  t.eq(id(n, "saved"), "modern_industrialization:" + id(n, "saved").split(":")[1], "in every machine");
+  await press(n, "saved");
+  t.ok(n.screen.jei.open === "recipes" && !item(n, O.plus + at_), "no + where it cannot be made");
+  await press(n, O.save + at_);
+  t.eq([keys().length, !!item(n, "saved"), !!item(n, "saved_title")], [0, false, false], "removed");
+  t.ok(!item(n, O.save + at_).nameTag.includes(MARK.lit), "can be saved again");
+  await shut(n); await watch(m, p);
+  // another player has a list of their own
+  const q = t.player(5, 0, 8); await save(list[0]);
+  t.eq([savedOf(p).length, savedOf(q).length], [1, 0], "each player has their own");
+  // pages
+  for (const x of list.slice(1, PLACES + 3)) await save(x);
+  t.eq([savedOf(p).length, new Set(savedOf(p)).size], [PLACES + 3, PLACES + 3], "all saved");
+  t.eq(m.screen.jei.spages, 2, "two pages"); t.ok(lore(m, "saved_title").includes("1/2"), "the number");
+  const first = id(m, "saved");
+  await press(m, "saved_next"); t.eq([m.screen.jei.spage, Array.from({ length: PLACES }, (_, i) => item(m, B.saved - B.over + i)).filter(Boolean).length], [1, 3], "the rest"); show(m, "jei_saved2");
+  await press(m, "saved_next"); t.eq([m.screen.jei.spage, id(m, "saved")], [0, first], "round");
+});
+test("every recipe can be saved and found again", async (t) => {
+  const p = t.player(5, 0, 7), m = t.put(5, 0, 5, "electric_macerator"); empty(p); await watch(m, p);
+  const j = m.screen.jei; let n = 0;
+  for (const c of kinds) {
+    const cats = c.type ? [categoriesOf(c.machines[0]).find((k) => k.id === c.id)] : (lookUp(c.id === "fluid_fuels" ? NS + "diesel" : NS + (c.id === "multiblock" ? "coke_oven" : "uranium_fuel_rod"), c.id !== "multiblock")).map((g) => g.cat).filter((k) => k.id === c.id);
+    const list = cats[0] ? recipesOf(cats[0]) : [];
+    t.eq(new Set(list.map((r) => r.id)).size, list.length, c.id + ": ids differ");
+    for (const r of list.filter((_, i) => i % 7 === 0)) { j.close(); j.showSaved([cats[0], r]); n++; if (!j.group.list.slice(j.view.page * LAYS[c.lay].per, (j.view.page + 1) * LAYS[c.lay].per).some((x) => x.id === r.id) || j.group.cat !== cats[0]) t.ok(false, c.id + " " + r.id); if (n % 40 === 0) await wait(1); }
+  }
+  t.ok(n > 400, n + " recipes");
+  j.close();
 });
 test("other pages for the pictures", async (t) => {
   const shots = [["assembler", "electric_quarry", false], ["distillation_tower", "crude_oil", true], ["nuclear_reactor", "uranium_fuel_rod", true], ["bronze_furnace", "bronze_ingot", false], ["steel_mixer", "bronze_dust", false], ["electric_macerator", "diesel", true], ["electric_macerator", "iron_plate", false]];

@@ -78,14 +78,15 @@ test("a screen that was open when the server stopped", async (t) => {
   const guis = () => t.dim.getEntities({ type: NS + "machine_gui", location: t.at(5, 0, 5), maxDistance: 9 }).length, items = () => t.dim.getEntities({ type: "minecraft:item", location: t.at(5, 0, 5), maxDistance: 9 }).length;
   if (!isSecond()) {
     const m = t.put(5, 0, 5, "assembler"), c = t.box(5, 0, 5), p = t.player(5, 0, 8);
-    m.install("upgrade", NS + "turbo_upgrade", 4); c.setItem(0, stack(ids[0], 30)); c.setItem(2, stack(ids[1], 7)); await wait(2);
+    m.install("upgrade", NS + "turbo_upgrade", 4); c.setItem(0, stack(ids[0], 30)); c.setItem(1, stack(ids[1], 7)); await wait(2);
     await view(p, m); t.players.pop();                     // stays until the server stops
+    m.screen.jei.all();                                    // with a recipe open, so that as many slots as possible are filled
     await wait(20);
     t.eq([sum(c), sum(m.cont)], [[0, 0], [30, 7]], "in the entity");
   } else {
     await wait(40);
     const m = t.inst(5, 0, 5);
-    t.eq([sum(t.box(5, 0, 5)), m.counts[0], m.counts[2], m.upgrade, guis(), items()], [[30, 7], 30, 7, [NS + "turbo_upgrade", 4], 0, 0], "everything is back once");
+    t.eq([sum(t.box(5, 0, 5)), m.counts[0], m.counts[1], m.upgrade, guis(), items()], [[30, 7], 30, 7, [NS + "turbo_upgrade", 4], 0, 0], "everything is back once");
   }
 });
 

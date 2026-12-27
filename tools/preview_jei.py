@@ -91,7 +91,7 @@ def picture(machine, slots):
         part.paste(base.resize((base.width * 2, base.height * 2), 0), ((x - 140) * 2, (y - 5) * 2))
         canvas.alpha_composite(part)
     out, env = [], {k: v for k, v in l.items() if k.startswith("$")}
-    for p, *at in ((f"{NSP}.j_window", x, y, *size), (f"{NSP}.j_side", 0, 0, W, H)):
+    for p, *at in ((f"{NSP}.j_window", x, y, *size), (f"{NSP}.j_side", 0, 0, W, H), (l["$saved"], 0, 0, W, H)):
         (k, o), = full(f"x@{p}", {}, env).items()
         G.paint(k, o, *at, rows[0], rows, "", 50 if "window" in p else 90, CLIP, out)
     side = resolve("j_side@x")

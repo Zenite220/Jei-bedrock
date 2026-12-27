@@ -17,7 +17,7 @@ from ui_layout import NAMELESS, SCRIPT_TEXTS, layouts, display_items, screen_tex
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 15, 0]
+VERSION = [1, 16, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -641,7 +641,7 @@ for b in sorted({"minecraft:glass"} | {w for l in SHAPES.values() for x in l for
 for k, name in display_items().items():                      # what the machine screens are drawn with; never seen outside of them
     dump_pretty(f"{BP}/items/{k}.json", {"format_version": FV, "minecraft:item": {"description": {"identifier": f"{MI}:{k}", "menu_category": {"category": "none", "is_hidden_in_commands": True}}, "components": {
         "minecraft:icon": f"mi.ui.{k[3:]}", "minecraft:max_stack_size": 64, "minecraft:display_name": {"value": name or NAMELESS}}}})
-module("screens", SCREENS={s: {"n": l["n"], "mod": l["modules"], "spec": l["spec"], "jei": l["jei"]} for s, l in LAYOUTS.items()}, SCREEN_TEXT={l: {k: t[k] for k in SCRIPT_TEXTS} for l, t in screen_texts().items()})
+module("screens", SCREENS={s: {"n": l["n"], "mod": l["modules"], "spec": l["spec"], "jei": l["jei"], "saved": l["saved"], "index": l["index"]} for s, l in LAYOUTS.items()}, SCREEN_TEXT={l: {k: t[k] for k in SCRIPT_TEXTS} for l, t in screen_texts().items()})
 module("jei", **jei_layout.script_data())
 module("shapes", SHAPES=SHAPES, GLASS=sorted(set(GLASS)), GHOSTS=GHOSTS)
 NUC = load(f"{DATA}/nuclear.json")

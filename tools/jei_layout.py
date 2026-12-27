@@ -10,8 +10,10 @@ from collections import OrderedDict
 from common import *
 
 CELLS, TABS, STATIONS, PER_PAGE, KEYS = 12, 5, 4, 3, "abcdefghijklmnopqrstuvwxyz_<"
+SAVED_COLS, SAVED_ROWS = 3, 8                              # of the saved recipes at the left edge
+SAVE = (48, 13)                                            # the longest word on the button to save, "Remover", with its edge
 COLS, ROWS, FOUND, PAGES = 6, 10, 14, 45                  # of the list; results of a search on one page; so many pages of the list can be told apart by the text field
-ITEMS = COLS * ROWS
+ITEMS, SAVED = COLS * ROWS, SAVED_COLS * SAVED_ROWS
 
 
 def numbered(*names, **more):
@@ -23,11 +25,32 @@ def numbered(*names, **more):
     return out, n
 
 
+# The game writes the number of a slot in one byte, in a click and when it saves the entity: slot 256 would fall on slot 0, where the machine has
+# its items. So no machine may have more than 256, and slots are scarce. What needs no picture or tooltip of its own has none: such a button
+# stands on a slot that always holds something, the words of a place in the list ("names").
+LIMIT = 256
 # ---- the window: recipes, and the search in the same slots
-O, _o = numbered("cat", "cat_prev", "cat_next", "page", "page_prev", "page_next", "back", "search", "close", "ways", tabs=TABS, stations=STATIONS, cells=CELLS, text=PER_PAGE, plus=PER_PAGE)
-S, _s = numbered("query", "page", "page_prev", "page_next", "back", "close", keys=len(KEYS), found=FOUND)
+O, _o = numbered("cat", "page", "ways", tabs=TABS, stations=STATIONS, cells=CELLS, text=PER_PAGE, plus=PER_PAGE, save=PER_PAGE)
+S, _s = numbered("query", "page", found=FOUND)
+OVER = max(_o, _s)
 # ---- all slots of the viewer, counted from the first one behind the machine's. names: what the text field compares with; index: the same for whole pages
-B, SIZE = numbered("flag", "number", "prev", "next", "book", "keys", "mine", items=ITEMS, names=ITEMS, index=PAGES, over=max(_o, _s))
+B, FIXED = numbered("book", "keys", "mine", "flag", "number", "saved_title", over=OVER, items=ITEMS, names=ITEMS)
+B["saved"] = FIXED                                        # then the index; how many of both there are depends on the machine, see share()
+_on = lambda n: B["names"] + n
+B |= {k: _on(32 + n) for n, k in enumerate(("prev", "next", "saved_prev", "saved_next"))}
+O |= {k: _on(n) - B["over"] for n, k in enumerate(("cat_prev", "cat_next", "page_prev", "page_next", "back", "search", "close"))}
+S |= {"keys": _on(0) - B["over"], **{k: _on(28 + n) - B["over"] for n, k in enumerate(("page_prev", "page_next", "back", "close"))}}
+
+
+def share(first):
+    """(saved recipes on a page, pages of the list the text field can jump to) for a machine whose viewer begins at slot first"""
+    room = LIMIT - first - FIXED
+    saved = min(SAVED, max(6, (room - 30) // SAVED_COLS * SAVED_COLS))
+    index = min(PAGES, room - saved)
+    assert index >= 10, first
+    return saved, index
+
+
 WINDOW, AREA = (200, 166), (36, 160)                      # size, and where recipes begin and end
 MARK = {k: f"§5§{c}" for k, c in {"open": "0", "recipes": "1", "search": "2", "steel": "3", "upgrade": "4", "lit": "5", "off": "6", "miss": "7", "small": "8", "ahead": "9", "behind": "a"}.items()}
 lay_mark = lambda n: f"§6§{n // 16:x}§6§{n % 16:x}"         # which layout a page has
@@ -36,6 +59,17 @@ BLANK = {"in": [], "fin": [], "out": [], "fout": [], "art": [], "bar": None, "ic
 DARK, NEUTRONS, FAST, THERMAL, HEAT, TEMP = (64, 64, 64), (0x29, 0xA3, 0x29), (0xBC, 0x1A, 0x1A), (0x0C, 0x27, 0xB7), (0x00, 0x73, 0xBA), (0xD9, 0x4A, 0x1E)
 rgb = lambda v: (v >> 16, v >> 8 & 255, v & 255)
 NEUTRONS, FAST, THERMAL, HEAT, TEMP = map(rgb, (2728745, 12327450, 796583, 29626, 14240286))        # TextHelper and NeutronInteractionCategory
+
+
+def place(l):
+    """Where a recipe and its buttons stand in the window: (left edge, plus, save, what it needs besides); the last three from the top of the recipe."""
+    W, (sw, sh), w, h = WINDOW[0], SAVE, l["w"], l["h"]
+    if w > 178:                                              # as wide as the window: below it
+        left = (W - w) // 2
+        return left, (182, h + 1), (118, h + 1), (168, h + 1)
+    left = max(3, (W - w - 2 - sw) // 2)
+    x = min(left + w + 2, W - 3 - sw)
+    return left, (x, h - 13), (x, h - 28 if l["icon"] else h - 13), (x + 16, h - 13)
 
 
 def most_used():
@@ -137,4 +171,4 @@ def categories():
 
 def script_data():
     cats, lays, kinds = categories()
-    return {"B": B, "SIZE": SIZE, "ITEMS": ITEMS, "PAGES": PAGES, "O": O, "S": S, "KEYS": KEYS, "FOUND": FOUND, "MARK": MARK, "KINDS": kinds, "CATS": cats, "LAYS": [{"per": l["per"], "n": len(l["cells"]), "most": l["most"], "mark": lay_mark(i)} for i, l in enumerate(lays)]}
+    return {"B": B, "ITEMS": ITEMS, "OVER": OVER, "PAGES": PAGES, "O": O, "S": S, "KEYS": KEYS, "FOUND": FOUND, "MARK": MARK, "KINDS": kinds, "CATS": cats, "LAYS": [{"per": l["per"], "n": len(l["cells"]), "most": l["most"], "mark": lay_mark(i)} for i, l in enumerate(lays)]}

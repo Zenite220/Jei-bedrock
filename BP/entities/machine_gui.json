@@ -36,7 +36,7 @@
       "minecraft:persistent": {},
       "minecraft:inventory": {
         "container_type": "container",
-        "inventory_size": 297,
+        "inventory_size": 256,
         "private": false,
         "restrict_to_owner": false,
         "can_be_siphoned_from": false

@@ -1,7 +1,7 @@
 // The recipe viewer beside the machine screens, as JEI in Java: the list of all items, recipes, search and the "+" button.
 // tools/jei_layout.py says which slot is what; they lie behind those of the machine.
 import { ItemStack, ItemTypes, system } from "@minecraft/server";
-import { B, SIZE, ITEMS, PAGES, O, S, KEYS, FOUND, MARK, KINDS, CATS, LAYS } from "../data/jei.js";
+import { B, OVER, ITEMS, PAGES, O, S, KEYS, FOUND, MARK, KINDS, CATS, LAYS } from "../data/jei.js";
 import { FLUIDS } from "../data/fluids.js";
 import { RECIPES } from "../data/recipes.js";
 import { SHAPES } from "../data/shapes.js";
@@ -13,7 +13,7 @@ import { fillList, P_IN, P_OUT } from "../machines/machine.js";
 import { containerOf } from "../player/containers.js";
 import { fold, recipesFor, search, materials } from "./guide.js";
 
-const TABS = 5, STATIONS = 4, CELLS = O.text - O.cells, MAX_SETS = 64;
+const TABS = 5, STATIONS = 4, CELLS = O.text - O.cells, ROWS = O.save - O.plus, MAX_SETS = 64;
 const percent = (c) => `${+(c * 100).toFixed(1)} %`;
 const exists = new Map();
 const real = (id) => { if (!exists.has(id)) { let ok = !!FLUIDS[id]; try { ok ||= !!ItemTypes.get(id); } catch { /* not an id */ } exists.set(id, ok); } return exists.get(id); };
@@ -294,6 +294,35 @@ export function lockRecipe(m, r, player) {
   for (const t of [...tin, ...tout]) if (tank.lock(t) === undefined) tank.set(t, tank.held(t));
 }
 
+const NAMELESS = "§8§9";                                  // on a slot that has something, but nothing to read (ui_layout.py)
+// ------------------------------------------------------------------ saved recipes, as the bookmarks of JEI. They belong to the player
+const PROP = "mi:jei_saved", MOST = 240, saves = new Map(), ids = new Map();
+export const keyOf = (cat, r) => `${cat.id}|${r.id}`;
+/** The keys of a player's saved recipes, in the order they were saved. */
+export function savedOf(player) {
+  let l = saves.get(player.id);
+  if (!l) { try { l = JSON.parse(player.getDynamicProperty(PROP) ?? "[]"); } catch { l = []; } saves.set(player.id, l); }
+  return l;
+}
+/** Saves a recipe, or takes it off the list. */
+function toggleSaved(player, key) {
+  const l = savedOf(player), i = l.indexOf(key);
+  if (i < 0 && l.length >= MOST) return false;
+  if (i < 0) l.push(key); else l.splice(i, 1);
+  player.setDynamicProperty(PROP, JSON.stringify(l));
+  return true;
+}
+/** key -> [category, recipe], or undefined if this version has no such recipe. */
+function byKey(key) {
+  const i = key.indexOf("|"), cat = byName[key.slice(0, i)];
+  if (!cat) return undefined;
+  if (!ids.has(cat)) ids.set(cat, new Map(recipesOf(cat).map((r) => [r.id, r])));
+  const r = ids.get(cat).get(key.slice(i + 1));
+  return r && [cat, r];
+}
+/** What stands for a recipe in the list: what it makes, else what goes in. */
+const faceOf = (r) => r.out[0]?.[0] ?? r.in[0][0].find(real);
+
 // ------------------------------------------------------------------ the viewer of one screen
 const text = (name, lore = []) => ({ id: "text", name, lore, plain: true });
 /** An item or fluid in a list or a recipe. The first line below its name stands small on the slot. */
@@ -306,12 +335,15 @@ function shown(id, amount = 1, small = "", more = [], mark = "") {
 }
 
 const last = new Map();                                     // player -> the page of the list they saw last, as JEI keeps it
-export const forget = (id) => last.delete(id);
+export const forget = (id) => { last.delete(id); saves.delete(id); };
 export class Viewer {
-  /** first: the slot of the container where the viewer's own begin. */
-  constructor(screen, first) {
+  /** first: the slot of the container where the viewer's own begin. saved, index: how many saved recipes a page has, and how many pages of the list say what they hold. */
+  constructor(screen, { jei: first, saved, index }) {
     this.s = screen;
     this.first = first;
+    this.places = saved;
+    this.told = index;
+    this.index = B.saved + saved;                            // the slot where the words of the pages begin
     this.size = screen.box.size - first;                     // the entity has as many slots as the largest screen; an item can land in any of them
     const was = last.get(screen.by?.id);
     this.page = was?.page ?? 0;                              // of the list
@@ -321,6 +353,8 @@ export class Viewer {
     this.fpage = 0;
     this.open = undefined;                                   // "recipes" or "search"
     this.view = undefined;                                   // {id, use, groups, tab, page}
+    this.spage = 0;                                          // of the saved recipes
+    this.saved = [];                                         // those that show: [category, recipe]
     this.past = [];
     this.red = undefined;                                    // {r, ids}: what was missing when "+" was pressed
     this.stale = true;
@@ -335,14 +369,15 @@ export class Viewer {
 
   /** Fills the slots if something has changed. Alternatives take turns every second. */
   draw() {
-    const now = Math.floor(system.currentTick / 20);
+    const now = Math.floor(system.currentTick / 20), owner = this.s.viewers[0];
+    if (owner && this.owner !== owner.id) { this.owner = owner.id; this.stale = true; }        // several players at one machine see the list of the first
     if (this.stale || (this.open && this.beat !== now)) {
-      if (this.stale) this.drawList();
+      if (this.stale) { this.drawList(); this.drawSaved(owner); }
       this.beat = now;
       this.stale = false;
       const over = !this.open ? [] : this.open === "search" ? this.makeSearch() : this.makeRecipes(now);
       this.put(B.flag, this.flag());
-      for (let k = 0; k < SIZE - B.over; k++) this.put(B.over + k, over[k]);
+      for (let k = 0; k < OVER; k++) this.put(B.over + k, over[k]);
     }
     if (this.todo) this.drawWords();
   }
@@ -362,28 +397,34 @@ export class Viewer {
     this.page = Math.min(this.page, this.pages - 1);
     for (const p of s.viewers) last.set(p.id, { page: this.page, mine: this.mine });
     this.put(B.number, text(`${this.page + 1}/${this.pages}`));
-    this.put(B.prev, text(" "));
-    this.put(B.next, text(" "));
     this.put(B.book, text(s.say("be.JeiRecipes")));
     this.put(B.keys, text(s.say("be.JeiSearch")));
     this.put(B.mine, categoriesOf(this.m.id).length ? text(s.say(this.mine ? "be.JeiAll" : "be.JeiMine") + (this.mine ? MARK.lit : "")) : undefined);
     for (let k = 0; k < ITEMS; k++) {
       const id = l[this.page * ITEMS + k];
       this.put(B.items + k, id && shown(id), true);
-      this.put(B.names + k, id && text(wordsBeside(id, this.lang)), true);
+      this.put(B.names + k, text(id ? wordsBeside(id, this.lang) : NAMELESS), true);     // never empty: buttons without a slot of their own stand on these
     }
-    this.todo = this.pages;
+    this.todo = Math.min(this.pages, this.told);
+  }
+  drawSaved(owner) {
+    const l = owner ? savedOf(owner).map(byKey).filter(Boolean) : [], n = this.places, pages = Math.max(1, Math.ceil(l.length / n));
+    this.spage = Math.min(this.spage, pages - 1);
+    this.spages = pages;
+    this.saved = l.slice(this.spage * n, (this.spage + 1) * n);
+    this.put(B.saved_title, l.length ? text(this.s.say("be.JeiSaved"), pages > 1 ? [`${this.spage + 1}/${pages}`, MARK.ahead] : []) : undefined);
+    for (let k = 0; k < n; k++) { const [cat, r] = this.saved[k] ?? []; this.put(B.saved + k, r && shown(faceOf(r), 1, "", [join("§7", { translate: cat.name })])); }
   }
   /** The words of two pages each tick: nobody types that early, and so the screen opens at once. */
   drawWords() {
     const l = this.list, { lang } = this;
-    if (this.wordsFor !== `${lang}${this.mine}`) { this.wordsFor = `${lang}${this.mine}`; for (let p = this.pages; p < PAGES; p++) if (this.keys[B.index + p]) this.set(B.index + p, undefined, undefined); }
+    if (this.wordsFor !== `${lang}${this.mine}`) { this.wordsFor = `${lang}${this.mine}`; for (let p = this.pages; p < this.told; p++) if (this.keys[this.index + p]) this.set(this.index + p, undefined, undefined); }
     for (let n = 0; n < 2 && this.todo;) {
-      const p = this.pages - this.todo--, side = p === this.page ? "" : p < this.page ? MARK.behind : MARK.ahead, key = `${this.wordsFor}${p}${side}`;
-      if (this.keys[B.index + p] === key) continue;
+      const p = Math.min(this.pages, this.told) - this.todo--, side = p === this.page ? "" : p < this.page ? MARK.behind : MARK.ahead, key = `${this.wordsFor}${p}${side}`;
+      if (this.keys[this.index + p] === key) continue;
       const s = pageWords(l, this.mine ? this.m.id : "", p, lang);
       s.nameTag = "§r" + side;
-      this.set(B.index + p, s, key);
+      this.set(this.index + p, s, key);
       n++;
     }
   }
@@ -411,8 +452,6 @@ export class Viewer {
     this.fpage = Math.min(this.fpage, last);
     o[S.query] = text(this.query + "_");
     o[S.page] = text(`${this.fpage + 1}/${last + 1}`);
-    for (const k of ["back", "close", ...(last ? ["page_prev", "page_next"] : [])]) o[S[k]] = text(" ");
-    for (let k = 0; k < KEYS.length; k++) o[S.keys + k] = text(" ");
     for (let k = 0; k < FOUND; k++) { const id = l[this.fpage * FOUND + k]; if (id) o[S.found + k] = shown(id); }
     return o;
   }
@@ -422,7 +461,6 @@ export class Viewer {
     const o = [], v = this.view, g = this.group, lay = this.lay(), { per, n } = LAYS[lay], last = Math.ceil(g.list.length / per) - 1, name = (c) => ({ translate: c.name });
     o[O.cat] = text(" ", [name(g.cat)]);
     o[O.page] = text(`${v.page + 1}/${last + 1}`);
-    for (const k of ["back", "search", "close", ...(v.groups.length > 1 ? ["cat_prev", "cat_next"] : []), ...(last ? ["page_prev", "page_next"] : [])]) o[O[k]] = text(" ");
     if (v.id) o[O.ways] = text(this.s.say(v.use ? "be.JeiUses" : "be.JeiRecipes") + (v.use ? MARK.lit : ""));
     const from = v.tab - (v.tab % TABS);
     for (let k = 0; k < TABS; k++) { const c = v.groups[from + k]?.cat; if (c) o[O.tabs + k] = { real: c.icon, lore: [name(c), ...(from + k === v.tab ? [MARK.lit] : [])] }; }
@@ -431,7 +469,9 @@ export class Viewer {
     this.stations.forEach((id, k) => { if (id) o[O.stations + k] = shown(id); });
     this.cells = [];
     this.rows = g.list.slice(v.page * per, (v.page + 1) * per);
+    const kept_ = this.s.viewers[0] ? savedOf(this.s.viewers[0]) : [];
     this.rows.forEach((r, k) => {
+      o[O.save + k] = text(" " + (kept_.includes(keyOf(g.cat, r)) ? MARK.lit : ""));
       const said = textsOf(r, g.cat, (...a) => this.s.say(...a));
       if (Array.isArray(said)) said.forEach(([name, key], i) => { o[O.text + (per > 1 ? k : i)] = text(name, key ? [tr(key)] : []); });
       else o[O.text + k] = { id: "text", plain: true, ...said };
@@ -478,6 +518,12 @@ export class Viewer {
     if (groups.length) return this.go({ groups, tab: 0, page: 0 });
     return this.look(this.m.id, true) || this.look(this.m.id, false);
   }
+  /** A saved recipe opens the window a click on its item in the list opens, on the page where it stands. */
+  showSaved([cat, r]) {
+    const id = faceOf(r), use = !r.out.length, groups = lookUp(id, use), tab = groups.findIndex((g) => g.cat === cat), at = tab < 0 ? -1 : groups[tab].list.findIndex((x) => x.id === r.id);
+    if (at < 0) return this.go({ groups: [{ cat, list: [r] }], tab: 0, page: 0 });
+    return this.go({ id, use, groups, tab, page: Math.floor(at / LAYS[cat.lay].per) });
+  }
   find() { if (this.open) this.past.push([this.open, this.view]); this.open = "search"; return this.touch(); }
   back() { const was = this.past.pop(); if (!was) return this.close(); [this.open, this.view] = was; this.red = undefined; return this.touch(); }
   type(ch) {
@@ -490,10 +536,12 @@ export class Viewer {
   turn(by) { const n = this.pages; this.page = (this.page + by + n) % n; return this.touch(); }
   /** Slot i was pressed. */
   press(i, c) {
-    if (i >= B.over) return this.pressOver(i - B.over, c);
-    if (i >= B.index) { this.page = i - B.index; return this.touch(); }
-    if (i >= B.items && i < B.names) { const id = this.list[this.page * ITEMS + i - B.items]; return id ? this.look(id, c.shift) : false; }
     if (i === B.prev || i === B.next) return this.turn(i === B.next ? 1 : -1);
+    if (i === B.saved_prev || i === B.saved_next) { this.spage = (this.spage + (i === B.saved_next ? 1 : -1) + this.spages) % this.spages; return this.touch(); }
+    if ((i >= B.over && i < B.over + OVER) || (i >= B.names && i < B.names + ITEMS)) return this.pressOver(i - B.over, c);
+    if (i >= this.index) { this.page = i - this.index; return this.touch(); }
+    if (i >= B.saved) { const s = this.saved[i - B.saved]; return s ? this.showSaved(s) : false; }
+    if (i >= B.items && i < B.items + ITEMS) { const id = this.list[this.page * ITEMS + i - B.items]; return id ? this.look(id, c.shift) : false; }
     if (i === B.book) return this.all();
     if (i === B.keys) return this.open === "search" ? this.close() : this.find();
     if (i === B.mine) { this.mine = !this.mine; this.page = 0; return this.touch(); }
@@ -507,8 +555,8 @@ export class Viewer {
       if (by) { this.fpage = cycle(this.fpage, Math.max(1, Math.ceil((this.found?.length ?? 0) / FOUND)), by); return this.touch(); }
       if (k === S.back) return this.back();
       if (k === S.close) return this.close();
-      if (k >= S.keys && k < S.found) return this.type(KEYS[k - S.keys]);
-      const id = k >= S.found && this.found?.[this.fpage * FOUND + k - S.found];
+      if (k >= S.keys && k < S.keys + KEYS.length) return this.type(KEYS[k - S.keys]);
+      const id = k >= S.found && k < S.found + FOUND && this.found?.[this.fpage * FOUND + k - S.found];
       return id ? this.look(id, c.shift) : false;
     }
     const v = this.view, g = this.group, { per } = LAYS[g.cat.lay];
@@ -523,7 +571,8 @@ export class Viewer {
     if (k >= O.tabs && k < O.stations) { const t = v.tab - (v.tab % TABS) + k - O.tabs; return !!v.groups[t] && tab(t); }
     if (k >= O.stations && k < O.cells) { const id = this.stations?.[k - O.stations]; return id ? this.look(id, c.shift) : false; }
     if (k >= O.cells && k < O.cells + CELLS) { const id = this.cells?.[k - O.cells]; return id ? this.look(id, c.shift) : false; }
-    if (k >= O.plus && k < O.plus + 3) return this.pressPlus(this.rows?.[k - O.plus], c);
+    if (k >= O.save && k < O.save + ROWS) { const r = this.rows?.[k - O.save]; return r && toggleSaved(c.player, keyOf(g.cat, r)) ? this.touch() : false; }
+    if (k >= O.plus && k < O.plus + ROWS) return this.pressPlus(this.rows?.[k - O.plus], c);
     return false;
   }
   pressPlus(r, c) {

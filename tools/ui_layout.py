@@ -142,7 +142,8 @@ def layout(s, m, texts):
         p = ui["progress_bar"]
         els.append({**press(p["renderX"], p["renderY"], p["width"], "none", False), "h": p["height"], "i": first + next(i for i, x in enumerate(spec) if x[0] == "progress")})
     jei = first + len(spec)                                    # the first slot of the recipe viewer
-    return {"jei": jei, "width": w, "height": h, "invY": g["inventoryY"], "slots": jei + jei_layout.SIZE, "n": n, "modules": modules, "spec": spec, "els": els, "titleWidth": bx + 22 - 8}
+    saved, index = jei_layout.share(jei)
+    return {"jei": jei, "saved": saved, "index": index, "width": w, "height": h, "invY": g["inventoryY"], "slots": jei + jei_layout.FIXED + saved + index, "n": n, "modules": modules, "spec": spec, "els": els, "titleWidth": bx + 22 - 8}
 
 
 # ------------------------------------------------------------------ display items
@@ -210,10 +211,10 @@ def nuclear_items():
 TEXTS = """Empty Progress BaseEuRecipe CurrentEuRecipe EfficiencyTicks EfficiencyFactor EfficiencyEu EfficiencyDefaultMessage EfficiencyMaxOverclock Temperature MaxTemp GunpowderTime
 MachineMultipleRecipes1 MachineMultipleRecipes2 MultiblockShapeValid MultiblockShapeInvalid MultiblockStatusActive GeneratorCurrentEu GeneratorMaxEu EuT EuMaxed
 ItemAutoInsertOn ItemAutoInsertOff ItemAutoExtractOn ItemAutoExtractOff FluidAutoInsertOn FluidAutoInsertOff FluidAutoExtractOn FluidAutoExtractOff LockingModeOn LockingModeOff
-ShapeTextWidth ShapeTextHeight ShapeTextDepth ShapeTextSmall ShapeTextMedium ShapeTextLarge ShapeTextExtreme NuclearFuelMode TemperatureMode NeutronAbsorptionMode NeutronFluxMode be.JeiMove be.JeiLock be.JeiUses be.JeiRecipes be.JeiSearch be.JeiMine be.JeiAll
+ShapeTextWidth ShapeTextHeight ShapeTextDepth ShapeTextSmall ShapeTextMedium ShapeTextLarge ShapeTextExtreme NuclearFuelMode TemperatureMode NeutronAbsorptionMode NeutronFluxMode be.JeiMove be.JeiLock be.JeiUses be.JeiRecipes be.JeiSearch be.JeiMine be.JeiAll be.JeiSaved
 NeutronGenerationMode EuGenerationMode FastNeutron ThermalNeutron Both NeutronsRate EfficiencyNuclear""".split()
 # what the script itself puts into names; the client translates everything else
-SCRIPT_TEXTS = ["be.JeiMove", "be.JeiLock", "be.JeiUses", "be.JeiRecipes", "be.JeiSearch", "be.JeiMine", "be.JeiAll", "EuMaxed", "EuT", "EfficiencyTicks", "Temperature", "GunpowderTime", "NeutronsRate", "EfficiencyNuclear",
+SCRIPT_TEXTS = ["be.JeiMove", "be.JeiLock", "be.JeiUses", "be.JeiRecipes", "be.JeiSearch", "be.JeiMine", "be.JeiAll", "be.JeiSaved", "EuMaxed", "EuT", "EfficiencyTicks", "Temperature", "GunpowderTime", "NeutronsRate", "EfficiencyNuclear",
                 "FastNeutron", "ThermalNeutron", "SingleNeutronCapture", "NeutronsMultiplication", "NeutronAbsorption", "Neutrons", "Neutron", "ThermalInteraction", "HeatConduction", "MaxTemp", "NeutronProductionTemperatureEffect", "EuInDieselGenerator", "DurabilityCost", "NoToolRequired", "BaseDurationSeconds"]
 
 

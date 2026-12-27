@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw
 
 from common import *
 import jei_layout as J
-from jei_layout import B, CELLS, COLS, FOUND, ITEMS, KEYS, MARK, O, PAGES, PER_PAGE, ROWS, S, STATIONS, TABS, WINDOW
+from jei_layout import B, CELLS, COLS, FOUND, ITEMS, KEYS, MARK, O, OVER, PAGES, PER_PAGE, ROWS, S, SAVE, SAVED_COLS, SAVED_ROWS, STATIONS, TABS, WINDOW
 
 T = "textures/ui/mi/jei/"
 ALL = {"size": ["100%", "100%"]}
@@ -48,6 +48,8 @@ def pictures(save, tools):
         save(button(13, 13, v), T + k)
     save(button(13, 13, SIGN["plus"], True), T + "plus_off")
     save(button(20, 20), T + "key")
+    save(button(16, 13), T + "word")
+    write(f"{RP}/{T}word.json", json.dumps({"nineslice_size": 2, "base_size": [16, 13]}))                     # stretched to the width of the word on it
     for k, fill in (("tab", (139, 139, 139, 255)), ("tab_on", (198, 198, 198, 255))):
         im = Image.new("RGBA", (24, 25))
         d = ImageDraw.Draw(im)
@@ -194,11 +196,14 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
             {"missing": {"type": "image", "texture": T + "missing", **ALL, "layer": 5, "bindings": has(MARK["miss"])}}]}}, ]}
     cell = lambda i, x, y: [{f"cell_{x}_{y}@{NSP}.j_cell": {"offset": [x, y], "$j": i, "layer": 3}}, hit(i, x, y, 16, 16, tip=True, hover="slot")]
 
+    # a button as wide as the word on it, in every language
+    controls["j_word"] = {"type": "image", "texture": T + "word", "size": ["100%c + 6px", SAVE[1]], **TL, "layer": 1, "controls": [
+        {"t": {"type": "label", "text": "$word", "color": white, "shadow": True, "layer": 1, "size": ["default", "default"], **MID}}]}
     # ---- recipes
     pages = []
     for n, l in enumerate(LAYS):
         inside, size = [], len(l["cells"])
-        left = (WINDOW[0] - l["w"]) // 2
+        left, plus, keep, needs = J.place(l)
         for k, top in enumerate(l["tops"]):
             still = [{"back": image(f"lay_{n}", l["w"], l["h"], layer=1)}]
             if l["bar"]:
@@ -206,7 +211,7 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
                 w, h = BAR_SIZE[kind]
                 still.append({"bar": {**image(f"run_{kind}", w, h, x, y, 2), "uv": f"@{NSP}.j_run_{kind}", "uv_size": [w, h]}})
             if l["icon"]:
-                for p, w, h, x, y in (("power", 10, 10, 0, 0), ("needs", 12, 12, *((168 - left, l["h"] + 1) if l["w"] > 178 else (l["w"] + 3, l["h"] - 26)))):
+                for p, w, h, x, y in (("power", 10, 10, 0, 0), ("needs", 12, 12, needs[0] - left, needs[1])):
                     still.append({p: {**image(p, w, h, x, y, 4), "texture": "#texture", "bindings": [details, bound("#inventory_stack_count"), view(f"('{T}{p}' + #inventory_stack_count)", "#texture")]}})
             if l["icon"]:                                                # energy and time are two lines of one slot, other texts have a slot each
                 still += [line(j, x, y, w, align, rgb(color)) for j, (x, y, w, align, color) in enumerate(l["text"])]
@@ -220,9 +225,12 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
             for c, (kind, x, y) in enumerate(l["cells"]):
                 inside += cell(o("cells", k * size + c), left + x, top + y)
             if l["icon"]:
-                px, py = (182, top + l["h"] + 1) if l["w"] > 178 else (min(left + l["w"] + 2, WINDOW[0] - 17), top + l["h"] - 13)
+                px, py = plus[0], top + plus[1]
                 inside.append(slot(f"plus{k}", o("plus", k), px, py, 13, 13, [{"on": {**image("plus", 13, 13), "bindings": lacks(MARK["off"])}}, {"off": {**image("plus_off", 13, 13), "bindings": has(MARK["off"])}}], named))
                 inside.append(hit(o("plus", k), px, py, 13, 13, tip=True))
+            sx, sy = keep[0], top + keep[1]
+            inside.append(slot(f"save{k}", o("save", k), sx, sy, *SAVE, [{f"{n}@{NSP}.j_word": {"$word": f"text.{MI}.be.Jei{w}", "bindings": test(MARK["lit"])}} for n, w, test in (("keep", "Save", lacks), ("drop", "Remove", has))], named))
+            inside.append(hit(o("save", k), sx, sy, *SAVE, hover="none"))
         pages.append({f"lay{n}": {"type": "panel", **ALL, **TL, "layer": 2, "bindings": has(J.lay_mark(n)), "controls": inside}})
     pair = lambda i, j, y, x0, x1: [{"l": image("left", 13, 13, x0, y, 2)}, {"r": image("right", 13, 13, x1, y, 2)}, hit(i, x0, y, 13, 13), hit(j, x1, y, 13, 13)]
     W, H = WINDOW
@@ -283,14 +291,27 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
         jump("left", "behind", 0, range(PAGES - 1, -1, -1)), jump("right", "ahead", w - 13, range(PAGES)),
         slot("number", b("number"), 14, 2, w - 28, 10, [line(0, (w - 28) / 2, 0, w - 28, "center", white, shadow=True)], named, 2),
         *[{f"column{c}": {"type": "stack_panel", "orientation": "vertical", "size": [18, "100%c"], **TL, "offset": [18 * c, 14], "layer": 2, "controls": [
-            {f"at{r}": cp(b("names", r * COLS + c), 18, 18, f"((not (#hover_text = '')) and ((#typed = '') or {said}))", cell(b("items", r * COLS + c), 1, 1))} for r in range(ROWS)]}} for c in range(COLS)],
+            {f"at{r}": cp(b("names", r * COLS + c), 18, 18, f"((not (#hover_text = '')) and ((#hover_text - '§8§9') = #hover_text) and ((#typed = '') or {said}))", cell(b("items", r * COLS + c), 1, 1))} for r in range(ROWS)]}} for c in range(COLS)],
         {"field@common.text_edit_box": {"size": [w - 43, 14], **TL, "offset": [0, low], "layer": 6, "max_length": 32, "$text_box_name": "mi_jei_search", "$text_edit_text_control": "mi_jei_typed", "$magnifying_glass_enabled": False,
                                         "$text_edit_box_label_offset": [2, 0], "$place_holder_text": "", "$text_box_text_color": [1, 1, 1], "$text_background_default": f"{NSP}.j_field", "$text_background_hover": f"{NSP}.j_field"}},
         *[x for n, k in enumerate(("keys", "mine", "book")) for x in ({k: image(k, 13, 13, w - 41 + 14 * n, low + 1, 2)}, hit(b(k), w - 41 + 14 * n, low + 1, 13, 13, tip=True))],
         slot("only", b("mine"), w - 27, low + 1, 13, 13, [{"lit": image("lit", 13, 13)}], has(MARK["lit"]), 4)]}
 
-    def slots_of(first):
-        """The numbers of the slots of one machine, as variables."""
-        size = {"items": ITEMS, "names": ITEMS, "index": PAGES}
-        return {**{f"$j_{k}{n}": first + B[k] + n for k in B if k != "over" for n in range(size.get(k, 1))}, **{f"$o{k}": first + B["over"] + k for k in range(J.SIZE - B["over"])}}
+    # ---- the saved recipes at the left edge, as the bookmarks of JEI. Nothing shows while there are none.
+    w = 18 * SAVED_COLS
+    for rows in range(2, SAVED_ROWS + 1):                      # a machine with many slots of its own has fewer on a page
+        n, low = rows * SAVED_COLS, 15 + 18 * rows
+        controls[f"j_saved{n}"] = {"type": "panel", "size": [w, 14 + 18 * SAVED_ROWS + 14], "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [1, 0], "controls": [
+            slot("title", b("saved_title"), 0, 0, w, low + 13, [line(0, w / 2, 2, 90, "center", white, shadow=True)], named, 2),
+            *[x for k in range(n) for x in cell(b("saved", k), 1 + 18 * (k % SAVED_COLS), 15 + 18 * (k // SAVED_COLS))],
+            slot("turn", b("saved_title"), 0, low, w, 13, [{"back": image("left", 13, 13)}, {"next": image("right", 13, 13, w - 13)}, line(1, w / 2, 2, w - 26, "center", white, shadow=True),
+                                                           hit(b("saved_prev"), 0, 0, 13, 13), hit(b("saved_next"), w - 13, 0, 13, 13)], has(MARK["ahead"]), 2)]}
+        # the panel with the shapes of a multiblock opens in the same place: the list steps aside
+        controls[f"j_saved{n}_shapes"] = {"type": "panel", **ALL, "bindings": controls["shape_closed"]["bindings"], "controls": [{f"list@{NSP}.j_saved{n}": {}}]}
+
+    def slots_of(first, saved, index):
+        """The numbers of the slots of one machine, as variables. A page the text field cannot jump to stands on a slot without the mark of such a page, so its arrow never shows."""
+        size = {"items": ITEMS, "names": ITEMS, "saved": saved}
+        return {**{f"$j_{k}{n}": first + B[k] + n for k in B if k != "over" for n in range(size.get(k, 1))}, **{f"$j_index{n}": first + (B["saved"] + saved + n if n < index else B["flag"]) for n in range(PAGES)},
+                **{f"$o{n}": first + B["over"] + n for n in sorted({*range(OVER), *O.values(), *S.values(), *(S["keys"] + k for k in range(len(KEYS)))})}}
     return slots_of, closed

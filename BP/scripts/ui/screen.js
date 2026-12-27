@@ -313,7 +313,7 @@ export class Screen {
     this.guests = new Map();                           // everybody who had it open, to search them once more after closing
     this.slots = Array.from({ length: d.jei - d.n }, (_, i) => box.getSlot(d.n + i));
     this.speak();
-    this.jei = new Viewer(this, d.jei);
+    this.jei = new Viewer(this, d);
   }
   get viewers() { return [...this.m.viewers.values()]; }
   speak() { try { this.locale = (this.viewers[0] ?? this.by)?.clientSystemInfo.locale; } catch { this.locale = undefined; } }

@@ -451,6 +451,13 @@ strips_ = {k: x for c in VJ["strips"][1]["controls"] for k, x in c.items()}
 from PIL import Image as Image_
 check("viewer on the game's screens: every name it asks for stands there once", [x for x in set(asked) if x != "mi_v_typed" and here.count(x) != 1] + [r for _, r, _ in parts_ if r.startswith("mi_jei.") and r[7:] not in VJ]
       + [x for x in re.findall(r'"\$(?:scrolling_content|text_background_\w+)":"mi_jei\.(\w+)"', raw_vj) if x not in VJ], len(asked))
+by_number = [(x.get("$toggle_name", "mi_v_item"), x["$toggle_group_forced_index"]) for n, _, x in parts_ if "$toggle_group_forced_index" in x and n != "mi_v_none"]
+check("viewer on the game's screens: everything that can be tapped has a name, and something asks for it (in the game no other toggle goes on with it)", [n for n, _, x in parts_ if "$toggle_group_forced_index" in x and (not n.startswith("mi_v_") or n not in asked)
+         and (x.get("$toggle_name"), x["$toggle_group_forced_index"]) != ("mi_v_page", 0)]            # the first page of the list is there while no other one is
+      + [n for n, r, x in parts_ if r == "mi_jei.state" and n in asked and n not in ("mi_v_none", "mi_v_show")] + [i for i, n in collections.Counter(i for g, i in by_number if g == "mi_v_item").items() if n > 1], len(by_number))
+GAME_TEXTS = {l.split("=", 1)[0] for l in open(os.environ.get("SAMPLES", "/home/user/mojang/bedrock-samples") + "/resource_pack/texts/en_US.lang", encoding="utf-8-sig") if "=" in l}
+said = set(re.findall(r'"(?:\$n|text)":"((?:tile|item|fluid|mi|text|rei_categories|container)\.[^"]+)"', raw_vj))
+check("viewer on the game's screens: every name it shows is a text of this add-on or of the game", [(l, k) for l in ("en_US", "pt_BR") for k in said - GAME_TEXTS - langs[l].keys()], len(said))
 check("viewer on the game's screens: every item of this mod has a number and its recipes", ([] if sorted(items_.values()) == list(range(1, len(items_) + 1)) else ["numbers"]) + [n for n, i in items_.items() if n != f"mi_v_i{i}" or f"s{i}" not in strips_]
       + [i for i in book_names() if i.startswith(MI + ":") and f'"{i}.name"' not in raw_vj.replace('"tile.', '"').replace('"item.', '"')], len(items_))
 check("viewer on the game's screens: pictures exist and have the size they are shown in", [x for x in set(re.findall(r'"(textures/[\w/.]+)"', raw_vj)) if x not in VANILLA_PICTURES and not exists(x)]

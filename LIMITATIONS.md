@@ -162,7 +162,8 @@ Inventory, chests, furnaces, crafting table and all other containers have the sa
 |---|---|
 | All items | The 901 of this mod, on 16 pages. Vanilla items are in the list of the machines |
 | Recipes and uses are separate, every one is shown | One page to scroll: up to 6 recipes, then up to 24 things the item is used for. The machines show all of them |
-| A click on an item in a recipe leads on | The recipes are pictures; look the item up in the list |
+| A click on an item in a recipe leads on | The recipes are pictures with places that show the names; look the item up in the list. A tap on the machine does lead on, to everything made in it |
+| The machine's recipes: back to the item you came from | No way back, tap the item in the list again |
 | + puts the items into the grid | Not possible, a script would have to move them |
 | Search shows all matches | It searches all pages at once, by English and Portuguese names. Six columns fill up on their own, and only ten rows show, so very common words ("dust") do not show every match |
 | Esc in a recipe goes back to the screen | The X does; Esc closes everything |
@@ -290,7 +291,7 @@ No game client could run here, and the free client library for tests cannot use 
 4. Five vanilla sound names that could not be confirmed on the server (marked in the checklist).
 5. Animation speed of the 165 animated block textures.
 6. **Machine screens, the first thing to look at.** The contents of all 108 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, tooltips, touch and controller are unconfirmed, except that the screens open and are laid out as intended on a phone (a player's picture of the Assembler). Names of touched items show since 1.8.1 (a player's picture). The way buttons work since 1.3.2, by dropping the item under them, works for that player in another add-on; in this one it is unconfirmed. The same goes for the hints on empty slots and for telling a shift click from an item put down with the pointer. Pipes, hammer, recipes, search, advancements and details, new in 1.9.0: opened and driven on the server and drawn off-line, not seen in the game. The line to type in the search needs a look first, because it could not be drawn off-line.
-   New in 1.14.1 (in 1.14.0 it did not show at all) and the first thing to try: the list in the inventory and on chests, whether a recipe takes the place of the screen and the X brings it back, whether the search field filters, and how fast the inventory opens.
+   The list in the inventory and on the crafting table shows, and a recipe takes the place of the screen (a player's pictures of 1.14.1). New in 1.15.0 and the first thing to try: turning the pages of the list, whether the X brings the screen back, a tap on the machine beside a recipe and the arrows of its pages, the names on items in a recipe, whether the search field filters, and how fast the inventory opens. The viewer has about 51,000 parts now, 1.14.1 had 6,600; the one of the Mekanism add-on has 153,000.
    New in 1.13.0: whether the button "Open" shows on touch, whether it opens at once, whether the list at the right edge is complete, and whether the text field filters.
 7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.
 8. The industrialist: it uses the model, animations and clothes of the game's own villager by name, and those names are only in the client's files.

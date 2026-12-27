@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.14.1 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.15.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -28,6 +28,16 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 **Assets:** all block, item, fluid and interface textures of the mod, 165 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook, the recipe viewer, the search and the advancements have windows of their own in the look of the mod.
+
+## New in 1.15.0
+
+- **The items of the recipe viewer disappeared when its page was turned** (reported by a player with a screenshot; inventory, crafting table and other screens of the game). Every page waited for a hidden switch with the same number as the arrow. In the game only the switch that is tapped goes on, others with its number do not follow. Now every page asks the arrows that lead to it, and the X is asked directly too.
+- **A tap on the machine beside a recipe shows everything made in it:** 38 kinds of machines, 217 pages, with the name of the product above each recipe and arrows above the window.
+- **Names:** a finger or the mouse on an item in a recipe, or on the machine, shows its name in the language of the player. The item itself is named at the top.
+- The small picture of a grid before the uses, which nobody could read, is a line of text now: "Used to make:".
+- The preview of these screens follows the rule above, and its check taps every arrow, all 1,897 machines in recipes and the X. It would have found the fault.
+
+Drawn off-line and checked by the rules of the bindings, not seen in the game.
 
 ## New in 1.14.1
 
@@ -230,12 +240,12 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `guide` | Every row, picture and link of the 39 pages, the way back and forward | passed |
 | `tablet` | The guidebook on its entity: following, opening, leaving; every page, link, recipe page of 1,585 items, tab, letter of the search and advancement; nothing left behind | passed |
 | `viewer` | Every recipe has its slots, text and pictures; the forms of items, search, structures, all 72 advancements | passed |
-| `upgrade` | Worlds made with 1.13.0 and 1.14.0 opened with 1.14.1; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `upgrade` | Worlds made with 1.14.0 and 1.14.1 opened with 1.15.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
 | `perf` | 200 running machines and 600 pipes: 5.7 to 6.4 ms per tick on average, 9 to 13 ms at worst, of 50 available; 1.3.2 took 5.9 ms on the same computer. The same with 200 of the pipes disguised. A flood from 100 sources over thousands of blocks adds 2 to 3 ms per tick while it runs, never more than about 6; liquids at rest cost nothing | passed |
 
-A separate check (`tools/validate.py`, 96 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
+A separate check (`tools/validate.py`, 98 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
 
 Not run by a test: the one smithing recipe (netherite hammer), because simulated players cannot use a smithing table. Multiblock recipes ran on a stand-in block without energy limits; in the real structures, up to three recipes per controller ran.
 

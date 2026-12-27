@@ -76,12 +76,6 @@ def save(im, name, colors=128):
 
 
 # ---------------------------------------------------------------- names in every language
-BEDROCK_KEYS = {"brick_block": "tile.brick_block", "cobblestone": "tile.cobblestone", "coal": "item.coal", "paper": "item.paper", "stone": "tile.stone.stone", "lapis_lazuli": "item.dye.blue", "bone_meal": "item.dye.white",
-                "oak_planks": "tile.planks.oak", "white_wool": "tile.wool.white", "water_bucket": "item.bucketWater", "lava_bucket": "item.bucketLava", "acacia_leaves": "tile.leaves.acacia", "acacia_planks": "tile.planks.acacia", "acacia_log": "tile.log.acacia",
-                "allium": "tile.red_flower.allium", "red_sand": "tile.sand.red", "nether_star": "item.netherStar", "netherite_upgrade_smithing_template": "upgrade.netherite_upgrade", "black_dye": "item.dye.black", "sea_lantern": "tile.seaLantern", "iron_chain": "item.chain", "enchanted_golden_apple": "item.appleEnchanted", **{x: f"tile.stone.{x}" for x in ("andesite", "diorite", "granite")},
-                **{f"{x}_coral{s}": t.format(c) for x, c in (("tube", "blue"), ("brain", "pink"), ("bubble", "purple"), ("fire", "red"), ("horn", "yellow")) for s, t in (("", "tile.coral.{}"), ("_block", "tile.coral_block.{}"), ("_fan", "tile.coral_fan.{}_fan"))}}
-
-
 class Lang:
     def __init__(self, code):
         self.code = code
@@ -97,13 +91,10 @@ class Lang:
         i = i[6:] if i.startswith("fluid|") else full(i)
         if i.startswith(MI):
             return next(self.own[k] for k in (f"tile.{i}.name", f"item.{i}.name") if k in self.own)
-        n = i.split(":")[1]
-        dye = re.match(r"(.*)_(dye|wool|carpet|concrete|terracotta|stained_glass|stained_glass_pane)$", n)
-        for k in (BEDROCK_KEYS.get(n, ""), f"item.{n}", f"tile.{n}", f"tile.{n}.default", *((f"{'item' if dye[2] == 'dye' else 'tile'}.{dye[2]}.{dye[1]}",) if dye else ())):
-            if k + ".name" in self.game:
-                return self.game[k + ".name"]
+        if k := game_key(i, self.game):
+            return self.game[k]
         missing.add(i)
-        return n
+        return i.split(":")[1]
 
 
 missing = set()

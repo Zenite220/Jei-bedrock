@@ -127,3 +127,17 @@ def jar_json(pattern):
     base = os.path.join(JAR, "data", MI)
     for f in sorted(glob.glob(os.path.join(base, pattern), recursive=True)):
         yield os.path.relpath(f, base)[:-5], load(f)
+
+
+# where the texts of the game have another name for an item than its id
+BEDROCK_KEYS = {"brick_block": "tile.brick_block", "cobblestone": "tile.cobblestone", "coal": "item.coal", "paper": "item.paper", "stone": "tile.stone.stone", "lapis_lazuli": "item.dye.blue", "bone_meal": "item.dye.white",
+                "oak_planks": "tile.planks.oak", "white_wool": "tile.wool.white", "water_bucket": "item.bucketWater", "lava_bucket": "item.bucketLava", "acacia_leaves": "tile.leaves.acacia", "acacia_planks": "tile.planks.acacia", "acacia_log": "tile.log.acacia",
+                "allium": "tile.red_flower.allium", "red_sand": "tile.sand.red", "nether_star": "item.netherStar", "netherite_upgrade_smithing_template": "upgrade.netherite_upgrade", "black_dye": "item.dye.black", "sea_lantern": "tile.seaLantern", "iron_chain": "item.chain", "enchanted_golden_apple": "item.appleEnchanted", **{x: f"tile.stone.{x}" for x in ("andesite", "diorite", "granite")},
+                **{f"{x}_coral{s}": t.format(c) for x, c in (("tube", "blue"), ("brain", "pink"), ("bubble", "purple"), ("fire", "red"), ("horn", "yellow")) for s, t in (("", "tile.coral.{}"), ("_block", "tile.coral_block.{}"), ("_fan", "tile.coral_fan.{}_fan"))}}
+
+
+def game_key(i, texts):
+    """The text of the game that names an item of the game, or None."""
+    n = i.split(":")[1]
+    dye = re.match(r"(.*)_(dye|wool|carpet|concrete|terracotta|stained_glass|stained_glass_pane)$", n)
+    return next((k + ".name" for k in (BEDROCK_KEYS.get(n, ""), f"item.{n}", f"tile.{n}", f"tile.{n}.default", *((f"{'item' if dye[2] == 'dye' else 'tile'}.{dye[2]}.{dye[1]}",) if dye else ())) if k + ".name" in texts), None)

@@ -85,7 +85,7 @@ At the right edge of every machine screen is the list of items, like JEI in Java
 > **In a recipe:** the tabs above are the kinds of machines, the column at the left shows what can make the recipe, and a tap on any item leads to its own recipe. The bent arrow goes back, the grid switches between recipes and uses, the X closes.
 > **+ button:** puts the items you carry into the machine, for one recipe with each tap. On a computer Shift-click puts in as many as possible. Buckets and tanks with the right fluid are emptied into the machine too.
 > **Gray +:** something is missing. Tap it and what is missing turns red; nothing leaves your inventory.
-> **In the inventory, chests, furnaces, the crafting table and other blocks of the game:** the same list is at the right, with the items of this add-on. Tap an item: the screen below closes and its recipes appear, and at the end what it helps to make. The X goes back to the screen. The small book in the corner hides or shows the list. There is no + there.
+> **In the inventory, chests, furnaces, the crafting table and other blocks of the game:** the same list is at the right, with the items of this add-on. Tap an item: the screen below closes and its recipes appear, and at the end "Used to make". Tap the machine beside a recipe to see everything made in it; the arrows above turn the page. With a finger or the mouse on an item of a recipe its name shows. The X goes back to the screen. The small book in the corner hides or shows the list. There is no + there.
 * In multiblocks the + uses the input hatches, and only with the structure complete.
 * While the padlock is on, the + locks the machine's slots for the recipe, as in Java, instead of moving the items.
 

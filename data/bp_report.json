@@ -1,13 +1,13 @@
 {
   "permutations": {
-    "cube": 1903,
+    "cube": 2799,
     "machine": 16116,
     "hatch": 3300,
-    "pipe": 2835,
+    "pipe": 2836,
     "liquid": 2700
   },
-  "total": 26854,
-  "blocks": 350,
+  "total": 27751,
+  "blocks": 358,
   "items": 1183,
   "machineTypes": 109,
   "recipes": {

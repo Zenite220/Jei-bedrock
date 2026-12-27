@@ -174,7 +174,7 @@ check("lang files parse, no duplicate or empty keys", lb, len(langs))
 check("languages.json matches files", set(load(RP + "/texts/languages.json")) ^ set(langs), len(langs))
 en = langs["en_US"]
 ids = [load(f)["minecraft:block"]["description"]["identifier"] for f in glob.glob(ROOT + "/BP/blocks/*.json")]
-check("every block that can be held has a name", [i for i in ids if f"tile.{i}.name" not in en and not i.endswith(":pipe_bundle")], len(ids))
+check("every block that can be held has a name", [i for i in ids if f"tile.{i}.name" not in en and not i.endswith((":pipe_bundle", ":pipe_station", "_with_bus"))], len(ids))
 check("energy is called BE everywhere", [(l, k) for l, d in langs.items() for k, v in d.items() if re.search(r"(?:\b|%s|\$s|[kM])EU\b|\d ?FE\b", v)]
       + [os.path.basename(f) for f in glob.glob(ROOT + "/BP/scripts/ui/*.js") + glob.glob(ROOT + "/BP/scripts/player/*.js") + [ROOT + "/BP/scripts/data/screens.js"] if re.search(r"(?:s| |\})EU(?:/t|[`\"])", open(f, encoding="utf-8").read())], len(langs))
 check("guidebook texts have no marks of their source left", [(l, k) for l, d in langs.items() for k, v in d.items() if k.startswith("guide.") and re.search(r"\*|\]\(|<[A-Z]|  |%\d", v)], sum(k.startswith("guide.") for k in en) * len(langs))
@@ -608,6 +608,14 @@ named = [(os.path.basename(f), i) for f, r in cf.items() for i in re.findall(r'"
 check("the pack for Mekanism names existing items", [x for x in named if x[1].startswith("modern_industrialization:") and x[1].split(":")[1] not in ifiles and x[1].split(":")[1] not in bfiles], len(named))
 check("and has the version of the main pack", [] if load(ROOT + "/compat/Mekanism_BP/manifest.json")["dependencies"][0] == {k: load(BP + "/manifest.json")["header"][k] for k in ("uuid", "version")} else ["manifest"], 1)
 check("no file of the main pack needs Mekanism", [f for d in ("recipes", "items", "blocks", "loot_tables") for f in glob.glob(f"{BP}/{d}/**/*.json", recursive=True) if "mekanism:" in open(f).read()], 1)
+
+# ---- the extra pack for Applied Energistics 2
+AE = load(f"{DATA}/ae2.json")
+cf = {f: load(f)["minecraft:recipe_shaped"] for f in glob.glob(ROOT + "/compat/AE2_BP/recipes/*.json")}
+named = [(os.path.basename(f), i) for f, r in cf.items() for i in re.findall(r'"item": ?"([^"]+)"', json.dumps(r))]
+check("the pack for Applied Energistics 2 has all 17 recipes and names existing items", [x for x in named if x[1].startswith("modern_industrialization:") and x[1].split(":")[1] not in {**ifiles, **bfiles}]
+      + [r["id"] for r in AE["crafting_with_theirs"] if sum(x["result"]["item"] == r["out"] for x in cf.values()) < 17]
+      + ([] if load(ROOT + "/compat/AE2_BP/manifest.json")["dependencies"][0] == {k: load(BP + "/manifest.json")["header"][k] for k in ("uuid", "version")} else ["manifest"]), len(cf))
 
 # ---- the PneumaticCraft add-on
 PN = load(f"{DATA}/pneumatic.json")

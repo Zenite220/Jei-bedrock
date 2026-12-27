@@ -1,6 +1,6 @@
 # Final report
 
-Modern Industrialization Complete 1.18.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
+Modern Industrialization Complete 1.19.0 for Minecraft Bedrock 1.26.70 or newer, ported from the Java mod Modern Industrialization 2.5.14.
 
 **Tested on** Bedrock Dedicated Server 1.26.71.1 with simulated players. **Not tested:** any real game client, and real players over a network. The list of what to look at there is at the end of [LIMITATIONS.md](LIMITATIONS.md).
 
@@ -28,6 +28,17 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 **Assets:** all block, item, fluid and interface textures of the mod, 165 animated textures, pipe and machine models, armour, 108 machine backgrounds, progress bars. The mod has no sound files of its own; it plays vanilla sounds, mapped to Bedrock names.
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook, the recipe viewer, the search and the advancements have windows of their own in the look of the mod.
+
+## New in 1.19.0
+
+What was missing between this mod and Applied Energistics 2 (Project Energistics):
+
+- An import bus without a filter takes only the products of a machine, never its ingredients.
+- Its buses reach barrels.
+- Item pipes join its import, storage and export buses, and take what interfaces and pattern providers push out, without a chest in between.
+- An extra pack brings the 17 crafting table recipes for ME wires, with cables of every colour.
+
+An ME interface itself still takes nothing from other add-ons, and the eight crafting blocks the game refuses are files of that add-on.
 
 ## New in 1.18.0
 
@@ -260,7 +271,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 
 ## Gameplay tests
 
-263 tests with 35,165 checks in 31 suites (counted; earlier reports gave an estimate) (including `multiplayer`, `mekanism` and `pneumatic`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
+272 tests with 35,533 checks in 32 suites (counted; earlier reports gave an estimate) (including `multiplayer`, `mekanism` and `pneumatic`, below), plus the finished packs loaded in a world without experiments: no error or warning in the log.
 
 | Suite | What it does | Result |
 |---|---|---|
@@ -281,13 +292,13 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `guide` | Every row, picture and link of the 39 pages, the way back and forward | passed |
 | `tablet` | The guidebook on its entity: following, opening, leaving; every page, link, recipe page of 1,585 items, tab, letter of the search and advancement; nothing left behind | passed |
 | `viewer` | Every recipe has its slots, text and pictures; the forms of items, search, structures, all 72 advancements | passed |
-| `upgrade` | Worlds made with 1.16.0 and 1.17.0 opened with 1.18.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
-| `ae2`, `ae2_persist` | Together with Project Energistics, unchanged but for a helper that sets its buses: wires in its network, sharing blocks, every way of breaking one, its buses with machines and tanks with every mB counted, energy, tunnels, memory card, recipes, a restart | passed |
+| `upgrade` | Worlds made with 1.17.0 and 1.18.0 opened with 1.19.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `ae2`, `ae2_crafting`, `ae2_persist` | Together with Project Energistics, unchanged but for a helper that sets its buses: products only, barrels and pipes at its buses with every item counted, all recipes of the extra pack in crafters, wires in its network, sharing blocks, every way of breaking one, its buses with machines and tanks with every mB counted, energy, tunnels, memory card, recipes, a restart | passed |
 | `extras` | The functions new in 1.1.0 | passed |
 | `persist` | Everything is still there after a server restart | passed |
 | `perf` | 200 running machines and 600 pipes: 5.2 to 5.9 ms per tick on average, 11 to 15 ms at worst, of 50 available; 1.3.2 took 5.9 ms on the same computer. The same with 200 of the pipes disguised. A flood from 100 sources over thousands of blocks adds 2 to 3 ms per tick while it runs, never more than about 6; liquids at rest cost nothing | passed |
 
-A separate check (`tools/validate.py`, 103 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
+A separate check (`tools/validate.py`, 104 checks) walks from vanilla items and ores through all recipes: everything can be reached in survival except the 3 creative-only blocks.
 
 Not run by a test: the one smithing recipe (netherite hammer), because simulated players cannot use a smithing table. Multiblock recipes ran on a stand-in block without energy limits; in the real structures, up to three recipes per controller ran.
 
@@ -325,6 +336,6 @@ The first existed only while 1.2.0 was being made. The second was in 1.0.0 and 1
 - Creative flight is moved by the server and less smooth on a slow connection.
 - The recipe search finds items of the base game by English id only.
 - Recipes for Create are left out: no add-on for it is known to this port yet.
-- With Applied Energistics 2, an import bus without a filter also takes the ingredients out of a machine, and barrels are out of reach of its buses.
+- With Applied Energistics 2, pipes reach the network through a bus and not through an interface, and the network sees up to 27 stacks of a barrel at a time.
 - In PneumaticCraft, liquid pipes reach tanks, liquid compressors and lamps; its refinery and other processing machines need one of its tanks in between.
 - Fluids and gases cannot pass between this port and Mekanism, and its transporters do not know which slots of a machine are inputs.

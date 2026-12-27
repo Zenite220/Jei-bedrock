@@ -6,9 +6,9 @@ import { PIPES } from "./data/pipes.js";
 import { NS, FACE, short, absToRel, horizontalDirection, viewDirection, OPP, DIR_NAME } from "./core/util.js";
 import { register, instAt, heartbeat, blockBroken, startLoop, lookup } from "./core/world.js";
 import { KINDS } from "./machines/registry.js";
-import { Tank, Barrel } from "./storage/storage.js";
+import { Tank, Barrel, OPEN } from "./storage/storage.js";
 import { startCamouflage } from "./pipes/camouflage.js";
-import { PipeHost, BUNDLE } from "./pipes/host.js";
+import { PipeHost, BUNDLE, STATION } from "./pipes/host.js";
 import { registerEvents, useEmptyHanded, clearCard, usedBlockJustNow } from "./player/interact.js";
 import { registerOres } from "./player/ores.js";
 import { registerGear, setGearForm, useGear } from "./player/gear.js";
@@ -32,9 +32,11 @@ import { TUNNEL } from "./data/ae2.js";
 import { LIQUID, registerLiquids } from "./player/liquids.js";
 
 for (const [id, d] of Object.entries(MACHINES)) register(NS + id, (b) => new KINDS[d.k](b));
+for (const [id, d] of Object.entries(STORAGE)) if (d.k === "barrel" && !d.cr) register(NS + id + OPEN, (b) => new Barrel(b));
 for (const [id, d] of Object.entries(STORAGE)) register(NS + id, d.k === "tank" ? (b) => new Tank(b) : (b) => new Barrel(b));
 for (const id of Object.keys(PIPES)) register(NS + id, (b) => new PipeHost(b));
 register(BUNDLE, (b) => new PipeHost(b));
+register(STATION, (b) => new PipeHost(b));
 register(TUNNEL, (b) => new Tunnel(b));
 
 const common = {

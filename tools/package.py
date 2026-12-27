@@ -70,7 +70,7 @@ gone = unused()
 print("left out because nothing uses it:", len(gone[0]), "pictures,", len(gone[1]) + len(gone[2]), "names of textures,", len(gone[3]), "texts")
 slim("BP", OUT + "/BP")
 slim("RP", OUT + "/RP", gone)
-for p_ in ("Mekanism_BP", "Mekanism_RP"):
+for p_ in ("Mekanism_BP", "Mekanism_RP", "AE2_BP"):
     slim("compat/" + p_, f"{OUT}/compat/{p_}")
 asked = "".join(open(f, encoding="utf-8").read() for f in glob.glob(OUT + "/?P/**/*.js*", recursive=True) if "/recipes/" not in f)
 lost = [p for p in set(re.findall(r"textures/[\w/.\-]+", asked)) if os.path.exists(f"{ROOT}/RP/{p}.png") and not os.path.exists(f"{OUT}/RP/{p}.png")]
@@ -101,4 +101,5 @@ def pack(name, folders):
 
 
 pack("Modern_Industrialization_Complete", {"BP": "MI_BP", "RP": "MI_RP"})
+pack("Modern_Industrialization_AE2", {"compat/AE2_BP": "MI_AE2_BP"})
 pack("Modern_Industrialization_Mekanism", {"compat/Mekanism_BP": "MI_Mekanism_BP", "compat/Mekanism_RP": "MI_Mekanism_RP"})

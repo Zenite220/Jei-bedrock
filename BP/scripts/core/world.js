@@ -81,6 +81,7 @@ export class Inst {
     this.saved = undefined;
     this.overflow = false;
     this.cover = undefined;                      // {n, s}: the block standing in front of this one
+    this.wary = 0;                               // until then a bus of another add-on may appear beside it, see compat/ae2.js
     this.nb = [undefined, undefined, undefined, undefined, undefined, undefined];
     this.nbT = [0, 0, 0, 0, 0, 0];
   }

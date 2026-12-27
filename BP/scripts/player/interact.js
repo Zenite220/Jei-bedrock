@@ -17,7 +17,7 @@ import { baseOf, gearAtStorage, gearAtTank, takesEnergy, takesFluid, toolUse } f
 import { hammerForm } from "../ui/gear.js";
 import { beckon, hostOf, startHosts, GUI } from "../ui/host.js";
 import { upgradeToSteel, wax } from "./upgrade.js";
-import { ofCable, takesMemoryCard, useMemoryCard, wireHoldsParts } from "../compat/ae2.js";
+import { expectBus, ofCable, takesMemoryCard, useMemoryCard, wireHoldsParts } from "../compat/ae2.js";
 import { scoop } from "./liquids.js";
 
 const WRENCH = NS + "wrench", CARD = NS + "config_card", LUBRICANT = NS + "lubricant", HAMMER = NS + "forge_hammer";
@@ -155,7 +155,7 @@ function wrench(player, inst, face, at, part, sneak, point) {
     if (part.n.kind === "me" && (!sneak || wireHoldsParts(inst.block))) { if (sneak) actionBar(player, tr("be.WireHoldsParts")); return; }
     if (sneak) {
       const last = inst.nodes.length === 1, dim = inst.dim;
-      if (last) { discard(inst, undefined, false); part.n.net?.dissolve(); dropUpgrades(part.n); inst.block.setType("minecraft:air"); }
+      if (last) { inst.shut(); discard(inst, undefined, false); part.n.net?.dissolve(); dropUpgrades(part.n); inst.block.setType("minecraft:air"); }
       else inst.remove(part.n);
       spawn(dim, new ItemStack(NS + part.n.type, 1), point);
       dim.playSound("dig.metal", point);
@@ -173,6 +173,7 @@ function wrench(player, inst, face, at, part, sneak, point) {
     const side = hitSide(face, at);
     if (sneak ? inst.setOutput(side) : inst.setFacing(side)) sound(inst, "use.metal");
   } else if (sneak) {
+    if (inst.open) inst.setOpen(false);
     const { dim } = inst, stack = inst.toStack();
     discard(inst, undefined, false);
     inst.block.setType("minecraft:air");
@@ -338,6 +339,7 @@ export let useEmptyHanded = () => {};
 export function registerEvents() {
   world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
     let action;
+    if (e.itemStack) expectBus(e.itemStack.typeId, e.block);
     try { action = plan(e.player, e.block, e.itemStack, FACE[e.blockFace], e.faceLocation); } catch (err) { console.error(`[MI] interaction: ${err}\n${err?.stack}`); }
     if (!action) return;
     e.cancel = true;
@@ -377,10 +379,10 @@ export function registerEvents() {
     if (!barrel) {
       // silk touch makes the engine drop a second, empty block next to the scripted drop, so such blocks are taken down by script
       const inst = lookup(e.block.dimension.id, e.block.x, e.block.y, e.block.z);
-      if (!inst || inst instanceof Machine || !e.itemStack?.getComponent("minecraft:enchantable")?.getEnchantment("silk_touch")) return;
+      if (!inst || inst instanceof Machine || (!inst.open && !e.itemStack?.getComponent("minecraft:enchantable")?.getEnchantment("silk_touch"))) return;
       e.cancel = true;
       const { player } = e;
-      system.run(() => { if (inst.gone) return; discard(inst, player); inst.block.setType("minecraft:air"); wearTool(player); });
+      system.run(() => { if (inst.gone) return; if (inst.open) inst instanceof Barrel ? inst.setOpen(false) : inst.settle(false); discard(inst, player); inst.block.setType("minecraft:air"); wearTool(player); });
       return;
     }
     e.cancel = true;

@@ -72,6 +72,6 @@ with open(f"{ROOT}/data/other_screens.json", "w") as f:
 with open(f"{ROOT}/data/ae2.json", "w") as f:
     json.dump({"wires": {w: {"cable": f"{AE}{c}_glass_cable", "name": names["item.modern_industrialization." + w]} for w, c in wires.items()},
                "tunnel": names["item.modern_industrialization.energy_p2p_tunnel"], "devices": [AE + d for d in devices],
-               "takers": [AE + x for x in ("energy_acceptor", "controller", "charger", "inscriber")], "recipes": machines, "crafting": craft, "crafting_with_theirs": [r["id"] for r in needs]}, f, indent=1)
+               "takers": [AE + x for x in ("energy_acceptor", "controller", "charger", "inscriber")], "recipes": machines, "crafting": craft, "crafting_with_theirs": needs}, f, indent=1)
     f.write("\n")
 print({k: len(v) for k, v in machines.items()}, len(craft), "crafting recipes,", len(needs), "that need items of AE2;", len(devices), "devices,", len(screens), "screens")

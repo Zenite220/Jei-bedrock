@@ -75,6 +75,8 @@ def prepare(suite, port):
         for n, x in (("behavior", "BP"), ("resource", "RP")):
             shutil.copytree(f"{os.environ['AE2']}/ABK_{x}", f"{w}/{n}_packs/m")
             more[n].append(f"{w}/{n}_packs/m")
+        shutil.copytree(PACKS + "/compat/AE2_BP" if os.path.isdir(PACKS + "/compat") else ROOT + "/compat/AE2_BP", w + "/behavior_packs/c")
+        more["behavior"].append(w + "/behavior_packs/c")
         shutil.copy(HERE + "/ae2_probe.js", w + "/behavior_packs/m/scripts/")          # the copy for the test only
         open(w + "/behavior_packs/m/scripts/main.js", "a").write('\nimport "./ae2_probe.js";\n')
     if suite.startswith("mekanism"):
@@ -86,8 +88,9 @@ def prepare(suite, port):
             more["behavior"].append(w + "/behavior_packs/c")
             shutil.copytree(PACKS + "/compat/Mekanism_RP", w + "/resource_packs/c")
             more["resource"].append(w + "/resource_packs/c")
-            rs = [v for f in sorted(os.listdir(w + "/behavior_packs/c/recipes")) for k, v in json.load(open(f"{w}/behavior_packs/c/recipes/{f}")).items() if k != "format_version"]
-            open(bp + "/scripts/tests/compat_recipes.js", "w").write(f"export const COMPAT = {json.dumps(rs)};\n")
+    if os.path.isdir(w + "/behavior_packs/c"):
+        rs = [v for f in sorted(os.listdir(w + "/behavior_packs/c/recipes")) for k, v in json.load(open(f"{w}/behavior_packs/c/recipes/{f}")).items() if k != "format_version"]
+        open(bp + "/scripts/tests/compat_recipes.js", "w").write(f"export const COMPAT = {json.dumps(rs)};\n")
     for n, p in (("behavior", bp), ("resource", rp)):
         hs = [json.load(open(q + "/manifest.json"))["header"] for q in [p, *more[n]]]
         json.dump([{"pack_id": h["uuid"], "version": h["version"]} for h in hs], open(f"{w}/world_{n}_packs.json", "w"))

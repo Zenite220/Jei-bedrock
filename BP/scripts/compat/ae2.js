@@ -5,7 +5,7 @@
 //   EU tunnels  Blocks beside its cables; they look for each other along the cables.
 // Items need nothing: its buses and pattern providers know the containers of the machines. For liquids see fluid.js.
 import { ItemStack, system, world } from "@minecraft/server";
-import { NS, BE, DX, DY, DZ, drop, heldItem, isCreative, inventoryOf, actionBar, tr } from "../core/util.js";
+import { NS, BE, DX, DY, DZ, OPP, drop, heldItem, isCreative, inventoryOf, actionBar, tr } from "../core/util.js";
 import { Inst, clock, covers, coverKey, discard, instAt, lookup, setCover } from "../core/world.js";
 import { energyHandler } from "../core/neighbours.js";
 import { here } from "./join.js";
@@ -17,7 +17,27 @@ const wireOf = Object.fromEntries(Object.entries(CABLES).map(([w, c]) => [c, w])
 const devices = new Set(DEVICES), takers = new Set(TAKERS);
 const CABLE = /^applied_energistics_2:(\w+?)_(?:glass|covered|smart|covered_dense|smart_dense)_cable$/;
 const SIDE = ["cd", "cu", "cn", "cs", "cw", "ce"];          // states of its cables: 0 nothing, 1 connected, 2 a part sits there
+const ACTS = new Set(["interface", "pattern_provider", "import_bus", "storage_bus", "export_bus", "cable_interface", "cable_pattern_provider", "item_p2p_tunnel"].map((x) => AE + x));
 export const isWire = (id) => id in wireOf;
+
+const GIVES = new Set(["interface", "pattern_provider", "export_bus", "cable_interface", "cable_pattern_provider"].map((x) => AE + x));
+/** Whether something on the side `d` reaches into this block: a part on a cable that faces it, or an interface. */
+export function touches(inst, d, wary = false) {
+  if (!here.ae2) return false;
+  let b;
+  try { b = inst.dim.getBlock({ x: inst.x + DX[d], y: inst.y + DY[d], z: inst.z + DZ[d] }); } catch { /* not loaded */ }
+  if (!b || !b.typeId.startsWith(AE)) return false;
+  return ACTS.has(b.typeId) || (CABLE.test(b.typeId) && (wary || b.permutation.getState(AE + SIDE[OPP[d]]) === 2));
+}
+export function touched(inst, wary) { for (let d = 0; d < 6; d++) if (touches(inst, d, wary)) return true; return false; }
+/** Somebody is about to put a bus here. The cable shows it a moment after the bus has begun to work, so the machines around are told now. */
+export function expectBus(id, { dimension, x, y, z }) {
+  if (!here.ae2 || !ACTS.has(id)) return;
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (let k = -2; k <= 2; k++) {
+    const inst = lookup(dimension.id, x + i, y + j, z + k);
+    if (inst) { inst.wary = clock.t + 60; inst.nextSide = 0; inst.calm = false; }
+  }
+}
 
 // ------------------------------------------------------------------ ME wires
 export const cableOf = (type) => ({ n: CABLES[type], s: {} });
@@ -119,8 +139,12 @@ function feedOf(block) {
   f.block = block;
   return f;
 }
-/** See machineAt in neighbours.js. */
-export const ae2At = (block) => (here.ae2 && takers.has(block.typeId) ? { energy: feedOf(block), items: null } : undefined);
+/** See machineAt in neighbours.js. For a pipe, a bus or interface is a chest: the one in the block of the pipe, where both meet. */
+export function ae2At(block, inst, d) {
+  if (!here.ae2) return undefined;
+  if (takers.has(block.typeId)) return { energy: feedOf(block), items: null };
+  return inst.station && touches(inst, d) ? { items: GIVES.has(block.typeId) ? inst.fromNet : inst.station } : undefined;
+}
 
 // ------------------------------------------------------------------ EU P2P tunnel (EnergyP2PTunnelPart)
 const MEMORY = AE + "memory_card", LINK = "mi:tunnel", LOOK = 100, FAR = 6000;

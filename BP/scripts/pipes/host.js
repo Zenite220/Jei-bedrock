@@ -3,12 +3,13 @@
 import { BlockPermutation } from "@minecraft/server";
 import { PIPES } from "../data/pipes.js";
 import { SHAPES } from "../data/pipe_shapes.js";
-import { NS, short, full, DX, DY, DZ, OPP, drop, isCreative } from "../core/util.js";
+import { NS, short, full, DX, DY, DZ, OPP, drop, spawn, isCreative } from "../core/util.js";
 import { Inst, clock, swapType, instAt, isManaged, managedAt, setCover, flush } from "../core/world.js";
 import { neighbour, energyHandler, fluidHandler, itemHandler } from "../core/neighbours.js";
 import { showEntity, hideEntity } from "../core/visual.js";
 import { seeThrough } from "./camouflage.js";
-import { cableOf, wiresWork, wireArms } from "../compat/ae2.js";
+import { cableOf, wiresWork, wireArms, touches } from "../compat/ae2.js";
+import { here } from "../compat/join.js";
 import { IN, OUT, queue, link, unlink, resolve } from "./network.js";
 
 const ORDER = new Map(Object.keys(PIPES).map((k, i) => [k, i]));
@@ -16,6 +17,10 @@ const ORDER = new Map(Object.keys(PIPES).map((k, i) => [k, i]));
 const first = (a, b) => (b.kind === "me") - (a.kind === "me") || ORDER.get(a.type) - ORDER.get(b.type);
 const STATES = ["mi:down", "mi:up", "mi:north", "mi:south", "mi:west", "mi:east"];
 export const BUNDLE = NS + "pipe_bundle";
+/** The same with a small container, for pipes joined to a bus or interface of Applied Energistics 2. That add-on reaches containers only. */
+export const STATION = NS + "pipe_station";
+const isBundle = (id) => id === BUNDLE || id === STATION;
+const CLOSED = { isValid: true, size: 0 }, BOX = Array.from({ length: 9 }, (_, i) => i);
 export const FILTER_SLOTS = 21;
 /** All pipe blocks at work. */
 export const hosts = new Set();
@@ -84,6 +89,34 @@ export class PipeHost extends Inst {
     this.fresh = true;
     this.shown = undefined;
     this.nextLook = 0;
+    this.open = block.typeId === STATION;
+    this.box = undefined;
+    this.nextSide = 0;
+    const me = this;
+    /** The side of a pipe towards a bus or interface, see ae2At. */
+    this.station = { get c() { return me.box?.isValid ? me.box : CLOSED; }, cap: (_i, max) => max, done() {}, ins: () => (me.box?.isValid ? BOX : []), ext: () => (me.box?.isValid ? BOX : []) };
+    this.fromNet = { get c() { return me.station.c; }, cap: () => 0, done() {}, ins: () => [], ext: this.station.ext };      // an interface or export bus takes nothing back
+  }
+  rebind() { if (this.open && !this.cover && !this.box?.isValid) this.box = this.block.getComponent("minecraft:inventory")?.container; }
+  /** The block that suits what is in it. */
+  settle(open = this.open) {
+    if (!this.nodes.length) return;
+    const id = open ? STATION : this.nodes.length > 1 ? BUNDLE : NS + this.nodes[0].type;
+    if (id === this.id) return;
+    this.shut();
+    this.open = open;
+    if (!this.byEntity()) hideEntity(this, "pipe_bundle");
+    swapType(this, id);
+    this.rebind();
+    this.shown = undefined;
+    this.nextLook = 0;
+    this.refresh();
+  }
+  /** Before the block goes: what waits in its container falls out. */
+  shut() {
+    if (!this.box?.isValid) return;
+    for (const i of BOX) { const s = this.box.getItem(i); if (s) { this.box.setItem(i, undefined); spawn(this.dim, s, this.pos); } }
+    this.box = undefined;
   }
   /** The ME wire in this block, if there is one. */
   get wire() { return this.nodes[0]?.kind === "me" ? this.nodes[0] : undefined; }
@@ -105,7 +138,7 @@ export class PipeHost extends Inst {
       for (const n of this.nodes) for (let d = 0; d < 6; d++) {
         if (!(n.links & (1 << d))) continue;
         const b = this.blockAt(d);
-        if (b && !(isManaged(b.typeId) ? PIPES[short(b.typeId)] || b.typeId === BUNDLE : managedAt(b))) { n.links &= ~(1 << d); this.dirty = true; }
+        if (b && !(isManaged(b.typeId) ? PIPES[short(b.typeId)] || isBundle(b.typeId) : managedAt(b))) { n.links &= ~(1 << d); this.dirty = true; }
       }
     }
     this.nextLook = clock.t + 10;
@@ -130,7 +163,7 @@ export class PipeHost extends Inst {
     const n = new Node(this, type);
     this.nodes.push(n);
     this.nodes.sort(first);
-    if (this.nodes.length === 2) swapType(this, BUNDLE);
+    this.settle();
     if (n.kind !== "me") queue(n);
     this.initNode(n);
     this.updateConnections();
@@ -142,10 +175,7 @@ export class PipeHost extends Inst {
     for (let d = 0; d < 6; d++) { unlink(n, d); n.disconnect(d); }
     n.net?.dissolve();
     this.nodes.splice(this.nodes.indexOf(n), 1);
-    if (this.nodes.length === 1) {
-      hideEntity(this, "pipe_bundle");
-      swapType(this, NS + this.nodes[0].type);
-    }
+    if (this.nodes.length) this.settle();
     if (n.kind === "me" && this.cover) this.dress(undefined);
     if (this.nodes.length) this.connectionsChanged();
     resolve();
@@ -183,6 +213,7 @@ export class PipeHost extends Inst {
   // ------------------------------------------------------------ appearance
   /** Hides the pipes behind another block, or shows them again (undefined). */
   dress(cover) {
+    if (cover && this.open) this.settle(false);
     if (cover ? !seeThrough(cover) : this.nodes.length < 2) hideEntity(this, "pipe_bundle");
     setCover(this, cover);
     if (cover) this.block.setPermutation(BlockPermutation.resolve(cover.n, cover.s));
@@ -191,7 +222,7 @@ export class PipeHost extends Inst {
     this.refresh();
   }
   /** Bundles and pipes behind glass are drawn by an entity. */
-  byEntity() { return this.wire ? this.nodes.length > 1 : this.cover ? seeThrough(this.cover) : this.nodes.length > 1; }
+  byEntity() { return this.open ? true : this.wire ? this.nodes.length > 1 : this.cover ? seeThrough(this.cover) : this.nodes.length > 1; }
   mask(n) { let m = n.kind === "me" ? this.arms ?? 0 : n.links; for (const d in n.conns) m |= 1 << d; return m; }
   /** PipePartBuilder.getRenderType */
   renderType(slot, d) {
@@ -208,7 +239,8 @@ export class PipeHost extends Inst {
   }
   refresh() {
     if (this.wire && this.nodes.length === 1) return;
-    if (this.nodes.length === 1 && !this.cover) {
+    if (!this.byEntity()) {
+      if (this.cover || !this.nodes.length) return;
       const m = this.mask(this.nodes[0]);
       if (m === this.shown) return;
       let p = this.block.permutation;
@@ -220,6 +252,11 @@ export class PipeHost extends Inst {
   tick(t) {
     this.calm = true;
     if (this.wire && !this.cover && wiresWork()) this.dress(cableOf(this.wire.type));
+    if ((here.ae2 || this.open) && t >= this.nextSide && !this.cover) {
+      this.nextSide = t + 20;
+      const open = this.nodes.some((n) => n.kind === "item" && Object.keys(n.conns).some((d) => touches(this, +d)));
+      if (open !== this.open) this.settle(open);
+    }
     if (t < this.nextLook) { this.calm = this.nextLook - t > 5; return; }
     if (!this.byEntity()) return;
     this.nextLook = t + (this.wire ? 20 : 100);

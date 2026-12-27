@@ -113,4 +113,23 @@ for f, space, end in (("inventory_screen", "crafting", ""), ("inventory_screen_p
 json.dump({"format_version": 2, "header": {"name": "Modern Industrialization + Mekanism", "description": "Leaves the recipe list in the inventory to Mekanism.", "uuid": RP_ID, "version": V, "min_engine_version": main["header"]["min_engine_version"]},
            "modules": [{"type": "resources", "uuid": "c2f7be10-4a6d-47d8-b3a5-7e90d1f4682c", "version": V}], "metadata": main["metadata"]}, open(RES + "/manifest.json", "w"), indent=2)
 shutil.copyfile(f"{ROOT}/BP/pack_icon.png", RES + "/pack_icon.png")
+# ---- the pack for worlds with the port of Applied Energistics 2: ME wires on the crafting table
+AE, AEP = load(f"{DATA}/ae2.json"), ROOT + "/compat/AE2_BP"
+shutil.rmtree(AEP, ignore_errors=True)
+os.makedirs(AEP + "/recipes")
+os.makedirs(AEP + "/items")
+for r in AE["crafting_with_theirs"]:
+    (many, colours), = [(k, v) for k, v in r["key"].items() if isinstance(v, list)]          # all cables of one colour: they have no tag a recipe could use
+    for c in colours:
+        name = r["id"].replace("/", "_") + "_" + c.split(":")[1].replace("_glass_cable", "")
+        json.dump({"format_version": "1.21.0", "minecraft:recipe_shaped": {"description": {"identifier": f"{MI}:{name}"}, "tags": ["crafting_table"], "unlock": [{"item": c}], "pattern": r["pattern"],
+                   "key": {k: {"item": c if k == many else v} for k, v in r["key"].items()}, "result": {"item": r["out"], "count": r["n"]}}}, open(f"{AEP}/recipes/{name}.json", "w"), indent=2)
+json.dump({"format_version": "1.21.0", "minecraft:item": {"description": {"identifier": f"{MI}:pack_for_ae2", "menu_category": {"category": "none"}}, "components": {"minecraft:icon": f"{MI}:wrench"}}}, open(AEP + "/items/pack_for_ae2.json", "w"), indent=2)      # tells the scripts that this pack is there
+json.dump({"format_version": 2,
+           "header": {"name": "Modern Industrialization + AE2", "description": "ME wires on the crafting table. Needs Modern Industrialization Complete and Project Energistics (by yuuki).",
+                      "uuid": "2d1f0a64-7f5b-4a0e-9c1d-6a9b3e58c7d4", "version": V, "min_engine_version": main["header"]["min_engine_version"]},
+           "modules": [{"type": "data", "uuid": "94c6e0b3-1a7d-4b52-8e2f-d30c5b7a61f8", "version": V}],
+           "dependencies": [{"uuid": main["header"]["uuid"], "version": V}], "metadata": main["metadata"]}, open(AEP + "/manifest.json", "w"), indent=2)
+shutil.copyfile(f"{ROOT}/BP/pack_icon.png", AEP + "/pack_icon.png")
+print(len(os.listdir(AEP + "/recipes")), "crafting recipes with items of Applied Energistics 2")
 print(len(names) - swaps - others, "crafting recipes of this port,", others, "of Mekanism (not:", ", ".join(sorted(set(both))) or "none", "- this port makes something else that way),", swaps, "swaps in the stonecutter; left to Mekanism:", sorted(set(clashes)))

@@ -13,7 +13,7 @@ export function machineAt(block, inst, d) {
   if (id.startsWith("minecraft:")) return undefined;
   const rate = cableRate(id);
   if (rate) return { energy: new CableEnd(inst, rate), items: null };
-  if (id.startsWith(AE)) return ae2At(block);
+  if (id.startsWith(AE)) return ae2At(block, inst, d);
   return id.startsWith("pneumaticcraft:") ? pneumaticAt(block, d) : machineOf(block, d);
 }
 
@@ -54,7 +54,7 @@ export function neighbour(inst, d) {
 export function itemHandler(inst, d) {
   const n = neighbour(inst, d);
   if (!n) return null;
-  if (n.inst) return n.inst.itemHandler?.(OPP[d]) ?? null;
+  if (n.inst) return n.inst.itemHandler?.(OPP[d]) ?? (n.inst.wire && n.inst.cover ? ae2At(n.block, inst, d)?.items ?? null : null);
   if (n.trash) return TRASH.items;
   if (n.machine) return n.machine.items?.c.isValid ? n.machine.items : null;
   if (!n.container.isValid) { inst.nbT[d] = 0; return null; }

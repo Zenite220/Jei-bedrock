@@ -1,0 +1,1314 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "modern_industrialization:bronze_barrel_with_bus",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "mi:signal": {
+          "values": {
+            "min": 0,
+            "max": 15
+          }
+        },
+        "mi:read": {
+          "values": {
+            "min": 0,
+            "max": 7
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 4.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.0
+      },
+      "minecraft:map_color": "#a7a7a7",
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible",
+        "minecraft:stone_tier_destructible"
+      ],
+      "minecraft:geometry": {
+        "identifier": "minecraft:geometry.full_block"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "mi.block.bronze_barrel_side",
+          "render_method": "alpha_test"
+        },
+        "up": {
+          "texture": "mi.block.bronze_barrel_top",
+          "render_method": "alpha_test"
+        },
+        "down": {
+          "texture": "mi.block.bronze_barrel_top",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:loot": "loot_tables/blocks/bronze_barrel.json",
+      "minecraft:block_entity": {
+        "dynamic_properties": true,
+        "container": {
+          "slot_count": 27,
+          "title": "mi:barrel",
+          "show_ui_on_interaction": false
+        }
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          10,
+          10
+        ],
+        "looping": true
+      },
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "modern_industrialization:machine": {},
+      "minecraft:redstone_producer": {
+        "power": 0,
+        "connected_faces": [
+          "north"
+        ]
+      },
+      "minecraft:display_name": "tile.modern_industrialization:bronze_barrel.name"
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 1 && query.block_state('mi:signal') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 2 && query.block_state('mi:signal') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 3 && query.block_state('mi:signal') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 4 && query.block_state('mi:signal') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 5 && query.block_state('mi:signal') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 6 && query.block_state('mi:signal') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 1,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 2,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 3,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 4,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 5,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 6,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 7,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 8,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 9,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 10,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 11,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 12,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 13,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 14",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 14,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('mi:read') == 7 && query.block_state('mi:signal') == 15",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

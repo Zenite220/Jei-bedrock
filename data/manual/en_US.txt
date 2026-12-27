@@ -855,11 +855,11 @@ Ingots, dusts, nuggets, ores and blocks of both count as equal, and energy goes 
 > Also install the pack **Modern Industrialization + Mekanism** for crafting table recipes with items of both.
 * Use that extra pack only in worlds that have both add-ons.
 [ae2] With AE2 (Project Energistics)
-No extra pack is needed: just have both in the world. Then there are **ME wires**, made in the {assembler}.
+Just have both in the world. Then there are **ME wires**, made in the {assembler}, or on the crafting table with the extra pack.
 > A placed ME wire becomes a real cable of the ME network and shares its block with up to two pipes or cables from here.
 > Cables from here power its acceptor, controller, charger and inscriber.
-> Its buses reach the machines and tanks from here.
-* Set the filter of an import bus to what should come out: without one it also takes what is going in.
+> Its buses reach machines, tanks and barrels, and an import bus takes products only.
+* A pipe at a bus: insert towards import or storage, extract from export or an interface.
 * The wrench takes the pipes first and the wire last.
 [pneumaticcraft] With PneumaticCraft
 No extra pack is needed: just have both in the world.

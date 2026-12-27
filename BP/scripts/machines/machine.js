@@ -11,6 +11,9 @@ import { powerAround } from "../core/comparator.js";
 import { neighbour, itemHandler, fluidHandler, energyHandler } from "../core/neighbours.js";
 import { drawEnergy } from "../compat/energy.js";
 import { insert, moveItems } from "../core/items.js";
+import { here } from "../compat/join.js";
+import { touched } from "../compat/ae2.js";
+import { Vault } from "./vault.js";
 
 export const P_IN = 1, P_OUT = 2, P_LOCK = 4, PIPE_IN = 8, PIPE_OUT = 16;
 const FACING = ["down", "up", "north", "south", "west", "east"];
@@ -49,6 +52,8 @@ export class Machine extends Inst {
     this.power = 0;
     this.overdrive = 0;
     this.cont = undefined;
+    this.vault = undefined;                      // vault.js, while a bus of another add-on is attached; what it held before the container was there
+    this.nextSide = 0;
     this.slots = [];
     this.facing = 2;
     this.out = 2;
@@ -70,8 +75,21 @@ export class Machine extends Inst {
         if (s && ((this.panel && i >= this.n) || isShown(s))) this.cont.setItem(i, undefined);
       }
       if (this.panel) { this.panel = false; this.dirty = true; }
+      if (this.vault) this.cont = this.vault = new Vault(this, this.cont, this.vault.held);
       this.use(this.cont);
     }
+  }
+  /** Whether what lies in the input slots is out of reach for buses, see vault.js. */
+  guard(on) {
+    if (on === !!this.vault) return;
+    const at = this.home ? "home" : "cont", c = this[at];
+    if (!c?.isValid) return;
+    if (on) {
+      this[at] = this.vault = new Vault(this, c);
+      this.vault.gather();
+    } else { this[at] = this.vault.empty(); this.vault = undefined; }
+    if (at === "cont") this.use(this[at]);
+    this.dirty = true;
   }
   use(cont) {
     this.cont = cont;
@@ -155,6 +173,7 @@ export class Machine extends Inst {
     if (this.overdrive) o.o = 1;
     if (this.owner) o.own = this.owner;
     const map = (m, key) => { const e = Object.entries(m); if (e.length) o[key] = Object.fromEntries(e.map(([k, v]) => [k, typeof v === "string" ? short(v) : v])); };
+    if (this.vault && Object.keys(this.vault.held).length) o.v = Vault.save(this.vault.held);
     map(this.locks, "l"); map(this.fluidLocks, "k"); map(this.caps, "m"); map(this.recipeLocks, "rl"); map(this.fluidRecipeLocks, "rk");
     return o;
   }
@@ -167,6 +186,7 @@ export class Machine extends Inst {
     this.overdrive = o.o ?? 0;
     this.owner = o.own;
     this.panel = !!o.s;
+    if (o.v) this.vault = { held: Vault.load(o.v) };
     const map = (m) => Object.fromEntries(Object.entries(m ?? {}).map(([k, v]) => [k, typeof v === "string" ? full(v) : v]));
     this.locks = map(o.l); this.fluidLocks = map(o.k); this.caps = map(o.m); this.recipeLocks = map(o.rl); this.fluidRecipeLocks = map(o.rk);
   }
@@ -178,6 +198,7 @@ export class Machine extends Inst {
       this.home = undefined;
       return;
     }
+    if (this.vault instanceof Vault) this.vault.scatter();
     for (const [id, n] of this.modules()) drop(this.dim, id, n, this.pos);
   }
   modules() {
@@ -205,6 +226,7 @@ export class Machine extends Inst {
   /** Reads the container. While a player has it open, items that break the slot rules are handed back. */
   scan() {
     let changed = false;
+    if (this.vault && !this.home) this.vault.gather();
     const guard = this.viewers.size > 0;
     const editing = guard && this.screen?.lock;  // ui/screen.js watches these slots then
     if (guard && this.screen) this.screen.arrivals();
@@ -436,6 +458,7 @@ export class Machine extends Inst {
 
   tick(t) {
     if (this.n && this.viewers.size && t % 2 === 0) this.scan();
+    if (this.n && (here.ae2 || this.vault) && t >= this.nextSide) { this.nextSide = t + 20; this.guard(touched(this, t < this.wary)); }
     if (this.takesEu) drawEnergy(this, t, neighbour);
     this.work(t);
     this.autoTransfer(t);

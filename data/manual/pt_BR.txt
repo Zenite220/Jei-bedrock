@@ -855,11 +855,11 @@ Lingotes, pós, pepitas, minérios e blocos dos dois valem como iguais, e a ener
 > Instale também o pacote **Modern Industrialization + Mekanism** para as receitas de bancada com itens dos dois.
 * Use esse pacote extra só em mundos que têm os dois add-ons.
 [ae2] Com o AE2 (Project Energistics)
-Não precisa de pacote extra: basta ter os dois no mundo. Aí aparecem os **fios ME**, que se montam na {assembler}.
+Basta ter os dois no mundo. Aí aparecem os **fios ME**, feitos na {assembler}, ou na bancada com o pacote extra.
 > Um fio ME colocado vira cabo de verdade da rede ME e divide o bloco com até dois canos ou cabos daqui.
 > Os cabos daqui dão energia ao aceitador, controlador, carregador e gravador de lá.
-> Os barramentos de lá alcançam as máquinas e os tanques daqui.
-* No barramento de importação, escolha no filtro o que sai: sem filtro ele tira também o que está entrando.
+> Os barramentos de lá alcançam máquinas, tanques e barris, e a importação só tira produtos.
+* Cano com barramento: inserir para importação ou armazenamento, extrair da exportação ou da interface.
 * A chave tira primeiro os canos e por último o fio.
 [pneumaticcraft] Com o PneumaticCraft
 Não precisa de pacote extra: basta ter os dois no mundo.

@@ -17,7 +17,7 @@ from ui_layout import NAMELESS, SCRIPT_TEXTS, layouts, display_items, screen_tex
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 18, 0]
+VERSION = [1, 19, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -145,6 +145,9 @@ for s, b in B.items():
         desc["states"] = {}
         count = comparator_source(desc["states"], comp, ps)
     block(s, desc, comp, ps, count)
+    if s in storage and storage[s]["k"] == "barrel" and not storage[s]["cr"]:      # the same with a container, while a bus of Applied Energistics 2 is attached, see scripts/storage/storage.js
+        block(s + "_with_bus", {**desc, "menu_category": {"category": "none"}}, {**comp, "minecraft:display_name": f"tile.{MI}:{s}.name",
+              "minecraft:block_entity": {**comp["minecraft:block_entity"], "container": {"slot_count": min(27, storage[s]["cap"]), "title": "mi:barrel", "show_ui_on_interaction": False}}}, ps, count)
 
 # ---------------------------------------------------------------- machines
 FLAG = {"playerInsert": 1, "playerExtract": 2, "playerLockable": 4, "pipesInsert": 8, "pipesExtract": 16}
@@ -373,6 +376,8 @@ block("energy_p2p_tunnel", {"menu_category": {"category": "none"}},
 block("pipe_bundle", {"menu_category": {"category": "none"}},
       {**pipe_common, f"{MI}:screen": {}, "minecraft:geometry": {"identifier": "geometry.mi.empty"}, "minecraft:material_instances": mats({"*": R["pipes"]["item_pipe"]["pipe"]}),
        "minecraft:collision_box": [{"min": [4, 4, 4], "max": [12, 12, 12]}], "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 16, 16]}}, kind="pipe")
+station = load(f"{BP}/blocks/pipe_bundle.json")["minecraft:block"]["components"]          # the same with a container, see scripts/pipes/host.js
+block("pipe_station", {"menu_category": {"category": "none"}}, {**station, "minecraft:block_entity": {**station.get("minecraft:block_entity", {}), "container": {"slot_count": 9, "title": "mi:pipe", "show_ui_on_interaction": False}}}, kind="pipe")
 dump_pretty(f"{RP}/models/blocks/empty.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
     "identifier": "geometry.mi.empty", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 1, "visible_bounds_height": 1, "visible_bounds_offset": [0, 0.5, 0]},
     "bones": [{"name": "root", "pivot": [0, 0, 0]}]}]})
@@ -782,7 +787,7 @@ for r in AE2["crafting"]:
     name = r["id"].replace("/", "_")
     dump_pretty(f"{BP}/recipes/{name}.json", {"format_version": "1.21.0", "minecraft:recipe_shaped": {"description": {"identifier": f"{MI}:{name}"}, "tags": ["crafting_table"], "unlock": [{"item": f"{MI}:{w}"} for w in AE2["wires"]], "pattern": r["pattern"],
         "key": {k: {"tag": f"{MI}:me_wires"} if isinstance(v, list) else {"item": v} for k, v in r["key"].items()}, "result": {"item": r["out"], "count": r["n"]}}})
-module("ae2", CABLES={w: v["cable"] for w, v in AE2["wires"].items()}, DEVICES=AE2["devices"], TAKERS=AE2["takers"], ALIKE=[], INPUTS={}, HAMMER=[], CRAFT_INPUTS={}, EXTRA=AE2["recipes"], CRAFTS={"crafting": [row(r) for r in AE2["crafting"]]},
+module("ae2", CABLES={w: v["cable"] for w, v in AE2["wires"].items()}, DEVICES=AE2["devices"], TAKERS=AE2["takers"], ALIKE=[], INPUTS={}, HAMMER=[], CRAFT_INPUTS={}, EXTRA=AE2["recipes"], CRAFTS={"crafting": [row(r) for r in AE2["crafting"]]}, CRAFTS_PACK={"crafting": [row(r) for r in AE2["crafting_with_theirs"]]},
        TUNNEL=f"{MI}:energy_p2p_tunnel", TUNNEL_EU=P["cableTiers"]["superconductor"]["maxTransfer"])
 
 rp = load(f"{RP}/manifest.json")

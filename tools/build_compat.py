@@ -96,12 +96,21 @@ for t, theirs in MEK["tags"].items():
                 for x, y in ((a, b), (b, a)):
                     put(f"swap_{x}", "recipe_shapeless", {"ingredients": [{"item": x}], "result": {"item": y, "count": 1}}, "stonecutter")
                     swaps += 1
-main = load(f"{ROOT}/BP/manifest.json")
+main, RP_ID = load(f"{ROOT}/BP/manifest.json"), "5d0f8a57-93c1-4d2e-8f6b-1c7be4a90d32"
 V = main["header"]["version"]
 json.dump({"format_version": 2,
            "header": {"name": "Modern Industrialization + Mekanism", "description": "Lets both add-ons share ingots, dusts, ores and blocks. Needs Modern Industrialization Complete and Mekanism for Bedrock (by NYX77BR).",
                       "uuid": "7b7e2c55-2f0d-4f5c-8b0c-0d5f0f7e41a3", "version": V, "min_engine_version": main["header"]["min_engine_version"]},
            "modules": [{"type": "data", "uuid": "e0a5b9d2-6c33-4a8e-9f4e-5d1a7c9b26f8", "version": V}],
-           "dependencies": [{"uuid": main["header"]["uuid"], "version": V}], "metadata": main["metadata"]}, open(OUT + "/manifest.json", "w"), indent=2)
+           "dependencies": [{"uuid": main["header"]["uuid"], "version": V}, {"uuid": RP_ID, "version": V}], "metadata": main["metadata"]}, open(OUT + "/manifest.json", "w"), indent=2)
 shutil.copyfile(f"{ROOT}/BP/pack_icon.png", OUT + "/pack_icon.png")
+# ---- Mekanism has a recipe viewer of its own in the inventory and on the crafting table, at the same edge. There is no room for two, so this port's stays away there
+RES = ROOT + "/compat/Mekanism_RP"
+shutil.rmtree(RES, ignore_errors=True)
+os.makedirs(RES + "/ui")
+for f, space, screen in (("inventory_screen", "crafting", "inventory_screen_base"), ("inventory_screen_pocket", "crafting_pocket", "inventory_screen_pocket_base")):
+    json.dump({"namespace": space, screen: {"$mi_jei": False}}, open(f"{RES}/ui/{f}.json", "w"), indent=2)
+json.dump({"format_version": 2, "header": {"name": "Modern Industrialization + Mekanism", "description": "Leaves the recipe list in the inventory to Mekanism.", "uuid": RP_ID, "version": V, "min_engine_version": main["header"]["min_engine_version"]},
+           "modules": [{"type": "resources", "uuid": "c2f7be10-4a6d-47d8-b3a5-7e90d1f4682c", "version": V}], "metadata": main["metadata"]}, open(RES + "/manifest.json", "w"), indent=2)
+shutil.copyfile(f"{ROOT}/BP/pack_icon.png", RES + "/pack_icon.png")
 print(len(names) - swaps - others, "crafting recipes of this port,", others, "of Mekanism (not:", ", ".join(sorted(set(both))) or "none", "- this port makes something else that way),", swaps, "swaps in the stonecutter; left to Mekanism:", sorted(set(clashes)))

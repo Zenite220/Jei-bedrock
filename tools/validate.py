@@ -296,6 +296,7 @@ used = set(re.findall(r'\btr\("([\w.]+)"', code)) | {"be." + k for k in re.finda
 check("text keys used by scripts exist", [k for k in used if "text." + MI + "." + k not in en and k not in ("be.", "be.Side", "be.Dir")], len(used))
 strings = set(re.findall(r'["`](\w+|be\.\w+)["`]', code)) | {k.partition(f"text.{MI}.")[2] for k in display_items().values() if k}
 prefixes = tuple(re.findall(r"`(\w+)\$\{", code))
+strings |= set(re.findall(r"text\.modern_industrialization\.(be\.\w+)", open(f"{RP}/ui/mi/jei.json", encoding="utf-8").read()))
 check("no unused port-specific text", [k for k in en if (n := k.partition(f"text.{MI}.be.")[2]) and not {n, "be." + n, re.sub(r"\d$", "", n)} & strings and not n.startswith(prefixes)], len(en))
 check("scripts parse", [k for k in js if subprocess.run(["node", "--check", f"{BP}/scripts/{k}"], capture_output=True).returncode], len(js))
 bad, total = [], 0
@@ -360,6 +361,10 @@ VANILLA_PICTURES = {"textures/ui/purpleBorder", "textures/ui/white_background"}
 bad, total = [], 0
 
 
+def book_names():
+    return json.loads(re.search(r"export const NAMES = (.*?);\n", open(f"{BP}/scripts/data/book.js", encoding="utf-8").read())[1])
+
+
 def ui_walk(o, where, vars_):
     """References, pictures, and slot numbers that fit the machine's container."""
     global total
@@ -418,6 +423,43 @@ for i, l in enumerate(lays):
 check("recipe viewer: slots and buttons lie inside the window and not on each other", wrong, len(lays))
 check("recipe viewer: machines, icons and names exist", [c[0] for c in cats if any(m.startswith(MI + ":") and short(m) not in ifiles and short(m) not in bfiles for m in [*c[4], c[5]])]
       + [(l, c[6]) for l in ("en_US", "pt_BR") for c in cats if c[6] + "=" not in open(f"{RP}/texts/{l}.lang", encoding="utf-8").read()], len(cats))
+# ---- and on the screens of the game: no script there, everything is looked up by name and number
+VJ = {k.split("@")[0]: (k.partition("@")[2], v) for k, v in load(f"{RP}/ui/mi/jei.json").items() if k != "namespace"}
+top = load(f"{RP}/ui/ui_common.json")
+parts_, asked = [], []
+
+
+def vj_walk(o):
+    if isinstance(o, list):
+        for x in o:
+            vj_walk(x)
+    elif isinstance(o, dict):
+        for k, x in o.items():
+            if "@" in k:
+                parts_.append((k.partition("@")[0], k.partition("@")[2], x))
+            elif k.startswith("mi_v_"):
+                parts_.append((k, "", x))
+            if k == "source_control_name":
+                asked.append(x)
+            vj_walk(x)
+
+
+vj_walk({k: v for k, (_, v) in VJ.items()})
+vj_walk(top)
+here = [n for n, _, _ in parts_ if n.startswith("mi_v_")]
+raw_vj = open(f"{RP}/ui/mi/jei.json", encoding="utf-8").read()
+items_ = {n: x["$toggle_group_forced_index"] for n, r, x in parts_ if r == "mi_jei.item"}
+strips_ = {k: x for c in VJ["strips"][1]["controls"] for k, x in c.items()}
+from PIL import Image as Image_
+check("viewer on the game's screens: every name it asks for stands there once", [x for x in set(asked) if x != "mi_v_typed" and here.count(x) != 1] + [r for _, r, _ in parts_ if r.startswith("mi_jei.") and r[7:] not in VJ]
+      + [x for x in re.findall(r'"\$(?:scrolling_content|text_background_\w+)":"mi_jei\.(\w+)"', raw_vj) if x not in VJ], len(asked))
+check("viewer on the game's screens: every item of this mod has a number and its recipes", ([] if sorted(items_.values()) == list(range(1, len(items_) + 1)) else ["numbers"]) + [n for n, i in items_.items() if n != f"mi_v_i{i}" or f"s{i}" not in strips_]
+      + [i for i in book_names() if i.startswith(MI + ":") and f'"{i}.name"' not in raw_vj.replace('"tile.', '"').replace('"item.', '"')], len(items_))
+check("viewer on the game's screens: pictures exist and have the size they are shown in", [x for x in set(re.findall(r'"(textures/[\w/.]+)"', raw_vj)) if x not in VANILLA_PICTURES and not exists(x)]
+      + [k for k, x in strips_.items() if x["type"] == "image" and list(Image_.open(f"{RP}/{x['texture']}.png").size) != x["size"]]
+      + [f for f in glob.glob(f"{RP}/textures/ui/mi/jei/r/*.png") if f'"textures/ui/mi/jei/r/{os.path.basename(f)[:-4]}"' not in raw_vj], len(strips_))
+check("viewer on the game's screens: only containers get it, everything else stays as the game has it", [] if set(top) == {"namespace", "inventory_screen_common", "screen_panel"} and top["screen_panel"]["$mi_jei|default"] is False
+      and top["screen_panel"]["controls"][0] == {"root_screen_panel@$screen_content": {"ignored": "$mi_jei"}} and len(top["screen_panel"]["controls"]) == 5 else ["ui_common.json"], 1)
 gui_ = load(f"{BP}/entities/machine_gui.json")["minecraft:entity"]["components"]["minecraft:inventory"]
 hook = json.dumps(load(RP + "/ui/chest_screen.json"))
 boxes = {s: json.dumps(bfiles[s]["components"]) for s in LAY}
@@ -467,7 +509,7 @@ indices = [int(i) for i in re.findall(r'"\$i": (\d+)', book_ui)]
 check("the screen of the guidebook shows slots that its entity has", ([] if gui["minecraft:inventory"]["inventory_size"] == tb("SLOTS") else ["inventory_size"]) + [i for i in indices if i >= tb("SLOTS")]
       + [i for i in range(1, tb("SLOTS")) if i not in indices], len(indices))
 check("only the chest screens with the names of the guidebook and the machines are changed", [k for k, v in hook.items() if k != "namespace" and (set(v) != {"$mi_book_title|default", "modifications"}
-      or sorted(x["requires"] for m in v["modifications"] for x in m["value"]) != sorted(f"($mi_book_title = '{x}')" for x in [tb("TITLE"), *(f"mi:{m}" for m in LAY)]))], len(hook) - 1)
+      or sorted(x["requires"] for m in v["modifications"] for x in m["value"]) != sorted(f"($mi_book_title = '{x}')" for x in [tb("TITLE"), *(f"mi:{m}" for m in LAY), *(t for l in load(f"{DATA}/other_screens.json").values() for t in l)]))], len(hook) - 1)
 
 # ---- the manual in the pause menu
 MU = {k.split("@")[0]: (k.partition("@")[2], v) for k, v in load(f"{RP}/ui/pause_screen.json").items() if k != "namespace"}

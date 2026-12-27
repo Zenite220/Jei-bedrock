@@ -204,9 +204,8 @@ def button(maps):
     return {"type": "button", "$hover|default": "none", "$tip|default": True, "size": "$s", "collection_index": "$i", "focus_enabled": True, "focus_magnet_enabled": True, "focus_wrap_enabled": False,
             "default_focus_precedence": 1, "default_control": "default", "hover_control": "hover", "pressed_control": "hover", "button_mappings": maps, "bindings": [details],
             "controls": [{"default": {"type": "panel"}},
-                         {"hover": {"type": "panel", "controls": [
-                             {"light": {"type": "image", "texture": f"('{UI}button/' + $hover)", "size": ["100%", "100%"], "layer": 3}},
-                             {"named": {"type": "panel", "ignored": "(not $tip)", "bindings": if_named, "controls": [{"tip@common.hover_text": {"layer": 29, "bindings": [{**bound("#hover_text"), "binding_name_override": "#hover_text"}]}}]}}]}}]}
+                         {"hover": {"type": "image", "texture": f"('{UI}button/' + $hover)", "size": ["100%", "100%"], "layer": 3, "controls": [
+                             {"tip@common.hover_text": {"layer": 26, "ignored": "(not $tip)", "bindings": if_named}}]}}]}
 
 
 controls = {

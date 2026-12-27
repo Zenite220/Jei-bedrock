@@ -1,0 +1,6 @@
+{
+  "namespace": "crafting",
+  "inventory_screen_base": {
+    "$mi_jei": false
+  }
+}

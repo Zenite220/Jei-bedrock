@@ -115,7 +115,7 @@ def pictures(save, tools):
             for end in ([n + 1] if n else [1, ""]):
                 save(k, f"{T}{p}{end}")
     # the arrows run on their own: twenty pictures below each other
-    for k in {l["bar"][2] for l in LAYS if l["bar"]}:
+    for k in sorted({l["bar"][2] for l in LAYS if l["bar"]}):
         im = java("progress_bar/" + k)
         w, h = im.width, im.height // 2
         n = 20
@@ -187,10 +187,10 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
     # an item in a recipe: a click shows how it is made, the other button or a shift click what it is used for
     controls["j_cell"] = {"type": "stack_panel", "$j|default": 0, "size": [16, 16], **TL, "collection_name": C, "$item_collection_name": C, "controls": [{"in": {
         "type": "panel", **ALL, "collection_index": "$j", "controls": [
-            icon(),
+            {"p@common.item_renderer": {"size": [16, 16], "layer": 3}},
             {"count": {"type": "label", "text": "#inventory_stack_count", "localize": False, "shadow": True, "color": white, "layer": 6, "text_alignment": "right", "anchor_from": "bottom_right", "anchor_to": "bottom_right", "offset": [1, 1],
                        "bindings": [details, bound("#inventory_stack_count")]}},
-            {"small": {"type": "panel", **ALL, "bindings": has(MARK["small"]), "controls": [line(1, 0, 0, 30, "left", white, 0.5, 7, True)]}},
+            {"small": {**next(iter(line(1, 0, 0, 30, "left", white, 0.5, 7, True).values())), "bindings": has(MARK["small"])}},
             {"missing": {"type": "image", "texture": T + "missing", **ALL, "layer": 5, "bindings": has(MARK["miss"])}}]}}, ]}
     cell = lambda i, x, y: [{f"cell_{x}_{y}@{NSP}.j_cell": {"offset": [x, y], "$j": i, "layer": 3}}, hit(i, x, y, 16, 16, tip=True, hover="slot")]
 

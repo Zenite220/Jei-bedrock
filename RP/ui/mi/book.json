@@ -81,29 +81,24 @@
    },
    {
     "hover": {
-     "type": "panel",
+     "type": "image",
+     "texture": "textures/ui/white_background",
+     "keep_ratio": false,
+     "color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "alpha": 0.16,
+     "size": [
+      "100%",
+      "100%"
+     ],
+     "layer": 3,
      "controls": [
       {
-       "light": {
-        "type": "image",
-        "texture": "textures/ui/white_background",
-        "keep_ratio": false,
-        "color": [
-         1.0,
-         1.0,
-         1.0
-        ],
-        "alpha": 0.16,
-        "size": [
-         "100%",
-         "100%"
-        ],
-        "layer": 3
-       }
-      },
-      {
-       "named": {
-        "type": "panel",
+       "tip@common.hover_text": {
+        "layer": 26,
         "ignored": "(not $tip)",
         "bindings": [
          {
@@ -119,21 +114,6 @@
           "binding_type": "view",
           "source_property_name": "((not (#hover_text = '')) and ((#hover_text - '§8§9') = #hover_text))",
           "target_property_name": "#visible"
-         }
-        ],
-        "controls": [
-         {
-          "tip@common.hover_text": {
-           "layer": 29,
-           "bindings": [
-            {
-             "binding_type": "collection",
-             "binding_name": "#hover_text",
-             "binding_collection_name": "container_items",
-             "binding_name_override": "#hover_text"
-            }
-           ]
-          }
          }
         ]
        }

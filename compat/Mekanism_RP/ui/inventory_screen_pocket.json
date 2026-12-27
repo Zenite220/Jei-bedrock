@@ -1,0 +1,6 @@
+{
+  "namespace": "crafting_pocket",
+  "inventory_screen_pocket_base": {
+    "$mi_jei": false
+  }
+}

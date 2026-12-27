@@ -76,6 +76,8 @@ def prepare(suite, port):
         if os.path.isdir(ROOT + "/compat/Mekanism_BP"):
             shutil.copytree(ROOT + "/compat/Mekanism_BP", w + "/behavior_packs/c")
             more["behavior"].append(w + "/behavior_packs/c")
+            shutil.copytree(ROOT + "/compat/Mekanism_RP", w + "/resource_packs/c")
+            more["resource"].append(w + "/resource_packs/c")
             rs = [v for f in sorted(os.listdir(w + "/behavior_packs/c/recipes")) for k, v in json.load(open(f"{w}/behavior_packs/c/recipes/{f}")).items() if k != "format_version"]
             open(bp + "/scripts/tests/compat_recipes.js", "w").write(f"export const COMPAT = {json.dumps(rs)};\n")
     for n, p in (("behavior", bp), ("resource", rp)):

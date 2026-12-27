@@ -9,657 +9,1302 @@
         "value": [
           {
             "requires": "($mi_book_title = 'mi:guide')",
+            "$mi_jei": false,
             "$screen_content": "mi_book.book",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:assembler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.assembler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:centrifuge')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.centrifuge",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:chemical_reactor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.chemical_reactor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_compressor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_compressor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_compressor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_compressor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_compressor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_compressor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_cutting_machine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_cutting_machine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_cutting_machine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_cutting_machine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_cutting_machine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_cutting_machine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:distillery')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.distillery",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electrolyzer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electrolyzer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_furnace')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_furnace",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_furnace')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_furnace",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_furnace')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_furnace",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_macerator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_macerator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_macerator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_macerator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_macerator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_macerator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_mixer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_mixer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_mixer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_mixer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_mixer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_mixer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_packer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_packer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_packer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_packer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:polarizer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.polarizer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_wiremill')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_wiremill",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_wiremill')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_wiremill",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_unpacker')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_unpacker",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_unpacker')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_unpacker",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_boiler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_boiler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_boiler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_boiler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_water_pump')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_water_pump",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_water_pump')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_water_pump",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_water_pump')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_water_pump",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:lv_mv_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.lv_mv_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_lv_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_lv_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_hv_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_hv_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_mv_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_mv_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_ev_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_ev_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:ev_hv_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.ev_hv_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:ev_superconductor_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.ev_superconductor_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:superconductor_ev_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.superconductor_ev_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:lv_storage_unit')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.lv_storage_unit",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_storage_unit')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_storage_unit",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_storage_unit')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_storage_unit",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:ev_storage_unit')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.ev_storage_unit",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:superconductor_storage_unit')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.superconductor_storage_unit",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:lv_steam_turbine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.lv_steam_turbine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_steam_turbine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_steam_turbine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_steam_turbine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_steam_turbine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:lv_diesel_generator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.lv_diesel_generator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_diesel_generator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_diesel_generator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_diesel_generator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_diesel_generator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:configurable_chest')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.configurable_chest",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:configurable_tank')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.configurable_tank",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:replicator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.replicator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_item_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_item_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_item_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_item_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_item_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_item_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_item_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_item_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:advanced_item_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.advanced_item_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:advanced_item_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.advanced_item_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:turbo_item_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.turbo_item_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:turbo_item_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.turbo_item_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:highly_advanced_item_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.highly_advanced_item_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:highly_advanced_item_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.highly_advanced_item_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_fluid_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_fluid_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_fluid_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_fluid_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_fluid_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_fluid_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_fluid_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_fluid_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:advanced_fluid_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.advanced_fluid_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:advanced_fluid_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.advanced_fluid_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:turbo_fluid_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.turbo_fluid_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:turbo_fluid_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.turbo_fluid_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:highly_advanced_fluid_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.highly_advanced_fluid_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:highly_advanced_fluid_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.highly_advanced_fluid_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:lv_energy_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.lv_energy_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:lv_energy_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.lv_energy_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_energy_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_energy_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_energy_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_energy_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_energy_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_energy_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_energy_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_energy_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:ev_energy_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.ev_energy_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:ev_energy_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.ev_energy_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:superconductor_energy_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.superconductor_energy_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:superconductor_energy_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.superconductor_energy_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:nuclear_item_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.nuclear_item_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:nuclear_fluid_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.nuclear_fluid_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:large_tank_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.large_tank",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:coke_oven')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.coke_oven",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steam_blast_furnace')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steam_blast_furnace",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_blast_furnace')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_blast_furnace",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:large_steam_boiler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.large_steam_boiler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:advanced_large_steam_boiler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.advanced_large_steam_boiler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:high_pressure_large_steam_boiler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.high_pressure_large_steam_boiler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:high_pressure_advanced_large_steam_boiler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.high_pressure_advanced_large_steam_boiler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steam_quarry')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steam_quarry",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_quarry')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_quarry",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:oil_drilling_rig')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.oil_drilling_rig",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:vacuum_freezer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.vacuum_freezer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:distillation_tower')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.distillation_tower",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:large_diesel_generator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.large_diesel_generator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:large_steam_turbine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.large_steam_turbine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:heat_exchanger')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.heat_exchanger",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:pressurizer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.pressurizer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:implosion_compressor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.implosion_compressor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:nuclear_reactor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.nuclear_reactor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:large_tank')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.large_tank",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:fusion_reactor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.fusion_reactor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:plasma_turbine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.plasma_turbine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
+          },
+          {
+            "requires": "($mi_book_title = 'Advanced Air Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Advanced Liquid Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Aerial Interface')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Air Cannon')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Air Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Assembly Controller')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Charging Station')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Creative Compressed Iron Block')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Creative Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Electric Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Electrostatic Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Elevator Base')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Etching Tank')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Fluid Mixer')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Flux Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Gas Lift')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Huge Fluid Tank')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Kerosene Lamp')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Large Fluid Tank')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Liquid Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Liquid Hopper')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Medium Fluid Tank')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Omnidirectional Hopper')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Pneumatic Door Base')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Pneumatic Dynamo')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Pneumatic Generator')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'PneumaticCraft amadron_tablet')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'PneumaticCraft logistics_frame')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'PneumaticCraft minigun_magazine')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'PneumaticCraft remote')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'PneumaticCraft remote_editor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'PneumaticCraft tube_module')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Pressure Chamber Interface')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Pressure Chamber Valve')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Pressurized Spawner')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Programmable Controller')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Refinery Controller')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Refinery Output')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Reinforced Chest')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Reinforced Pressure Chamber Valve')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Security Station')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Sentry Turret')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Small Fluid Tank')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Smart Chest')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Solar Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Spawner Extractor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Tag Workbench')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Thermal Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Thermopneumatic Processing Plant')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'UV Light Box')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Universal Sensor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Vacuum Pump')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Vacuum Trap')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:advanced_crushing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:advanced_enriching_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:advanced_infusing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:advanced_smelting_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:antiprotonic_nucleosynthesizer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:basic_crushing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:basic_enriching_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:basic_infusing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:basic_smelting_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:boiler_gui.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:chemical_crystallizer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:chemical_dissolution_chamber.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:chemical_infuser.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:chemical_injection_chamber.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:chemical_oxidizer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:chemical_washer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:combiner.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:crusher.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:digital_miner_gui.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:electric_pump.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:electrolytic_separator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:elite_crushing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:elite_enriching_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:elite_infusing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:elite_smelting_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:energized_smelter.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:enrichment_chamber.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:evaporation_gui.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:isotopic_centrifuge.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:metallurgic_infuser.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:modification_station_gui.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:osmium_compressor.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:precision_sawmill.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:pressurized_reaction_chamber.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:purification_chamber.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:resistive_heater.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:rotary_condensentrator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:solar_neutron_activator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:sps_gui.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:ultimate_crushing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:ultimate_enriching_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:ultimate_infusing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:ultimate_smelting_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanismgenerators:bio_generator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanismgenerators:fission_reactor.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanismgenerators:fusion_reactor.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanismgenerators:gas_burning_generator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanismgenerators:heat_generator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanismgenerators:solar_generator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:assembler.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:autofisher.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:autosieve.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:battery.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:block_breaker.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:block_placer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:chemical_converter.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:crusher.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:digitizer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:ehxibitor.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:electro_press.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:electrolyzer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:furnator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:gas_generator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:harvester.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:incinerator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:induction_anvil.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:infinite_energy_source.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:infuser.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:magmatic_chamber.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:magmator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:primitive_forge.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:receiver.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:seed_synthesizer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:solar_panel.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:thermo_generator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:transmitter.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:wind_turbine.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:xp_condenser.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = '§r§r')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = '§r§r§r')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = '§r§r§r§r')",
+            "$mi_jei": false
           }
         ]
       }
@@ -674,657 +1319,1302 @@
         "value": [
           {
             "requires": "($mi_book_title = 'mi:guide')",
+            "$mi_jei": false,
             "$screen_content": "mi_book.book",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:assembler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.assembler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:centrifuge')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.centrifuge",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:chemical_reactor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.chemical_reactor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_compressor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_compressor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_compressor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_compressor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_compressor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_compressor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_cutting_machine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_cutting_machine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_cutting_machine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_cutting_machine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_cutting_machine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_cutting_machine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:distillery')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.distillery",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electrolyzer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electrolyzer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_furnace')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_furnace",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_furnace')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_furnace",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_furnace')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_furnace",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_macerator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_macerator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_macerator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_macerator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_macerator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_macerator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_mixer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_mixer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_mixer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_mixer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_mixer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_mixer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_packer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_packer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_packer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_packer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:polarizer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.polarizer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_wiremill')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_wiremill",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_wiremill')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_wiremill",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_unpacker')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_unpacker",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_unpacker')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_unpacker",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_boiler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_boiler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_boiler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_boiler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_water_pump')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_water_pump",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_water_pump')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_water_pump",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_water_pump')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_water_pump",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:lv_mv_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.lv_mv_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_lv_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_lv_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_hv_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_hv_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_mv_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_mv_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_ev_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_ev_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:ev_hv_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.ev_hv_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:ev_superconductor_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.ev_superconductor_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:superconductor_ev_transformer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.superconductor_ev_transformer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:lv_storage_unit')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.lv_storage_unit",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_storage_unit')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_storage_unit",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_storage_unit')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_storage_unit",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:ev_storage_unit')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.ev_storage_unit",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:superconductor_storage_unit')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.superconductor_storage_unit",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:lv_steam_turbine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.lv_steam_turbine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_steam_turbine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_steam_turbine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_steam_turbine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_steam_turbine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:lv_diesel_generator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.lv_diesel_generator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_diesel_generator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_diesel_generator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_diesel_generator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_diesel_generator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:configurable_chest')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.configurable_chest",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:configurable_tank')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.configurable_tank",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:replicator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.replicator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_item_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_item_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_item_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_item_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_item_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_item_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_item_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_item_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:advanced_item_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.advanced_item_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:advanced_item_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.advanced_item_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:turbo_item_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.turbo_item_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:turbo_item_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.turbo_item_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:highly_advanced_item_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.highly_advanced_item_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:highly_advanced_item_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.highly_advanced_item_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_fluid_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_fluid_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:bronze_fluid_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.bronze_fluid_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_fluid_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_fluid_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steel_fluid_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steel_fluid_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:advanced_fluid_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.advanced_fluid_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:advanced_fluid_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.advanced_fluid_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:turbo_fluid_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.turbo_fluid_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:turbo_fluid_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.turbo_fluid_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:highly_advanced_fluid_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.highly_advanced_fluid_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:highly_advanced_fluid_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.highly_advanced_fluid_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:lv_energy_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.lv_energy_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:lv_energy_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.lv_energy_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_energy_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_energy_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:mv_energy_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.mv_energy_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_energy_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_energy_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:hv_energy_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.hv_energy_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:ev_energy_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.ev_energy_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:ev_energy_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.ev_energy_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:superconductor_energy_input_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.superconductor_energy_input_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:superconductor_energy_output_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.superconductor_energy_output_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:nuclear_item_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.nuclear_item_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:nuclear_fluid_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.nuclear_fluid_hatch",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:large_tank_hatch')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.large_tank",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:coke_oven')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.coke_oven",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steam_blast_furnace')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steam_blast_furnace",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_blast_furnace')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_blast_furnace",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:large_steam_boiler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.large_steam_boiler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:advanced_large_steam_boiler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.advanced_large_steam_boiler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:high_pressure_large_steam_boiler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.high_pressure_large_steam_boiler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:high_pressure_advanced_large_steam_boiler')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.high_pressure_advanced_large_steam_boiler",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:steam_quarry')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.steam_quarry",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:electric_quarry')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.electric_quarry",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:oil_drilling_rig')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.oil_drilling_rig",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:vacuum_freezer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.vacuum_freezer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:distillation_tower')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.distillation_tower",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:large_diesel_generator')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.large_diesel_generator",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:large_steam_turbine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.large_steam_turbine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:heat_exchanger')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.heat_exchanger",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:pressurizer')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.pressurizer",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:implosion_compressor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.implosion_compressor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:nuclear_reactor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.nuclear_reactor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:large_tank')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.large_tank",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:fusion_reactor')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.fusion_reactor",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
           },
           {
             "requires": "($mi_book_title = 'mi:plasma_turbine')",
+            "$mi_jei": false,
             "$screen_content": "mi_machine.plasma_turbine",
             "$screen_bg_content": "common.screen_background",
             "$screen_background_alpha": 0.4
+          },
+          {
+            "requires": "($mi_book_title = 'Advanced Air Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Advanced Liquid Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Aerial Interface')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Air Cannon')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Air Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Assembly Controller')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Charging Station')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Creative Compressed Iron Block')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Creative Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Electric Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Electrostatic Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Elevator Base')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Etching Tank')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Fluid Mixer')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Flux Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Gas Lift')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Huge Fluid Tank')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Kerosene Lamp')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Large Fluid Tank')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Liquid Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Liquid Hopper')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Medium Fluid Tank')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Omnidirectional Hopper')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Pneumatic Door Base')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Pneumatic Dynamo')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Pneumatic Generator')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'PneumaticCraft amadron_tablet')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'PneumaticCraft logistics_frame')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'PneumaticCraft minigun_magazine')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'PneumaticCraft remote')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'PneumaticCraft remote_editor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'PneumaticCraft tube_module')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Pressure Chamber Interface')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Pressure Chamber Valve')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Pressurized Spawner')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Programmable Controller')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Refinery Controller')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Refinery Output')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Reinforced Chest')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Reinforced Pressure Chamber Valve')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Security Station')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Sentry Turret')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Small Fluid Tank')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Smart Chest')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Solar Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Spawner Extractor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Tag Workbench')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Thermal Compressor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Thermopneumatic Processing Plant')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'UV Light Box')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Universal Sensor')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Vacuum Pump')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'Vacuum Trap')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:advanced_crushing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:advanced_enriching_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:advanced_infusing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:advanced_smelting_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:antiprotonic_nucleosynthesizer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:basic_crushing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:basic_enriching_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:basic_infusing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:basic_smelting_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:boiler_gui.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:chemical_crystallizer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:chemical_dissolution_chamber.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:chemical_infuser.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:chemical_injection_chamber.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:chemical_oxidizer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:chemical_washer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:combiner.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:crusher.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:digital_miner_gui.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:electric_pump.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:electrolytic_separator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:elite_crushing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:elite_enriching_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:elite_infusing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:elite_smelting_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:energized_smelter.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:enrichment_chamber.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:evaporation_gui.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:isotopic_centrifuge.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:metallurgic_infuser.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:modification_station_gui.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:osmium_compressor.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:precision_sawmill.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:pressurized_reaction_chamber.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:purification_chamber.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:resistive_heater.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:rotary_condensentrator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:solar_neutron_activator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:sps_gui.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:ultimate_crushing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:ultimate_enriching_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:ultimate_infusing_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanism:ultimate_smelting_factory.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanismgenerators:bio_generator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanismgenerators:fission_reactor.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanismgenerators:fusion_reactor.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanismgenerators:gas_burning_generator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanismgenerators:heat_generator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.mekanismgenerators:solar_generator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:assembler.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:autofisher.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:autosieve.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:battery.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:block_breaker.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:block_placer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:chemical_converter.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:crusher.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:digitizer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:ehxibitor.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:electro_press.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:electrolyzer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:furnator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:gas_generator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:harvester.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:incinerator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:induction_anvil.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:infinite_energy_source.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:infuser.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:magmatic_chamber.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:magmator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:primitive_forge.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:receiver.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:seed_synthesizer.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:solar_panel.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:thermo_generator.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:transmitter.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:wind_turbine.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = 'entity.utilitycraft:xp_condenser.name')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = '§r§r')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = '§r§r§r')",
+            "$mi_jei": false
+          },
+          {
+            "requires": "($mi_book_title = '§r§r§r§r')",
+            "$mi_jei": false
           }
         ]
       }

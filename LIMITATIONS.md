@@ -151,8 +151,23 @@ It stands at the right edge of the screen, 6 columns by 10 rows, and stays there
 | Typing in a text field shows all matches together | The field filters the page that is open, because the script never learns what is typed. The two arrows then lead to the next page with a match. The button with the keyboard opens a search with letters on the screen, which shows all matches together |
 | Everybody has a viewer of their own | The page and the open recipe count for everybody at the same machine; the text field is your own |
 | + of this mod locks the slots of the machine | + moves the items, as it does for other machines. While the lock mode is on, it locks the slots as in Java |
-| + in crafting tables and other screens of the game | Only in the machines of this add-on; those screens belong to the game |
+| + in crafting tables and other screens of the game | Only in the machines of this add-on, see below |
 | Bookmarks, recipe trees, cheating items in | None |
+
+#### The recipe viewer on the screens of the game
+
+Inventory, chests, furnaces, crafting table and all other containers have the same list since 1.14.0. A script can neither see nor change these screens, so there the viewer is part of the interface alone:
+
+| JEI in Java, and on the machines of this port | On the screens of the game |
+|---|---|
+| All items | The 901 of this mod, on 16 pages. Vanilla items are in the list of the machines |
+| Recipes and uses are separate, every one is shown | One page to scroll: up to 6 recipes, then up to 24 things the item is used for. The machines show all of them |
+| A click on an item in a recipe leads on | The recipes are pictures; look the item up in the list |
+| + puts the items into the grid | Not possible, a script would have to move them |
+| Search shows all matches | It searches all pages at once, by English and Portuguese names. Six columns fill up on their own, and only ten rows show, so very common words ("dust") do not show every match |
+| Esc in a recipe goes back to the screen | The X does; Esc closes everything |
+
+The viewer is not drawn on the machine screens of the PneumaticCraft and Mekanism add-ons, which have their own. Mekanism also has its own in the inventory and on the crafting table: the extra pack `Modern_Industrialization_Mekanism.mcaddon` has a resource pack that leaves those two screens to it, and has to stand above the main one in the list. Without it both lists show there; the small book in the corner hides this one. Screens of other add-ons that are based on a chest get it. An add-on that replaces `screen_panel` in the common interface file of the game would remove it.
 
 If the screens look wrong after a game update, the machines still work: details, tanks and settings are on the screen with details, which uses other files.
 
@@ -275,7 +290,8 @@ No game client could run here, and the free client library for tests cannot use 
 4. Five vanilla sound names that could not be confirmed on the server (marked in the checklist).
 5. Animation speed of the 165 animated block textures.
 6. **Machine screens, the first thing to look at.** The contents of all 108 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, tooltips, touch and controller are unconfirmed, except that the screens open and are laid out as intended on a phone (a player's picture of the Assembler). Names of touched items show since 1.8.1 (a player's picture). The way buttons work since 1.3.2, by dropping the item under them, works for that player in another add-on; in this one it is unconfirmed. The same goes for the hints on empty slots and for telling a shift click from an item put down with the pointer. Pipes, hammer, recipes, search, advancements and details, new in 1.9.0: opened and driven on the server and drawn off-line, not seen in the game. The line to type in the search needs a look first, because it could not be drawn off-line.
-   New in 1.13.0 and the first thing to try: whether the button "Open" shows on touch, whether it opens at once, whether the list at the right edge is complete, and whether the text field filters.
+   New in 1.14.0 and the first thing to try: the list in the inventory and on chests, whether a recipe takes the place of the screen and the X brings it back, whether the search field filters, and how fast the inventory opens.
+   New in 1.13.0: whether the button "Open" shows on touch, whether it opens at once, whether the list at the right edge is complete, and whether the text field filters.
 7. The entities that draw tank contents and blocks with two or three pipes: position, brightness and transparency.
 8. The industrialist: it uses the model, animations and clothes of the game's own villager by name, and those names are only in the client's files.
 9. How flying with the jetpack, gravichestplate and quantum chestplate feels, and the fuel bar on tools.

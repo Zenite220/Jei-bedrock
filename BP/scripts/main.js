@@ -14,6 +14,7 @@ import { registerOres } from "./player/ores.js";
 import { registerGear, setGearForm, useGear } from "./player/gear.js";
 import { registerProgress } from "./player/progress.js";
 import { hireAt } from "./player/industrialist.js";
+import { warmUp } from "./ui/jei.js";
 import { gearForm } from "./ui/gear.js";
 import { forgetReader } from "./ui/book.js";
 import { startTablets, useBook } from "./ui/tablet.js";
@@ -72,6 +73,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRe
 
 world.afterEvents.worldLoad.subscribe(joinRecipes);
 world.afterEvents.worldLoad.subscribe(registerLiquids);
+world.afterEvents.worldLoad.subscribe(() => system.runTimeout(() => system.runJob(warmUp()), 100));      // the lists of the recipe viewer
 startEnergy();
 startMekanism();
 startPneumatic();

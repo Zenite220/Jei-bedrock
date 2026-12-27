@@ -122,6 +122,21 @@ function wordsOf(id, lang) {
   return [pt, plain === pt ? "" : plain, en].filter(Boolean);
 }
 const LINE = 200;
+/** What does not change is only made once: the items of the list, their words, and the words of whole pages. */
+const kept = new Map();
+const keep = (key, f) => { let v = kept.get(key); if (v === undefined) kept.set(key, (v = f())); return v; };
+const wordsBeside = (id, lang) => keep(`w|${lang}|${id}`, () => [...new Set(wordsOf(id, lang).flatMap((w) => [w, big(w)])), english(id)].join("|").slice(0, 240));
+const languageOf = (lang) => (lang === "en" || lang === "pt" ? lang : "");       // all others share their words
+const pageWords = (l, name, p, lang) => keep(`p|${lang}|${name}|${p}`, () => indexStack(l.slice(p * ITEMS, (p + 1) * ITEMS), lang, ""));
+/** Works all that out little by little after the start, so that the first player who opens a machine does not wait for it. */
+export function* warmUp() {
+  build(); yield;
+  const l = allItems(); yield;
+  for (const lang of ["en", "pt"]) for (let p = 0; p * ITEMS < l.length; p++) {
+    for (const id of l.slice(p * ITEMS, (p + 1) * ITEMS)) { wordsBeside(id, lang); yield; }
+    pageWords(l, "", p, lang); yield;
+  }
+}
 /** One item that holds the words of a whole page. */
 function indexStack(ids, lang, mark) {
   const s = new ItemStack(UI + "text", 1), lines = [""];
@@ -311,13 +326,12 @@ export class Viewer {
     this.stale = true;
     this.keys = [];                                          // what lies in the slots
     this.now = [];
-    this.words = [];                                         // page of the list -> its item with words
     this.todo = 0;                                           // pages whose words are not there yet
   }
   get m() { return this.s.src ?? this.s.m; }
   get list() { return this.mine ? madeBy(this.m.id) : allItems(); }
   get pages() { return Math.max(1, Math.ceil(this.list.length / ITEMS)); }
-  get lang() { return (this.s.locale ?? "en").slice(0, 2); }
+  get lang() { return languageOf((this.s.locale ?? "en").slice(0, 2)); }
 
   /** Fills the slots if something has changed. Alternatives take turns every second. */
   draw() {
@@ -332,10 +346,11 @@ export class Viewer {
     }
     if (this.todo) this.drawWords();
   }
-  put(i, d) {
+  /** same: the item never changes and may be used again. */
+  put(i, d, same) {
     const key = d && `${d.real ?? d.id}|${d.n ?? 1}|${d.name ?? ""}|${d.lore?.length ? JSON.stringify(d.lore) : ""}`;
     if (key === this.keys[i]) return;
-    this.set(i, d && this.s.stackOf(d), key);
+    this.set(i, d && (same ? keep("s|" + key, () => this.s.stackOf(d)) : this.s.stackOf(d)), key);
   }
   set(i, stack, key) {
     this.s.box.setItem(this.first + i, stack);
@@ -354,19 +369,19 @@ export class Viewer {
     this.put(B.mine, categoriesOf(this.m.id).length ? text(s.say(this.mine ? "be.JeiAll" : "be.JeiMine") + (this.mine ? MARK.lit : "")) : undefined);
     for (let k = 0; k < ITEMS; k++) {
       const id = l[this.page * ITEMS + k];
-      this.put(B.items + k, id && shown(id));
-      this.put(B.names + k, id && text([...new Set(wordsOf(id, this.lang).flatMap((w) => [w, big(w)])), english(id)].join("|").slice(0, 240)));
+      this.put(B.items + k, id && shown(id), true);
+      this.put(B.names + k, id && text(wordsBeside(id, this.lang)), true);
     }
     this.todo = this.pages;
   }
   /** The words of two pages each tick: nobody types that early, and so the screen opens at once. */
   drawWords() {
     const l = this.list, { lang } = this;
-    if (this.wordsFor !== `${lang}${this.mine}`) { this.wordsFor = `${lang}${this.mine}`; this.words = []; for (let p = this.pages; p < PAGES; p++) if (this.keys[B.index + p]) this.set(B.index + p, undefined, undefined); }
+    if (this.wordsFor !== `${lang}${this.mine}`) { this.wordsFor = `${lang}${this.mine}`; for (let p = this.pages; p < PAGES; p++) if (this.keys[B.index + p]) this.set(B.index + p, undefined, undefined); }
     for (let n = 0; n < 2 && this.todo;) {
       const p = this.pages - this.todo--, side = p === this.page ? "" : p < this.page ? MARK.behind : MARK.ahead, key = `${this.wordsFor}${p}${side}`;
       if (this.keys[B.index + p] === key) continue;
-      const s = (this.words[p] ??= indexStack(l.slice(p * ITEMS, (p + 1) * ITEMS), lang, ""));
+      const s = pageWords(l, this.mine ? this.m.id : "", p, lang);
       s.nameTag = "§r" + side;
       this.set(B.index + p, s, key);
       n++;

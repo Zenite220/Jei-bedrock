@@ -85,6 +85,7 @@ Na borda direita da tela de toda máquina fica a lista de itens, como o JEI do J
 > **Na receita:** as abas de cima são os tipos de máquina, a coluna da esquerda mostra quem faz a receita, e tocar em qualquer item leva para a receita dele. A seta curva volta, a grade troca entre receitas e usos, o X fecha.
 > **Botão +:** coloca na máquina os itens que você carrega, para uma receita por toque. No computador, Shift + clique coloca o máximo possível. Baldes e tanques com o líquido certo também são esvaziados na máquina.
 > **+ cinza:** falta alguma coisa. Toque nele e o que falta fica vermelho; nada sai do seu inventário.
+> **No inventário, baú, fornalha, bancada e outros blocos do jogo:** a mesma lista aparece na direita, com os itens deste add-on. Toque em um item: a tela de baixo fecha e aparecem as receitas e, no fim, o que ele ajuda a fazer. O X volta para a tela. O livrinho no canto esconde ou mostra a lista. Ali não há botão +.
 * Em multiblocos o + usa as escotilhas de entrada, e só com a estrutura completa.
 * Com o cadeado ligado, o + trava os espaços da máquina para a receita, como no Java, em vez de colocar os itens.
 

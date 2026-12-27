@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Packs BP/ and RP/ with licence, attribution and guide into dist/Modern_Industrialization_Complete.mcaddon, and
-compat/Mekanism_BP into dist/Modern_Industrialization_Mekanism.mcaddon."""
+compat/Mekanism_* into dist/Modern_Industrialization_Mekanism.mcaddon."""
 import os
 import zipfile
 
@@ -32,4 +32,4 @@ def pack(name, folders):
 
 
 pack("Modern_Industrialization_Complete", {"BP": "MI_BP", "RP": "MI_RP"})
-pack("Modern_Industrialization_Mekanism", {"compat/Mekanism_BP": "MI_Mekanism_BP"})
+pack("Modern_Industrialization_Mekanism", {"compat/Mekanism_BP": "MI_Mekanism_BP", "compat/Mekanism_RP": "MI_Mekanism_RP"})

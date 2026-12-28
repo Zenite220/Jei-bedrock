@@ -211,10 +211,10 @@ def nuclear_items():
 TEXTS = """Empty Progress BaseEuRecipe CurrentEuRecipe EfficiencyTicks EfficiencyFactor EfficiencyEu EfficiencyDefaultMessage EfficiencyMaxOverclock Temperature MaxTemp GunpowderTime
 MachineMultipleRecipes1 MachineMultipleRecipes2 MultiblockShapeValid MultiblockShapeInvalid MultiblockStatusActive GeneratorCurrentEu GeneratorMaxEu EuT EuMaxed
 ItemAutoInsertOn ItemAutoInsertOff ItemAutoExtractOn ItemAutoExtractOff FluidAutoInsertOn FluidAutoInsertOff FluidAutoExtractOn FluidAutoExtractOff LockingModeOn LockingModeOff
-ShapeTextWidth ShapeTextHeight ShapeTextDepth ShapeTextSmall ShapeTextMedium ShapeTextLarge ShapeTextExtreme NuclearFuelMode TemperatureMode NeutronAbsorptionMode NeutronFluxMode be.JeiMove be.JeiLock be.JeiUses be.JeiRecipes be.JeiSearch be.JeiMine be.JeiAll be.JeiSaved
+ShapeTextWidth ShapeTextHeight ShapeTextDepth ShapeTextSmall ShapeTextMedium ShapeTextLarge ShapeTextExtreme NuclearFuelMode TemperatureMode NeutronAbsorptionMode NeutronFluxMode be.JeiMove be.JeiLock be.JeiUses be.JeiRecipes be.JeiSearch be.JeiSaved
 NeutronGenerationMode EuGenerationMode FastNeutron ThermalNeutron Both NeutronsRate EfficiencyNuclear""".split()
 # what the script itself puts into names; the client translates everything else
-SCRIPT_TEXTS = ["be.JeiMove", "be.JeiLock", "be.JeiUses", "be.JeiRecipes", "be.JeiSearch", "be.JeiMine", "be.JeiAll", "be.JeiSaved", "EuMaxed", "EuT", "EfficiencyTicks", "Temperature", "GunpowderTime", "NeutronsRate", "EfficiencyNuclear",
+SCRIPT_TEXTS = ["be.JeiMove", "be.JeiLock", "be.JeiUses", "be.JeiRecipes", "be.JeiSearch", "be.JeiSaved", "EuMaxed", "EuT", "EfficiencyTicks", "Temperature", "GunpowderTime", "NeutronsRate", "EfficiencyNuclear",
                 "FastNeutron", "ThermalNeutron", "SingleNeutronCapture", "NeutronsMultiplication", "NeutronAbsorption", "Neutrons", "Neutron", "ThermalInteraction", "HeatConduction", "MaxTemp", "NeutronProductionTemperatureEffect", "EuInDieselGenerator", "DurabilityCost", "NoToolRequired", "BaseDurationSeconds"]
 
 

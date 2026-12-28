@@ -43,7 +43,7 @@ def pictures(save, tools):
     LEFT = ("...#", "..##", ".###", "####", ".###", "..##", "...#")
     SIGN = {"left": LEFT, "right": tuple(r[::-1] for r in LEFT), "close": ("#...#", "##.##", ".###.", "##.##", "#...#"), "back": ("..#....", ".##....", "######.", ".##...#", "..#...#", "......#", "..####."),
             "search": (".###...", "#...#..", "#...#..", "#...#..", ".####..", "....##.", ".....##"), "plus": ("...#...", "...#...", "...#...", "#######", "...#...", "...#...", "...#..."),
-            "uses": ("#######", "#..#..#", "#..#..#", "#######", "#..#..#", "#..#..#", "#######"), "keys": ("#.#.#.#", ".......", "#.#.#.#", ".......", "#.#.#.#", ".......", ".#####."), "mine": ("#######", ".#####.", "..###..", "...#...", "...#...", "...#...", "...#..."), "book": (".#####.", "#.....#", "#.###.#", "#.....#", "#.###.#", "#.....#", ".#####.")}
+            "uses": ("#######", "#..#..#", "#..#..#", "#######", "#..#..#", "#..#..#", "#######"), "keys": ("#.#.#.#", ".......", "#.#.#.#", ".......", "#.#.#.#", ".......", ".#####."), "book": (".#####.", "#.....#", "#.###.#", "#.....#", "#.###.#", "#.....#", ".#####.")}
     for k, v in SIGN.items():
         save(button(13, 13, v), T + k)
     save(button(13, 13, SIGN["plus"], True), T + "plus_off")
@@ -302,10 +302,10 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
         slot("number", b("number"), 14, 2, w - 28, 10, [line(0, (w - 28) / 2, 0, w - 28, "center", white, shadow=True)], named, 2),
         *[{f"column{c}": {"type": "stack_panel", "orientation": "vertical", "size": [18, "100%c"], **TL, "offset": [18 * c, 14], "layer": 2, "controls": [
             {f"at{r}": cp(b("names", r * COLS + c), 18, 18, f"((not (#hover_text = '')) and ((#hover_text - '§8§9') = #hover_text) and ((#typed = '') or {said}))", cell(b("items", r * COLS + c), 1, 1))} for r in range(ROWS)]}} for c in range(COLS)],
-        {"field@common.text_edit_box": {"size": [w - 43, 14], **TL, "offset": [0, low], "layer": 6, "max_length": 32, "$text_box_name": "mi_jei_search", "$text_edit_text_control": "mi_jei_typed", "$magnifying_glass_enabled": False,
+        {"field@common.text_edit_box": {"size": [w - 29, 14], **TL, "offset": [0, low], "layer": 6, "max_length": 32, "$text_box_name": "mi_jei_search", "$text_edit_text_control": "mi_jei_typed", "$magnifying_glass_enabled": False,
                                         "$text_edit_box_label_offset": [2, 0], "$place_holder_text": "", "$text_box_text_color": [1, 1, 1], "$text_background_default": f"{NSP}.j_field", "$text_background_hover": f"{NSP}.j_field"}},
-        *[x for n, k in enumerate(("keys", "mine", "book")) for x in ({k: image(k, 13, 13, w - 41 + 14 * n, low + 1, 2)}, hit(b(k), w - 41 + 14 * n, low + 1, 13, 13, tip=True))],
-        slot("only", b("mine"), w - 27, low + 1, 13, 13, [{"lit": image("lit", 13, 13)}], has(MARK["lit"]), 4)]}
+        *[x for n, k in enumerate(("keys", "book")) for x in ({k: image(k, 13, 13, w - 27 + 14 * n, low + 1, 2)}, hit(b(k), w - 27 + 14 * n, low + 1, 13, 13, tip=True))]]}
+    controls["j_none"] = {"type": "panel", "size": [0, 0]}                     # a machine without recipes has no viewer
 
     # ---- the saved recipes at the left edge, as the bookmarks of JEI. Nothing shows while there are none.
     w = 18 * SAVED_COLS

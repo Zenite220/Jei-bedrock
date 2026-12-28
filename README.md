@@ -13,7 +13,7 @@ On a dedicated server, unpack the file (it is a zip archive), put `MI_BP` into `
 
 The extra packs `Modern_Industrialization_AE2` and `Modern_Industrialization_Mekanism` of versions before 1.21.0 are part of the main one now: take them out of the world.
 
-**With Mekanism:** activate both add-ons; the recipes with items of both come by themselves. Both have a recipe list at the same place in the inventory: the small book in the corner hides this one, or activate the optional resource pack [`dist/Modern_Industrialization_Mekanism_List.mcpack`](dist/Modern_Industrialization_Mekanism_List.mcpack) above the main one, which leaves that place to Mekanism. [LIMITATIONS.md](LIMITATIONS.md) says what is shared. Mekanism 3.0.0 as published stops with a script error on current Minecraft versions: line 55 of its `scripts/liquids.js` uses the event `itemUseOn`, which no longer exists. Without a fixed version, its blocks do not work, with or without this port.
+**With Mekanism:** activate both add-ons; the recipes with items of both come by themselves. [LIMITATIONS.md](LIMITATIONS.md) says what is shared. Mekanism 3.0.0 as published stops with a script error on current Minecraft versions: line 55 of its `scripts/liquids.js` uses the event `itemUseOn`, which no longer exists. Without a fixed version, its blocks do not work, with or without this port.
 
 **With Applied Energistics 2 (Project Energistics):** activate both add-ons; nothing else is needed. [LIMITATIONS.md](LIMITATIONS.md#together-with-applied-energistics-2-project-energistics) says what is shared.
 
@@ -23,7 +23,7 @@ The extra packs `Modern_Industrialization_AE2` and `Modern_Industrialization_Mek
 
 ## Status
 
-Version 1.21.0. All four phases are done: assets, core systems, machines and progression, final tests and release. Version 1.6.0 counts energy in BE, the unit Bedrock add-ons share, and has the guidebook of the Java mod with its recipes and structures drawn on the pages; 1.6.1 corrects its words, pictures and layout. Version 1.7.0 works together with the PneumaticCraft add-on for Bedrock: energy, items, liquids and recipes. In version 1.8.0 the liquids can be poured on the ground, where they flow like those of that add-on. In version 1.9.0 every screen besides the machines has the look of the mod too: pipes, forge hammer, recipes, search, advancements. In version 1.10.0 the guidebook is a screen that stays open and changes at once. Version 1.11.0 adds a complete guide to the pause menu, 1.12.0 a recipe viewer like JEI beside every machine screen, 1.14.0 the same list in the inventory and on every container of the game. Since version 1.4.0 it works together with the Mekanism add-on for Bedrock by NYX77BR. Version 1.3.0 brings those screens closer to Java: locked items in the configurable chest, tanks that take every fluid container, shift clicks, hints, the screen of the large tank hatch. Version 1.2.0 gave the machines the screens of the Java mod, in one window with slots, gauges, tanks and buttons. Version 1.1.0 added comparators, disguised pipes, items with data in barrels and filters, search in every language, marks on pipes and pictures of missing multiblock blocks. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
+Version 1.22.0. All four phases are done: assets, core systems, machines and progression, final tests and release. Version 1.6.0 counts energy in BE, the unit Bedrock add-ons share, and has the guidebook of the Java mod with its recipes and structures drawn on the pages; 1.6.1 corrects its words, pictures and layout. Version 1.7.0 works together with the PneumaticCraft add-on for Bedrock: energy, items, liquids and recipes. In version 1.8.0 the liquids can be poured on the ground, where they flow like those of that add-on. In version 1.9.0 every screen besides the machines has the look of the mod too: pipes, forge hammer, recipes, search, advancements. In version 1.10.0 the guidebook is a screen that stays open and changes at once. Version 1.11.0 adds a complete guide to the pause menu, 1.12.0 a recipe viewer like JEI beside every machine screen. Since 1.22.0 it shows only what the machine itself makes. Since version 1.4.0 it works together with the Mekanism add-on for Bedrock by NYX77BR. Version 1.3.0 brings those screens closer to Java: locked items in the configurable chest, tanks that take every fluid container, shift clicks, hints, the screen of the large tank hatch. Version 1.2.0 gave the machines the screens of the Java mod, in one window with slots, gauges, tanks and buttons. Version 1.1.0 added comparators, disguised pipes, items with data in barrels and filters, search in every language, marks on pipes and pictures of missing multiblock blocks. [REPORT.md](REPORT.md) lists what is implemented and what was tested.
 
 Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated players. It has **not been seen in a game client yet**: how things look, sound and feel is unconfirmed. [LIMITATIONS.md](LIMITATIONS.md) has a short list of what to look at first.
 
@@ -32,8 +32,7 @@ Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated play
 | Action | Result |
 |---|---|
 | Look at a machine and press **Open** (right-click) | Opens its screen: slots, energy, tanks, progress, automatic output, locks, upgrades, shapes of multiblocks. Point at something for its values |
-| Tap an item in the list at the right edge of the inventory, a chest, furnace, crafting table... | Its recipes and what it is used for, in place of the screen; the X brings that back. Type in the field below to search. The small book in the corner hides the list |
-| Tap an item in the list at the right edge of a machine screen (JEI) | Its recipes; right-click or shift-click: its uses. Type in the field below to filter the page, the arrows then jump to pages with matches. The keyboard searches everything, the funnel shows only what the machine makes, the book or the arrow of the machine shows all its recipes |
+| Tap an item in the list at the right edge of a machine screen (JEI) | Its recipes; right-click or shift-click: its uses. Type in the field below to filter the page, the arrows then jump to pages with matches. The list holds only what the machine makes. The keyboard searches in it, the book or the arrow of the machine shows all its recipes |
 | Tap "Save" beside a recipe in a machine | It stands in the list "Saved" at the left edge, in every machine. Tap it there to open the recipe, with + in the right machine; "Remove" takes it off |
 | Tap an item in the list in the inventory, on a chest and so on | Its recipes and what it is used for. Tap the machine beside a recipe: everything made in it, page by page. A finger or the mouse on an item of a recipe shows its name. X: back to the screen |
 | Tap **+** beside a recipe | Puts the ingredients you carry into the machine, also into the hatches of a multiblock. Shift-click: as many as possible. If something is missing it turns red and nothing moves. While the lock is on, it locks the slots for the recipe |
@@ -74,7 +73,6 @@ Everything runs on a real Bedrock Dedicated Server 1.26.71.1 with simulated play
 | `dist/` | The finished add-on |
 | `BP/` | Behaviour pack: blocks, items and `scripts/` with all machine logic |
 | `RP/` | Resource pack: textures, models, animations, interface artwork, translations |
-| `compat/` | The optional resource pack that leaves the recipe list in the inventory to Mekanism |
 | `data/` | Game data converted to Bedrock ids: machines, multiblocks, recipes, fluids, materials and more |
 | `source/` | The original jar and the dump of its run-time registries |
 | `tools/` | Scripts that produce and check all of the above |
@@ -94,8 +92,7 @@ python3 tools/build_icons.py     # -> pictures of the items on the forms
 python3 tools/build_guide.py     # -> pages, pictures and RP/ui of the guidebook
 python3 tools/build_panels.py    # -> RP/ui of all other forms (always after build_guide.py)
 python3 tools/build_tablet.py    # -> screen of the guidebook (always after build_guide.py)
-python3 tools/build_jei.py       # -> recipe viewer on the screens of the game (always after build_tablet.py)
-python3 tools/build_compat.py    # -> BP/recipes/with_mekanism, BP/recipes/with_ae2 and compat/Mekanism_RP (always after build_bp.py)
+python3 tools/build_compat.py    # -> BP/recipes/with_mekanism and BP/recipes/with_ae2 (always after build_bp.py)
 python3 tools/build_manual.py    # -> the guide in the pause menu, from data/manual/ and tools/manual_pages.py (always last)
 python3 tools/validate.py        # consistency checks
 python3 tools/build_checklist.py # -> CHECKLIST.md
@@ -111,7 +108,6 @@ BDS=/path/to/bedrock-server PNEUMATIC=/path/to/unpacked/addon python3 tools/test
 BDS=/path/to/bedrock-server python3 tools/tests/upgrade_bds.py OLD_BP OLD_RP   # a world made with an older release
 BDS=/path/to/bedrock-server python3 tools/tests/run_bds.py preview.js; python3 tools/preview_ui.py   # pictures of some screens, drawn without the game
 BDS=/path/to/bedrock-server python3 tools/tests/run_bds.py jei.js; python3 tools/preview_jei.py FONT.png 600x270 pt_BR   # the same for the recipe viewer beside the machines
-python3 tools/preview_screen.py FONT.png inventory 480x270 item=motor   # and for the one on the screens of the game; check instead of a screen tests every item
 BDS=/path/to/bedrock-server python3 tools/tests/run_bds.py tablet.js guide.js viewer.js; python3 tools/preview_guide.py FONT.png   # the same for the guidebook and all forms
 python3 tools/preview_manual.py FONT.png 'coke_oven' 600x270 pt_BR 10 34   # a page of the guide in the pause menu, 10 and 34 seconds after it opened
 BDS=/path/to/bedrock-server python3 tools/tests/run_bds.py manual.js; python3 tools/manual_screens.py   # -> data/manual_screens.json, what the machine screens of that guide show

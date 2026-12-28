@@ -76,17 +76,16 @@ Olhe para a máquina e toque no botão **Abrir** (no computador, botão direito)
 * Travar as saídas de um {assembler} permite fazer até 3 receitas nele sem misturar.
 
 [jei] Receitas na máquina (JEI)
-Na borda direita da tela de toda máquina fica a lista de itens, como o JEI do Java. Por ali você vê as receitas e coloca os ingredientes na máquina com um toque.
-> **Lista:** toque em um item para ver como ele é feito. No computador, o botão direito (ou Shift + clique) mostra para que ele serve. As setas em cima trocam a página.
+Na borda direita da tela de cada máquina fica a lista do que ela faz, como o JEI do Java. Por ali você vê as receitas dela e coloca os ingredientes com um toque.
+> **Lista:** cada máquina mostra só os seus próprios itens. Geradores a combustível mostram o que queimam. Toque em um item para ver como a máquina faz ele. As setas em cima trocam a página.
 > **Caixa de texto:** digite o nome do item; o que não combina some da página. As setas de cima passam a pular para as páginas que têm o que você digitou. Apague o texto para voltar.
 > **Teclado:** busca por letras na tela. Mostra de uma vez tudo o que foi achado, em português ou inglês.
-> **Funil:** mostra só o que esta máquina faz; toque de novo para ver todos os itens.
 > **Livro, ou a seta da máquina:** mostra todas as receitas daquela máquina.
-> **Na receita:** as abas de cima são os tipos de máquina, a coluna da esquerda mostra quem faz a receita, e tocar em qualquer item leva para a receita dele. A seta curva volta, a grade troca entre receitas e usos, o X fecha.
+> **Na receita:** as abas de cima são os tipos de receita desta máquina. Tocar em um ingrediente que ela também faz leva para a receita dele. A seta curva volta, a grade troca entre receitas e usos, o X fecha.
 > **Botão +:** coloca na máquina os itens que você carrega, para uma receita por toque. No computador, Shift + clique coloca o máximo possível. Baldes e tanques com o líquido certo também são esvaziados na máquina.
-> **Salvar:** guarda a receita na lista "Salvos", na borda esquerda da tela. Ela é sua e aparece em todas as máquinas. Toque em um item salvo para abrir a receita; se for a máquina certa, o + está lá. O botão "Remover" tira da lista.
+> **Salvar:** guarda a receita na lista "Salvos", na borda esquerda da tela. Ela é sua e aparece nas máquinas que fazem aquela receita. Toque em um item salvo para abrir. O botão "Remover" tira da lista.
 > **+ cinza:** falta alguma coisa. Toque nele e o que falta fica vermelho; nada sai do seu inventário.
-> **No inventário, baú, fornalha, bancada e outros blocos do jogo:** a mesma lista aparece na direita, com os itens deste add-on. Toque em um item: a tela de baixo fecha e aparecem as receitas e, no fim, "Usado para fazer". Toque na máquina ao lado da receita para ver tudo o que se faz nela; as setas em cima trocam a página. Com o dedo ou o mouse sobre um item da receita aparece o nome dele. O X volta para a tela; trocar a página da lista também fecha a receita. O livrinho no canto esconde ou mostra a lista. Ali não há + nem Salvar: o jogo não deixa.
+* Baús, tanques, caldeiras e outros blocos sem receitas não têm a lista.
 * Em multiblocos o + usa as escotilhas de entrada, e só com a estrutura completa.
 * Com o cadeado ligado, o + trava os espaços da máquina para a receita, como no Java, em vez de colocar os itens.
 
@@ -852,7 +851,6 @@ Este add-on funciona sozinho. Se houver outros no mesmo mundo, ele conversa com 
 Não precisa de pacote extra. Lingotes, pós, pepitas, minérios e blocos dos dois valem como iguais, e a energia passa nos dois sentidos.
 > Canos e cabos daqui servem as máquinas de lá. Os líquidos ficam separados.
 > Na bancada, as receitas dos dois aceitam os itens do outro. O cortador de pedras troca itens iguais, um por um.
-* Se aparecerem duas listas de receitas no inventário, o livrinho do canto esconde a daqui.
 [ae2] Com o AE2 (Project Energistics)
 Basta ter os dois no mundo. Aí aparecem os **fios ME**, feitos na {assembler}, ou na bancada.
 > Um fio ME colocado vira cabo de verdade da rede ME e divide o bloco com até dois canos ou cabos daqui.

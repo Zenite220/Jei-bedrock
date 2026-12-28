@@ -148,7 +148,7 @@ ui = {
 ui |= made
 write(f"{RP}/ui/mi/book.json", json.dumps(ui, ensure_ascii=False, separators=(",", ":")) + "\n")
 hook = {"$mi_book_title|default": "$container_title", "modifications": [{"array_name": "variables", "operation": "insert_back", "value": [
-    # screens of other add-ons keep what they show there, also when this pack stands above theirs (build_jei.py puts the list on chests)
+    # screens of other add-ons keep what they show there, also when this pack stands above theirs
     *({"requires": q, "$screen_content": c} for l in load(f"{DATA}/other_screens.json").values() for q, c in l.items()),
     {"requires": f"($mi_book_title = '{TITLE}')", "$screen_content": N + ".book", "$screen_bg_content": "common.screen_background", "$screen_background_alpha": 0.4},
     # the machines: build_ui.py; the hatch of a large tank opens the screen of its tank

@@ -88,9 +88,6 @@ def prepare(suite, port):
         for n, x in (("behavior", "BP"), ("resource", "RP")):
             shutil.copytree(f"{os.environ['MEKANISM']}/Mekanism_{x}", f"{w}/{n}_packs/m")
             more[n].append(f"{w}/{n}_packs/m")
-        if os.path.isdir(PACKS + "/compat/Mekanism_RP"):
-            shutil.copytree(PACKS + "/compat/Mekanism_RP", w + "/resource_packs/c")
-            more["resource"].append(w + "/resource_packs/c")
     if os.path.isdir(bp + "/scripts/tests"):
         rs = [v for x in ("mekanism", "ae2") if suite.startswith(x) or suite == "absent.js" for f in sorted(glob.glob(f"{bp}/recipes/with_{x}/*.json")) for k, v in json.load(open(f)).items() if k != "format_version"]
         open(bp + "/scripts/tests/compat_recipes.js", "w").write(f"export const COMPAT = {json.dumps(rs)};\n")

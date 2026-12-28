@@ -1,4 +1,5 @@
 // Together with the Pipez add-on. Needs PIPEZ=/path/to/unpacked/addon.
+import { isShown } from "../core/util.js";
 import { ItemTypes, system, world } from "@minecraft/server";
 import { test, wait, stack, layout, view, shut } from "./kit.js";
 import { CRATE } from "../compat/pipez.js";
@@ -8,7 +9,7 @@ import { upgradeToSteel } from "../player/upgrade.js";
 layout.W = 14; layout.COLS = 4;
 const NS = "modern_industrialization:", PZ = "pipez:", RAW = "minecraft:raw_iron", DUST = NS + "iron_dust";
 const until = async (fn, ticks) => { for (let i = 0; i < ticks; i += 2) { if (fn()) return true; await wait(2); } return !!fn(); };
-const inBox = (c, id) => { let n = 0; for (let i = 0; i < c.size; i++) { const s = c.getItem(i); if (s?.typeId === id) n += s.amount; } return n; };
+const inBox = (c, id) => { let n = 0; for (let i = 0; i < c.size; i++) { const s = c.getItem(i); if (s?.typeId === id && !isShown(s)) n += s.amount; } return n; };
 const pipe = (t, x, y, z, kind = "item_pipe") => t.set(x, y, z, PZ + kind);
 const arm = (t, x, y, z, side, v) => { const b = t.block(x, y, z); if (v !== undefined) b.setPermutation(b.permutation.withState(PZ + side, v)); return b.permutation.getState(PZ + side); };
 /** Its own command for finding pipes, as a player gives it. */

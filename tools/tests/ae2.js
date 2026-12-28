@@ -6,7 +6,7 @@ import { CABLES, DEVICES, TAKERS, EXTRA, CRAFTS, TUNNEL } from "../data/ae2.js";
 import { recipeBook } from "../machines/crafter.js";
 import { covers, coverKey } from "../core/world.js";
 import { useMemoryCard, isWire, expectBus } from "../compat/ae2.js";
-import { NS } from "../core/util.js";
+import { NS, isShown } from "../core/util.js";
 import { open } from "../ui/panel.js";
 
 layout.W = 20; layout.COLS = 4;
@@ -130,7 +130,7 @@ test("machine recipes with its items", async (t) => {
 });
 
 const part = (t, x, y, z, face, name, cfg = {}) => { expectBus(AE + name, t.dim.getBlock(t.at(x, y, z))); system.sendScriptEvent("mitest:part", JSON.stringify([t.dim.id, ...Object.values(t.at(x, y, z)), face, name, cfg])); };
-const inBox = (c, id) => { let n = 0; for (let i = 0; i < c.size; i++) { const s = c.getItem(i); if (s?.typeId === id) n += s.amount; } return n; };
+const inBox = (c, id) => { let n = 0; for (let i = 0; i < c.size; i++) { const s = c.getItem(i); if (s?.typeId === id && !isShown(s)) n += s.amount; } return n; };
 
 test("its buses on ME wires, with machines", async (t) => {
   // chest (storage bus) - wire - wire - export bus -> macerator above, import bus <- the macerator's plates

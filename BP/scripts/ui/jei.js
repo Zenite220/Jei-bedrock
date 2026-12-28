@@ -1,4 +1,4 @@
-// The recipe viewer beside the machine screens, as JEI in Java: the list of all items, recipes, search and the "+" button.
+// The recipe viewer beside the machine screens, as JEI in Java, but only for the machine itself: what it makes, its recipes, search and the "+" button.
 // tools/jei_layout.py says which slot is what; they lie behind those of the machine.
 import { ItemStack, ItemTypes, system } from "@minecraft/server";
 import { B, TAIL, OVER, ITEMS, PAGES, O, S, KEYS, FOUND, MARK, KINDS, CATS, LAYS } from "../data/jei.js";
@@ -90,25 +90,16 @@ export function lookUp(id, use) {
 const grouped = (groups) => [...groups].filter(([, l]) => l.size).sort((a, b) => a[0].i - b[0].i).map(([cat, l]) => ({ cat, list: [...l] }));
 /** The categories of a machine. */
 export const categoriesOf = (id) => kinds.filter((c) => c.type && c.machines.includes(id));
+/** And what else it can do: the fuels of a generator, what happens in the reactor. Nothing but these shows beside its screen. */
+export const ownOf = (id) => kinds.filter((c) => c.machines.includes(id));
 
-/** The list beside the screens: the items of this mod in the order of its creative tab, then whatever else has a recipe or a use. */
-let everything;
-function allItems() {
-  if (!everything) {
-    const known = new Set(itemsMade()), out = new Set();
-    for (const i of Object.keys(NAMES)) if (known.has(i)) out.add(i);
-    for (const own of [true, false]) for (const i of [...known].sort()) if (i.startsWith(NS) === own) out.add(i);
-    everything = [...out].filter(real).slice(0, ITEMS * PAGES);
-  }
-  return everything;
-}
-/** What a machine makes. */
+/** The list beside the screen: what the machine makes, or burns if it makes nothing. */
 const lists = new Map();
 function madeBy(id) {
   if (!lists.has(id)) {
     const out = new Set();
-    for (const c of categoriesOf(id)) for (const r of recipesOf(c)) for (const o of r.out) out.add(o[0]);
-    lists.set(id, [...out].filter(real));
+    for (const c of ownOf(id)) for (const r of recipesOf(c)) if (r.out.length) for (const o of r.out) out.add(o[0]); else out.add(faceOf(r));
+    lists.set(id, [...out].filter(real).slice(0, ITEMS * PAGES));
   }
   return lists.get(id);
 }
@@ -131,10 +122,15 @@ const pageWords = (l, name, p, lang) => keep(`p|${lang}|${name}|${p}`, () => ind
 /** Works all that out little by little after the start, so that the first player who opens a machine does not wait for it. */
 export function* warmUp() {
   build(); yield;
-  const l = allItems(); yield;
-  for (const lang of ["en", "pt"]) for (let p = 0; p * ITEMS < l.length; p++) {
-    for (const id of l.slice(p * ITEMS, (p + 1) * ITEMS)) { wordsBeside(id, lang); yield; }
-    pageWords(l, "", p, lang); yield;
+  for (const c of kinds) if (c.type) { recipesOf(c); yield; }
+  for (const id of new Set(kinds.flatMap((c) => c.machines))) {
+    if (!id.startsWith(NS)) continue;
+    const l = madeBy(id); yield;
+    for (const lang of ["en", "pt"]) for (let p = 0; p * ITEMS < l.length; p++) {
+      for (const i of l.slice(p * ITEMS, (p + 1) * ITEMS)) wordsBeside(i, lang);
+      yield;
+      pageWords(l, id, p, lang); yield;
+    }
   }
 }
 /** One item that holds the words of a whole page. */
@@ -350,8 +346,8 @@ export class Viewer {
     this.told = index;
     this.index = B.saved + saved;                            // the slot where the words of the pages begin
     const was = last.get(screen.by?.id);
-    this.page = was?.page ?? 0;                              // of the list
-    this.mine = !!was?.mine && categoriesOf(this.m.id).length > 0;    // only what this machine makes
+    this.own = ownOf(this.m.id);                              // its categories; without any there is no viewer
+    this.page = was?.machine === this.m.id ? was.page : 0;                              // of the list
     this.query = "";
     this.found = undefined;                                  // ids the query finds
     this.fpage = 0;
@@ -367,12 +363,13 @@ export class Viewer {
     this.todo = 0;                                           // pages whose words are not there yet
   }
   get m() { return this.s.src ?? this.s.m; }
-  get list() { return this.mine ? madeBy(this.m.id) : allItems(); }
+  get list() { return madeBy(this.m.id); }
   get pages() { return Math.max(1, Math.ceil(this.list.length / ITEMS)); }
   get lang() { return languageOf((this.s.locale ?? "en").slice(0, 2)); }
 
   /** Fills the slots if something has changed. Alternatives take turns every second. */
   draw() {
+    if (!this.own.length) return;
     const now = Math.floor(system.currentTick / 20), owner = this.s.viewers[0];
     if (owner && this.owner !== owner.id) { this.owner = owner.id; this.stale = true; }        // several players at one machine see the list of the first
     if (this.stale || (this.open && this.beat !== now)) {
@@ -399,11 +396,10 @@ export class Viewer {
   drawList() {
     const l = this.list, { s } = this;
     this.page = Math.min(this.page, this.pages - 1);
-    for (const p of s.viewers) last.set(p.id, { page: this.page, mine: this.mine });
+    for (const p of s.viewers) last.set(p.id, { page: this.page, machine: this.m.id });
     this.put(B.number, text(`${this.page + 1}/${this.pages}`));
     this.put(B.book, text(s.say("be.JeiRecipes")));
     this.put(B.keys, text(s.say("be.JeiSearch")));
-    this.put(B.mine, categoriesOf(this.m.id).length ? text(s.say(this.mine ? "be.JeiAll" : "be.JeiMine") + (this.mine ? MARK.lit : "")) : undefined);
     for (let k = 0; k < ITEMS; k++) {
       const id = l[this.page * ITEMS + k];
       this.put(B.items + k, id && shown(id), true);
@@ -412,7 +408,7 @@ export class Viewer {
     this.todo = Math.min(this.pages, this.told);
   }
   drawSaved(owner) {
-    const l = owner ? savedOf(owner).map(byKey).filter(Boolean) : [], n = this.places, pages = Math.max(1, Math.ceil(l.length / n));
+    const l = owner ? savedOf(owner).map(byKey).filter((x) => x && this.own.includes(x[0])) : [], n = this.places, pages = Math.max(1, Math.ceil(l.length / n));
     this.spage = Math.min(this.spage, pages - 1);
     this.spages = pages;
     this.saved = l.slice(this.spage * n, (this.spage + 1) * n);
@@ -422,11 +418,11 @@ export class Viewer {
   /** The words of two pages each tick: nobody types that early, and so the screen opens at once. */
   drawWords() {
     const l = this.list, { lang } = this;
-    if (this.wordsFor !== `${lang}${this.mine}`) { this.wordsFor = `${lang}${this.mine}`; for (let p = this.pages; p < this.told; p++) if (this.keys[this.index + p]) this.set(this.index + p, undefined, undefined); }
+    this.wordsFor = lang;
     for (let n = 0; n < 2 && this.todo;) {
       const p = Math.min(this.pages, this.told) - this.todo--, side = p === this.page ? "" : p < this.page ? MARK.behind : MARK.ahead, key = `${this.wordsFor}${p}${side}`;
       if (this.keys[this.index + p] === key) continue;
-      const s = pageWords(l, this.mine ? this.m.id : "", p, lang);
+      const s = pageWords(l, this.m.id, p, lang);
       s.nameTag = "§r" + side;
       this.set(this.index + p, s, key);
       n++;
@@ -465,10 +461,10 @@ export class Viewer {
     const o = [], v = this.view, g = this.group, lay = this.lay(), { per, n } = LAYS[lay], last = Math.ceil(g.list.length / per) - 1, name = (c) => ({ translate: c.name });
     o[O.cat] = text(" ", [name(g.cat)]);
     o[O.page] = text(`${v.page + 1}/${last + 1}`);
-    if (v.id) o[O.ways] = text(this.s.say(v.use ? "be.JeiUses" : "be.JeiRecipes") + (v.use ? MARK.lit : ""));
+    if (v.id && (v.both ??= this.waysOf(v.id, !v.use).length > 0)) o[O.ways] = text(this.s.say(v.use ? "be.JeiUses" : "be.JeiRecipes") + (v.use ? MARK.lit : ""));
     const from = v.tab - (v.tab % TABS);
     for (let k = 0; k < TABS; k++) { const c = v.groups[from + k]?.cat; if (c) o[O.tabs + k] = { real: c.icon, lore: [name(c), ...(from + k === v.tab ? [MARK.lit] : [])] }; }
-    const st = g.cat.machines.filter(real), turn = STATIONS * (Math.floor(now / 2) % Math.max(1, Math.ceil(st.length / STATIONS)));
+    const st = [this.m.id], turn = STATIONS * (Math.floor(now / 2) % Math.max(1, Math.ceil(st.length / STATIONS)));
     this.stations = Array.from({ length: STATIONS }, (_, k) => st[turn + k]);
     this.stations.forEach((id, k) => { if (id) o[O.stations + k] = shown(id); });
     this.cells = [];
@@ -509,22 +505,22 @@ export class Viewer {
   touch() { this.stale = true; return true; }
   close() { this.open = undefined; this.past = []; this.view = undefined; this.red = undefined; return this.touch(); }
   go(view) { if (this.open) this.past.push([this.open, this.view]); if (this.past.length > 30) this.past.shift(); this.view = view; this.open = "recipes"; this.red = undefined; return this.touch(); }
+  /** lookUp for this machine alone. */
+  waysOf(id, use) { return lookUp(id, use).filter((g) => this.own.includes(g.cat)); }
   /** Shows how something is made, or what it is used for; if there is nothing of the kind the other way, as nothing happens in JEI. */
   look(id, use) {
-    const groups = lookUp(id, use);
+    const groups = this.waysOf(id, use);
     if (!groups.length) return false;
-    const mine = this.m.id, tab = Math.max(0, groups.findIndex((g) => g.cat.machines.includes(mine)));       // the machine's own category first
-    return this.go({ id, use, groups, tab, page: 0 });
+    return this.go({ id, use, groups, tab: 0, page: 0 });
   }
   /** All recipes of this machine: a click on its arrow, or on the book. */
   all() {
-    const groups = grouped(new Map(categoriesOf(this.m.id).map((c) => [c, new Set(recipesOf(c))])));
-    if (groups.length) return this.go({ groups, tab: 0, page: 0 });
-    return this.look(this.m.id, true) || this.look(this.m.id, false);
+    const groups = grouped(new Map(this.own.map((c) => [c, new Set(recipesOf(c))])));
+    return groups.length ? this.go({ groups, tab: 0, page: 0 }) : false;
   }
   /** A saved recipe opens the window a click on its item in the list opens, on the page where it stands. */
   showSaved([cat, r]) {
-    const id = faceOf(r), use = !r.out.length, groups = lookUp(id, use), tab = groups.findIndex((g) => g.cat === cat), at = tab < 0 ? -1 : groups[tab].list.findIndex((x) => x.id === r.id);
+    const id = faceOf(r), use = !r.out.length, groups = this.waysOf(id, use), tab = groups.findIndex((g) => g.cat === cat), at = tab < 0 ? -1 : groups[tab].list.findIndex((x) => x.id === r.id);
     if (at < 0) return this.go({ groups: [{ cat, list: [r] }], tab: 0, page: 0 });
     return this.go({ id, use, groups, tab, page: Math.floor(at / LAYS[cat.lay].per) });
   }
@@ -532,7 +528,7 @@ export class Viewer {
   back() { const was = this.past.pop(); if (!was) return this.close(); [this.open, this.view] = was; this.red = undefined; return this.touch(); }
   type(ch) {
     this.query = ch === "<" ? this.query.slice(0, -1) : (this.query + ch).slice(0, 20);
-    this.found = this.query ? search(this.query).filter(real) : undefined;
+    this.found = this.query ? this.list.filter(((l) => (i) => l.has(i))(new Set(search(this.query)))) : undefined;
     if (this.query && !this.query.replaceAll("_", "")) this.found = [];
     this.fpage = 0;
     return this.touch();
@@ -545,10 +541,9 @@ export class Viewer {
     if ((i >= B.over && i < B.over + OVER) || (i >= B.names && i < B.names + ITEMS)) return this.pressOver(i - B.over, c);
     if (i >= this.index) { this.page = i - this.index; return this.touch(); }
     if (i >= B.saved) { const s = this.saved[i - B.saved]; return s ? this.showSaved(s) : false; }
-    if (i >= B.items && i < B.items + ITEMS) { const id = this.list[this.page * ITEMS + i - B.items]; return id ? this.look(id, c.shift) : false; }
+    if (i >= B.items && i < B.items + ITEMS) { const id = this.list[this.page * ITEMS + i - B.items]; return id ? this.look(id, c.shift) || this.look(id, !c.shift) : false; }
     if (i === B.book) return this.all();
     if (i === B.keys) return this.open === "search" ? this.close() : this.find();
-    if (i === B.mine) { this.mine = !this.mine; this.page = 0; return this.touch(); }
     return false;
   }
   pressOver(k, c) {
@@ -561,7 +556,7 @@ export class Viewer {
       if (k === S.close) return this.close();
       if (k >= S.keys && k < S.keys + KEYS.length) return this.type(KEYS[k - S.keys]);
       const id = k >= S.found && k < S.found + FOUND && this.found?.[this.fpage * FOUND + k - S.found];
-      return id ? this.look(id, c.shift) : false;
+      return id ? this.look(id, c.shift) || this.look(id, !c.shift) : false;
     }
     const v = this.view, g = this.group, { per } = LAYS[g.cat.lay];
     const tab = (t) => { v.tab = t; v.page = 0; this.red = undefined; return this.touch(); };

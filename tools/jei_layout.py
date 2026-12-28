@@ -12,7 +12,7 @@ from common import *
 CELLS, TABS, STATIONS, PER_PAGE, KEYS = 12, 5, 4, 3, "abcdefghijklmnopqrstuvwxyz_<"
 SAVED_COLS, SAVED_ROWS = 3, 8                              # of the saved recipes at the left edge
 SAVE = (48, 13)                                            # the longest word on the button to save, "Remover", with its edge
-COLS, ROWS, FOUND, PAGES = 6, 10, 14, 45                  # of the list; results of a search on one page; so many pages of the list can be told apart by the text field
+COLS, ROWS, FOUND, PAGES = 6, 10, 14, 10                  # of the list; results of a search on one page; so many pages of the list can be told apart by the text field
 ITEMS, SAVED = COLS * ROWS, SAVED_COLS * SAVED_ROWS
 
 
@@ -34,7 +34,7 @@ O, _o = numbered("cat", "page", "ways", tabs=TABS, stations=STATIONS, cells=CELL
 S, _s = numbered("query", "page", found=FOUND)
 OVER = max(_o, _s)
 # ---- all slots of the viewer, counted from the first one behind the machine's. names: what the text field compares with; index: the same for whole pages
-B, FIXED = numbered("book", "keys", "mine", "flag", "number", "saved_title", over=OVER, items=ITEMS, names=ITEMS)
+B, FIXED = numbered("book", "keys", "flag", "number", "saved_title", over=OVER, items=ITEMS, names=ITEMS)
 B["saved"] = FIXED                                        # then the index; how many of both there are depends on the machine, see share()
 # Where they lie in the container: the first ones at its end, the same for every machine, so that one window serves all of them. The pages stand
 # before those, counted down, and the saved recipes right behind the slots of the machine.

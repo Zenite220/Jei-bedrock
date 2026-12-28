@@ -9,7 +9,7 @@ import { FLUIDS } from "../data/fluids.js";
 import { MACHINES } from "../data/machines.js";
 import { SHAPES } from "../data/shapes.js";
 import { isShown, SHOWN } from "../core/util.js";
-import { recipesOf, cellsOf, plan, categoriesOf, lookUp, savedOf, forget, keyOf, slotOf } from "../ui/jei.js";
+import { recipesOf, cellsOf, plan, categoriesOf, lookUp, savedOf, forget, keyOf, slotOf, ownOf } from "../ui/jei.js";
 import { recipesFor } from "../ui/guide.js";
 
 const NS = "modern_industrialization:";
@@ -74,17 +74,25 @@ test("fuels, multiblocks and the reactor have their pages", async (t) => {
 });
 const ids = Object.keys(SCREENS).filter((i) => i !== "large_tank_hatch");
 for (let part = 0; part < 4; part++) test(`the viewer on every machine, part ${part + 1}`, async (t) => {
-  const p = t.player(5, 0, 7);
+  const p = t.player(5, 0, 7); let seen = 0;
   for (const name of ids.filter((_, i) => i % 4 === part)) {
     const m = t.put(5, 0, 5, name);
     empty(p); await watch(m, p);
     const box = m.screen.box, d = SCREENS[name], look = () => { const l = []; for (let i = d.n - d.jei; i < B.items; i++) l.push(i === B.flag ? "" : box.getItem(i < 0 ? d.jei + i : slotOf(d, i))?.typeId ?? ""); return l; }, was = look(), cats = categoriesOf(m.id);
     t.ok(box.size <= 256 && box.size === TAIL + B.saved && d.jei + d.saved + d.index <= TAIL, name + ": room for everything");
-    for (const k of [0, ITEMS - 1]) t.ok(id(m, String(k)) && isShown(item(m, String(k))) && isShown(box.getItem(slotOf(d, B.names + k))), `${name}: place ${k} of the list`);
+    const own = ownOf(m.id), j = m.screen.jei;
+    if (!own.length) {
+      let n = 0; for (let k = 0; k < B.saved + d.saved + d.index; k++) if (box.getItem(slotOf(d, k))) n++;
+      t.eq([n, j.all()], [0, false], name + ": no recipes, no viewer"); await shut(m); t.dim.getBlock(t.at(5, 0, 5)).setType("minecraft:air"); await wait(1); continue;
+    }
+    seen++;
+    t.ok(j.list.length > 0 && id(m, "0") && isShown(item(m, "0")) && isShown(box.getItem(slotOf(d, B.names))), `${name}: the first place of the list`);
+    for (const i of j.list) for (const g of [...j.waysOf(i, false), ...j.waysOf(i, true)]) if (!g.cat.machines.includes(m.id)) t.ok(false, `${name}: ${i} leads to ${g.cat.id}`);
+    for (const i of j.list) if (!j.waysOf(i, false).length && !j.waysOf(i, true).length) t.ok(false, `${name}: ${i} leads nowhere`);
     await press(m, "book");
     t.eq(m.screen.jei.open, "recipes", name + ": opens");
     t.ok(item(m, "flag").nameTag.includes(MARK.open + MARK.recipes), name + ": the flag says so");
-    if (cats.length) t.eq(m.screen.jei.view.groups.length, cats.filter((c) => recipesOf(c).length).length, name + ": its categories");
+    t.eq(m.screen.jei.view.groups.length, own.filter((c) => recipesOf(c).length).length, name + ": its categories");
     t.ok(Array.from({ length: O.text - O.cells }, (_, i) => id(m, O.cells + i)).filter(Boolean).length > 0, name + ": ingredients");
     t.eq(id(m, "0") !== undefined, true, name + ": the list stays");
     await press(m, O.search);
@@ -103,47 +111,50 @@ for (let part = 0; part < 4; part++) test(`the viewer on every machine, part ${p
   }
 });
 test("list, pages, tabs, uses", async (t) => {
-  const p = t.player(5, 0, 7), m = t.put(5, 0, 5, "electric_compressor");
+  const p = t.player(5, 0, 7), m = t.put(5, 0, 5, "assembler");
   empty(p); await watch(m, p);
   const j = m.screen.jei;
-  t.ok(j.list.length > 1200 && j.pages > 20, `${j.list.length} items`);
+  t.ok(j.list.length > 200 && j.pages > 3 && j.list.every((i) => recipesOf(categoriesOf(m.id)[0]).some((r) => r.out.some((o) => o[0] === i))), `only what the machine makes: ${j.list.length}`);
   t.ok(item(m, "number").nameTag.includes(`1/${j.pages}`), "page number");
   const first = id(m, "0");
   await press(m, "next"); t.eq(j.page, 1, "next page"); t.ok(id(m, "0") !== first, "other items");
   await press(m, "prev"); await press(m, "prev"); t.eq(j.page, j.pages - 1, "from the first back to the last");
   await press(m, "next"); t.eq(id(m, "0"), first, "and forward again");
-  await press(m, "mine");
-  t.ok(j.list.length > 40 && j.list.length < 200 && item(m, "mine").nameTag.includes(MARK.lit), `only what the machine makes: ${j.list.length}`);
-  const made0 = id(m, "0");
   await press(m, "0");
-  t.eq([j.open, j.view.id, j.view.use], ["recipes", made0, false], "a click shows how it is made");
-  t.ok(j.group.cat.machines.includes(m.id), "in this machine first");
-  t.ok(j.group.list.every((r) => r.out.some((o) => o[0] === made0)), "only recipes that make it");
-  await press(m, O.ways); t.eq(j.view.use, true, "its uses");
-  await press(m, O.back); t.eq(j.view.use, false, "back");
+  t.eq([j.open, j.view.id, j.view.use], ["recipes", j.list[0], false], "a click shows how it is made");
+  t.ok(j.group.list.every((r) => r.out.some((o) => o[0] === j.list[0])), "only recipes that make it");
+  t.eq([id(m, O.stations) !== undefined, id(m, O.stations + 1)], [true, undefined], "no other machine stands beside it");
+  const back = j.view.id, strange = [...Array(O.text - O.cells).keys()].find((k) => j.cells[k] && !j.waysOf(j.cells[k], false).length);
+  if (strange !== undefined) { await press(m, O.cells + strange); t.eq(j.view.id, back, "an ingredient this machine does not make leads nowhere"); }
   await press(m, O.close);
-  await press(m, "0", { shift: true }); t.eq([j.open, j.view.use], ["recipes", true], "the other mouse button shows the uses");
-  await press(m, O.close);
-  await press(m, "book");
-  const g = j.group.list.length, per = LAYS[j.group.cat.lay].per;
-  t.ok(item(m, O.page).nameTag.includes(`1/${Math.ceil(g / per)}`), "pages of the category");
-  await press(m, O.page_next); t.eq(j.view.page, 1, "next"); await press(m, O.page_prev); await press(m, O.page_prev); t.eq(j.view.page, Math.ceil(g / per) - 1, "round");
-  await press(m, O.cat_next); t.eq([j.view.tab, j.view.page], [1, 0], "next category");
-  await press(m, O.tabs + 2); t.eq(j.view.tab, 2, "a tab");
-  t.ok(lore(m, O.tabs + 2).includes(MARK.lit) && !lore(m, O.tabs).includes(MARK.lit), "it is lit");
-  t.ok(/^§r[\d.k]+ BE\/t$/.test(item(m, O.text).nameTag) && /\d sec"/.test(lore(m, O.text)), "energy and time " + item(m, O.text).nameTag + lore(m, O.text));
-  const made = id(m, O.cells);
-  await press(m, O.cells); t.eq(j.view.id, made, "an ingredient leads to its recipes");
-  await press(m, O.close);
-  // the arrow of the machine
-  await press2(m, "progress"); t.eq([j.open, j.view.id], ["recipes", undefined], "a click on the arrow shows all recipes");
-  show(m, "jei_compressor");
-  // the next machine begins where this one ended, as in Java
-  const page = j.page; await shut(m);
-  const n = t.put(9, 0, 5, "bronze_boiler"); await watch(n, p);
-  t.eq([page, n.screen.jei.page, n.screen.jei.mine], [0, 0, false], "a boiler makes nothing, so it lists all items");
-  await press(n, "next"); await press(n, "next"); await shut(n); await watch(n, p);
-  t.eq(n.screen.jei.page, 2, "the page is remembered");
+  const both = j.list.findIndex((i) => j.waysOf(i, true).length), one = j.list.findIndex((i) => !j.waysOf(i, true).length);
+  j.look(j.list[one], false); await wait(2); t.eq(!!item(m, O.ways), false, "no switch to uses that are not there"); await press(m, O.close);
+  j.look(j.list[both], false); await wait(2); await press(m, O.ways); t.eq(j.view.use, true, "its uses, in this machine");
+  t.ok(j.view.groups.every((g) => g.cat.machines.includes(m.id)), "nothing of others");
+  await press(m, O.back); t.eq(j.view.use, false, "back"); await press(m, O.close);
+  j.page = Math.floor(both / ITEMS); j.touch(); await wait(2);
+  await press(m, String(both % ITEMS), { shift: true }); t.eq([j.open, j.view.use], ["recipes", true], "the other mouse button shows the uses");
+  await press(m, O.close); await shut(m);
+  // several categories
+  const c = t.put(9, 0, 5, "electric_compressor"); await watch(c, p); const v = c.screen.jei;
+  await press(c, "book");
+  const g = v.group.list.length, per = LAYS[v.group.cat.lay].per;
+  t.ok(item(c, O.page).nameTag.includes(`1/${Math.ceil(g / per)}`), "pages of the category");
+  await press(c, O.page_next); t.eq(v.view.page, 1, "next"); await press(c, O.page_prev); await press(c, O.page_prev); t.eq(v.view.page, Math.ceil(g / per) - 1, "round");
+  await press(c, O.cat_next); t.eq([v.view.tab, v.view.page], [1, 0], "next category");
+  await press(c, O.tabs + 2); t.eq(v.view.tab, 2, "a tab");
+  t.ok(lore(c, O.tabs + 2).includes(MARK.lit) && !lore(c, O.tabs).includes(MARK.lit), "it is lit");
+  t.ok(/^§r[\d.k]+ BE\/t$/.test(item(c, O.text).nameTag) && /\d sec"/.test(lore(c, O.text)), "energy and time " + item(c, O.text).nameTag + lore(c, O.text));
+  await press(c, O.close);
+  await press2(c, "progress"); t.eq([v.open, v.view.id], ["recipes", undefined], "a click on the arrow shows all recipes");
+  show(c, "jei_compressor"); await press(c, O.close);
+  // the page belongs to the machine
+  await press(c, "next"); await shut(c); await watch(c, p); t.eq(c.screen.jei.page, 1, "the page is remembered"); await shut(c);
+  await watch(m, p); t.eq(m.screen.jei.page, 0, "another machine begins at its first");
+  // what makes nothing shows what it burns
+  await shut(m); const n = t.put(1, 0, 5, "mv_diesel_generator"); await watch(n, p);
+  t.ok(n.screen.jei.list.includes(NS + "diesel") && n.screen.jei.list.every((i) => FLUIDS[i]), "fuels: " + n.screen.jei.list.length);
+  await press(n, "0"); t.eq([n.screen.jei.open, n.screen.jei.group.cat.id], ["recipes", "fluid_fuels"], "a fuel");
 });
 async function press2(m, kind) { const i = where(m, kind), box = m.screen.box, p = [...m.viewers.values()][0], s = box.getItem(i); box.setItem(i, undefined); p.dimension.spawnItem(s, p.getHeadLocation()); await wait(3); }
 test("the text field: every item can be found by its words, every page says what it holds", async (t) => {
@@ -157,27 +168,27 @@ test("the text field: every item can be found by its words, every page says what
     t.eq([w.includes(MARK.ahead), w.includes(MARK.behind)], [q > j.page, q < j.page], `page ${q}: on which side`);
     for (const i of j.list.slice(q * ITEMS, (q + 1) * ITEMS)) t.ok(w.includes(i.split(":")[1].split("_").at(-1).slice(0, 3)) || w.length > 500, `${i} on page ${q}`);
   }
-  t.eq(words(B.saved + d.saved + j.pages), undefined, "no page too many");
-  const i = slotOf(d, B.saved + d.saved + 5), had = box.getItem(i); box.setItem(i, undefined); p.dimension.spawnItem(had, p.getHeadLocation()); await wait(4);
-  t.eq(j.page, 5, "a page can be pressed"); await wait(30);
-  t.eq([words(B.saved + d.saved + 4).includes(MARK.behind), words(B.saved + d.saved + 6).includes(MARK.ahead)], [true, true], "the sides follow");
+  t.ok(j.pages > 2, "pages"); t.eq(words(B.saved + d.saved + j.pages), undefined, "no page too many");
+  const i = slotOf(d, B.saved + d.saved + 1), had = box.getItem(i); box.setItem(i, undefined); p.dimension.spawnItem(had, p.getHeadLocation()); await wait(4);
+  t.eq(j.page, 1, "a page can be pressed"); await wait(30);
+  t.eq([words(B.saved + d.saved).includes(MARK.behind), words(B.saved + d.saved + 2).includes(MARK.ahead)], [true, true], "the sides follow");
   show(m, "jei_page6");
 });
 test("search with letters", async (t) => {
-  const p = t.player(5, 0, 7), m = t.put(5, 0, 5, "electric_macerator");
+  const p = t.player(5, 0, 7), m = t.put(5, 0, 5, "electric_compressor");
   empty(p); await watch(m, p);
   const j = m.screen.jei, key = (c) => press(m, S.keys + KEYS.indexOf(c));
   await press(m, "keys"); t.eq(j.open, "search", "opens");
-  for (const c of "titanium") await key(c);
-  t.eq(j.query, "titanium", "typed"); t.ok(item(m, S.query).nameTag.includes("titanium_"), "shown");
-  t.ok(j.found.length > 10 && id(m, S.found).includes("titanium"), `${j.found.length} found: ${id(m, S.found)}`);
+  for (const c of "plate") await key(c);
+  t.eq(j.query, "plate", "typed"); t.ok(item(m, S.query).nameTag.includes("plate_"), "shown");
+  t.ok(j.found.length > 10 && id(m, S.found).includes("plate"), `${j.found.length} found: ${id(m, S.found)}`);
   show(m, "jei_search");
-  await key("<"); t.eq(j.query, "titaniu", "one letter back");
+  await key("<"); t.eq(j.query, "plat", "one letter back");
   await press(m, S.page_next); t.eq(j.fpage, 1, "next page");
   const hit = id(m, S.found + 1);
   await press(m, S.found + 1); t.eq([j.open, j.view.id], ["recipes", hit], "a find leads to its recipes");
   await press(m, O.back); t.eq(j.open, "search", "back to the search");
-  for (let i = 0; i < 8; i++) await key("<");
+  for (let i = 0; i < 6; i++) await key("<");
   t.eq([j.query, j.found], ["", undefined], "nothing typed");
   for (const c of "qxqx") j.type(c);
   await wait(2); t.eq(j.found.length, 0, "nothing found"); show(m, "jei_empty");
@@ -328,10 +339,11 @@ test("saved recipes", async (t) => {
   t.eq([j.open, total(p)], [undefined, 0], "+ moves the items in");
   // kept with the player: another machine, and after they were away
   await shut(m); forget(p.id);
-  const n = t.put(9, 0, 5, "bronze_boiler"); await watch(n, p);
-  t.eq(id(n, "saved"), "modern_industrialization:" + id(n, "saved").split(":")[1], "in every machine");
+  const w = t.put(1, 0, 5, "electric_wiremill"); await watch(w, p); t.ok(!item(w, "saved") && !item(w, "saved_title"), "not in a machine that does not make it"); await shut(w);
+  const n = t.put(9, 0, 5, "assembler"); await watch(n, p);
+  t.ok(item(n, "saved"), "in every machine of the kind");
   await press(n, "saved");
-  t.ok(n.screen.jei.open === "recipes" && !item(n, O.plus + at_), "no + where it cannot be made");
+  t.ok(n.screen.jei.open === "recipes" && item(n, O.plus + at_), "opens there too");
   await press(n, O.save + at_);
   t.eq([keys().length, !!item(n, "saved"), !!item(n, "saved_title")], [0, false, false], "removed");
   t.ok(!item(n, O.save + at_).nameTag.includes(MARK.lit), "can be saved again");
@@ -360,7 +372,7 @@ test("every recipe can be saved and found again", async (t) => {
   j.close();
 });
 test("other pages for the pictures", async (t) => {
-  const shots = [["assembler", "electric_quarry", false], ["distillation_tower", "crude_oil", true], ["nuclear_reactor", "uranium_fuel_rod", true], ["bronze_furnace", "bronze_ingot", false], ["steel_mixer", "bronze_dust", false], ["electric_macerator", "diesel", true], ["electric_macerator", "iron_plate", false]];
+  const shots = [["assembler", "electronic_circuit", false], ["distillation_tower", "crude_oil", true], ["nuclear_reactor", "uranium_fuel_rod", true], ["bronze_furnace", "bronze_ingot", false], ["steel_mixer", "bronze_dust", false], ["mv_diesel_generator", "diesel", true], ["electric_compressor", "iron_plate", false]];
   const p = t.player(5, 0, 7);
   for (const [n, [name, i, use]] of shots.entries()) {
     const m = t.put(5, 0, 5, name);

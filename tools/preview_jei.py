@@ -9,6 +9,7 @@ import sys
 
 ARGS = sys.argv[2:]
 sys.argv = [sys.argv[0], sys.argv[1], ARGS[0] if ARGS else "600x270", *ARGS[1:2]]
+import jei_layout
 import preview_guide as G
 from preview_ui import *
 
@@ -59,6 +60,8 @@ def full(key, o, env):
     while ref.startswith(NSP + "."):
         b, v = DEFS[ref.split(".")[1]]
         o, ref = {**v, **o}, b
+    if o.get("factory", {}).get("control_name", "").startswith(NSP + "."):       # made on demand (lazy in common.py): drawn when its test is true
+        o = {**{k: v for k, v in o.items() if k != "factory"}, "type": "panel", "controls": [{f"made@{o['factory']['control_name']}": {}}]}
     val = lambda v: env.get(v, v) if isinstance(v, str) else [val(x) for x in v] if isinstance(v, list) and not any(isinstance(x, dict) for x in v) else v
     own = {k.split("|")[0]: val(v) for k, v in sorted(o.items(), key=lambda j: "|" not in j[0]) if k.startswith("$") and not ("|" in k and k.split("|")[0] in env)}
     env = {**env, **own}
@@ -86,7 +89,7 @@ def picture(machine, slots):
     base = draw(machine, slots, back=(0, 0, 0, 0))
     canvas = Image.new("RGBA", (W * 2, H * 2), (70, 80, 70, 255))
     x, y = (W - size[0]) // 2 + l["$shift"][0], (H - size[1]) // 2 + l["$shift"][1]
-    if "§5§0" not in rows[l["$j_flag0"]][0]:
+    if "§5§0" not in rows[jei_layout.fixed("flag")][0]:
         part = Image.new("RGBA", canvas.size)
         part.paste(base.resize((base.width * 2, base.height * 2), 0), ((x - 140) * 2, (y - 5) * 2))
         canvas.alpha_composite(part)

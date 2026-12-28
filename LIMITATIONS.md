@@ -148,34 +148,16 @@ It stands at the right edge of the screen, 6 columns by 10 rows, and stays there
 
 | JEI in Java | Here |
 |---|---|
-| All items of the game in the list | All items that have a recipe or a use, those of this mod first: 27 pages of 60. Items without either are not listed |
+| All items of the game in the list | Only what the open machine makes, or burns if it is a generator, since 1.22.0 (wanted so). Its recipes lead to nothing that other machines do; the guidebook has a page for the recipes and uses of every item |
 | Typing in a text field shows all matches together | The field filters the page that is open, because the script never learns what is typed. The two arrows then lead to the next page with a match. The button with the keyboard opens a search with letters on the screen, which shows all matches together |
 | Everybody has a viewer of their own | The page and the open recipe count for everybody at the same machine; the text field is your own |
 | + of this mod locks the slots of the machine | + moves the items, as it does for other machines. While the lock mode is on, it locks the slots as in Java |
-| + in crafting tables and other screens of the game | Only in the machines of this add-on, see below |
+| JEI in the inventory, on crafting tables and other screens of the game | None since 1.22.0; the recipe book of the game shows the crafting recipes |
 | Bookmarks, recipe trees, cheating items in | None |
 
 Saved recipes (the bookmarks of JEI) stand at the left edge of the machine screens, up to 24 on a page and 240 for each player. JEI also saves single items and lets them be dragged and sorted; here recipes are saved, in the order they were tapped. If several players look into one machine, the list of the first one shows.
 
-The game saves the slots of an entity with one byte for the number, and a click very likely names its slot the same way. So no machine screen has more than 256 slots since 1.16.0. Where a machine needs many for itself, the viewer has fewer: 15 saved recipes on a page in the Assembler, 6 in the nuclear reactor, where the arrows also jump only to matches on the first 14 pages of a text search.
-
-#### The recipe viewer on the screens of the game
-
-Inventory, chests, furnaces, crafting table and all other containers have the same list since 1.14.0. A script can neither see nor change these screens, so there the viewer is part of the interface alone:
-
-| JEI in Java, and on the machines of this port | On the screens of the game |
-|---|---|
-| All items | The 901 of this mod, on 16 pages. Vanilla items are in the list of the machines |
-| Recipes and uses are separate, every one is shown | One page to scroll: up to 6 recipes, then up to 24 things the item is used for. The machines show all of them |
-| A click on an item in a recipe leads on | The recipes are pictures with places that show the names; look the item up in the list. A tap on the machine does lead on, to everything made in it |
-| The machine's recipes: back to the item you came from | The arrow at the side of the window |
-| Turning the page of the list keeps the recipe open | It closes the recipe: since 1.17.0 a page and its recipes exist only while they are shown |
-| + puts the items into the grid | Not possible, a script would have to move them |
-| Bookmarks | Not possible, the interface can store nothing and tells no script what was tapped. On the machines recipes can be saved |
-| Search shows all matches | It searches all pages at once, by English and Portuguese names. Six columns fill up on their own, and only ten rows show, so very common words ("dust") do not show every match |
-| Esc in a recipe goes back to the screen | The X does; Esc closes everything |
-
-The viewer is not drawn on the machine screens of the PneumaticCraft and Mekanism add-ons, which have their own. Mekanism also has its own in the inventory and on the crafting table: both lists show there, because an interface cannot ask which add-ons are in the world. The small book in the corner hides this one; the optional resource pack `Modern_Industrialization_Mekanism_List.mcpack`, above the main one in the list, leaves those two screens to Mekanism for good. Screens of other add-ons that are based on a chest get it, unless their name starts with `entity.`. An add-on that replaces the same screens of the game and stands above this one in the list hides it. A plain chest that somebody renames to exactly the name of a PneumaticCraft machine ("Air Compressor") opens empty in a world without that add-on; its items stay.
+The game saves the slots of an entity with one byte for the number, and a click very likely names its slot the same way. So no machine screen has more than 256 slots since 1.16.0. Where a machine needs many for itself, the viewer has fewer: 15 saved recipes on a page in the Assembler, 6 in the nuclear reactor.
 
 If the screens look wrong after a game update, the machines still work: details, tanks and settings are on the screen with details, which uses other files.
 
@@ -343,7 +325,7 @@ No game client could run here, and the free client library for tests cannot use 
 4. Five vanilla sound names that could not be confirmed on the server (marked in the checklist).
 5. Animation speed of the 165 animated block textures.
 6. **Machine screens, the first thing to look at.** The contents of all 108 were checked on the server and some were drawn off-line from the same files, but whether the client accepts the JSON UI, how clicks feel, tooltips, touch and controller are unconfirmed, except that the screens open and are laid out as intended on a phone (a player's picture of the Assembler). Names of touched items show since 1.8.1 (a player's picture). The way buttons work since 1.3.2, by dropping the item under them, works for that player in another add-on; in this one it is unconfirmed. The same goes for the hints on empty slots and for telling a shift click from an item put down with the pointer. Pipes, hammer, recipes, search, advancements and details, new in 1.9.0: opened and driven on the server and drawn off-line, not seen in the game. The line to type in the search needs a look first, because it could not be drawn off-line.
-   The list in the inventory and on the crafting table shows, and a recipe takes the place of the screen (a player's pictures of 1.14.1). New in 1.15.0 and the first thing to try: turning the pages of the list, whether the X brings the screen back, a tap on the machine beside a recipe and the arrows of its pages, the names on items in a recipe, whether the search field filters, and how fast the inventory opens. The viewer has about 51,000 parts now, 1.14.1 had 6,600; the one of the Mekanism add-on has 153,000.
+   The list beside a machine: turning its pages, a tap on an item, the arrows of a recipe, whether the text field filters.
    New in 1.17.0: the list, the recipes, the search, the guidebook and the manual in the pause menu are made by the interface only when they are shown (a `stack_panel` with a `factory` and `#collection_length`, as the Bedrock Wiki describes it; the game itself has no example with a binding of the kind used here). If one of them stays empty, that is the place to look, and 1.16.0 still has everything ready from the start.
    New in 1.16.0: whether + answers in the Assembler, whether Save and Remove answer, and whether the list at the left edge is free of the notch of a phone.
    New in 1.13.0: whether the button "Open" shows on touch, whether it opens at once, whether the list at the right edge is complete, and whether the text field filters.

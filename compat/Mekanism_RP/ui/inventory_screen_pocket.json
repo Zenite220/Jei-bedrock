@@ -1,9 +1,0 @@
-{
-  "namespace": "crafting_pocket",
-  "inventory_screen_pocket": {
-    "$screen_content": "crafting_pocket.recipe_inventory_screen_content_pocket"
-  },
-  "crafting_screen_pocket": {
-    "$screen_content": "crafting_pocket.recipe_inventory_screen_content_pocket"
-  }
-}

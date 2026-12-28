@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Packs BP/ and RP/ with licence, attribution and guide into dist/Modern_Industrialization_Complete.mcaddon, and
-compat/Mekanism_RP into dist/Modern_Industrialization_Mekanism_List.mcpack (see tools/build_compat.py).
+"""Packs BP/ and RP/ with licence, attribution and guide into dist/Modern_Industrialization_Complete.mcaddon.
 
 What the game never asks for stays out of the archives: pictures and texts of the Java mod that nothing here shows (they are kept in RP/,
 because the checklist compares them with the jar), and the blanks in the JSON files. build/packed/ holds what was packed, for the tests
@@ -70,7 +69,6 @@ gone = unused()
 print("left out because nothing uses it:", len(gone[0]), "pictures,", len(gone[1]) + len(gone[2]), "names of textures,", len(gone[3]), "texts")
 slim("BP", OUT + "/BP")
 slim("RP", OUT + "/RP", gone)
-slim("compat/Mekanism_RP", OUT + "/compat/Mekanism_RP")
 asked = "".join(open(f, encoding="utf-8").read() for f in glob.glob(OUT + "/?P/**/*.js*", recursive=True) if "/recipes/" not in f)
 lost = [p for p in set(re.findall(r"textures/[\w/.\-]+", asked)) if os.path.exists(f"{ROOT}/RP/{p}.png") and not os.path.exists(f"{OUT}/RP/{p}.png")]
 assert not lost, lost[:9]
@@ -100,4 +98,3 @@ def pack(name, folders, kind="mcaddon"):
 
 
 pack("Modern_Industrialization_Complete", {"BP": "MI_BP/", "RP": "MI_RP/"})
-pack("Modern_Industrialization_Mekanism_List", {"compat/Mekanism_RP": ""}, "mcpack")

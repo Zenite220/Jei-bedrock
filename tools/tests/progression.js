@@ -165,7 +165,7 @@ test("4 medium voltage: quartz to silicon and aluminium dust to ingots in the el
 });
 
 test("5 oil: drilled, distilled, cleaned, blended to diesel, which a medium voltage generator burns for the promised energy", async (t) => {
-  const s = new Stock(t, { aluminum_drill: 1, crude_oil: 1000 });
+  const s = new Stock(t, { aluminum_drill: 2, crude_oil: 1000 });                       // a drill breaks in one of 25 runs
   const rig = await mb(t, "oil_drilling_rig", ["mv_energy_input_hatch", "steel_item_input_hatch", "steel_fluid_output_hatch"], 0, [12, 6, 6]);
   await electric(t, s, rig, [["oil/crude_oil", { times: 2 }]]); t.eq(s.get("crude_oil"), 2000, "two times half a bucket");
   const d = single(t, 0, 0, "distillery"), cr = single(t, 2, 0, "chemical_reactor", 1), mx = single(t, 4, 0, "electric_mixer");

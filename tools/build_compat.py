@@ -3,7 +3,7 @@
 dusts..., Mekanism's own recipes with the items of this port, and a stonecutter swap between the twins of both mods) and BP/recipes/with_ae2 (ME wires).
 The game itself leaves out a recipe whose items the world does not have, so they are there exactly when the other add-on is. It also writes a line
 about each into the content log, which only shows for people who have switched that on.
-And compat/Mekanism_RP, a small resource pack that leaves the recipe list in the inventory to Mekanism. Run after tools/build_bp.py."""
+Run after tools/build_bp.py."""
 import glob
 import json
 import os
@@ -99,17 +99,6 @@ for t, theirs in MEK["tags"].items():
                 for x, y in ((a, b), (b, a)):
                     put(f"swap_{x}", "recipe_shapeless", {"ingredients": [{"item": x}], "result": {"item": y, "count": 1}}, "stonecutter")
                     swaps += 1
-main, RP_ID = load(f"{ROOT}/BP/manifest.json"), "5d0f8a57-93c1-4d2e-8f6b-1c7be4a90d32"
-V = main["header"]["version"]
-# ---- Mekanism has a recipe viewer of its own in the inventory and on the crafting table, at the same edge. There is no room for two, so this port's stays away there
-RES = ROOT + "/compat/Mekanism_RP"
-shutil.rmtree(RES, ignore_errors=True)
-os.makedirs(RES + "/ui")
-for f, space, end in (("inventory_screen", "crafting", ""), ("inventory_screen_pocket", "crafting_pocket", "_pocket")):
-    json.dump({"namespace": space, **{x + end: {"$screen_content": f"{space}.recipe_inventory_screen_content{end}"} for x in ("inventory_screen", "crafting_screen")}}, open(f"{RES}/ui/{f}.json", "w"), indent=2)
-json.dump({"format_version": 2, "header": {"name": "MI: one list with Mekanism", "description": "Only for worlds with Mekanism, and only if two recipe lists show in the inventory: leaves that place to the one of Mekanism.", "uuid": RP_ID, "version": V, "min_engine_version": main["header"]["min_engine_version"]},
-           "modules": [{"type": "resources", "uuid": "c2f7be10-4a6d-47d8-b3a5-7e90d1f4682c", "version": V}], "metadata": main["metadata"]}, open(RES + "/manifest.json", "w"), indent=2)
-shutil.copyfile(f"{ROOT}/BP/pack_icon.png", RES + "/pack_icon.png")
 # ---- for worlds with the port of Applied Energistics 2: ME wires on the crafting table
 AE, AEP = load(f"{DATA}/ae2.json"), ROOT + "/BP/recipes/with_ae2"
 shutil.rmtree(AEP, ignore_errors=True)

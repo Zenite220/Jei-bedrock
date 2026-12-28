@@ -76,17 +76,16 @@ Look at the machine and press the button **Open** (on a computer, right-click). 
 * With locked outputs an {assembler} can run up to 3 recipes without mixing them.
 
 [jei] Recipes in the machine (JEI)
-At the right edge of every machine screen is the list of items, like JEI in Java. It shows the recipes and puts the ingredients into the machine with one tap.
-> **List:** tap an item to see how it is made. On a computer the right mouse button (or Shift-click) shows what it is used for. The arrows above turn the page.
+At the right edge of each machine screen is the list of what it makes, like JEI in Java. It shows the recipes of the machine and puts the ingredients in with one tap.
+> **List:** each machine shows only its own items. Fuel generators show what they burn. Tap an item to see how the machine makes it. The arrows above turn the page.
 > **Text field:** type the name of an item; what does not match disappears from the page. The arrows above then jump to the pages that hold what you typed. Delete the text to go back.
 > **Keyboard:** a search with letters on the screen. It shows everything it finds at once, by English or Portuguese names.
-> **Funnel:** shows only what this machine makes; tap it again for all items.
 > **Book, or the arrow of the machine:** shows all recipes of that machine.
-> **In a recipe:** the tabs above are the kinds of machines, the column at the left shows what can make the recipe, and a tap on any item leads to its own recipe. The bent arrow goes back, the grid switches between recipes and uses, the X closes.
+> **In a recipe:** the tabs above are the kinds of recipes of this machine. A tap on an ingredient that it makes too leads to its recipe. The bent arrow goes back, the grid switches between recipes and uses, the X closes.
 > **+ button:** puts the items you carry into the machine, for one recipe with each tap. On a computer Shift-click puts in as many as possible. Buckets and tanks with the right fluid are emptied into the machine too.
-> **Save:** keeps the recipe in the list "Saved" at the left edge of the screen. It is yours and shows in all machines. Tap a saved item to open its recipe; in the right machine the + is there. The button "Remove" takes it off the list.
+> **Save:** keeps the recipe in the list "Saved" at the left edge of the screen. It is yours and shows in the machines that make the recipe. Tap a saved item to open it. The button "Remove" takes it off the list.
 > **Gray +:** something is missing. Tap it and what is missing turns red; nothing leaves your inventory.
-> **In the inventory, chests, furnaces, the crafting table and other blocks of the game:** the same list is at the right, with the items of this add-on. Tap an item: the screen below closes and its recipes appear, and at the end "Used to make". Tap the machine beside a recipe to see everything made in it; the arrows above turn the page. With a finger or the mouse on an item of a recipe its name shows. The X goes back to the screen; turning the page of the list also closes the recipe. The small book in the corner hides or shows the list. There is no + and no Save there: the game does not allow it.
+* Chests, tanks, boilers and other blocks without recipes have no list.
 * In multiblocks the + uses the input hatches, and only with the structure complete.
 * While the padlock is on, the + locks the machine's slots for the recipe, as in Java, instead of moving the items.
 
@@ -852,7 +851,6 @@ This add-on works on its own. If there are others in the same world, it works to
 No extra pack is needed. Ingots, dusts, nuggets, ores and blocks of both count as equal, and energy goes both ways.
 > Pipes and cables from here serve the machines there. Fluids stay separate.
 > On the crafting table, the recipes of both take the items of the other. The stonecutter swaps equal items, one for one.
-* If two recipe lists show in the inventory, the small book in the corner hides the one from here.
 [ae2] With AE2 (Project Energistics)
 Just have both in the world. Then there are **ME wires**, made in the {assembler}, or on the crafting table.
 > A placed ME wire becomes a real cable of the ME network and shares its block with up to two pipes or cables from here.

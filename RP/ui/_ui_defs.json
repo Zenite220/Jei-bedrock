@@ -3,7 +3,6 @@
     "ui/mi/machine_screens.json",
     "ui/mi/guide.json",
     "ui/mi/panel.json",
-    "ui/mi/book.json",
-    "ui/mi/jei.json"
+    "ui/mi/book.json"
   ]
 }

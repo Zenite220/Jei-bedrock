@@ -180,10 +180,10 @@ test("all pictures stolen at once, dropped, or thrown singly", async (t) => {
 });
 test("a picture put into an input slot in the same tick is no ingredient", async (t) => {
   const m = t.put(5, 0, 5, "electric_macerator"), p = t.player(5, 0, 8); await wait(2); empty(p); await view(p, m); m.eu = m.capacity(); const j = m.screen.jei;
-  let i = -1; for (let q = 0; q < j.pages && i < 0; q++) { j.page = q; j.touch(); await wait(1); const k = j.list.slice(q * ITEMS, (q + 1) * ITEMS).indexOf("minecraft:gold_ingot"); if (k >= 0) i = at(m, B.items + k); }
-  const s = m.cont.getItem(i); t.eq([s.typeId, isShown(s)], ["minecraft:gold_ingot", true], "the picture"); m.cont.setItem(i, undefined); m.cont.setItem(0, s); pointer(m, s.typeId);
+  let i = -1; for (let q = 0; q < j.pages && i < 0; q++) { j.page = q; j.touch(); await wait(1); const k = j.list.slice(q * ITEMS, (q + 1) * ITEMS).indexOf("minecraft:gravel"); if (k >= 0) i = at(m, B.items + k); }
+  const s = m.cont.getItem(i); t.eq([s.typeId, isShown(s)], ["minecraft:gravel", true], "the picture"); m.cont.setItem(i, undefined); m.cont.setItem(0, s); pointer(m, s.typeId);
   for (let k = 0; k < 300 && !m.counts[1]; k++) { m.eu = m.capacity(); await wait(1); }
-  log("INFO picture of a gold ingot in the input made", m.types[1], m.counts[1]); t.eq([m.types[1], m.counts[1]], ["", 0], "made out of a picture");
+  log("INFO picture of gravel in the input made", m.types[1], m.counts[1]); t.eq([m.types[1], m.counts[1]], ["", 0], "made out of a picture");
 });
 test("a picture of an upgrade put into the upgrade slot in the same tick is no upgrade", async (t) => {
   const m = t.put(5, 0, 5, "electric_macerator"), p = t.player(5, 0, 8); await wait(2); empty(p); await view(p, m);
@@ -280,7 +280,7 @@ test("bookmarks: 240 at most, kept after leaving, none of them too long to save"
   for (let i = 0; i < 240; i++) { t.ok(save(uniq[i]) !== false, "saved " + i); if (i % 20 === 0) await wait(1); }
   t.eq(save(uniq[240]), false, "the 241st is refused"); const want = savedOf(p).join(); log("INFO 240 longest keys take", JSON.stringify(savedOf(p)).length);
   await shut(m); forget(p.id); await wait(1); t.eq([savedOf(p).join() === want, savedOf(p).length], [true, 240], "read again from the player");
-  await view(p, m); const places = SCREENS.assembler.saved; t.eq(m.screen.jei.spages, Math.ceil(240 / places), "pages"); m.screen.jei.press(B.saved_prev, { player: p }); await wait(2); t.eq(m.screen.jei.spage, Math.ceil(240 / places) - 1, "back from the first to the last");
+  await view(p, m); const places = SCREENS.assembler.saved, own = categoriesOf(m.id), pages = Math.ceil(uniq.slice(0, 240).filter((x) => own.includes(x[0])).length / places); t.eq([m.screen.jei.spages, pages > 1], [pages, true], "pages: only of this machine"); m.screen.jei.press(B.saved_prev, { player: p }); await wait(2); t.eq(m.screen.jei.spage, pages - 1, "back from the first to the last");
   save(uniq[239]); await wait(2); t.eq(savedOf(p).length, 239, "taken off"); t.eq(m.screen.jei.saved.every(Boolean), true, "no hole");
 });
 test("bookmarks and items of a player who leaves and comes back", async (t) => {

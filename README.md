@@ -105,6 +105,7 @@ The scripts in `BP/scripts/` outside `data/` are written by hand. Their tests ru
 BDS=/path/to/bedrock-server python3 tools/tests/run_bds.py            # all suites, in parallel
 BDS=/path/to/bedrock-server python3 tools/tests/run_bds.py perf.js    # load test, run it alone
 BDS=/path/to/bedrock-server PNEUMATIC=/path/to/unpacked/addon python3 tools/tests/run_bds.py pneumatic.js   # with another add-on; MEKANISM= for mekanism.js, AE2= for ae2.js, ae2_crafting.js and ae2_persist.js:2, PIPEZ= for pipez.js and pipez_persist.js:2
+BDS=/path/to/bedrock-server python3 tools/world/build_world.py   # a flat showcase world with every machine, multiblock, block and item -> dist/*.mcworld
 BDS=/path/to/bedrock-server python3 tools/tests/upgrade_bds.py OLD_BP OLD_RP   # a world made with an older release
 BDS=/path/to/bedrock-server python3 tools/tests/run_bds.py preview.js; python3 tools/preview_ui.py   # pictures of some screens, drawn without the game
 BDS=/path/to/bedrock-server python3 tools/tests/run_bds.py jei.js; python3 tools/preview_jei.py FONT.png 600x270 pt_BR   # the same for the recipe viewer beside the machines

@@ -57,11 +57,10 @@ G.seen = seen
 def full(key, o, env):
     """The control with everything it is based on, and the variables of those around it filled in."""
     name, _, ref = key.partition("@")
+    ref = env.get(ref, ref)
     while ref.startswith(NSP + "."):
         b, v = DEFS[ref.split(".")[1]]
         o, ref = {**v, **o}, b
-    if o.get("factory", {}).get("control_name", "").startswith(NSP + "."):       # made on demand (lazy in common.py): drawn when its test is true
-        o = {**{k: v for k, v in o.items() if k != "factory"}, "type": "panel", "controls": [{f"made@{o['factory']['control_name']}": {}}]}
     val = lambda v: env.get(v, v) if isinstance(v, str) else [val(x) for x in v] if isinstance(v, list) and not any(isinstance(x, dict) for x in v) else v
     own = {k.split("|")[0]: val(v) for k, v in sorted(o.items(), key=lambda j: "|" not in j[0]) if k.startswith("$") and not ("|" in k and k.split("|")[0] in env)}
     env = {**env, **own}

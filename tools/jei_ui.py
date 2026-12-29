@@ -146,6 +146,17 @@ CATS, LAYS, KINDS = [], [], {}
 SIDE = {"left": "top_left", "center": "top_middle", "right": "top_right"}      # labels are far wider than any text: a second line would push the others down
 
 
+def page_set(m):
+    """The layouts that the recipes of a machine need."""
+    cats, _, kinds = J.categories()
+    mine = [c for c in cats if m in c[4]]
+    more = {i for c in mine for k, i in kinds.items() if k.split("_")[0] + "_interaction" == c[0]}
+    return tuple(sorted({c[7] for c in mine} | more))
+
+
+pages_name = lambda lays: "j_pages_" + "_".join(map(str, lays))
+
+
 def add(controls, at_slot, button, mappings, save, tools, NSP):
     """The parts every screen shares. What is different, the numbers of the slots, comes in variables."""
     CATS[:], LAYS[:], k = J.categories()
@@ -187,7 +198,7 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
     def later(name, controls_, bindings):
         """Something that is made only when its slot says so: name -> how it stands there. The last binding is the test."""
         controls[name] = {"type": "panel", **ALL, "controls": controls_}
-        return lazy(f"{NSP}.{name}", bindings[:-1], bindings[-1]["source_property_name"])
+        return when_true(f"{NSP}.{name}", bindings[:-1], bindings[-1]["source_property_name"])
 
     for k, (w, h) in BAR_SIZE.items():
         controls[f"j_run_{k}"] = {"anim_type": "flip_book", "initial_uv": [0, 0], "frame_count": 20, "frame_step": h, "fps": 10, "reversible": False}
@@ -250,7 +261,10 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
         *[x for k in range(STATIONS) for x in (slot(f"station{k}", o("stations", k), -20, 25 + 18 * k, 16, 16, [icon()], None, 2), hit(o("stations", k), -20, 25 + 18 * k, 16, 16, tip=True, hover="slot"))],
         slot("ways", o("ways"), -18, 104, 13, 13, [{"p": image("uses", 13, 13)}, {"lit": {**image("missing", 13, 13, layer=2), "texture": "textures/ui/white_background", "keep_ratio": False, "color": [1.0, 0.9, 0.4], "alpha": 0.4, "bindings": has(MARK["lit"])}}], named),
         hit(o("ways"), -18, 104, 13, 13, tip=True),
-        *pages]}
+        {"pages@$pages": {}}]}
+    # a machine has only the pages for its own recipes
+    for lays in sorted({page_set(m) for c in CATS for m in c[4] if m.startswith(MI + ":")}):
+        controls[pages_name(lays)] = {"type": "panel", **ALL, "controls": [pages[n] for n in lays]}
     # ---- search
     key = {"_": "_", "<": "<-"}
     kx, ky = (W - 147) // 2, 40
@@ -272,12 +286,12 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
             {"paper": image("window", W, H, layer=1)},
             {"back": image("back", 13, 13, -18, 120, 2)}, {"search": image("search", 13, 13, -18, 136, 2)}, {"close": image("close", 13, 13, -18, 4, 2)},
             hit(o("back"), -18, 120, 13, 13), hit(o("search"), -18, 136, 13, 13), hit(o("close"), -18, 4, 13, 13),
-            slot("recipes", b("flag"), 0, 0, W, H, [{"all": lazy(f"{NSP}.j_recipes", has(MARK["recipes"])[:-1], has(MARK["recipes"])[-1]["source_property_name"])}], None, 2),
-            slot("find", b("flag"), 0, 0, W, H, [{"all": lazy(f"{NSP}.j_search", has(MARK["search"])[:-1], has(MARK["search"])[-1]["source_property_name"])}], None, 2)]}}]}
+            slot("recipes", b("flag"), 0, 0, W, H, [{"all": when_true(f"{NSP}.j_recipes", has(MARK["recipes"])[:-1], has(MARK["recipes"])[-1]["source_property_name"])}], None, 2),
+            slot("find", b("flag"), 0, 0, W, H, [{"all": when_true(f"{NSP}.j_search", has(MARK["search"])[:-1], has(MARK["search"])[-1]["source_property_name"])}], None, 2)]}}]}
     controls[f"j_open_aside@{NSP}.j_open"] = {"$middle": [14, 8]}                  # beside the places for upgrades
     for aside in ("", "_aside"):
         controls["j_window" + aside] = {"type": "stack_panel", **ALL, **TL, "collection_name": C, "$item_collection_name": C, "controls": [
-            {"in": {"type": "panel", **ALL, "collection_index": b("flag"), "controls": [{"open": lazy(f"{NSP}.j_open{aside}", has(MARK["open"])[:-1], has(MARK["open"])[-1]["source_property_name"])}]}}]}
+            {"in": {"type": "panel", **ALL, "collection_index": b("flag"), "controls": [{"open": when_true(f"{NSP}.j_open{aside}", has(MARK["open"])[:-1], has(MARK["open"])[-1]["source_property_name"])}]}}]}
     # whether it is open, for everything of the machine, which hides then
     controls["j_state"] = {"type": "stack_panel", "size": [1, 1], **TL, "collection_name": C, "$item_collection_name": C, "controls": [{"mi_jei_state": {"type": "panel", "size": [1, 1], "collection_index": b("flag"), "bindings": [details, bound("#hover_text")]}}]}
     closed = [{"binding_type": "view", "source_control_name": "mi_jei_state", "source_property_name": f"((#hover_text - '{MARK['open']}') = #hover_text)", "target_property_name": "#visible"}]
@@ -293,7 +307,7 @@ def add(controls, at_slot, button, mappings, save, tools, NSP):
         """The arrows that lead to a page with what is typed; there are none until something is."""
         controls[f"j_jump_{sign}"] = {"type": "stack_panel", "orientation": "vertical", "size": [13, "100%c"], **TL, "controls": [arrow(n, sign, mark) for n in order]}
         return {f"jump_{sign}": {"type": "panel", "clips_children": True, "size": [13, 13], **TL, "offset": [x, 0], "layer": 2, "controls": [
-            {"first": lazy(f"{NSP}.j_jump_{sign}", typed, "(not (#typed = ''))", property_bag={"#typed": ""}, size=[13, "100%c"], **TL)}]}}
+            {"first": when_true(f"{NSP}.j_jump_{sign}", typed, "(not (#typed = ''))", property_bag={"#typed": ""}, size=[13, "100%c"], **TL)}]}}
     w, low = 18 * COLS, 15 + 18 * ROWS
     controls["j_field"] = {"type": "image", "texture": T + "query", **ALL, "nineslice_size": 1}
     controls["j_side"] = {"type": "panel", "size": [w, low + 16], "anchor_from": "right_middle", "anchor_to": "right_middle", "offset": [-1, 0], "controls": [

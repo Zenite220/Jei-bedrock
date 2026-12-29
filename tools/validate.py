@@ -436,7 +436,7 @@ check("recipe viewer: slots and buttons lie inside the window and not on each ot
 check("recipe viewer: machines, icons and names exist", [c[0] for c in cats if any(m.startswith(MI + ":") and short(m) not in ifiles and short(m) not in bfiles for m in [*c[4], c[5]])]
       + [(l, c[6]) for l in ("en_US", "pt_BR") for c in cats if c[6] + "=" not in open(f"{RP}/texts/{l}.lang", encoding="utf-8").read()], len(cats))
 check("the screens of the game are left alone, but for the chest, which shows the machines and the guidebook", sorted(set(os.listdir(RP + "/ui")) - {"_ui_defs.json", "chest_screen.json", "mi", "pause_screen.json", "server_form.json"}) + (["chest_screen.json"] if "mi_jei." in json.dumps(load(RP + "/ui/chest_screen.json")) else []), 1)
-# ---- what is made only when it is needed (lazy in common.py)
+# ---- every part of the screens stands there from the start (when_true in common.py)
 OWN_UI = {}
 for f_ in ("mi/machine_screens", "mi/book", "pause_screen"):
     d_ = load(f"{RP}/ui/{f_}.json")
@@ -506,8 +506,9 @@ for r_ in ["mi_book.book", *(f"mi_machine.{s}" for s in LAY if s != TANK_HATCH)]
     made_later(r_, set(), True)
 OWN_UI["pause"]["top"] = ("", {"controls": OWN_UI["pause"]["pause_screen_content"][1]["modifications"][0]["value"]})
 made_later("pause.top", set(), True)
-check("parts made on demand: they exist, ask only what is there, and need no variable from outside", lazy_bad, len(lazy_seen))
-heavy = [(k, COST[k], n) for k, n in {"mi_book.book": 260, "pause.top": 30, **{f"mi_machine.{s}": 3000 for s in LAY if s != TANK_HATCH}}.items() if COST[k] > n]
+check("screens: every part exists, asks only what is there, and has all its variables", lazy_bad, len(lazy_seen))
+check("screens: nothing hangs on a factory whose length the interface works out itself", [k for u in OWN_UI.values() for k, v in u.items() if re.search(r'"target_property_name": "#collection_length"', json.dumps(v))], len(OWN_UI))
+heavy = [(k, COST[k], n) for k, n in {"mi_book.book": 3600, "pause.top": 7000, **{f"mi_machine.{s}": 3000 for s in LAY if s != TANK_HATCH}}.items() if COST[k] > n]
 check("screens stay light: few controls are made when one opens", heavy, len(LAY) + 3)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 hook = json.dumps(load(RP + "/ui/chest_screen.json"))

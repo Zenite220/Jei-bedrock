@@ -101,7 +101,7 @@ def resolve_(k, o):
         if env:
             o = {**fill({q: x for q, x in o.items() if not q.startswith("$")}, env), **{q: x for q, x in o.items() if q.startswith("$")}}
         return resolve_("x@" + b if b else "x", o)
-    return ref, opened(o)
+    return ref, o
 
 
 def seen(o, row, title):

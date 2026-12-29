@@ -338,7 +338,7 @@ for s, l in L.items():
         continue
     inv = l["invY"]
     controls[s + "_content"] = {"type": "panel", "size": [l["width"], l["height"]], **TL, "controls": [c for e in l["els"] for c in element(e)]}
-    controls[f"{s}@{NSP}.window"] = {**slots_of(l["jei"], l["saved"]), **({"$list": f"{NSP}.j_side", "$jei": f"{NSP}.j_window" + ("_aside" if l["modules"] else ""), "$saved": f"{NSP}.j_saved{l['saved']}" + ("_shapes" if any(e["t"] == "shapes" for e in l["els"]) else "")} if f"{MI}:{s}" in with_recipes else dict.fromkeys(("$list", "$jei", "$saved"), f"{NSP}.j_none")), "$shift": [-14 if l["modules"] else 0, 0], "$size": [l["width"], l["height"]], "$background": f"{UI}machine/{s}", "$title": f"tile.{MI}:{s}.name", "$title_size": [l["titleWidth"], 10], "$content": f"{NSP}.{s}_content",
+    controls[f"{s}@{NSP}.window"] = {**slots_of(l["jei"], l["saved"]), **({"$list": f"{NSP}.j_side", "$pages": f"{NSP}.{jei_ui.pages_name(jei_ui.page_set(f'{MI}:{s}'))}", "$jei": f"{NSP}.j_window" + ("_aside" if l["modules"] else ""), "$saved": f"{NSP}.j_saved{l['saved']}" + ("_shapes" if any(e["t"] == "shapes" for e in l["els"]) else "")} if f"{MI}:{s}" in with_recipes else dict.fromkeys(("$list", "$jei", "$saved"), f"{NSP}.j_none")), "$shift": [-14 if l["modules"] else 0, 0], "$size": [l["width"], l["height"]], "$background": f"{UI}machine/{s}", "$title": f"tile.{MI}:{s}.name", "$title_size": [l["titleWidth"], 10], "$content": f"{NSP}.{s}_content",
                                      "$label_at": [8, l["height"] - 94], "$inventory_at": [7, inv - 1], "$hotbar_at": [7, inv + 57]}
 dump_lines(f"{RP}/ui/mi/machine_screens.json", controls)
 for f in glob.glob(f"{RP}/texts/*.lang"):

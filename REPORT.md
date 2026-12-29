@@ -29,6 +29,13 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook, the recipe viewer, the search and the advancements have windows of their own in the look of the mod.
 
+## New in 1.24.0
+
+A player reported that the recipe viewer in the machines and the button in the pause menu do nothing. Both had one thing in common since 1.17.0: what they open was made by a `factory` whose length the interface worked out itself, a use the game has no example of. This is the likely cause, not a proven one, because the interface can only be seen in the game.
+
+- All parts of the screens stand there from the start again, as in 1.16.0, and only hide. `tools/validate.py` no longer lets such a factory in.
+- A machine holds only the pages for its own recipes, so its screen stays under the limit of 3,000 parts set in 1.17.0. The guidebook (about 3,400) and the pause menu (about 6,700) are heavier than in 1.23.0, lighter than in 1.16.0.
+
 ## New in 1.23.0
 
 Faults seen on a real device, and wishes of the author.
@@ -342,7 +349,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `guide` | Every row, picture and link of the 39 pages, the way back and forward | passed |
 | `tablet` | The guidebook on its entity: following, opening, leaving; every page, link, recipe page of 1,585 items, tab, letter of the search and advancement; nothing left behind | passed |
 | `viewer` | Every recipe has its slots, text and pictures; the forms of items, search, structures, all 72 advancements | passed |
-| `upgrade` | Worlds made with 1.21.0 and 1.22.0 opened with 1.23.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `upgrade` | Worlds made with 1.21.0 and 1.22.0 opened with 1.24.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
 | `absent` | The recipes for Mekanism and Applied Energistics 2 in a world without them: none works, none has become cheaper | passed |
 | `ae2`, `ae2_crafting`, `ae2_persist` | Together with Project Energistics, unchanged but for a helper that sets its buses: products only, barrels and pipes at its buses with every item counted, all its recipes in crafters, wires in its network, sharing blocks, every way of breaking one, its buses with machines and tanks with every mB counted, energy, tunnels, memory card, recipes, a restart | passed |
 | `pipez`, `pipez_persist` | Together with Pipez, unchanged: raw iron in and dust out with the slowest and fastest upgrades, every item counted; full machines, open screens, pipes taken away, broken machines, barrels, this mod's pipes, energy, cauldrons, restart | passed |

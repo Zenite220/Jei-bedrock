@@ -60,7 +60,7 @@ made = {}                                               # what the game makes on
 def when(n, i, bindings, what):
     """Something on slot i that is made when the bindings say so; what: the control, which names its collection again."""
     made[n] = {"$i": i, **what}                             # the button on it asks for $i
-    return lazy(f"{N}.{n}", bindings[:-1], bindings[-1]["source_property_name"], size=["100%", "100%c"], collection_index=i)
+    return when_true(f"{N}.{n}", bindings[:-1], bindings[-1]["source_property_name"], size=["100%", "100%c"], collection_index=i)
 
 NAV_W, BAR = 140, 22
 WHITE, DARK = [1.0, 1.0, 1.0], [0.25, 0.25, 0.25]
@@ -71,7 +71,7 @@ on_mode = lambda bindings, controls: {"type": "stack_panel", "size": ["100%", "1
 def mode(k, controls):
     made["mode_" + k] = {"type": "panel", "size": ["100%", "100%"], "controls": controls}
     m = marked(k)
-    return on_mode([], [{"made": lazy(f"{N}.mode_{k}", m[:-1], m[-1]["source_property_name"])}])
+    return on_mode([], [{"made": when_true(f"{N}.mode_{k}", m[:-1], m[-1]["source_property_name"])}])
 
 put = lambda x, y, i, what, **k: {f"s{i}@{N}.{what}": {"offset": [x, y], "$i": i, **k}}
 picture = lambda i, letter: row([{"p": part(i, "100%c", [{"in": stack([

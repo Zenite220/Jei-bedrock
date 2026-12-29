@@ -35,7 +35,6 @@ def res(k, o):
         env = {**{q: x for q, x in v.items() if q.startswith("$")}, **env}
         o = {**v, **o}
         base = b
-    o = opened(o)
     return base, fill({q: x for q, x in o.items() if not q.startswith("$")}, env) if env else o, env
 
 

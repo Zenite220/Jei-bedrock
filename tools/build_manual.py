@@ -648,7 +648,7 @@ def build_page(p, idx, cat):
     UI[f"mi_m_page_{idx}"] = {"type": "panel", "size": ["100%", "100%"], "controls": [{"body": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", "100%"], "controls": [
         {"left": color(30, 32, 39, size=["92%y" if p.get("mb") else "75%y", "100%"], max_size=["50%", "100%"], layer=1, controls=left)}, {"gap": {"type": "panel", "size": [4, "100%"]}},
         {"right": {"type": "panel", "size": ["fill", "100%"], "controls": [scroll(f"mi_m_text_{idx}")]}}]}}]}
-    return {f"page_{idx}": {**lazy(f"pause.mi_m_page_{idx}", bound(f"mi_m_ent_{idx}", to="#on"), "#on"), "layer": 10}}
+    return {f"page_{idx}": {**when_true(f"pause.mi_m_page_{idx}", bound(f"mi_m_ent_{idx}", to="#on"), "#on"), "layer": 10}}
 
 
 def main():
@@ -716,7 +716,7 @@ def main():
     UI["skin_panel_interior"] = {"bindings": bound("mi_m_open", "(not #toggle_state)")}
     UI["pause_screen_content"] = {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [
         {"mi_m_book_button": {"type": "panel", "size": [30, 30], "layer": 190, **TL, "offset": [AT, 2], "controls": [{"mi_m_open@pause.mi_m_toggle": {"$look": "pause.mi_m_button_look", "$radio_toggle_group": False, "$toggle_name": "mi_m_book_open", "$bg_off": [0.07, 0.07, 0.07], "$bg_hover": [1, 1, 1], "$bg_on": [1, 1, 1]}}]}},
-        {"mi_m_book_area": {"type": "panel", "size": ["100%", "100%"], "layer": 110, "controls": [{"book": lazy("pause.mi_m_book", bound("mi_m_open", to="#on"), "#on")}]}}]}]}
+        {"mi_m_book_area": {"type": "panel", "size": ["100%", "100%"], "layer": 110, "controls": [{"book": when_true("pause.mi_m_book", bound("mi_m_open", to="#on"), "#on")}]}}]}]}
     dump_lines(f"{RP}/ui/pause_screen.json", UI)
     for f in glob.glob(ART + "/*.png"):
         if os.path.basename(f)[:-4] not in saved:

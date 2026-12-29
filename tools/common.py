@@ -143,23 +143,13 @@ def game_key(i, texts):
     return next((k + ".name" for k in (BEDROCK_KEYS.get(n, ""), f"item.{n}", f"tile.{n}", f"tile.{n}.default", *((f"{'item' if dye[2] == 'dye' else 'tile'}.{dye[2]}.{dye[1]}",) if dye else ())) if k + ".name" in texts), None)
 
 
-def lazy(ref, bindings, test, **more):
-    """A part of a screen that the game makes only once the test comes true, and throws away when it no longer is: a factory whose length the bindings work out.
-    Whatever hangs on a screen without this is made each time the screen opens, seen or not, and all its pictures are loaded. (wiki.bedrock.dev, "Dynamic Content Generation")
-    What is inside can ask controls outside by name, and its own, but nothing outside can ask what is inside; and variables ($...) from outside do not reach it."""
+def when_true(ref, bindings, test, **more):
+    """A part of a screen that shows while the test is true. It is there from the start: from 1.17.0 to 1.23.0 a factory with a length worked out by the bindings made it
+    on demand, which the game itself never does with such a binding, and players saw screens that stayed empty."""
     view = lambda e, t: {"binding_type": "view", "source_property_name": e, "target_property_name": t}
     open_, whole = 0, test[0] == "("                      # in brackets as a whole? then no more of them
     for n, c in enumerate(test):
         open_ += (c == "(") - (c == ")")
         whole &= open_ > 0 or n == len(test) - 1
     t = test if whole else f"({test})"
-    return {"type": "stack_panel", "size": ["100%", "100%"], **more, "factory": makes(ref), "bindings": [*bindings, view(t, "#visible"), view(f"(0 + {t})", "#collection_length")]}
-
-
-makes = lambda ref: {"name": ref.replace(".", "_"), "control_name": ref, "max_children_size": 1}
-
-
-def opened(o):
-    """For the previews: a control with what its factory makes standing in it."""
-    f = o.get("factory", {}).get("control_name")
-    return {**o, "controls": [{"made@" + f: {}}]} if f else o
+    return {"type": "panel", "size": ["100%", "100%"], **more, "bindings": [*bindings, view(t, "#visible")], "controls": [{f"made@{ref}": {}}]}

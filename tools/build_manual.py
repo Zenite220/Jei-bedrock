@@ -581,7 +581,7 @@ def build_page(p, idx, cat):
         left.append({"strip": color(24, 26, 32, size=["100%", "19%"], anchor_from="bottom_middle", anchor_to="bottom_middle", layer=1, controls=strip)})
         left.append({"scene": {"type": "panel", "size": ["100%", f"{SCENE[1] / SCENE[0] * 100:.2f}%x"], "max_size": ["100%", "53%" if p.get("gui") else "80%"], "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, "-19.5%"], "layer": 1, "controls": pieces}})
     if has("u"):
-        if pid not in ("fuels", "ores", "trouble", "progress", "addons"):          # these are lists, not things to do
+        if pid not in ("fuels", "ores", "trouble", "progress"):          # these are lists, not things to do
             head("use")
         tell(lambda c, l: listed(text(c)["u"]) + "\n\n")
     if p.get("facts") and facts("en_US", LANGS["en_US"], p):

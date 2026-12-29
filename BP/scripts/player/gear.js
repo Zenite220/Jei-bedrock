@@ -4,7 +4,7 @@
 import { BlockTypes, EnchantmentTypes, EquipmentSlot, InputButton, ButtonState, ItemStack, system, world } from "@minecraft/server";
 import { GEAR, VARIANTS, BATTERIES, STRIP, PATHS } from "../data/gear.js";
 import { FUELS, ORES } from "../data/misc.js";
-import { BE, NS, FACE, tr, join, energy, fluidName, itemName, heldItem, inventoryOf, isCreative, actionBar, maxStack, give } from "../core/util.js";
+import { BE, NS, FACE, tr, join, energy, fluidName, itemName, heldItem, inventoryOf, isCreative, actionBar, maxStack, give, players } from "../core/util.js";
 import { FLUID_EU } from "../machines/heat.js";
 import { fluidInBucket } from "../ui/forms.js";
 import { oreDrops } from "./ores.js";
@@ -472,8 +472,8 @@ export function registerGear() {
     if (GEAR[baseOf(heldItem(player)?.typeId ?? "")]?.k === "drill") editHeld(player, () => {});
   });
   system.runInterval(() => {
-    const t = system.currentTick, players = world.getAllPlayers();
-    for (const player of players) {
+    const t = system.currentTick;
+    for (const player of players()) {
       if ((t + player.id.length) % 10 === 0) watch(player);
       const p = pilots.get(player.id);
       if (p) { flightTick(player, p, t); if (t % 20 === 0) flushFlight(player, p); }

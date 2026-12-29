@@ -2,7 +2,7 @@
 import { SHAPES, GLASS } from "../data/shapes.js";
 import { UPGRADES, LUBRICANT_MB } from "../data/misc.js";
 import { NS, short, DX } from "../core/util.js";
-import { flush, instAt, isManaged, managedAt, lookup } from "../core/world.js";
+import { clock, flush, instAt, isManaged, managedAt, lookup } from "../core/world.js";
 import { showEntity, hideEntity } from "../core/visual.js";
 import { updateComparator, fillSignal } from "../core/comparator.js";
 import { FLUID_INDEX } from "../data/fluids.js";
@@ -202,6 +202,8 @@ export class Multiblock extends Machine {
     if (this.recheck) { this.recheck = false; this.match(); return; }
     const n = this.cells.length;
     if (this.matched) {
+      // the hatches live as long as the controller does and their chunk is loaded: a device that falls behind with the ticks of the blocks must not break up the structure
+      if ((t + this.phase) % 10 === 0) for (const h of this.view.hatches) try { if (h.live && h.block.isValid) h.beat = clock.t; } catch { /* unloaded */ }
       for (let k = 0; k < 6; k++) {
         const c = this.cells[this.cursor = (this.cursor + 1) % n], r = this.look(c);
         if (!r || (r !== true && r.ctrl !== this)) { this.match(); return; }

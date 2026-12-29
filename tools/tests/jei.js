@@ -278,6 +278,19 @@ test("+ with fluids, kept ingredients, occupied slots and locks", async (t) => {
     x.in.forEach(([l, n, c]) => { if (!FLUIDS[l[0]] && c === 0) t.eq(count(v, l[0]), n, "the second one stays in the inventory"); });
   }
 });
+test("+ in creative mode needs nothing in the inventory", async (t) => {
+  const p = t.player(5, 0, 7, "Creative"), m = t.put(5, 0, 5, "chemical_reactor"); empty(p); await watch(m, p);
+  const r = recipesOf(categoriesOf(m.id)[0]).find((x) => x.in.some((o) => !FLUIDS[o[0][0]]) && x.in.some((o) => FLUIDS[o[0][0]] && o[1] % 1000));
+  let k = await goTo(m, r); t.ok(!item(m, k).nameTag.includes(MARK.off), "white");
+  await press(m, k); t.eq([m.screen.jei.open, total(p)], [undefined, 0], "closes, nothing left over in the inventory");
+  for (const [l, n] of r.in) t.eq(FLUIDS[l[0]] ? m.fluids.filter((x) => l.includes(x.f)).reduce((a, x) => a + x.a, 0) : m.counts.reduce((a, c, i) => a + (l.includes(m.types[i]) ? c : 0), 0), n, l[0]);
+  for (let i = 0; i < m.n; i++) { const q = m.cont.getItem(i); t.eq([q?.typeId ?? "", q?.amount ?? 0], [m.types[i] || "", m.counts[i]], `slot ${i}`); }
+  m.eu = m.capacity(); for (let i = 0; i < 40 && !m.crafter.recipe; i++) await wait(1); t.eq(m.crafter.recipe?.[0], r.id, "the machine makes it");
+  // as many as fit, and then there is no more room
+  const n = t.put(1, 0, 1, "assembler"), q = t.player(1, 0, 3, "Creative"); empty(q); await watch(n, q);
+  const a = recipesOf(categoriesOf(n.id)[0]).find((x) => x.in.length >= 3 && x.in.every((o) => !FLUIDS[o[0][0]] && o[1] <= 8 && o[2] === undefined)); k = await goTo(n, a); await press(n, k, { shift: true });
+  t.ok(n.counts.reduce((x, y) => x + y, 0) > 3 * a.in.reduce((x, o) => x + o[1], 0), "shift: many sets " + n.counts); t.eq(total(q), 0, "nothing in the inventory");
+});
 test("+ while slots are being locked", async (t) => {
   const p = t.player(5, 0, 7), m = t.put(5, 0, 5, "assembler");
   empty(p); await watch(m, p);

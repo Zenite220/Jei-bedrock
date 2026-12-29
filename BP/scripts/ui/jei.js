@@ -8,7 +8,7 @@ import { SHAPES } from "../data/shapes.js";
 import { NAMES } from "../data/book.js";
 import { PT, WORDS } from "../data/names.js";
 import { NUCLEAR, NUCLEAR_ITEMS, NUCLEAR_FLUIDS } from "../data/nuclear.js";
-import { NS, tr, join, give, energy, fluidName, itemName, inventoryOf, isShown, maxStack, BE, UI } from "../core/util.js";
+import { NS, tr, join, give, energy, fluidName, itemName, inventoryOf, isCreative, isShown, maxStack, BE, UI } from "../core/util.js";
 import { fillList, P_IN, P_OUT } from "../machines/machine.js";
 import { containerOf } from "../player/containers.js";
 import { fold, recipesFor, search, materials } from "./guide.js";
@@ -189,7 +189,9 @@ export function plan(m, r, sets, player) {
   const slots = inputsOf(m).map(([h, i]) => ({ h, i, id: h.counts[i] ? h.types[i] : "", n: h.counts[i], used: 0, had: h.counts[i], stack: undefined }));
   const bag = [], box = player && inventoryOf(player);
   for (let i = 0; box && i < box.size; i++) { const s = box.getItem(i); if (s && free(s)) bag.push({ i, s, id: s.typeId, n: s.amount }); }
-  const out = { moves: [], pours: [], missing: [], dry: [], room: true };
+  const out = { moves: [], pours: [], missing: [], dry: [], room: true }, plenty = !!player && isCreative(player);
+  // in creative mode whatever is not in the inventory comes out of nowhere, as everything does there
+  if (plenty) for (const [l] of r.in) { const id = !FLUIDS[l[0]] && l.find((x) => bag.some((p) => p.id === x) || slots.some((s) => s.id === x) || real(x)); if (id && real(id)) bag.push({ i: -1, s: new ItemStack(id, 1), id, n: 1e6 }); }
   const items = r.in.filter((o) => !FLUIDS[o[0][0]]).sort((a, b) => a[0].length - b[0].length);           // the choosy ones first
   for (const o of items) {
     const [ids, a, chance] = o;
@@ -219,7 +221,8 @@ export function plan(m, r, sets, player) {
     taken.set(f, (taken.get(f) ?? 0) + need);
     if (have >= need) continue;
     let left = need - have;
-    for (const p of bag) { const b = left > 0 && containerOf(p.s); if (b && b.fluid === f && b.amount) left -= b.amount * p.n; }
+    for (const p of bag) { const b = left > 0 && p.i >= 0 && containerOf(p.s); if (b && b.fluid === f && b.amount) left -= b.amount * p.n; }
+    if (plenty && left > 0 && fillList(tanks, f, left, true) >= left) left = 0;
     if (left < need - have) out.pours.push([f, need - have]);
     if (left > 0) out.dry.push(o);
   }
@@ -256,14 +259,15 @@ export function transfer(m, r, player, many) {
   if (!p.moves.length && !p.pours.length) return p.dry.length ? p : "done";
   const box = inventoryOf(player);
   for (const [from, to, n] of p.moves) {
-    const { h, i } = to, s = box.getItem(from.i), have = h.counts[i];
-    if (!s || s.typeId !== from.id || s.amount < n) continue;
+    const { h, i } = to, gift = from.i < 0, s = gift ? from.s : box.getItem(from.i), have = h.counts[i];
+    if (!gift && (!s || s.typeId !== from.id || s.amount < n)) continue;
     if (have) h.slots[i].amount = have + n;
     else { const part = s.clone(); part.amount = n; h.cont.setItem(i, part); if (h.screen?.ghosts) delete h.screen.ghosts[i]; }
     h.types[i] = from.id; h.counts[i] = have + n; h.changes++;
+    if (gift) continue;
     if (s.amount === n) box.setItem(from.i, undefined); else { s.amount -= n; box.setItem(from.i, s); }
   }
-  for (const [f, n] of p.pours) pour(m, player, f, n);
+  for (const [f, n] of p.pours) { const left = n - pour(m, player, f, n); if (left > 0 && isCreative(player)) fillList(tanksOf(m), f, left, false); }
   return "moved";
 }
 /** CrafterComponent.lockRecipe: every slot the recipe needs is locked to its item, all others to nothing. */

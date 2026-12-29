@@ -10,7 +10,7 @@
       },
       "textures": {
         "base": "textures/entity/villager2/villager",
-        "biome": "textures/entity/villager2/biomes/biome-plains-villager",
+        "biome": "textures/entity/villager2/biomes/biome_plains",
         "job": "textures/mi/entity/villager/industrialist"
       },
       "geometry": {

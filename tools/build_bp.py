@@ -17,7 +17,7 @@ from ui_layout import NAMELESS, SCRIPT_TEXTS, layouts, display_items, screen_tex
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 22, 0]
+VERSION = [1, 23, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down
@@ -364,8 +364,9 @@ for p, t in R["pipes"].items():
            "minecraft:item_visual": {"geometry": {"identifier": pipe_item}, "material_instances": mats({"*": t["pipe"]})}}, ps, 64, "pipe")
 # ME wires: placed, the block makes way for a cable of the port of Applied Energistics 2 (scripts/compat/ae2.js). Without that add-on it only stands there
 AE2 = load(f"{DATA}/ae2.json")
+SECRET = {"menu_category": {"category": "none", "is_hidden_in_commands": True}}
 for p, t in R["wires"].items():
-    block(p, {"menu_category": {"category": "none"}},
+    block(p, SECRET,
           {**pipe_common, "minecraft:geometry": {"identifier": "geometry.mi.pipe.m0"}, "minecraft:material_instances": mats({"*": t, "center": t}), "minecraft:collision_box": pipe_boxes(0),
            "minecraft:selection_box": union(pipe_boxes(0), 1), "minecraft:item_visual": {"geometry": {"identifier": pipe_item}, "material_instances": mats({"*": t})}}, kind="pipe")
 coil = lambda x: R["block:superconductor_coil"]["materials"][x]
@@ -376,7 +377,7 @@ dump_pretty(f"{RP}/models/blocks/p2p_tunnel.geo.json", {"format_version": "1.21.
     "bones": [{"name": "tunnel", "pivot": [0, 0, 0], "cubes": [
         {"origin": [-6, 2, -6], "size": [12, 12, 12], "uv": {d: face("*", 2, 2, 12, 12) for d in DIRS}},
         plate([-4, 0, -4], [8, 2, 8]), plate([-4, 14, -4], [8, 2, 8]), plate([-4, 4, -8], [8, 8, 2]), plate([-4, 4, 6], [8, 8, 2]), plate([-8, 4, -4], [2, 8, 8]), plate([6, 4, -4], [2, 8, 8])]}]}]})
-block("energy_p2p_tunnel", {"menu_category": {"category": "none"}},
+block("energy_p2p_tunnel", SECRET,
       {**{k: v for k, v in pipe_common.items() if k not in (f"{MI}:pipe", "minecraft:liquid_detection")}, f"{MI}:machine": {}, "minecraft:geometry": {"identifier": "geometry.mi.p2p_tunnel"},
        "minecraft:tags": pipe_common.get("minecraft:tags", []) + ["dorios:energy"],          # the cables of that add-on reach out to blocks with this tag
        "minecraft:material_instances": mats({"*": coil("*"), "end": coil("up")})}, kind="pipe")
@@ -515,10 +516,11 @@ GEAR, VARIANTS = {}, {}
 VANILLA_TAGS = {"lignite_coal": ["coals"]}
 
 
-def item(i, comp, hidden=False):
+def item(i, comp, hidden=False, secret=False):
+    """secret: not even in the completion of /give, for what belongs to an add-on that may not be there"""
     if i in VANILLA_TAGS:
         comp = {**comp, "minecraft:tags": {"tags": comp.get("minecraft:tags", {"tags": []})["tags"] + [f"minecraft:{t}" for t in VANILLA_TAGS[i]]}}
-    dump_pretty(f"{BP}/items/{i}.json", {"format_version": FV, "minecraft:item": {"description": {"identifier": f"{MI}:{i}", "menu_category": {"category": "none" if hidden else "items"}}, "components": comp}})
+    dump_pretty(f"{BP}/items/{i}.json", {"format_version": FV, "minecraft:item": {"description": {"identifier": f"{MI}:{i}", "menu_category": {"category": "none" if hidden or secret else "items", **({"is_hidden_in_commands": True} if secret else {})}}, "components": comp}})
 
 
 def digger(speed, *tools):
@@ -761,7 +763,7 @@ for full, ticks in MISC["furnaceFuels"].items():
     if b in B:                                               # a block item burns only when it has an item file of its own
         item(b, {"minecraft:display_name": {"value": f"tile.{full}.name"}, "minecraft:fuel": {"duration": ticks / 20}, "minecraft:block_placer": {"block": full, "replace_block_item": True}})
 for w, v in AE2["wires"].items():                            # an item file too: only items can have a tag, and any ME wire can be dyed
-    item(w, {"minecraft:display_name": {"value": f"tile.{MI}:{w}.name"}, "minecraft:tags": {"tags": [f"{MI}:me_wires"]}, "minecraft:block_placer": {"block": f"{MI}:{w}", "replace_block_item": True}})
+    item(w, {"minecraft:display_name": {"value": f"tile.{MI}:{w}.name"}, "minecraft:tags": {"tags": [f"{MI}:me_wires"]}, "minecraft:block_placer": {"block": f"{MI}:{w}", "replace_block_item": True}}, secret=True)
 crafting = build_world(module, known, TAGS, MISC, F, GEAR, VARIANTS)
 
 

@@ -9,7 +9,7 @@ export function showEntity(inst, type, properties) {
   const l = find(inst, type);
   for (let i = 1; i < l.length; i++) l[i].remove();
   const e = l[0] ?? inst.dim.spawnEntity(NS + type, at(inst));
-  for (const [k, v] of Object.entries(properties)) if (e.getProperty(k) !== v) e.setProperty(k, v);
+  for (const [k, v] of Object.entries(properties)) { const now = e.getProperty(k); if (now !== undefined && now !== v) e.setProperty(k, v); }      // undefined: on its way out with its chunk
   return e;
 }
 export function hideEntity(inst, type) {

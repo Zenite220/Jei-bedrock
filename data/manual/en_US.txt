@@ -35,7 +35,6 @@
 [chapter.fluids] Fluids and chemistry
 [chapter.nuclear] Nuclear and endgame
 [chapter.gear] Tools and armor
-[chapter.addons] Other add-ons
 
 [welcome] Welcome
 **Modern Industrialization** turns Minecraft into a factory. You start with a hammer and a steam boiler, and end with fusion reactors, quantum armor and a machine that copies items.
@@ -59,7 +58,7 @@ A path that works from beginning to end. Each step has its own page in this guid
 * What you build in the Steam Age is outdated soon. Do not spend too much time on it; the electric machines are here to stay.
 
 [energy] Energy: BE and steam
-The machines of this add-on work with **BE**, the same unit as in other Bedrock add-ons. **BE/t** is how much is used or made per tick; one second has 20 ticks.
+The machines of this add-on work with **BE**, the unit of energy of Bedrock. **BE/t** is how much is used or made per tick; one second has 20 ticks.
 **Bronze and steel** machines use **steam**: 1 mB of steam is worth 10 BE. **Electric** machines use BE, which comes through cables.
 > A recipe of 20 BE/t that takes 10 seconds uses 20 x 200 ticks = 4,000 BE, or 400 mB of steam.
 > Steam comes from boilers. Turbines turn steam into BE. Diesel generators burn liquid fuel.
@@ -842,30 +841,3 @@ They are ingredients of the {implosion_compressor}, not weapons. They **do not e
 Trades emeralds for parts of the add-on, and also buys lignite, pipes and cables.
 > Place a {forge_hammer} within 12 blocks of an adult villager **without a job**.
 * At the last levels it sells circuits and motors.
-
-[addons] Using it with other add-ons
-This add-on works on its own. If there are others in the same world, it works together with some of them.
-> The energy **BE** is the one of several add-ons. Cables and generators from here can feed machines from there, if the other add-on allows it.
-> Equal items, such as steel ingots and copper dust, are accepted by the machines here even when they come from the other add-on.
-[mekanism] With Mekanism
-No extra pack is needed. Ingots, dusts, nuggets, ores and blocks of both count as equal, and energy goes both ways.
-> Pipes and cables from here serve the machines there. Fluids stay separate.
-> On the crafting table, the recipes of both take the items of the other. The stonecutter swaps equal items, one for one.
-[ae2] With AE2 (Project Energistics)
-Just have both in the world. Then there are **ME wires**, made in the {assembler}, or on the crafting table.
-> A placed ME wire becomes a real cable of the ME network and shares its block with up to two pipes or cables from here.
-> Cables from here power its acceptor, controller, charger and inscriber.
-> Its buses reach machines, tanks and barrels, and an import bus takes products only.
-* A pipe at a bus: insert towards import or storage, extract from export or an interface.
-* The wrench takes the pipes first and the wire last.
-[pipez] With Pipez
-No extra pack is needed: just have both in the world.
-> **Items:** its pipes only put ingredients into machines and only take products out. They reach barrels, hatches and the pipes from here.
-> **Energy:** its cables join generators, storage units and machines from here. Set the side at the generator to extract, with its wrench.
-> **Liquids:** those pipes only carry water and lava and do not see the tanks from here. Put a cauldron between them and a {fluid_pipe}.
-* While the screen of the machine is open, those pipes wait.
-[pneumaticcraft] With PneumaticCraft
-No extra pack is needed: just have both in the world.
-> Energy goes to its compressors and generators, and the pipes from here serve its chests, tanks and machines.
-> Oil, diesel, biodiesel, ethanol, lubricant and plant oil are the same liquids in both.
-> Iron with {industrial_tnt} in the {implosion_compressor} becomes compressed iron.

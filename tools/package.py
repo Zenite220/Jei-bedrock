@@ -32,9 +32,11 @@ def unused():
     shown |= set(re.findall(r"textures/[\w/.\-]+", rest))
     icons = read(f"{ROOT}/BP/scripts/data/icons.js")
     shown |= {f"textures/ui/mi/item/{k}" for k in re.search(r'DRAWN = "(.*?)"', icons)[1].split("|")}
+    # names put together from two parts, 'textures/ui/mi/heat/h' + #count in the screens or `textures/ui/mi/x/${...}` in the scripts: everything that begins like that
+    begun = tuple({f"RP/{p}" for p in re.findall(r"""(textures/[\w/.\-]*)(?:'\s*\+|"\s*\+|\$\{)""", rest) if p.count("/") > 2})
     files = [os.path.relpath(f, ROOT) for d in ("ui/mi", "mi") for f in glob.glob(f"{ROOT}/RP/textures/{d}/**/*.png", recursive=True)]
     # the pictures of fluids and goals are named by the scripts: textures/ui/mi/fluid/${...}, textures/ui/mi/panel/goal_${...}
-    out = {f for f in files if f[3:-4] not in shown and not f.startswith(("RP/textures/ui/mi/fluid/", "RP/textures/ui/mi/panel/goal_"))}
+    out = {f for f in files if f[3:-4] not in shown and not f.startswith(("RP/textures/ui/mi/fluid/", "RP/textures/ui/mi/panel/goal_", *begun))}
     keys = {l.split("=", 1)[0] for l in read(f"{ROOT}/RP/texts/en_US.lang").splitlines() if "=" in l}
     ours = {k for k in keys if k.startswith(("text.", "item_tooltip.", "key.")) and not MADE.match(k) and k not in words and k.split("modern_industrialization.")[-1] not in words}
     return out, idle["terrain"], idle["item"], ours
@@ -72,6 +74,19 @@ slim("RP", OUT + "/RP", gone)
 asked = "".join(open(f, encoding="utf-8").read() for f in glob.glob(OUT + "/?P/**/*.js*", recursive=True) if "/recipes/" not in f)
 lost = [p for p in set(re.findall(r"textures/[\w/.\-]+", asked)) if os.path.exists(f"{ROOT}/RP/{p}.png") and not os.path.exists(f"{OUT}/RP/{p}.png")]
 assert not lost, lost[:9]
+# every picture the packed files name is in the pack or in the game; one that is missing shows as a purple and black square
+GAME = os.environ.get("SAMPLES", "/home/user/mojang/bedrock-samples") + "/resource_pack"
+begins = set(re.findall(r"""'(textures/[\w/.\-]+)'\s*\+""", asked))
+names = {p.rstrip(".") for p in re.findall(r"textures/[\w/.\-]+", asked)} - begins
+names |= {f"textures/ui/mi/button/{h}" for h in re.findall(r'"\$hover(?:\|default)?":"(\w+)"', asked)}
+stands = lambda p: any(glob.glob(f"{r}/{glob.escape(p)}{e}") for r in (f"{OUT}/RP", GAME) for e in ("", ".png", ".tga", ".json", ".jpg"))
+if os.path.isdir(GAME):
+    lost = sorted(p for p in names if not p.endswith(("/", "_")) and not stands(p))
+    assert not lost, ("not in the pack and not in the game", lost[:20])
+for b in sorted(begins):
+    n = [len(glob.glob(f"{r}/{glob.escape(b)}*.png")) for r in (f"{ROOT}/RP", f"{OUT}/RP")]
+    assert n[0] == n[1] > 0, (b, n)
+print(len(names), "names of pictures and", len(begins), "beginnings of names checked")
 os.makedirs(ROOT + "/dist", exist_ok=True)
 STAMP = (2026, 1, 1, 0, 0, 0)                          # fixed, so the same files always give the same archive
 

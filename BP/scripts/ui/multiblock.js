@@ -1,6 +1,6 @@
 // Screens of the multiblock controllers, and the guide that shows where blocks are missing.
 import { system, world, MolangVariableMap } from "@minecraft/server";
-import { NS, short, tr, join, num, energy, BE, bar, fluidName, itemName, heldItem, isCreative, actionBar } from "../core/util.js";
+import { NS, short, tr, join, num, energy, BE, bar, fluidName, itemName, heldItem, isCreative, actionBar, players } from "../core/util.js";
 import { MACHINES } from "../data/machines.js";
 import { GHOSTS } from "../data/shapes.js";
 import { liveControllers, shapeCount, TANK_SIZES } from "../machines/multiblock.js";
@@ -95,7 +95,7 @@ export function startGuide() {
   system.runInterval(() => {
     const all = liveControllers();
     if (!all.size) return;
-    for (const player of world.getAllPlayers()) {
+    for (const player of players()) {
       const held = short(heldItem(player)?.typeId ?? ""), ht = MACHINES[held]?.ht, g = guides.get(player.id), p = player.location;
       if (g && (system.currentTick > g.until || g.m.matched || g.m.gone)) guides.delete(player.id);
       if (NS + held !== WRENCH && !ht && !g) continue;

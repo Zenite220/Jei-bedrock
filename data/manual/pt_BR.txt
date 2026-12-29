@@ -35,7 +35,6 @@
 [chapter.fluids] Líquidos e química
 [chapter.nuclear] Nuclear e fim de jogo
 [chapter.gear] Ferramentas e armaduras
-[chapter.addons] Outros add-ons
 
 [welcome] Bem-vindo
 O **Modern Industrialization** transforma o Minecraft em uma fábrica. Você começa com um martelo e uma caldeira a vapor e termina com reatores de fusão, armadura quântica e uma máquina que copia itens.
@@ -59,7 +58,7 @@ Um caminho que funciona do começo ao fim. Cada passo tem sua página neste guia
 * As montagens da Era do Vapor ficam velhas logo. Não gaste muito tempo com elas; as elétricas ficam para sempre.
 
 [energy] Energia: BE e vapor
-As máquinas deste add-on trabalham com **BE**, a mesma unidade dos outros add-ons do Bedrock. **BE/t** é quanto se gasta ou se gera por tick; um segundo tem 20 ticks.
+As máquinas deste add-on trabalham com **BE**, a unidade de energia do Bedrock. **BE/t** é quanto se gasta ou se gera por tick; um segundo tem 20 ticks.
 As máquinas de **bronze e aço** usam **vapor**: 1 mB de vapor vale 10 BE. As máquinas **elétricas** usam BE, que chega por cabos.
 > Uma receita de 20 BE/t que dura 10 segundos gasta 20 x 200 ticks = 4.000 BE, ou 400 mB de vapor.
 > O vapor vem das caldeiras. As turbinas transformam vapor em BE. Os geradores a diesel queimam combustível líquido.
@@ -842,30 +841,3 @@ São ingredientes do {implosion_compressor}, não armas. **Não explodem** quand
 Troca esmeraldas por peças do add-on, e também compra carvão de lignito, canos e cabos.
 > Coloque um {forge_hammer} a até 12 blocos de um aldeão adulto **sem profissão**.
 * Nos últimos níveis ele vende circuitos e motores.
-
-[addons] Usar com outros add-ons
-Este add-on funciona sozinho. Se houver outros no mesmo mundo, ele conversa com alguns deles.
-> A energia **BE** é a mesma de vários add-ons. Cabos e geradores daqui podem alimentar máquinas de lá, quando o outro add-on permite.
-> Itens iguais, como lingote de aço e pó de cobre, são aceitos nas máquinas daqui mesmo que venham do outro add-on.
-[mekanism] Com o Mekanism
-Não precisa de pacote extra. Lingotes, pós, pepitas, minérios e blocos dos dois valem como iguais, e a energia passa nos dois sentidos.
-> Canos e cabos daqui servem as máquinas de lá. Os líquidos ficam separados.
-> Na bancada, as receitas dos dois aceitam os itens do outro. O cortador de pedras troca itens iguais, um por um.
-[ae2] Com o AE2 (Project Energistics)
-Basta ter os dois no mundo. Aí aparecem os **fios ME**, feitos na {assembler}, ou na bancada.
-> Um fio ME colocado vira cabo de verdade da rede ME e divide o bloco com até dois canos ou cabos daqui.
-> Os cabos daqui dão energia ao aceitador, controlador, carregador e gravador de lá.
-> Os barramentos de lá alcançam máquinas, tanques e barris, e a importação só tira produtos.
-* Cano com barramento: inserir para importação ou armazenamento, extrair da exportação ou da interface.
-* A chave tira primeiro os canos e por último o fio.
-[pipez] Com o Pipez
-Não precisa de pacote extra: basta ter os dois no mundo.
-> **Itens:** os canos de lá só põem ingredientes e só tiram produtos das máquinas. Alcançam barris, escotilhas e os canos daqui.
-> **Energia:** os cabos de lá ligam geradores, baterias e máquinas daqui. Marque a extração, com a chave de lá, no lado do gerador.
-> **Líquidos:** aqueles canos só levam água e lava e não veem os tanques daqui. Ponha um caldeirão entre eles e um {fluid_pipe}.
-* Com a tela da máquina aberta, aqueles canos esperam.
-[pneumaticcraft] Com o PneumaticCraft
-Não precisa de pacote extra: basta ter os dois no mundo.
-> A energia passa para os compressores e geradores de lá, e os canos daqui servem os baús, tanques e máquinas.
-> Petróleo, diesel, biodiesel, etanol, lubrificante e óleo vegetal são os mesmos líquidos nos dois.
-> Ferro com {industrial_tnt} no {implosion_compressor} vira ferro comprimido.

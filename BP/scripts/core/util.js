@@ -1,4 +1,4 @@
-import { ItemStack } from "@minecraft/server";
+import { ItemStack, world } from "@minecraft/server";
 
 export const NS = "modern_industrialization:";
 export const short = (id) => (id.startsWith(NS) ? id.slice(NS.length) : id);
@@ -81,6 +81,8 @@ export function drop(dimension, id, amount, pos) {
 }
 
 // ------------------------------------------------------------------ players
+/** Everybody in the world. While somebody leaves, the list of the game has a gap in it. */
+export const players = () => world.getAllPlayers().filter((p) => p?.isValid);
 export const isCreative = (player) => player.getGameMode() === "Creative";
 export const inventoryOf = (player) => player.getComponent("minecraft:inventory").container;
 export const heldItem = (player) => inventoryOf(player).getItem(player.selectedSlotIndex);

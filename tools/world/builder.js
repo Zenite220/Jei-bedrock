@@ -75,7 +75,7 @@ const steamOf = (m) => (m.view && m.view !== m ? (/steam/.test(m.d.k) ? m.view.h
 const jobs = [];
 function steamMachines(z) {
   const ids = Object.keys(MACHINES).filter((i) => MACHINES[i].k === "steam"), x0 = wide(ids.length, 2);
-  sign(x0 - 2, z, "Máquinas\na vapor\nSteam\nmachines");
+  sign(x0 - 2, z, "\nMáquinas\na vapor");
   // one pipe behind all of them brings steam that never ends
   for (let x = x0; x <= x0 + (ids.length - 1) * 2; x++) set(x, 0, z + 1, "fluid_pipe");
   const t = put(x0 - 1, 0, z + 1, "creative_tank"); t.res = STEAM; t.amount = 1; t.changed();
@@ -87,7 +87,7 @@ function steamMachines(z) {
 }
 function electricMachines(z) {
   const ids = [...Object.keys(MACHINES).filter((i) => MACHINES[i].k === "electric"), "replicator"], x0 = wide(ids.length, 2);
-  sign(x0 - 2, z, "Máquinas\nelétricas\nElectric\nmachines");
+  sign(x0 - 2, z, "\nMáquinas\nelétricas");
   ids.forEach((id, k) => {
     const x = x0 + 2 * k, m = machine(x, z, id); m.setOutput(DOWN); set(x, 0, z + 1, "creative_storage_unit");
     if (id === "replicator") jobs.push(async () => { Object.assign(m.fluids[0], { f: NS + "uu_matter", a: m.tankCap(0) }); m.fluidChanged(); m.setSlot(0, "minecraft:diamond", 1); m.contentsChanged(); });
@@ -96,7 +96,7 @@ function electricMachines(z) {
 }
 function power(z) {
   const of = (...k) => Object.keys(MACHINES).filter((i) => k.includes(MACHINES[i].k)), ids = [...of("boiler"), ...of("generator"), ...of("storage_unit"), "creative_storage_unit", ...of("transformer"), "configurable_chest", "configurable_tank"], x0 = wide(ids.length, 2);
-  sign(x0 - 2, z, "Energia\n\nPower");
+  sign(x0 - 2, z, "\nEnergia");
   ids.forEach((id, k) => {
     const m = machine(x0 + 2 * k, z, id);
     jobs.push(async () => {
@@ -112,7 +112,7 @@ function power(z) {
 }
 function pumps(z) {
   const ids = ["bronze_water_pump", "steel_water_pump", "electric_water_pump"], x0 = wide(3, 6);
-  sign(x0 - 4, z, "Bombas\nde água\nWater\npumps");
+  sign(x0 - 4, z, "\nBombas\nde água");
   ids.forEach((id, k) => {
     const x = x0 + 6 * k; path(x - 2, x + 2, z - 2, z + 2, "minecraft:stone_bricks");
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) block(x + a, -1, z + b).setType(WATER);
@@ -124,7 +124,7 @@ function pumps(z) {
 function hatches(z) {
   const ids = Object.keys(MACHINES).filter((i) => MACHINES[i].ht), half = Math.ceil(ids.length / 2);
   ids.forEach((id, k) => { const row = k < half ? 0 : 1, x = wide(half, 2) + 2 * (k % half); machine(x, z + 4 * row, id); });
-  sign(wide(half, 2) - 2, z, "Escotilhas\n\nHatches");
+  sign(wide(half, 2) - 2, z, "\nEscotilhas");
 }
 function row(z, title, ids, step = 1, high = 1, fn) {
   const cols = Math.ceil(ids.length / high), x0 = wide(cols, step);
@@ -218,29 +218,29 @@ world.afterEvents.worldLoad.subscribe(async () => {
     path(-52, 52, -22, -20);
     for (const [k, id] of small.entries()) await multiblock(id, (k - 6) * 7, -7);
     for (const [id, x] of large) await multiblock(id, x, -26);
-    sign(-3, -5, "Multiblocos\n\nMultiblocks", true); sign(-3, -23, "Multiblocos\ngrandes\nLarge\nmultiblocks", true);
+    sign(-3, -5, "\nMultiblocos", true); sign(-3, -23, "\nMultiblocos\ngrandes", true);
     // ---- to the south everything else
-    const all = BlockTypes.getAll().map((b) => b.id).filter((i) => i.startsWith(NS)).map(short), hidden = /(_with_pipe|_with_bus)$|^pipe_(bundle|station)$/;
+    const all = BlockTypes.getAll().map((b) => b.id).filter((i) => i.startsWith(NS)).map(short), hidden = /(_with_pipe|_with_bus|me_wire|p2p_tunnel)$|^pipe_(bundle|station)$/;
     const liquids = Object.keys(LIQUIDS).map(short), ores = all.filter((i) => /_ore$/.test(i) && !i.startsWith("deepslate_")).sort();
-    const x0 = wide(ores.length, 1); sign(x0 - 2, 7, "Minérios\n\nOres");
+    const x0 = wide(ores.length, 1); sign(x0 - 2, 7, "\nMinérios");
     ores.forEach((id, k) => { set(x0 + k, 0, 7, id); set(x0 + k, 1, 7, all.includes("deepslate_" + id) ? "deepslate_" + id : id); });
     steamMachines(13); electricMachines(20); power(27); pumps(35); hatches(42);
     const STUFF = ["iron", "bronze", "steel", "aluminum", "stainless_steel", "titanium", "quantum", "creative"], IN = ["minecraft:iron_ingot", NS + "bronze_ingot", NS + "steel_ingot", NS + "aluminum_ingot", NS + "stainless_steel_ingot", NS + "titanium_ingot", "minecraft:diamond", "minecraft:gold_ingot"], FL = [WATER, "minecraft:lava", NS + "crude_oil", NS + "diesel", NS + "sulfuric_acid", NS + "steam", NS + "uu_matter", NS + "helium_plasma"];
-    row(53, "Barris\ne tanques\nBarrels\nand tanks", [...STUFF.map((i) => i + "_barrel"), ...STUFF.map((i) => i + "_tank"), "trash_can", "forge_hammer", "industrial_tnt", "nuke", "energy_p2p_tunnel"], 2, 1, (id, x, y, z, k) => {
+    row(53, "\nBarris\ne tanques", [...STUFF.map((i) => i + "_barrel"), ...STUFF.map((i) => i + "_tank"), "trash_can", "forge_hammer", "industrial_tnt", "nuke"], 2, 1, (id, x, y, z, k) => {
       if (k >= 16) return; const s = inst(x, y, z), res = k < 8 ? IN[k] : FL[k - 8];
       if (id.startsWith("creative")) { s.res = res; s.amount = 1; s.changed(); } else s.put(res, Math.max(1, Math.floor(Math.min(s.capacity(res), 1e12) * 0.7)));
     });
     const lines = Object.keys(PIPES).filter((i) => !/^(\w+_)?(item|fluid)_pipe$|me_wire$/.test(i)), colours = Object.keys(PIPES).filter((i) => !lines.includes(i));
-    const wires = all.filter((i) => /me_wire$/.test(i)), three = (z, title, ids) => { const a = wide(ids.length, 2); sign(a - 2, z, title); ids.forEach((id, k) => { for (let q = 0; q < 3; q++) set(a + 2 * k, 0, z + q, id); }); };
-    three(58, "Cabos\n\nCables", lines); three(64, "Canos\nde itens\n\nItem pipes", colours.filter((i) => /item_pipe$/.test(i))); three(70, "Canos\nde fluidos\n\nFluid pipes", colours.filter((i) => /fluid_pipe$/.test(i))); three(76, "Fios ME\n\nME wires", wires);
+    const three = (z, title, ids) => { const a = wide(ids.length, 2); sign(a - 2, z, title); ids.forEach((id, k) => { const l = [0, 1, 2].map((q) => put(a + 2 * k, 0, z + q, id).nodes[0]); l[0].connect(SOUTH); l[1].connect(NORTH); l[1].connect(SOUTH); l[2].connect(NORTH); }); };
+    three(58, "\nCabos\nde energia", lines); three(64, "\nCanos\nde itens", colours.filter((i) => /item_pipe$/.test(i))); three(70, "\nCanos\nde fluidos", colours.filter((i) => /fluid_pipe$/.test(i)));
     const rest = () => all.filter((i) => !hidden.test(i) && !liquids.includes(i) && !placed[i]);
-    const metal = rest().filter((i) => /_block$/.test(i)); row(82, "Blocos\n\nBlocks", metal, 1, 2); row(87, "Carcaças\ne bobinas\nCasings\nand coils", all.filter((i) => /casing|hull|coil|bricks|chamber|_pipe$/.test(i) && !hidden.test(i) && !PIPES[i]), 2);
-    const left = rest(); if (left.length) { row(91, "Outros\n\nOthers", left, 2); log("others", left); }
+    const metal = rest().filter((i) => /_block$/.test(i)); row(82, "\nBlocos\nde metal", metal, 1, 2); row(87, "\nCarcaças\ne bobinas", all.filter((i) => /casing|hull|coil|bricks|chamber|_pipe$/.test(i) && !hidden.test(i) && !PIPES[i]), 2);
+    const left = rest(); if (left.length) { row(91, "\nOutros", left, 2); log("others", left); }
     // ---- fluids: a tank for each, and those that can be poured out in the ground
-    const fl = Object.keys(FLUIDS); row(96, "Todos\nos fluidos\n\nAll fluids", fl.map(() => "aluminum_tank"), 1, 3, (id, x, y, z, k) => inst(x, y, z).put(fl[k], 48000));
-    const lx = wide(liquids.length, 2); sign(lx - 2, 101, "Líquidos\nno chão\n\nLiquids"); path(lx - 1, lx + 2 * liquids.length - 1, 100, 102, "minecraft:stone_bricks"); liquids.forEach((id, k) => { set(lx + 2 * k, -1, 101, id); });
+    const fl = Object.keys(FLUIDS); row(96, "\nTodos\nos fluidos", fl.map(() => "aluminum_tank"), 1, 3, (id, x, y, z, k) => inst(x, y, z).put(fl[k], 48000));
+    const lx = wide(liquids.length, 2); sign(lx - 2, 101, "\nLíquidos\nno chão"); path(lx - 1, lx + 2 * liquids.length - 1, 100, 102, "minecraft:stone_bricks"); liquids.forEach((id, k) => { set(lx + 2 * k, -1, 101, id); });
     // ---- every item, in barrels
-    const items = Object.keys(NAMES).filter(real), boxes = Math.ceil(items.length / 27), cols = Math.ceil(boxes / 3), bx = wide(cols, 1); sign(bx - 2, 106, "Todos\nos itens\n\nAll items"); log("items", items.length, "of", Object.keys(NAMES).length);
+    const items = Object.keys(NAMES).filter((i) => real(i) && !LIQUIDS[i] && !FLUIDS[i] && !hidden.test(short(i))), boxes = Math.ceil(items.length / 27), cols = Math.ceil(boxes / 3), bx = wide(cols, 1); sign(bx - 2, 106, "\nTodos\nos itens"); log("items", items.length, "of", Object.keys(NAMES).length);
     for (let b = 0; b < boxes; b++) {
       const box = set(bx + Math.floor(b / 3), 2 - (b % 3), 106, "minecraft:barrel", { facing_direction: NORTH }).getComponent("minecraft:inventory").container;
       items.slice(b * 27, b * 27 + 27).forEach((i, q) => box.setItem(q, stackOf(i, 64)));

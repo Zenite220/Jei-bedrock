@@ -7,7 +7,7 @@ import { FLUIDS } from "../data/fluids.js";
 import { BARS } from "../data/panels.js";
 import { SHAPES } from "../data/shapes.js";
 import { BODY_N, COLS, KEYS, LEFT_N, MARK, SLOT, SLOTS, TITLE } from "../data/tablet.js";
-import { NS, SHOWN, UI, heldItem, inventoryOf, itemName, join, short, tr } from "../core/util.js";
+import { NS, SHOWN, UI, heldItem, inventoryOf, itemName, join, short, tr, players } from "../core/util.js";
 import { hideFromPipes } from "../compat/pipez.js";
 import { advancementTitle, done } from "../player/progress.js";
 import { be } from "./panel.js";
@@ -240,7 +240,7 @@ function wanted(player) {
 }
 export function tendTablets() {
   const here = new Set();
-  for (const p of world.getAllPlayers()) {
+  for (const p of players()) {
     here.add(p.id);
     let t = tablets.get(p.id);
     try {

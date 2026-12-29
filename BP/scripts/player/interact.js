@@ -5,7 +5,7 @@ import { PIPES, TIERS } from "../data/pipes.js";
 import { STORAGE } from "../data/machines.js";
 import { ORES } from "../data/misc.js";
 import { containerOf } from "./containers.js";
-import { NS, short, FACE, DX, DY, DZ, OPP, spawn, tr, join, text, num, energy, fluidName, isCreative, heldItem, inventoryOf, takeHeld, exchangeHeld, give, actionBar } from "../core/util.js";
+import { NS, short, FACE, DX, DY, DZ, OPP, spawn, tr, join, text, num, energy, fluidName, isCreative, heldItem, inventoryOf, takeHeld, exchangeHeld, give, actionBar, players } from "../core/util.js";
 import { instAt, lookup, discard, isManaged, managedAt, clock } from "../core/world.js";
 import { Machine } from "../machines/machine.js";
 import { blockChanged } from "../machines/multiblock.js";
@@ -435,7 +435,7 @@ export function registerEvents() {
 
   // Java draws the contents on tanks and barrels, and shows pipe data to players looking at them with a wrench
   system.runInterval(() => {
-    for (const player of world.getAllPlayers()) {
+    for (const player of players()) {
       const hit = player.getBlockFromViewDirection({ maxDistance: 6 });
       if (!hit || !managedAt(hit.block)) continue;
       const inst = lookup(hit.block.dimension.id, hit.block.x, hit.block.y, hit.block.z);

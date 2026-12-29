@@ -2,7 +2,7 @@
 // so the tree lives in the guidebook and a message announces progress as in Java.
 import { ItemStack, world } from "@minecraft/server";
 import { ADVANCEMENTS } from "../data/book.js";
-import { NS, join, short, inventoryOf, give } from "../core/util.js";
+import { NS, join, short, inventoryOf, give, players } from "../core/util.js";
 import { MACHINES } from "../data/machines.js";
 import { instAt } from "../core/world.js";
 import { onOverlap } from "../machines/crafter.js";
@@ -36,7 +36,7 @@ export function grant(player, id) {
 /** An item reached the player's inventory. */
 export function award(player, itemId) { for (const id of byItem.get(itemId) ?? []) grant(player, id); }
 /** Machines remember who placed them; that player gets the credit (PlacedByComponent). */
-export function ownerOf(inst) { return inst.owner ? world.getAllPlayers().find((p) => p.id === inst.owner) : undefined; }
+export function ownerOf(inst) { return inst.owner ? players().find((p) => p.id === inst.owner) : undefined; }
 function welcome(player, initial) {
   if (!player.isValid) return;
   if (!initial) return;

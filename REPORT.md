@@ -29,6 +29,19 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook, the recipe viewer, the search and the advancements have windows of their own in the look of the mod.
 
+## New in 1.23.0
+
+Faults seen on a real device, and wishes of the author.
+
+- **Purple and black squares after a click** in machine screens: the packager had left out pictures whose names the interface puts together from two parts (pressed buttons, heat bars, the zeros of numbers), since 1.17.0. They are back, and the packager now stops if a picture that is named is neither in the pack nor in the game.
+- **The industrialist had no clothes texture**: the path of the game's picture for the plains was wrong.
+- **Nothing of other add-ons is shown** while they are not there: the ME wires and the P2P tunnel have left the creative inventory, and the guide in the pause menu no longer has a chapter about other add-ons. The recipes were already hidden without them. Bedrock cannot add items to the creative inventory while a world runs, so with AE2 the wires are crafted; `/give` does not know them either.
+- **+ in creative mode** fills the machine without the items in the inventory.
+- **Touch, creative mode**: one tap on a machine no longer takes the button "Open" away; two quick taps do, to break the machine.
+- Multiblocks keep their hatches awake themselves, so a device that is behind with its ticks cannot break up a structure (a precaution: the fault could not be reproduced on the server).
+- A gap in the game's list of players, while somebody leaves, no longer causes errors.
+- The showcase world (`tools/world/`) has packs with ids of their own, so an older installed version cannot get in between; joined cables and pipes; signs in Portuguese; no liquids as blocks in the barrels.
+
 ## New in 1.22.0
 
 **The recipe viewer (JEI) is only in the machines, and each shows only its own recipes.** This was the wish of the author.
@@ -329,7 +342,7 @@ Every machine has one screen, laid out as in Java: item slots at their places, e
 | `guide` | Every row, picture and link of the 39 pages, the way back and forward | passed |
 | `tablet` | The guidebook on its entity: following, opening, leaving; every page, link, recipe page of 1,585 items, tab, letter of the search and advancement; nothing left behind | passed |
 | `viewer` | Every recipe has its slots, text and pictures; the forms of items, search, structures, all 72 advancements | passed |
-| `upgrade` | Worlds made with 1.20.0 and 1.21.0 opened with 1.22.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
+| `upgrade` | Worlds made with 1.21.0 and 1.22.0 opened with 1.23.0; earlier releases were tested the same way from 1.1.0 on (run by `upgrade_bds.py`) | passed |
 | `absent` | The recipes for Mekanism and Applied Energistics 2 in a world without them: none works, none has become cheaper | passed |
 | `ae2`, `ae2_crafting`, `ae2_persist` | Together with Project Energistics, unchanged but for a helper that sets its buses: products only, barrels and pipes at its buses with every item counted, all its recipes in crafters, wires in its network, sharing blocks, every way of breaking one, its buses with machines and tanks with every mB counted, energy, tunnels, memory card, recipes, a restart | passed |
 | `pipez`, `pipez_persist` | Together with Pipez, unchanged: raw iron in and dust out with the slowest and fastest upgrades, every item counted; full machines, open screens, pipes taken away, broken machines, barrels, this mod's pipes, energy, cauldrons, restart | passed |

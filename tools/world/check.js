@@ -4,6 +4,9 @@ import { instAt } from "../core/world.js";
 import { NS, short } from "../core/util.js";
 import { MACHINES } from "../data/machines.js";
 import { SHAPES } from "../data/shapes.js";
+import { FLUIDS } from "../data/fluids.js";
+import { LIQUIDS } from "../data/liquids.js";
+import { PIPES } from "../data/pipes.js";
 import { NAMES } from "../data/book.js";
 
 const log = (...a) => console.warn("SHOW " + a.join(" "));
@@ -18,11 +21,13 @@ world.afterEvents.worldLoad.subscribe(async () => {
       if (id.startsWith(NS)) { (seen[short(id)] ??= []).push([x, y, z]); const m = MACHINES[short(id)] && instAt(b); if (m) { if (SHAPES[short(id)] || short(id) === "large_tank") ctrl.push(m); if (m.crafter) (m.crafter.recipe ? works : still).push(short(id)); } }
       if (id === "minecraft:barrel") { const c = b.getComponent("minecraft:inventory").container; for (let i = 0; i < c.size; i++) { const s = c.getItem(i); if (s) items.add(s.typeId); } }
     } await system.waitTicks(1); }
-    const all = BlockTypes.getAll().map((b) => b.id).filter((i) => i.startsWith(NS)).map(short).filter((i) => !/(_with_pipe|_with_bus)$|^pipe_(bundle|station)$/.test(i)), no = all.filter((i) => !seen[i]);
+    const all = BlockTypes.getAll().map((b) => b.id).filter((i) => i.startsWith(NS)).map(short).filter((i) => !/(_with_pipe|_with_bus|me_wire|p2p_tunnel)$|^pipe_(bundle|station)$/.test(i)), no = all.filter((i) => !seen[i]);
     log(no.length ? "WRONG missing" : "blocks", no.length ? no : `${all.length} of ${all.length}`);
     log(ctrl.every((m) => m.matched) && ctrl.length === 21 ? "multiblocks" : "WRONG multiblocks", ctrl.length, ctrl.filter((m) => !m.matched).map((m) => m.id));
     log(still.length ? "WRONG idle" : "working", works.length, still);
-const real = new Set(ItemTypes.getAll().map((x) => x.id)), gone = Object.keys(NAMES).filter((i) => real.has(i) && !items.has(i)); log(gone.length ? "WRONG items" : "items", items.size, gone);
+const real = new Set(ItemTypes.getAll().map((x) => x.id)), no_ = (i) => LIQUIDS[i] || FLUIDS[i] || /(me_wire|p2p_tunnel)$/.test(i), gone = Object.keys(NAMES).filter((i) => real.has(i) && !items.has(i) && !no_(i)), odd = [...items].filter(no_); log(gone.length || odd.length ? "WRONG items" : "items", items.size, gone, odd);
+    const cut = Object.keys(PIPES).filter((i) => !i.endsWith("me_wire") && !seen[i]?.some((p) => { const s = dim.getBlock({ x: p[0], y: p[1], z: p[2] }).permutation.getAllStates(); return s["mi:north"] && s["mi:south"]; }));
+    log(cut.length ? "WRONG not joined" : "all pipes and cables joined", cut);
     const busy = {}; for (const [id, l] of Object.entries(seen)) if (MACHINES[id]) for (const p of l) { const m = instAt(dim.getBlock({ x: p[0], y: p[1], z: p[2] })); if (m.active) busy[id] = 1; }
     log("active", Object.keys(busy).join(" "));
     for (const c of ctrl) if (c.id.endsWith("nuclear_reactor")) log("reactor", JSON.stringify(c.view.hatches.map((h) => [h.types?.[0] ?? "", Math.round(h.temp), h.fluids[0]?.a])));

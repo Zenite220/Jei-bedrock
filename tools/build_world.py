@@ -140,7 +140,7 @@ def trader(known):
             "minecraft:behavior.look_at_player": walk(10, look_distance=8.0), "minecraft:behavior.random_look_around": walk(11)}}})
     dump_pretty(f"{RP}/entity/industrialist.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": f"{MI}:industrialist", "min_engine_version": "1.8.0", "materials": {"default": "villager_v2", "masked": "villager_v2_masked"},
-        "textures": {"base": "textures/entity/villager2/villager", "biome": "textures/entity/villager2/biomes/biome-plains-villager", "job": "textures/mi/entity/villager/industrialist"},
+        "textures": {"base": "textures/entity/villager2/villager", "biome": "textures/entity/villager2/biomes/biome_plains", "job": "textures/mi/entity/villager/industrialist"},
         "geometry": {"default": "geometry.villager_v2"},
         "animations": {"general": "animation.villager.general", "look_at_target": "animation.common.look_at_target", "move": "animation.villager.move", "get_in_bed": "animation.villager.get_in_bed"},
         "scripts": {"animate": ["general", "look_at_target", "move"]},

@@ -2,7 +2,7 @@
 // click or the button "Open" meets it. While the screen is open the machine's items lie in its container, and nowhere else; then they go back
 // into the block. With a wrench in the hand, while sneaking and while somebody mines the block it is not there.
 import { system, world } from "@minecraft/server";
-import { NS, actionBar, heldItem, isCreative, isShown, short, spawn, tr } from "../core/util.js";
+import { NS, actionBar, heldItem, isCreative, isShown, short, spawn, tr, players } from "../core/util.js";
 import { baseId, instAt, lookup } from "../core/world.js";
 import { hideFromPipes } from "../compat/pipez.js";
 import { Machine } from "../machines/machine.js";
@@ -12,9 +12,10 @@ import { forget } from "./jei.js";
 
 export const GUI = NS + "machine_gui";
 const WRENCH = NS + "wrench", AT = "mi:at";
-const REACH = 12, FAR = 7.5, STAY = 4, NEAR = 1.3, CALLED = 40, HIT = 40, MINING = 200;            // REACH counts the blocks the ray passes, FAR is the distance
+const REACH = 12, FAR = 7.5, STAY = 4, NEAR = 1.3, CALLED = 40, HIT = 40, MINING = 200, TWICE = 12;            // REACH counts the blocks the ray passes, FAR is the distance
 const hosts = new Map();                                    // machine -> its host
 const mining = new Map();                                   // player -> {m, until}: whoever hits a machine wants to take it down
+const tapped = new Map();                                   // creative player -> when they last tapped a machine
 const now = () => system.currentTick;
 /** Entities whose items are back in the machine although the entity may still be in a chunk that was only unloaded: the last few, also after a restart. */
 const SAFE = "mi:emptied";
@@ -108,7 +109,7 @@ function aimOf(p) {
 }
 export function tendHosts() {
   const wanted = new Map(), refused = new Set(), t = now();
-  for (const p of world.getAllPlayers()) {
+  for (const p of players()) {
     let a;
     try { a = aimOf(p); } catch { continue; }                 // a chunk that is only just loading
     if (!a) continue;
@@ -157,14 +158,15 @@ export function startHosts() {
     const h = entity.isValid && entity.typeId === GUI && hostOf(entity), p = closeSource?.entity;
     if (h && p) safe(() => h.closed(p.id));
   });
-  world.beforeEvents.playerLeave.subscribe(({ player }) => { const { id } = player; system.run(() => { forget(id); mining.delete(id); for (const h of [...hosts.values()]) safe(() => h.m.viewers.has(id) && h.closed(id)); }); });
+  world.beforeEvents.playerLeave.subscribe(({ player }) => { const { id } = player; system.run(() => { forget(id); mining.delete(id); tapped.delete(id); for (const h of [...hosts.values()]) safe(() => h.m.viewers.has(id) && h.closed(id)); }); });
   // Whoever hits it means the block. On a touch screen a tap is also a hit; only a tool says that somebody wants to dig.
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity }) => {
     const h = hitEntity?.isValid && hitEntity.typeId === GUI && p?.typeId === "minecraft:player" && hostOf(hitEntity);
     if (!h) return;
     const tool = !!heldItem(p)?.hasTag("minecraft:is_tool");
-    if (!tool && touching(p) && !isCreative(p)) { actionBar(p, tr("be.OpenHint")); return; }
     if (h.open && !tool) return;
+    // in creative mode a second tap right after the first one takes the machine away; one alone must not, for the button "Open" would go with the entity
+    if (!tool && touching(p)) { const again = isCreative(p) && now() - (tapped.get(p.id) ?? -99) < TWICE; tapped.set(p.id, now()); if (!again) { actionBar(p, tr("be.OpenHint")); return; } }
     mining.set(p.id, { m: h.m, until: now() + HIT });
     safe(() => h.end());
   });

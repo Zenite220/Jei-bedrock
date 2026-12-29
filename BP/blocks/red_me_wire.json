@@ -4,7 +4,8 @@
     "description": {
       "identifier": "modern_industrialization:red_me_wire",
       "menu_category": {
-        "category": "none"
+        "category": "none",
+        "is_hidden_in_commands": true
       }
     },
     "components": {

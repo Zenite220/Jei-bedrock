@@ -1,10 +1,10 @@
 // What Java draws on the pipes themselves: arrows at the ends (in, out, both) and the fluid inside. Here these are particles,
 // sent only to the player who is close enough: a few blocks normally, further with a tool or pipe in the hand.
-import { MolangVariableMap, system, world } from "@minecraft/server";
+import { MolangVariableMap, system } from "@minecraft/server";
 import { FLUIDS } from "../data/fluids.js";
 import { PIPES } from "../data/pipes.js";
 import { SHAPES } from "../data/pipe_shapes.js";
-import { NS, short, DX, DY, DZ, heldItem } from "../core/util.js";
+import { NS, short, DX, DY, DZ, heldItem, players } from "../core/util.js";
 import { IN, IN_OUT } from "../pipes/network.js";
 import { hosts } from "../pipes/host.js";
 import { seeThrough } from "../pipes/camouflage.js";
@@ -72,7 +72,7 @@ export const isPipeTool = (id) => id === NS + "wrench" || id === NS + "config_ca
 
 export function drawMarks() {
   if (!hosts.size) return;
-  for (const player of world.getAllPlayers()) {
+  for (const player of players()) {
     const tool = isPipeTool(heldItem(player)?.typeId), eye = player.getHeadLocation();
     let left = tool ? MOST_TOOL : MOST;
     for (const h of hostsNear(player, tool)) {

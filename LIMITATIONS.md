@@ -223,6 +223,8 @@ Java has no such thing; it was asked for in the Bedrock version. It is made of J
 
 ## Recipes with items of other add-ons
 
+Without the other add-on nothing of this is shown. Bedrock fixes the creative inventory when a world loads and has no condition for it, so the ME wires are never in it: with AE2 they are crafted. Commands such as `/give` do not know them either.
+
 The scripts ask at the start of a world which add-ons are there, and add their machine recipes, energy and pipes only then. Recipes of the crafting table are files, which cannot ask. The port brings the 510 with items of Mekanism and Applied Energistics 2 anyway: the game leaves out every recipe whose items do not exist, so they are there exactly when the add-on is (tested: none works without its missing items). The price is about 1,000 lines in the content log of a world without these add-ons. That log is off unless somebody turns it on in the creator settings, and it changes nothing in the game.
 
 ## Together with the Mekanism add-on

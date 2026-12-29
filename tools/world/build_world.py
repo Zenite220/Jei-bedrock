@@ -5,6 +5,7 @@
 
 A server builds it with builder.js, which the finished world does not contain; then the world is opened once more with the plain packs and
 checked by check.js in a copy. Run tools/package.py first."""
+import glob
 import json
 import os
 import re
@@ -12,6 +13,7 @@ import shutil
 import struct
 import sys
 import time
+import uuid
 import zipfile
 
 os.environ.setdefault("PACKS", os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + "/build/packed")
@@ -22,6 +24,26 @@ import run_bds as B
 
 NAME, PORT = "Modern Industrialization", int(os.environ.get("PORT", 47000))
 B.WORK = B.ROOT + "/build/world"
+
+
+def own_packs():
+    """The packs inside the world get ids of their own: beside an older version of the add-on that is installed on the device, the game could take that one instead."""
+    to = B.ROOT + "/build/world_packs"
+    shutil.rmtree(to, ignore_errors=True)
+    shutil.copytree(B.PACKS, to)
+    ids, new = {}, lambda u: ids.setdefault(u, str(uuid.uuid5(uuid.NAMESPACE_URL, "showcase/" + u)))
+    for x in ("BP", "RP"):
+        m = json.load(open(f"{to}/{x}/manifest.json"))
+        for o in (m["header"], *m["modules"], *(q for q in m.get("dependencies", []) if "uuid" in q)):
+            o["uuid"] = new(o["uuid"])
+        json.dump(m, open(f"{to}/{x}/manifest.json", "w"))
+        for f in glob.glob(f"{to}/{x}/texts/*.lang"):
+            t = open(f, encoding="utf-8").read()
+            open(f, "w", encoding="utf-8", newline="\n").write(re.sub(r"(?m)^pack\.name=.*$", lambda q: q[0].rstrip() + " (mapa)", t))
+    return to
+
+
+B.PACKS = own_packs()
 
 
 def with_script(d, name):

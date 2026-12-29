@@ -4,7 +4,8 @@
     "description": {
       "identifier": "modern_industrialization:brown_me_wire",
       "menu_category": {
-        "category": "items"
+        "category": "none",
+        "is_hidden_in_commands": true
       }
     },
     "components": {

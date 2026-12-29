@@ -1,13 +1,13 @@
 // Works together with the Mekanism add-on (by NYX77BR) when it is in the same world.
 // Java connects the two mods through common item tags, 4 recipes and Forge Energy. Bedrock add-ons cannot see each other's
 // scripts, but they can use each other's entities, containers and scoreboards: that is what this file does.
-import { ItemStack, system, world } from "@minecraft/server";
-import { NS, OPP } from "../core/util.js";
+import { ItemStack, system } from "@minecraft/server";
+import { NS, OPP, players } from "../core/util.js";
 import { storeOf } from "./energy.js";
 import { here } from "./join.js";
 import { TWINS, SLOTS } from "../data/mekanism.js";
 
-export const startMekanism = () => system.runInterval(() => { if (here.mekanism) for (const p of world.getAllPlayers()) swapByHand(p); }, 10);
+export const startMekanism = () => system.runInterval(() => { if (here.mekanism) for (const p of players()) swapByHand(p); }, 10);
 
 // ------------------------------------------------------------------ machines as neighbours of pipes, cables and machines
 const ENERGY = "dorios:energy";                            // the tag of blocks with an entity that keeps energy

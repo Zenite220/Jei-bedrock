@@ -66,7 +66,8 @@ export function runTests(tests, setup) {
         world.setDynamicProperty("floor", true);
       }
       await setup?.();
-      const chosen = tests.filter((t) => PART === "" || (PART === "1" ? t.parallel : PART === "2" ? !t.parallel : t.name.includes(PART)));
+      const share = /^(\d)of(\d)$/.exec(PART); // "2of3": every third test, for several servers side by side
+      const chosen = share ? tests.filter((_, i) => i % Number(share[2]) === Number(share[1]) - 1) : tests.filter((t) => PART === "" || (PART === "1" ? t.parallel : PART === "2" ? !t.parallel : t.name.includes(PART)));
       await Promise.all(chosen.filter((t) => t.parallel).map(one));
       for (const t of chosen.filter((t) => !t.parallel)) await one(t);
     } catch (e) {

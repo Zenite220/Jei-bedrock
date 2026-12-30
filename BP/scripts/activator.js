@@ -62,6 +62,13 @@ function enchantment(item, id) {
   return item?.getComponent("minecraft:enchantable")?.getEnchantment(EnchantmentTypes.get(id))?.level ?? 0;
 }
 const set = (block, states) => block.setPermutation(Object.entries(states).reduce((p, [k, v]) => p.withState(k, v), block.permutation));
+/** Another block that keeps the direction and whatever else both have. */
+function turnTo(block, typeId) {
+  let p = BlockPermutation.resolve(typeId);
+  const has = p.getAllStates();
+  for (const [k, v] of Object.entries(block.permutation.getAllStates())) if (k in has) p = p.withState(k, v);
+  block.setPermutation(p);
+}
 const state = (block, name) => block.permutation.getState(name);
 
 // ------------------------------------------------------------------ the block's own reaction (Java: BlockState.use, useItemOn)
@@ -229,7 +236,7 @@ function useItemOnBlock(u, block, face) {
         : /^weathered_/.test(target) ? target.replace("weathered", "exposed") : /^exposed_/.test(target) ? target.replace(/^exposed_/, "") : undefined;
     const to = next === "copper" ? "copper_block" : next;
     if (to && BlockTypes.get(`minecraft:${to}`)) {
-      block.setPermutation(BlockPermutation.resolve(`minecraft:${to}`, block.permutation.getAllStates()));
+      turnTo(block, `minecraft:${to}`);
       u.sound("use.wood", at);
       return u.wear();
     }
@@ -237,7 +244,7 @@ function useItemOnBlock(u, block, face) {
   if (id === "honeycomb" && /copper/.test(target) && !target.startsWith("waxed_")) {
     const to = `minecraft:waxed_${target === "copper_block" ? "copper" : target}`;
     if (BlockTypes.get(to)) {
-      block.setPermutation(BlockPermutation.resolve(to, block.permutation.getAllStates()));
+      turnTo(block, to);
       u.sound("copper.wax.on", at);
       return u.shrink();
     }

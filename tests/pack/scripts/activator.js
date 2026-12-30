@@ -1,0 +1,107 @@
+// The Activator Module on blocks, items and entities, and the Breaker's and Vacuum's rarer cases. No players.
+import { BlockPermutation, EnchantmentTypes } from "@minecraft/server";
+import { MR, Y, at, D, dump, inv, router, runTests, stack, wait } from "./lib.js";
+import { describe } from "../filters.js";
+import { readSettings, writeSettings } from "../settings.js";
+
+const set = (x, z, id, states, y = Y) => { const b = at(x, z, y); b.setPermutation(BlockPermutation.resolve(`minecraft:${id}`, states)); return b; };
+let n = 0;
+/** A router facing north at a free place with one Activator, run once. @returns what is left in it and what lies in front */
+async function use(item, settings, prepare, dy = 0) {
+  const [x, z] = [5 + (n % 9) * 10, 8 + Math.floor(n / 9) * 11];
+  n++;
+  prepare?.(x, z);
+  const b = set(x, z, "stone");
+  b.setPermutation(BlockPermutation.resolve(`${MR}modular_router`, { "minecraft:cardinal_direction": "north" }));
+  await wait(2);
+  const r = router(b);
+  r.counter = 0;
+  const m = stack(`${MR}activator_module`);
+  const s = { ...readSettings(m), facing: "front", ...settings };
+  if (settings?.whitelist) s.filter = { 0: describe(stack(settings.whitelist)) };
+  s.whitelist = Boolean(settings?.whitelist);
+  inv(b).setItem(0, typeof item === "string" ? stack(item) : item);
+  inv(b).setItem(1, writeSettings(m, s));
+  inv(b).setItem(10, stack(`${MR}energy_upgrade`, 5));
+  r.invalidate();
+  await wait(2);
+  r.energy = 1000;
+  await wait(21);
+  const box = { location: { x: x - 2, y: Y - 1, z: z - 4 }, volume: { x: 5, y: 4, z: 4 } };
+  const items = {};
+  for (const e of D.getEntities({ type: "minecraft:item", ...box })) { const i = e.getComponent("minecraft:item").itemStack; items[i.typeId.slice(10)] = (items[i.typeId.slice(10)] ?? 0) + i.amount; }
+  const held = inv(b).getItem(0);
+  const front = at(x, z - 1 + 0, Y + dy);
+  return { held: held && `${held.typeId.slice(10)}x${held.amount}`, item: held, block: front.typeId.slice(10), state: (k) => front.permutation.getState(k), items, r, x, z, box, spent: 1000 - r.energy };
+}
+const ahead = (id, states) => (x, z) => set(x, z - 1, id, states);
+const mob = (type, more) => (x, z) => { const e = D.spawnEntity(`minecraft:${type}`, { x: x + 0.5, y: Y, z: z - 1.5 }); more?.(e); };
+const entity = { action: "use_item_on_entity" };
+const near = (r, type) => D.getEntities({ type: `minecraft:${type}`, ...r.box });
+const enchanted = (id, e, level) => { const s = stack(id); s.getComponent("minecraft:enchantable").addEnchantment({ type: EnchantmentTypes.get(e), level }); return s; };
+const test = (name, run) => ({ name, parallel: true, run });
+
+runTests([
+  test("blocks react", async (t) => {
+    const lever = await use(undefined, {}, (x, z) => { set(x, z - 2, "stone"); set(x, z - 1, "lever", { lever_direction: "north" }); });
+    t.eq("lever with an empty hand", [lever.state("open_bit"), lever.spent], [true, 0]);
+    const door = await use(undefined, {}, (x, z) => { set(x, z - 1, "wooden_door"); set(x, z - 1, "wooden_door", { upper_block_bit: true }, Y + 1); });
+    t.eq("door opens", door.state("open_bit"), true);
+    t.eq("iron door does not", (await use(undefined, {}, (x, z) => { set(x, z - 1, "iron_door"); set(x, z - 1, "iron_door", { upper_block_bit: true }, Y + 1); })).state("open_bit"), false);
+    t.eq("composter takes one", [(await use(stack("pumpkin_pie", 3), {}, ahead("composter"))).held], ["pumpkin_piex2"]);
+    const cauldron = await use(stack("bucket", 3), {}, ahead("cauldron", { fill_level: 6, cauldron_liquid: "water" }));
+    t.eq("bucket from a cauldron: the rest stays, the full one falls out", [cauldron.held, cauldron.items], ["bucketx2", { water_bucket: 1 }]);
+    const tnt = await use("flint_and_steel", {}, ahead("tnt"));
+    t.eq("TNT", [tnt.block, near(tnt, "tnt").length, tnt.item.getComponent("minecraft:durability").damage], ["air", 1, 1]);
+    near(tnt, "tnt").forEach((e) => e.remove());
+    const hive = await use("shears", {}, ahead("beehive", { honey_level: 5 }));
+    t.eq("shears on a full hive", [hive.items, hive.state("honey_level")], [{ honeycomb: 3 }, 0]);
+  }),
+  test("tools on blocks", async (t) => {
+    const got = await Promise.all([use("iron_hoe", {}, ahead("dirt")), use("iron_axe", {}, ahead("oak_log", { pillar_axis: "x" })), use("iron_shovel", { look: "below" }, (x, z) => set(x, z - 1, "grass_block", undefined, Y - 1), -1),
+      use(stack("bone_meal", 2), {}, (x, z) => { set(x, z - 1, "farmland", undefined, Y - 1); set(x, z - 1, "wheat"); }), use(stack("stone", 2), {}, (x, z) => set(x, z - 3, "stone")), use("iron_pickaxe", {}, ahead("dirt"))]);
+    t.eq("hoe", [got[0].block, got[0].item?.getComponent("minecraft:durability").damage], ["farmland", 1]);
+    t.eq("axe", [got[1].block, got[1].state("pillar_axis")], ["stripped_oak_log", "x"]);
+    t.eq("shovel, looking down", got[2].block, "grass_path");
+    t.eq("bone meal", [got[3].held, got[3].state("growth") > 1], ["bone_mealx1", true]);
+    t.eq("a block goes on the face of the block ahead", [got[4].held, at(got[4].x, got[4].z - 2).typeId], ["stonex1", "minecraft:stone"]);
+    t.eq("nothing to do: no energy used", [got[5].block, got[5].spent], ["dirt", 0]);
+  }),
+  test("filter on the hand", async (t) => {
+    t.eq("blocked", (await use("iron_hoe", { whitelist: "iron_axe" }, ahead("dirt"))).block, "dirt");
+    t.eq("allowed", (await use("iron_hoe", { whitelist: "iron_hoe" }, ahead("dirt"))).block, "farmland");
+  }),
+  test("thrown and poured", async (t) => {
+    const s = await use(stack("snowball", 4), {});
+    t.eq("snowball", s.held, "snowballx3");
+    const boat = await use("water_bucket", { look: "below" }, (x, z) => { set(x, z - 1, "glass", undefined, Y - 1); for (const [dx, dz] of [[1, 0], [-1, 0], [0, -1]]) set(x + dx, z - 1 + dz, "glass"); });
+    t.eq("water bucket", [boat.held, /water/.test(boat.block)], ["bucketx1", true]);
+  }),
+  test("entities", async (t) => {
+    const cow = await use("bucket", entity, mob("cow", (e) => e.triggerEvent("minecraft:ageable_grow_up")));
+    t.eq("milk", cow.held, "milk_bucketx1");
+    const sheep = await use("shears", entity, mob("sheep", (e) => e.triggerEvent("minecraft:ageable_grow_up")));
+    t.ok(`wool ${JSON.stringify(sheep.items)}`, Object.keys(sheep.items).some((k) => /_wool$/.test(k)));
+    t.eq("and it is bare", near(sheep, "sheep")[0]?.hasComponent("minecraft:is_dyeable") && !near(sheep, "sheep")[0].hasComponent("minecraft:is_sheared"), false);
+    const dyed = await use(stack("red_dye", 2), entity, mob("sheep"));
+    t.eq("dye", [dyed.held, near(dyed, "sheep")[0].getComponent("minecraft:color").value], ["red_dyex1", 14]);
+    const tag = stack("name_tag"); tag.nameTag = "Bob";
+    const named = await use(tag, entity, mob("pig"));
+    t.eq("name tag", [named.held, near(named, "pig")[0].nameTag], [undefined, "Bob"]);
+    const pigs = await use(stack("carrot", 5), { ...entity, entityMode: "round_robin" }, (x, z) => { for (let i = 0; i < 2; i++) D.spawnEntity("minecraft:pig", { x: x + 0.5, y: Y, z: z - 1.5 }).triggerEvent("minecraft:ageable_grow_up"); });
+    await wait(21);
+    t.eq("two pigs breed", [pigs.r.buffer.amount, near(pigs, "pig").filter((e) => e.hasComponent("minecraft:is_baby")).length], [3, 1]);
+    const villager = await use(stack("bread", 5), entity, mob("villager_v2"));
+    t.eq("villagers are left alone", villager.held, "breadx5");
+  }),
+  test("attack", async (t) => {
+    const hit = { action: "attack_entity" };
+    const z = await use("iron_sword", hit, mob("zombie"));
+    const [e] = near(z, "zombie");
+    t.eq("iron sword: 6 less armour, one wear, 150 FE", [Math.round(20 - (e?.getComponent("minecraft:health").currentValue ?? 0)) >= 5, z.item.getComponent("minecraft:durability").damage, z.spent], [true, 1, 150]);
+    const strong = await use(enchanted("diamond_sword", "smite", 5), hit, mob("zombie"));
+    t.eq("Smite V kills it", near(strong, "zombie").filter((x) => x.getComponent("minecraft:health").currentValue > 0).length, 0);
+    const hand = await use(undefined, hit, mob("cow"));
+    t.eq("bare hand: 1", near(hand, "cow")[0]?.getComponent("minecraft:health").currentValue, 9);
+  }),
+], () => { D.runCommand("difficulty normal"); D.runCommand("gamerule domobloot false"); });

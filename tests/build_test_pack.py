@@ -22,7 +22,7 @@ m = json.loads((out / "manifest.json").read_text())
 next(x for x in m["modules"] if x["type"] == "script")["entry"] = "scripts/test_main.js"
 m["dependencies"] = [d for d in m["dependencies"] if "module_name" in d]  # the server has no resource pack
 if "--players" in sys.argv:
-    m["dependencies"] = [{"module_name": "@minecraft/server", "version": "2.13.0-beta"},
+    m["dependencies"] = [{"module_name": "@minecraft/server", "version": "2.13.0-beta"}, {"module_name": "@minecraft/server-ui", "version": "2.5.0-beta"},
                          {"module_name": "@minecraft/server-gametest", "version": "1.0.0-beta"}]
 (out / "manifest.json").write_text(json.dumps(m, indent=1))
 

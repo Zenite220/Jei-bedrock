@@ -1,5 +1,5 @@
 // Facts about vanilla blocks and items that Java asks the game for and a Bedrock script cannot.
-import { BlockPermutation, BlockTypes, EnchantmentTypes, ItemStack, LiquidType } from "@minecraft/server";
+import { BlockPermutation, BlockTypes, EnchantmentTypes, ItemStack, LiquidType, system } from "@minecraft/server";
 import { CONFIGURED, NS, FACES, ROUTER, add, blockAt, faceIndex, inventoryOf, OFFSETS } from "./common.js";
 import { LOOKS } from "./data_looks.js";
 
@@ -40,11 +40,23 @@ export function compostChance(item) {
   if (FLOWERS.has(id)) return 0.65;
   return COMPOST.find(([, set]) => set.has(id))?.[0];
 }
+/** Java: ComposterBlock.tick. The engine only does this for composters that a player fills. */
+function ripen(block) {
+  const { dimension, location } = block;
+  system.runTimeout(() => {
+    const b = blockAt(dimension, location);
+    if (b?.typeId !== "minecraft:composter" || b.permutation.getState("composter_fill_level") !== 7) return;
+    b.setPermutation(b.permutation.withState("composter_fill_level", 8));
+    dimension.playSound("block.composter.ready", b.center());
+  }, 20);
+}
 export function growCompost(block, item) {
   const level = block.permutation.getState("composter_fill_level");
+  if (level === 7) ripen(block); // one whose timer was lost with the server
   if (level >= 7) return false;
   const grew = level === 0 || Math.random() < compostChance(item);
-  if (grew) block.setPermutation(block.permutation.withState("composter_fill_level", level + 1)); // the engine turns 7 into 8 itself
+  if (grew) block.setPermutation(block.permutation.withState("composter_fill_level", level + 1));
+  if (grew && level === 6) ripen(block);
   block.dimension.playSound(grew ? "block.composter.fill_success" : "block.composter.fill", block.center());
   return true;
 }
@@ -169,8 +181,11 @@ export function placeItem(item, block, facing) {
   let p = BlockPermutation.resolve(typeId);
   const has = states(p);
   if ("pillar_axis" in has) p = p.withState("pillar_axis", { down: "y", up: "y", north: "z", south: "z", west: "x", east: "x" }[facing]);
-  if ("minecraft:cardinal_direction" in has) p = p.withState("minecraft:cardinal_direction", /_door$|fence_gate$/.test(id) ? (/_door$/.test(id) ? DOOR[look] : look) : OPPOSITE[look]);
+  if ("minecraft:cardinal_direction" in has) p = p.withState("minecraft:cardinal_direction", /_door$/.test(id) ? DOOR[look] : /anvil$/.test(id) ? ANVIL[look] : /campfire$/.test(id) ? look : OPPOSITE[look]);
   if ("minecraft:facing_direction" in has) p = p.withState("minecraft:facing_direction", id === "observer" ? look : OPPOSITE[look]);
+  else if (/^(loom|bee_nest|beehive|grindstone|tripwire_hook)$/.test(id)) p = p.withState("direction", QUARTERS.indexOf(look));
+  else if (/trapdoor$/.test(id)) p = p.withState("direction", TRAPDOOR.indexOf(look));
+  if ("orientation" in has) p = p.withState("orientation", `${OPPOSITE[look]}_up`); // crafter
   if ("minecraft:block_face" in has) p = p.withState("minecraft:block_face", facing);
   if ("weirdo_direction" in has) p = with_(p, { weirdo_direction: ["east", "west", "south", "north"].indexOf(look), upside_down_bit: facing === "down" });
   if ("minecraft:vertical_half" in has && facing === "down") p = p.withState("minecraft:vertical_half", "top");
@@ -193,11 +208,11 @@ export function placeItem(item, block, facing) {
   } else if (id === "hopper") {
     p = p.withState("facing_direction", faceIndex(facing) > 1 ? faceIndex(OPPOSITE[facing]) : 0);
   } else if ("facing_direction" in has) {
-    p = p.withState("facing_direction", /shulker_box$|rod$/.test(id) ? faceIndex(facing) : faceIndex(id === "observer" ? look : OPPOSITE[look]));
+    p = p.withState("facing_direction", /shulker_box$|rod$/.test(id) ? faceIndex(id === "end_rod" ? OPPOSITE[facing] ?? facing : facing) : faceIndex(/^(observer|piston|sticky_piston)$/.test(id) ? look : OPPOSITE[look])); // pistons and end rods count their sides the other way round
   }
   if (id === "cocoa") {
     const wall = WALL_ORDER.find((f) => /jungle_(log|wood)$/.test(blockAt(block.dimension, add(block.location, OFFSETS[faceIndex(f)]))?.typeId ?? ""));
-    p = p.withState("direction", ["north", "east", "south", "west"].indexOf(wall));
+    p = p.withState("direction", QUARTERS.indexOf(wall));
   }
   const upper = DOUBLE.test(id) ? blockAt(block.dimension, add(block.location, OFFSETS[1])) : undefined;
   if (DOUBLE.test(id) && !(upper && isReplaceable(upper))) return undefined;
@@ -217,7 +232,10 @@ export function placeItem(item, block, facing) {
   return p;
 }
 /** Bedrock doors store the direction their closed panel faces, a quarter turn from Java's. */
-const DOOR = { north: "west", east: "north", south: "east", west: "south" };
+const DOOR = { north: "east", east: "south", south: "west", west: "north" };
+const ANVIL = { north: "west", east: "north", south: "east", west: "south" };
+const TRAPDOOR = ["west", "east", "north", "south"];
+const QUARTERS = ["north", "east", "south", "west"];
 
 export function toolItem(tier, enchants = []) {
   const item = new ItemStack(`minecraft:${tier}_pickaxe`);

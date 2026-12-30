@@ -1,21 +1,12 @@
 // What the modules do in the world, compared with what Java's compiled modules do. No players.
 import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { MR, Y, at, dump, inv, router, runTests, stack, wait, D } from "./lib.js";
-import { MODULES, readSettings, writeSettings } from "../settings.js";
+import { mod } from "./modkit.js";
 import { describe, writeFilter } from "../filters.js";
 import { config } from "../config.js";
 import { extractFrom, handlerAt } from "../handlers.js";
 
 const set = (x, z, id, states, y = Y) => { const b = at(x, z, y); b.setPermutation(BlockPermutation.resolve(id.includes(":") ? id : `minecraft:${id}`, states)); return b; };
-/** A module with settings. filter: item IDs or stacks */
-export function mod(kind, { filter = [], augments = {}, template = [], ...s } = {}, form = kind) {
-  const item = stack(MR + form);
-  const all = { ...readSettings(item), whitelist: filter.length > 0, ...s };
-  filter.forEach((f, i) => { all.filter[i] = describe(typeof f === "string" ? stack(f) : f); });
-  template.forEach(([id, n], i) => { if (id) all.template[i] = { ...describe(stack(id)), n }; });
-  all.augments = Object.entries(augments);
-  return writeSettings(item, all);
-}
 const up = (n, amount = 1) => stack(`${MR}${n}_upgrade`, amount);
 const target = (x, z, f = "up", y = Y) => ({ d: "minecraft:overworld", x, y, z, f });
 const smart = (kind, items, more) => writeFilter(stack(MR + kind), { items, ...more });

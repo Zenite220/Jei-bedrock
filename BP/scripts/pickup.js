@@ -9,30 +9,45 @@ const forced = new Set();
 
 /** @param {number} ticks 0: at once */
 export function delayPickup(entity, ticks) {
+  ready.delete(entity.id);
   until.set(entity.id, system.currentTick + ticks);
   if (ticks > 0) forced.add(entity.id);
   if (ticks > 40) entity.setDynamicProperty(PROPERTY, ticks); // long enough to notice after a restart
 }
 
+/** Items whose delay is over */
+const ready = new Set();
+
 /** Java gives items thrown by a player 40 ticks and everything else 10. */
-export const pickupDelayed = (entity) => system.currentTick < (until.get(entity.id) ?? 0);
+export function pickupDelayed(entity) {
+  const { id } = entity;
+  if (ready.has(id)) return false;
+  if (!until.has(id)) until.set(id, system.currentTick + 10); // made in this very tick: its event comes later
+  return system.currentTick < until.get(id);
+}
+
+/** The items of an entityItemDrop event. The engine's list is no real array when one of them is gone already. */
+export const droppedItems = (items) => Array.from({ length: items?.length ?? 0 }, (_, i) => items[i]).filter((item) => item?.isValid);
 
 export function registerPickup() {
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     if (entity.isValid && entity.typeId === "minecraft:item" && !until.has(entity.id)) until.set(entity.id, system.currentTick + 10);
   });
   world.afterEvents.entityLoad.subscribe(({ entity }) => {
-    const left = entity.isValid && entity.typeId === "minecraft:item" && !until.has(entity.id) ? entity.getDynamicProperty(PROPERTY) : undefined;
+    if (!entity.isValid || entity.typeId !== "minecraft:item" || until.has(entity.id)) return;
+    const left = entity.getDynamicProperty(PROPERTY);
     if (left) delayPickup(entity, left);
+    else ready.add(entity.id);
   });
   world.afterEvents.entityItemDrop.subscribe(({ entity, items }) => {
-    if (!Array.isArray(items)) return; // now and then the engine's list is unusable
-    if (entity.typeId === "minecraft:player") for (const item of items) if (item?.isValid) until.set(item.id, system.currentTick + 40);
+    if (entity.typeId !== "minecraft:player") return;
+    for (const item of droppedItems(items)) until.set(item.id, system.currentTick + 40);
   });
   world.beforeEvents.entityItemPickup.subscribe((event) => {
     if (forced.has(event.item.id) && pickupDelayed(event.item)) event.cancel = true;
   });
   system.runInterval(() => {
-    for (const [id, tick] of until) if (tick < system.currentTick - 20) { until.delete(id); forced.delete(id); }
+    for (const [id, tick] of until) if (tick < system.currentTick - 20) { until.delete(id); forced.delete(id); ready.add(id); }
   }, 100);
+  world.afterEvents.entityRemove.subscribe(({ removedEntityId: id }) => { for (const list of [until, forced, ready]) list.delete(id); });
 }

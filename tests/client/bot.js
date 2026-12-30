@@ -145,29 +145,25 @@ class Bot extends EventEmitter {
   /**
    * Lay one of each item in the crafting grid and take the result, as a player does.
    * @param {Object<number, number>} grid grid cell (0-3 in the inventory, 0-8 at an open crafting table) -> inventory slot
-   * @param {number[]} to inventory slots for the results
+   * @param {number[]} to inventory slots for the results @param {number[]} counts how many of each, 1 when missing
    */
-  async craft (recipe, grid, to) {
+  async craft (recipe, grid, to, counts = []) {
     if (!this.open) {
       const opened = this.until('open', 1000)
       this.c.queue('interact', { action_id: 'open_inventory', target_entity_id: this.rid, has_position: false })
       if (!await opened) return 'no inventory'
     }
     const first = this.open.window_type === 'workbench' ? 32 : 28
-    const cells = []
-    for (const [cell, from] of Object.entries(grid)) {
-      const slot = first + Number(cell)
-      const at = (sid) => ({ slot_type: { container_id: 'crafting_input' }, slot, stack_id: sid })
-      const r = await this.stackRequest(() => [{ type_id: 'place', legacy_type_id: 1, count: 1, source: this.place(['inv', from]), destination: at(0) }])
-      if (r?.status !== 'ok') return `cell ${cell}: ${r?.status}`
-      cells.push(at(r.containers.find((x) => x.slot_type.container_id === 'crafting_input').slots[0].item_stack_id))
-      await sleep(60)
-    }
+    const at = (cell, sid) => ({ slot_type: { container_id: 'crafting_input' }, slot: first + Number(cell), stack_id: sid })
+    const laid = await this.stackRequest(() => Object.entries(grid).map(([cell, from]) => ({ type_id: 'place', legacy_type_id: 1, count: 1, source: this.place(['inv', from]), destination: at(cell, 0) })))
+    if (laid?.status !== 'ok') return `laying out: ${laid?.status}`
+    const slots = laid.containers.filter((x) => x.slot_type.container_id === 'crafting_input').flatMap((x) => x.slots)
+    const cells = Object.keys(grid).map((cell) => at(cell, slots.find((x) => x.slot === first + Number(cell)).item_stack_id))
     const { network_id: id } = this.recipes.find((x) => x.recipe_id === recipe)
     const r = await this.stackRequest((request) => [{ type_id: 'craft_recipe', legacy_type_id: 12, recipe_network_id: id, times_crafted: 1 },
       ...cells.map((source) => ({ type_id: 'consume', legacy_type_id: 5, count: 1, source })),
       ...to.flatMap((slot, n) => [...(to.length > 1 ? [{ type_id: 'create', legacy_type_id: 6, result_slot_id: n }] : []),
-        { type_id: 'take', legacy_type_id: 0, count: 1, source: { slot_type: { container_id: 'creative_output' }, slot: 50, stack_id: request }, destination: this.place(['inv', slot]) }])])
+        { type_id: 'take', legacy_type_id: 0, count: counts[n] ?? 1, source: { slot_type: { container_id: 'creative_output' }, slot: 50, stack_id: request }, destination: this.place(['inv', slot]) }])])
     return r?.status ?? 'no answer'
   }
 

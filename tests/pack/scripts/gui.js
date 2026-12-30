@@ -4,6 +4,7 @@ import * as lib from "./lib.js";
 import { MR, Y, at, clearItems, dump, inv, items, log, router, runTests, stack, wait } from "./lib.js";
 import { registerModule } from "../modules.js";
 import { readSettings } from "../settings.js";
+import { mod } from "./modkit.js";
 import { readFilter } from "../filters.js";
 
 const cost = {};
@@ -35,6 +36,9 @@ const actions = {
     for (const s in slots) inv(b).setItem(Number(s), make(slots[s]));
   },
   set: ({ x, z, ...values }) => { Object.assign(router(at(x, z)), values); },
+  module: ({ x, z, slot, kind, settings }) => { inv(at(x, z)).setItem(slot, mod(kind, settings)); router(at(x, z)).invalidate(); },
+  hold: ({ name, kind, settings }) => pockets(player(name)).setItem(0, mod(kind, settings)),
+  drop: ({ x, z, item }) => { lib.D.spawnItem(make(item), { x: x + 0.5, y: Y, z: z + 0.5 }); },
   hoppers: ({ x, z }) => {
     at(x + 1, z).setPermutation(BlockPermutation.resolve("minecraft:hopper", { facing_direction: 4 }));
     at(x, z, Y - 1).setPermutation(BlockPermutation.resolve("minecraft:hopper", { facing_direction: 0 }));

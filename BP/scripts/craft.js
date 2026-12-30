@@ -3,6 +3,7 @@
 // remembers what just left a player's inventory for a crafting grid, and completes a module when it appears there new.
 import { ItemStack, system, world } from "@minecraft/server";
 import { NS, signature } from "./common.js";
+import { droppedItems } from "./pickup.js";
 import { giveTo } from "./screen.js";
 import { SECURITY } from "./security.js";
 import { infoOf, isFresh, kindOf, readSettings, writeSettings } from "./settings.js";
@@ -108,9 +109,9 @@ export function registerCrafting() {
   world.afterEvents.playerSwingStart.subscribe(({ player, swingSource }) => { if (/^(Attack|Mine|Build|Interact)$/.test(swingSource)) touch({ player }); });
   world.afterEvents.entityItemDrop.subscribe(({ entity, items }) => {
     const list = lost.get(entity.id);
-    if (!list?.length || !Array.isArray(items)) return;
-    for (const item of items) {
-      const sig = signature(item?.isValid ? item.getComponent("minecraft:item")?.itemStack : undefined);
+    if (!list?.length) return;
+    for (const item of droppedItems(items)) {
+      const sig = signature(item.getComponent("minecraft:item")?.itemStack);
       const i = list.findIndex((x) => x.sig === sig);
       if (i >= 0) list.splice(i, 1);
     }

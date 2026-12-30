@@ -1,4 +1,4 @@
-# Report: Modular Routers Complete 1.2.1
+# Report: Modular Routers Complete 1.3.0
 
 Port of Modular Routers 13.2.7 (Minecraft Java 1.21.1) to Bedrock 1.26.70 and newer. File: `dist/modular_routers.mcaddon`.
 
@@ -59,6 +59,11 @@ On Bedrock Dedicated Server 1.26.71. Expected results come from Java's decompile
 
 In the last full run four checks failed at first. All four were faults of the tests (an expectation from the old version, one test
 clearing another's place, chickens that hop, a zombie's armour); corrected, they passed.
+
+New in 1.3.0: a "?" tab outside the router, module and filter screens that explains how to use them; a new manual with 57 pages that
+turns its pages without the server; Brazilian Portuguese for the whole add-on. A form now builds only the screens it shows, where before
+every form built all 18. The speed was **not measured**, because no game client was available. Drawn from the real UI files, every "?"
+text fits its screen in English and Portuguese.
 
 Reported by a player with 1.2.0: the router opened as a plain chest-like container. 1.2.1 recognises its screen by the number of
 slots as well as by the title. **Not confirmed yet**: no game client was available here.

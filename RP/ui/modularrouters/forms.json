@@ -2976,6 +2976,399 @@
      "$close_button_visible_binding_type": "none",
      "layer": 20
     }
+   },
+   {
+    "tab": {
+     "type": "panel",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "size": [
+      22,
+      22
+     ],
+     "offset": [
+      193,
+      22
+     ],
+     "layer": 12,
+     "controls": [
+      {
+       "back": {
+        "type": "image",
+        "texture": "textures/modularrouters/gui/frame",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "layer": 0
+       }
+      },
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/modularrouters/gui/widgets/help_on",
+        "size": [
+         16,
+         16
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "mr_help_module_open@common.toggle": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "$radio_toggle_group": true,
+        "$toggle_name": "mr_help_module",
+        "$toggle_group_forced_index": 1,
+        "$toggle_default_state": false,
+        "$unchecked_control": "common.empty_panel",
+        "$unchecked_locked_control": "common.empty_panel",
+        "$unchecked_hover_control": "modularrouters_manual.glow",
+        "$unchecked_locked_hover_control": "modularrouters_manual.glow",
+        "$checked_control": "modularrouters_manual.glow",
+        "$checked_hover_control": "modularrouters_manual.glow",
+        "$checked_locked_control": "modularrouters_manual.glow",
+        "$checked_locked_hover_control": "modularrouters_manual.glow",
+        "layer": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "help": {
+     "type": "panel",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "size": [
+      "100%",
+      198
+     ],
+     "layer": 45,
+     "bindings": [
+      {
+       "binding_type": "view",
+       "source_control_name": "mr_help_module_open",
+       "source_property_name": "#toggle_state",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "back": {
+        "type": "image",
+        "texture": "textures/modularrouters/gui/help_panel",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "layer": 0
+       }
+      },
+      {
+       "icon": {
+        "type": "image",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "texture": "textures/modularrouters/gui/widgets/help_on",
+        "size": [
+         16,
+         16
+        ],
+        "offset": [
+         5,
+         4
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "title": {
+        "type": "label",
+        "text": "modularrouters.help",
+        "localize": true,
+        "color": [
+         1.0,
+         0.867,
+         0.333
+        ],
+        "shadow": false,
+        "layer": 3,
+        "size": [
+         "100% - 40px",
+         10
+        ],
+        "font_scale_factor": 1.0,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         24,
+         8
+        ]
+       }
+      },
+      {
+       "close_mark": {
+        "type": "image",
+        "anchor_from": "top_right",
+        "anchor_to": "top_right",
+        "texture": "textures/modularrouters/gui/widgets/delete",
+        "size": [
+         16,
+         16
+        ],
+        "offset": [
+         -4,
+         4
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "body": {
+        "type": "stack_panel",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "orientation": "vertical",
+        "size": [
+         "100% - 14px",
+         "100%c"
+        ],
+        "offset": [
+         7,
+         24
+        ],
+        "layer": 1,
+        "controls": [
+         {
+          "line_0": {
+           "type": "label",
+           "text": "modularrouters.help.module.0",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_0": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         },
+         {
+          "line_1": {
+           "type": "label",
+           "text": "modularrouters.help.module.1",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_1": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         },
+         {
+          "line_2": {
+           "type": "label",
+           "text": "modularrouters.help.module.2",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_2": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         },
+         {
+          "line_3": {
+           "type": "label",
+           "text": "modularrouters.help.module.3",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_3": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         },
+         {
+          "line_4": {
+           "type": "label",
+           "text": "modularrouters.help.module.4",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_4": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         },
+         {
+          "line_5": {
+           "type": "label",
+           "text": "modularrouters.help.module.5",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_5": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         },
+         {
+          "line_6": {
+           "type": "label",
+           "text": "modularrouters.help.module.6",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_6": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "mr_help_module_close@common.toggle": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "$radio_toggle_group": true,
+        "$toggle_name": "mr_help_module",
+        "$toggle_group_forced_index": 0,
+        "$toggle_default_state": true,
+        "$unchecked_control": "common.empty_panel",
+        "$unchecked_locked_control": "common.empty_panel",
+        "$unchecked_hover_control": "common.empty_panel",
+        "$unchecked_locked_hover_control": "common.empty_panel",
+        "$checked_control": "common.empty_panel",
+        "$checked_hover_control": "common.empty_panel",
+        "$checked_locked_control": "common.empty_panel",
+        "$checked_locked_hover_control": "common.empty_panel",
+        "layer": 10
+       }
+      }
+     ]
+    }
    }
   ]
  },
@@ -6015,6 +6408,343 @@
         "$close_button_visible_binding_type": "none",
         "layer": 20
        }
+      },
+      {
+       "tab": {
+        "type": "panel",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         22,
+         22
+        ],
+        "offset": [
+         177,
+         22
+        ],
+        "layer": 12,
+        "controls": [
+         {
+          "back": {
+           "type": "image",
+           "texture": "textures/modularrouters/gui/frame",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "layer": 0
+          }
+         },
+         {
+          "icon": {
+           "type": "image",
+           "texture": "textures/modularrouters/gui/widgets/help_on",
+           "size": [
+            16,
+            16
+           ],
+           "layer": 1
+          }
+         },
+         {
+          "mr_help_bulk_item_filter_open@common.toggle": {
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "$radio_toggle_group": true,
+           "$toggle_name": "mr_help_bulk_item_filter",
+           "$toggle_group_forced_index": 1,
+           "$toggle_default_state": false,
+           "$unchecked_control": "common.empty_panel",
+           "$unchecked_locked_control": "common.empty_panel",
+           "$unchecked_hover_control": "modularrouters_manual.glow",
+           "$unchecked_locked_hover_control": "modularrouters_manual.glow",
+           "$checked_control": "modularrouters_manual.glow",
+           "$checked_hover_control": "modularrouters_manual.glow",
+           "$checked_locked_control": "modularrouters_manual.glow",
+           "$checked_locked_hover_control": "modularrouters_manual.glow",
+           "layer": 2
+          }
+         }
+        ]
+       }
+      },
+      {
+       "help": {
+        "type": "panel",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         "100%",
+         233
+        ],
+        "layer": 45,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "mr_help_bulk_item_filter_open",
+          "source_property_name": "#toggle_state",
+          "target_property_name": "#visible"
+         }
+        ],
+        "controls": [
+         {
+          "back": {
+           "type": "image",
+           "texture": "textures/modularrouters/gui/help_panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "layer": 0
+          }
+         },
+         {
+          "icon": {
+           "type": "image",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "texture": "textures/modularrouters/gui/widgets/help_on",
+           "size": [
+            16,
+            16
+           ],
+           "offset": [
+            5,
+            4
+           ],
+           "layer": 2
+          }
+         },
+         {
+          "title": {
+           "type": "label",
+           "text": "modularrouters.help",
+           "localize": true,
+           "color": [
+            1.0,
+            0.867,
+            0.333
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100% - 40px",
+            10
+           ],
+           "font_scale_factor": 1.0,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            24,
+            8
+           ]
+          }
+         },
+         {
+          "close_mark": {
+           "type": "image",
+           "anchor_from": "top_right",
+           "anchor_to": "top_right",
+           "texture": "textures/modularrouters/gui/widgets/delete",
+           "size": [
+            16,
+            16
+           ],
+           "offset": [
+            -4,
+            4
+           ],
+           "layer": 2
+          }
+         },
+         {
+          "body": {
+           "type": "stack_panel",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "orientation": "vertical",
+           "size": [
+            "100% - 14px",
+            "100%c"
+           ],
+           "offset": [
+            7,
+            24
+           ],
+           "layer": 1,
+           "controls": [
+            {
+             "line_0": {
+              "type": "label",
+              "text": "modularrouters.help.bulk_item_filter.0",
+              "localize": true,
+              "color": [
+               1.0,
+               1.0,
+               1.0
+              ],
+              "shadow": false,
+              "layer": 3,
+              "size": [
+               "100%",
+               "default"
+              ],
+              "font_scale_factor": 0.8
+             }
+            },
+            {
+             "gap_0": {
+              "type": "panel",
+              "size": [
+               "100%",
+               2
+              ]
+             }
+            },
+            {
+             "line_1": {
+              "type": "label",
+              "text": "modularrouters.help.bulk_item_filter.1",
+              "localize": true,
+              "color": [
+               1.0,
+               1.0,
+               1.0
+              ],
+              "shadow": false,
+              "layer": 3,
+              "size": [
+               "100%",
+               "default"
+              ],
+              "font_scale_factor": 0.8
+             }
+            },
+            {
+             "gap_1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               2
+              ]
+             }
+            },
+            {
+             "line_2": {
+              "type": "label",
+              "text": "modularrouters.help.bulk_item_filter.2",
+              "localize": true,
+              "color": [
+               1.0,
+               1.0,
+               1.0
+              ],
+              "shadow": false,
+              "layer": 3,
+              "size": [
+               "100%",
+               "default"
+              ],
+              "font_scale_factor": 0.8
+             }
+            },
+            {
+             "gap_2": {
+              "type": "panel",
+              "size": [
+               "100%",
+               2
+              ]
+             }
+            },
+            {
+             "line_3": {
+              "type": "label",
+              "text": "modularrouters.help.bulk_item_filter.3",
+              "localize": true,
+              "color": [
+               1.0,
+               1.0,
+               1.0
+              ],
+              "shadow": false,
+              "layer": 3,
+              "size": [
+               "100%",
+               "default"
+              ],
+              "font_scale_factor": 0.8
+             }
+            },
+            {
+             "gap_3": {
+              "type": "panel",
+              "size": [
+               "100%",
+               2
+              ]
+             }
+            },
+            {
+             "line_4": {
+              "type": "label",
+              "text": "modularrouters.help.bulk_item_filter.4",
+              "localize": true,
+              "color": [
+               1.0,
+               1.0,
+               1.0
+              ],
+              "shadow": false,
+              "layer": 3,
+              "size": [
+               "100%",
+               "default"
+              ],
+              "font_scale_factor": 0.8
+             }
+            },
+            {
+             "gap_4": {
+              "type": "panel",
+              "size": [
+               "100%",
+               2
+              ]
+             }
+            }
+           ]
+          }
+         },
+         {
+          "mr_help_bulk_item_filter_close@common.toggle": {
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "$radio_toggle_group": true,
+           "$toggle_name": "mr_help_bulk_item_filter",
+           "$toggle_group_forced_index": 0,
+           "$toggle_default_state": true,
+           "$unchecked_control": "common.empty_panel",
+           "$unchecked_locked_control": "common.empty_panel",
+           "$unchecked_hover_control": "common.empty_panel",
+           "$unchecked_locked_hover_control": "common.empty_panel",
+           "$checked_control": "common.empty_panel",
+           "$checked_hover_control": "common.empty_panel",
+           "$checked_locked_control": "common.empty_panel",
+           "$checked_locked_hover_control": "common.empty_panel",
+           "layer": 10
+          }
+         }
+        ]
+       }
       }
      ]
     }
@@ -6416,6 +7146,315 @@
      ],
      "$close_button_visible_binding_type": "none",
      "layer": 20
+    }
+   },
+   {
+    "tab": {
+     "type": "panel",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "size": [
+      22,
+      22
+     ],
+     "offset": [
+      177,
+      22
+     ],
+     "layer": 12,
+     "controls": [
+      {
+       "back": {
+        "type": "image",
+        "texture": "textures/modularrouters/gui/frame",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "layer": 0
+       }
+      },
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/modularrouters/gui/widgets/help_on",
+        "size": [
+         16,
+         16
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "mr_help_inspection_filter_open@common.toggle": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "$radio_toggle_group": true,
+        "$toggle_name": "mr_help_inspection_filter",
+        "$toggle_group_forced_index": 1,
+        "$toggle_default_state": false,
+        "$unchecked_control": "common.empty_panel",
+        "$unchecked_locked_control": "common.empty_panel",
+        "$unchecked_hover_control": "modularrouters_manual.glow",
+        "$unchecked_locked_hover_control": "modularrouters_manual.glow",
+        "$checked_control": "modularrouters_manual.glow",
+        "$checked_hover_control": "modularrouters_manual.glow",
+        "$checked_locked_control": "modularrouters_manual.glow",
+        "$checked_locked_hover_control": "modularrouters_manual.glow",
+        "layer": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "help": {
+     "type": "panel",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "size": [
+      "100%",
+      191
+     ],
+     "layer": 45,
+     "bindings": [
+      {
+       "binding_type": "view",
+       "source_control_name": "mr_help_inspection_filter_open",
+       "source_property_name": "#toggle_state",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "back": {
+        "type": "image",
+        "texture": "textures/modularrouters/gui/help_panel",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "layer": 0
+       }
+      },
+      {
+       "icon": {
+        "type": "image",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "texture": "textures/modularrouters/gui/widgets/help_on",
+        "size": [
+         16,
+         16
+        ],
+        "offset": [
+         5,
+         4
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "title": {
+        "type": "label",
+        "text": "modularrouters.help",
+        "localize": true,
+        "color": [
+         1.0,
+         0.867,
+         0.333
+        ],
+        "shadow": false,
+        "layer": 3,
+        "size": [
+         "100% - 40px",
+         10
+        ],
+        "font_scale_factor": 1.0,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         24,
+         8
+        ]
+       }
+      },
+      {
+       "close_mark": {
+        "type": "image",
+        "anchor_from": "top_right",
+        "anchor_to": "top_right",
+        "texture": "textures/modularrouters/gui/widgets/delete",
+        "size": [
+         16,
+         16
+        ],
+        "offset": [
+         -4,
+         4
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "body": {
+        "type": "stack_panel",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "orientation": "vertical",
+        "size": [
+         "100% - 14px",
+         "100%c"
+        ],
+        "offset": [
+         7,
+         24
+        ],
+        "layer": 1,
+        "controls": [
+         {
+          "line_0": {
+           "type": "label",
+           "text": "modularrouters.help.inspection_filter.0",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_0": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         },
+         {
+          "line_1": {
+           "type": "label",
+           "text": "modularrouters.help.inspection_filter.1",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_1": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         },
+         {
+          "line_2": {
+           "type": "label",
+           "text": "modularrouters.help.inspection_filter.2",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_2": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         },
+         {
+          "line_3": {
+           "type": "label",
+           "text": "modularrouters.help.inspection_filter.3",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_3": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "mr_help_inspection_filter_close@common.toggle": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "$radio_toggle_group": true,
+        "$toggle_name": "mr_help_inspection_filter",
+        "$toggle_group_forced_index": 0,
+        "$toggle_default_state": true,
+        "$unchecked_control": "common.empty_panel",
+        "$unchecked_locked_control": "common.empty_panel",
+        "$unchecked_hover_control": "common.empty_panel",
+        "$unchecked_locked_hover_control": "common.empty_panel",
+        "$checked_control": "common.empty_panel",
+        "$checked_hover_control": "common.empty_panel",
+        "$checked_locked_control": "common.empty_panel",
+        "$checked_locked_hover_control": "common.empty_panel",
+        "layer": 10
+       }
+      }
+     ]
     }
    }
   ]
@@ -7372,6 +8411,287 @@
         ],
         "$close_button_visible_binding_type": "none",
         "layer": 20
+       }
+      },
+      {
+       "tab": {
+        "type": "panel",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         22,
+         22
+        ],
+        "offset": [
+         177,
+         22
+        ],
+        "layer": 12,
+        "controls": [
+         {
+          "back": {
+           "type": "image",
+           "texture": "textures/modularrouters/gui/frame",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "layer": 0
+          }
+         },
+         {
+          "icon": {
+           "type": "image",
+           "texture": "textures/modularrouters/gui/widgets/help_on",
+           "size": [
+            16,
+            16
+           ],
+           "layer": 1
+          }
+         },
+         {
+          "mr_help_mod_filter_open@common.toggle": {
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "$radio_toggle_group": true,
+           "$toggle_name": "mr_help_mod_filter",
+           "$toggle_group_forced_index": 1,
+           "$toggle_default_state": false,
+           "$unchecked_control": "common.empty_panel",
+           "$unchecked_locked_control": "common.empty_panel",
+           "$unchecked_hover_control": "modularrouters_manual.glow",
+           "$unchecked_locked_hover_control": "modularrouters_manual.glow",
+           "$checked_control": "modularrouters_manual.glow",
+           "$checked_hover_control": "modularrouters_manual.glow",
+           "$checked_locked_control": "modularrouters_manual.glow",
+           "$checked_locked_hover_control": "modularrouters_manual.glow",
+           "layer": 2
+          }
+         }
+        ]
+       }
+      },
+      {
+       "help": {
+        "type": "panel",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         "100%",
+         252
+        ],
+        "layer": 45,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "mr_help_mod_filter_open",
+          "source_property_name": "#toggle_state",
+          "target_property_name": "#visible"
+         }
+        ],
+        "controls": [
+         {
+          "back": {
+           "type": "image",
+           "texture": "textures/modularrouters/gui/help_panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "layer": 0
+          }
+         },
+         {
+          "icon": {
+           "type": "image",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "texture": "textures/modularrouters/gui/widgets/help_on",
+           "size": [
+            16,
+            16
+           ],
+           "offset": [
+            5,
+            4
+           ],
+           "layer": 2
+          }
+         },
+         {
+          "title": {
+           "type": "label",
+           "text": "modularrouters.help",
+           "localize": true,
+           "color": [
+            1.0,
+            0.867,
+            0.333
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100% - 40px",
+            10
+           ],
+           "font_scale_factor": 1.0,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            24,
+            8
+           ]
+          }
+         },
+         {
+          "close_mark": {
+           "type": "image",
+           "anchor_from": "top_right",
+           "anchor_to": "top_right",
+           "texture": "textures/modularrouters/gui/widgets/delete",
+           "size": [
+            16,
+            16
+           ],
+           "offset": [
+            -4,
+            4
+           ],
+           "layer": 2
+          }
+         },
+         {
+          "body": {
+           "type": "stack_panel",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "orientation": "vertical",
+           "size": [
+            "100% - 14px",
+            "100%c"
+           ],
+           "offset": [
+            7,
+            24
+           ],
+           "layer": 1,
+           "controls": [
+            {
+             "line_0": {
+              "type": "label",
+              "text": "modularrouters.help.mod_filter.0",
+              "localize": true,
+              "color": [
+               1.0,
+               1.0,
+               1.0
+              ],
+              "shadow": false,
+              "layer": 3,
+              "size": [
+               "100%",
+               "default"
+              ],
+              "font_scale_factor": 0.8
+             }
+            },
+            {
+             "gap_0": {
+              "type": "panel",
+              "size": [
+               "100%",
+               2
+              ]
+             }
+            },
+            {
+             "line_1": {
+              "type": "label",
+              "text": "modularrouters.help.mod_filter.1",
+              "localize": true,
+              "color": [
+               1.0,
+               1.0,
+               1.0
+              ],
+              "shadow": false,
+              "layer": 3,
+              "size": [
+               "100%",
+               "default"
+              ],
+              "font_scale_factor": 0.8
+             }
+            },
+            {
+             "gap_1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               2
+              ]
+             }
+            },
+            {
+             "line_2": {
+              "type": "label",
+              "text": "modularrouters.help.mod_filter.2",
+              "localize": true,
+              "color": [
+               1.0,
+               1.0,
+               1.0
+              ],
+              "shadow": false,
+              "layer": 3,
+              "size": [
+               "100%",
+               "default"
+              ],
+              "font_scale_factor": 0.8
+             }
+            },
+            {
+             "gap_2": {
+              "type": "panel",
+              "size": [
+               "100%",
+               2
+              ]
+             }
+            }
+           ]
+          }
+         },
+         {
+          "mr_help_mod_filter_close@common.toggle": {
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "$radio_toggle_group": true,
+           "$toggle_name": "mr_help_mod_filter",
+           "$toggle_group_forced_index": 0,
+           "$toggle_default_state": true,
+           "$unchecked_control": "common.empty_panel",
+           "$unchecked_locked_control": "common.empty_panel",
+           "$unchecked_hover_control": "common.empty_panel",
+           "$unchecked_locked_hover_control": "common.empty_panel",
+           "$checked_control": "common.empty_panel",
+           "$checked_hover_control": "common.empty_panel",
+           "$checked_locked_control": "common.empty_panel",
+           "$checked_locked_hover_control": "common.empty_panel",
+           "layer": 10
+          }
+         }
+        ]
        }
       }
      ]
@@ -8485,6 +9805,315 @@
         "$close_button_visible_binding_type": "none",
         "layer": 20
        }
+      },
+      {
+       "tab": {
+        "type": "panel",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         22,
+         22
+        ],
+        "offset": [
+         257,
+         22
+        ],
+        "layer": 12,
+        "controls": [
+         {
+          "back": {
+           "type": "image",
+           "texture": "textures/modularrouters/gui/frame",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "layer": 0
+          }
+         },
+         {
+          "icon": {
+           "type": "image",
+           "texture": "textures/modularrouters/gui/widgets/help_on",
+           "size": [
+            16,
+            16
+           ],
+           "layer": 1
+          }
+         },
+         {
+          "mr_help_tag_filter_open@common.toggle": {
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "$radio_toggle_group": true,
+           "$toggle_name": "mr_help_tag_filter",
+           "$toggle_group_forced_index": 1,
+           "$toggle_default_state": false,
+           "$unchecked_control": "common.empty_panel",
+           "$unchecked_locked_control": "common.empty_panel",
+           "$unchecked_hover_control": "modularrouters_manual.glow",
+           "$unchecked_locked_hover_control": "modularrouters_manual.glow",
+           "$checked_control": "modularrouters_manual.glow",
+           "$checked_hover_control": "modularrouters_manual.glow",
+           "$checked_locked_control": "modularrouters_manual.glow",
+           "$checked_locked_hover_control": "modularrouters_manual.glow",
+           "layer": 2
+          }
+         }
+        ]
+       }
+      },
+      {
+       "help": {
+        "type": "panel",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         "100%",
+         252
+        ],
+        "layer": 45,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "mr_help_tag_filter_open",
+          "source_property_name": "#toggle_state",
+          "target_property_name": "#visible"
+         }
+        ],
+        "controls": [
+         {
+          "back": {
+           "type": "image",
+           "texture": "textures/modularrouters/gui/help_panel",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "layer": 0
+          }
+         },
+         {
+          "icon": {
+           "type": "image",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "texture": "textures/modularrouters/gui/widgets/help_on",
+           "size": [
+            16,
+            16
+           ],
+           "offset": [
+            5,
+            4
+           ],
+           "layer": 2
+          }
+         },
+         {
+          "title": {
+           "type": "label",
+           "text": "modularrouters.help",
+           "localize": true,
+           "color": [
+            1.0,
+            0.867,
+            0.333
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100% - 40px",
+            10
+           ],
+           "font_scale_factor": 1.0,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            24,
+            8
+           ]
+          }
+         },
+         {
+          "close_mark": {
+           "type": "image",
+           "anchor_from": "top_right",
+           "anchor_to": "top_right",
+           "texture": "textures/modularrouters/gui/widgets/delete",
+           "size": [
+            16,
+            16
+           ],
+           "offset": [
+            -4,
+            4
+           ],
+           "layer": 2
+          }
+         },
+         {
+          "body": {
+           "type": "stack_panel",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "orientation": "vertical",
+           "size": [
+            "100% - 14px",
+            "100%c"
+           ],
+           "offset": [
+            7,
+            24
+           ],
+           "layer": 1,
+           "controls": [
+            {
+             "line_0": {
+              "type": "label",
+              "text": "modularrouters.help.tag_filter.0",
+              "localize": true,
+              "color": [
+               1.0,
+               1.0,
+               1.0
+              ],
+              "shadow": false,
+              "layer": 3,
+              "size": [
+               "100%",
+               "default"
+              ],
+              "font_scale_factor": 0.8
+             }
+            },
+            {
+             "gap_0": {
+              "type": "panel",
+              "size": [
+               "100%",
+               2
+              ]
+             }
+            },
+            {
+             "line_1": {
+              "type": "label",
+              "text": "modularrouters.help.tag_filter.1",
+              "localize": true,
+              "color": [
+               1.0,
+               1.0,
+               1.0
+              ],
+              "shadow": false,
+              "layer": 3,
+              "size": [
+               "100%",
+               "default"
+              ],
+              "font_scale_factor": 0.8
+             }
+            },
+            {
+             "gap_1": {
+              "type": "panel",
+              "size": [
+               "100%",
+               2
+              ]
+             }
+            },
+            {
+             "line_2": {
+              "type": "label",
+              "text": "modularrouters.help.tag_filter.2",
+              "localize": true,
+              "color": [
+               1.0,
+               1.0,
+               1.0
+              ],
+              "shadow": false,
+              "layer": 3,
+              "size": [
+               "100%",
+               "default"
+              ],
+              "font_scale_factor": 0.8
+             }
+            },
+            {
+             "gap_2": {
+              "type": "panel",
+              "size": [
+               "100%",
+               2
+              ]
+             }
+            },
+            {
+             "line_3": {
+              "type": "label",
+              "text": "modularrouters.help.tag_filter.3",
+              "localize": true,
+              "color": [
+               1.0,
+               1.0,
+               1.0
+              ],
+              "shadow": false,
+              "layer": 3,
+              "size": [
+               "100%",
+               "default"
+              ],
+              "font_scale_factor": 0.8
+             }
+            },
+            {
+             "gap_3": {
+              "type": "panel",
+              "size": [
+               "100%",
+               2
+              ]
+             }
+            }
+           ]
+          }
+         },
+         {
+          "mr_help_tag_filter_close@common.toggle": {
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "$radio_toggle_group": true,
+           "$toggle_name": "mr_help_tag_filter",
+           "$toggle_group_forced_index": 0,
+           "$toggle_default_state": true,
+           "$unchecked_control": "common.empty_panel",
+           "$unchecked_locked_control": "common.empty_panel",
+           "$unchecked_hover_control": "common.empty_panel",
+           "$unchecked_locked_hover_control": "common.empty_panel",
+           "$checked_control": "common.empty_panel",
+           "$checked_hover_control": "common.empty_panel",
+           "$checked_locked_control": "common.empty_panel",
+           "$checked_locked_hover_control": "common.empty_panel",
+           "layer": 10
+          }
+         }
+        ]
+       }
       }
      ]
     }
@@ -8866,6 +10495,315 @@
      "$close_button_visible_binding_type": "none",
      "layer": 20
     }
+   },
+   {
+    "tab": {
+     "type": "panel",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "size": [
+      22,
+      22
+     ],
+     "offset": [
+      177,
+      22
+     ],
+     "layer": 12,
+     "controls": [
+      {
+       "back": {
+        "type": "image",
+        "texture": "textures/modularrouters/gui/frame",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "layer": 0
+       }
+      },
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/modularrouters/gui/widgets/help_on",
+        "size": [
+         16,
+         16
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "mr_help_regex_filter_open@common.toggle": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "$radio_toggle_group": true,
+        "$toggle_name": "mr_help_regex_filter",
+        "$toggle_group_forced_index": 1,
+        "$toggle_default_state": false,
+        "$unchecked_control": "common.empty_panel",
+        "$unchecked_locked_control": "common.empty_panel",
+        "$unchecked_hover_control": "modularrouters_manual.glow",
+        "$unchecked_locked_hover_control": "modularrouters_manual.glow",
+        "$checked_control": "modularrouters_manual.glow",
+        "$checked_hover_control": "modularrouters_manual.glow",
+        "$checked_locked_control": "modularrouters_manual.glow",
+        "$checked_locked_hover_control": "modularrouters_manual.glow",
+        "layer": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "help": {
+     "type": "panel",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "size": [
+      "100%",
+      186
+     ],
+     "layer": 45,
+     "bindings": [
+      {
+       "binding_type": "view",
+       "source_control_name": "mr_help_regex_filter_open",
+       "source_property_name": "#toggle_state",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "back": {
+        "type": "image",
+        "texture": "textures/modularrouters/gui/help_panel",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "layer": 0
+       }
+      },
+      {
+       "icon": {
+        "type": "image",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "texture": "textures/modularrouters/gui/widgets/help_on",
+        "size": [
+         16,
+         16
+        ],
+        "offset": [
+         5,
+         4
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "title": {
+        "type": "label",
+        "text": "modularrouters.help",
+        "localize": true,
+        "color": [
+         1.0,
+         0.867,
+         0.333
+        ],
+        "shadow": false,
+        "layer": 3,
+        "size": [
+         "100% - 40px",
+         10
+        ],
+        "font_scale_factor": 1.0,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         24,
+         8
+        ]
+       }
+      },
+      {
+       "close_mark": {
+        "type": "image",
+        "anchor_from": "top_right",
+        "anchor_to": "top_right",
+        "texture": "textures/modularrouters/gui/widgets/delete",
+        "size": [
+         16,
+         16
+        ],
+        "offset": [
+         -4,
+         4
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "body": {
+        "type": "stack_panel",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "orientation": "vertical",
+        "size": [
+         "100% - 14px",
+         "100%c"
+        ],
+        "offset": [
+         7,
+         24
+        ],
+        "layer": 1,
+        "controls": [
+         {
+          "line_0": {
+           "type": "label",
+           "text": "modularrouters.help.regex_filter.0",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_0": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         },
+         {
+          "line_1": {
+           "type": "label",
+           "text": "modularrouters.help.regex_filter.1",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_1": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         },
+         {
+          "line_2": {
+           "type": "label",
+           "text": "modularrouters.help.regex_filter.2",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_2": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         },
+         {
+          "line_3": {
+           "type": "label",
+           "text": "modularrouters.help.regex_filter.3",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_3": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "mr_help_regex_filter_close@common.toggle": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "$radio_toggle_group": true,
+        "$toggle_name": "mr_help_regex_filter",
+        "$toggle_group_forced_index": 0,
+        "$toggle_default_state": true,
+        "$unchecked_control": "common.empty_panel",
+        "$unchecked_locked_control": "common.empty_panel",
+        "$unchecked_hover_control": "common.empty_panel",
+        "$unchecked_locked_hover_control": "common.empty_panel",
+        "$checked_control": "common.empty_panel",
+        "$checked_hover_control": "common.empty_panel",
+        "$checked_locked_control": "common.empty_panel",
+        "$checked_locked_hover_control": "common.empty_panel",
+        "layer": 10
+       }
+      }
+     ]
+    }
    }
   ]
  },
@@ -8962,6 +10900,259 @@
      ],
      "$close_button_visible_binding_type": "none",
      "layer": 20
+    }
+   },
+   {
+    "tab": {
+     "type": "panel",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "size": [
+      22,
+      22
+     ],
+     "offset": [
+      177,
+      22
+     ],
+     "layer": 12,
+     "controls": [
+      {
+       "back": {
+        "type": "image",
+        "texture": "textures/modularrouters/gui/frame",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "layer": 0
+       }
+      },
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/modularrouters/gui/widgets/help_on",
+        "size": [
+         16,
+         16
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "mr_help_sync_upgrade_open@common.toggle": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "$radio_toggle_group": true,
+        "$toggle_name": "mr_help_sync_upgrade",
+        "$toggle_group_forced_index": 1,
+        "$toggle_default_state": false,
+        "$unchecked_control": "common.empty_panel",
+        "$unchecked_locked_control": "common.empty_panel",
+        "$unchecked_hover_control": "modularrouters_manual.glow",
+        "$unchecked_locked_hover_control": "modularrouters_manual.glow",
+        "$checked_control": "modularrouters_manual.glow",
+        "$checked_hover_control": "modularrouters_manual.glow",
+        "$checked_locked_control": "modularrouters_manual.glow",
+        "$checked_locked_hover_control": "modularrouters_manual.glow",
+        "layer": 2
+       }
+      }
+     ]
+    }
+   },
+   {
+    "help": {
+     "type": "panel",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "size": [
+      "100%",
+      72
+     ],
+     "layer": 45,
+     "bindings": [
+      {
+       "binding_type": "view",
+       "source_control_name": "mr_help_sync_upgrade_open",
+       "source_property_name": "#toggle_state",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "back": {
+        "type": "image",
+        "texture": "textures/modularrouters/gui/help_panel",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "layer": 0
+       }
+      },
+      {
+       "icon": {
+        "type": "image",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "texture": "textures/modularrouters/gui/widgets/help_on",
+        "size": [
+         16,
+         16
+        ],
+        "offset": [
+         5,
+         4
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "title": {
+        "type": "label",
+        "text": "modularrouters.help",
+        "localize": true,
+        "color": [
+         1.0,
+         0.867,
+         0.333
+        ],
+        "shadow": false,
+        "layer": 3,
+        "size": [
+         "100% - 40px",
+         10
+        ],
+        "font_scale_factor": 1.0,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         24,
+         8
+        ]
+       }
+      },
+      {
+       "close_mark": {
+        "type": "image",
+        "anchor_from": "top_right",
+        "anchor_to": "top_right",
+        "texture": "textures/modularrouters/gui/widgets/delete",
+        "size": [
+         16,
+         16
+        ],
+        "offset": [
+         -4,
+         4
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "body": {
+        "type": "stack_panel",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "orientation": "vertical",
+        "size": [
+         "100% - 14px",
+         "100%c"
+        ],
+        "offset": [
+         7,
+         24
+        ],
+        "layer": 1,
+        "controls": [
+         {
+          "line_0": {
+           "type": "label",
+           "text": "modularrouters.help.sync_upgrade.0",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_0": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         },
+         {
+          "line_1": {
+           "type": "label",
+           "text": "modularrouters.help.sync_upgrade.1",
+           "localize": true,
+           "color": [
+            1.0,
+            1.0,
+            1.0
+           ],
+           "shadow": false,
+           "layer": 3,
+           "size": [
+            "100%",
+            "default"
+           ],
+           "font_scale_factor": 0.8
+          }
+         },
+         {
+          "gap_1": {
+           "type": "panel",
+           "size": [
+            "100%",
+            2
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "mr_help_sync_upgrade_close@common.toggle": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "$radio_toggle_group": true,
+        "$toggle_name": "mr_help_sync_upgrade",
+        "$toggle_group_forced_index": 0,
+        "$toggle_default_state": true,
+        "$unchecked_control": "common.empty_panel",
+        "$unchecked_locked_control": "common.empty_panel",
+        "$unchecked_hover_control": "common.empty_panel",
+        "$unchecked_locked_hover_control": "common.empty_panel",
+        "$checked_control": "common.empty_panel",
+        "$checked_hover_control": "common.empty_panel",
+        "$checked_locked_control": "common.empty_panel",
+        "$checked_locked_hover_control": "common.empty_panel",
+        "layer": 10
+       }
+      }
+     ]
     }
    }
   ]
@@ -9346,15 +11537,12 @@
    }
   ]
  },
- "book_screen": {
+ "manual": {
   "type": "panel",
   "size": [
-   272,
-   200
+   "100%",
+   "100%"
   ],
-  "anchor_from": "center",
-  "anchor_to": "center",
-  "layer": 1,
   "bindings": [
    {
     "binding_name": "#title_text"
@@ -9367,655 +11555,9 @@
   ],
   "controls": [
    {
-    "background": {
-     "type": "image",
-     "texture": "textures/modularrouters/gui/frame",
-     "layer": 0
-    }
-   },
-   {
-    "body@modularrouters_forms.book_body": {}
-   },
-   {
-    "elements": {
-     "type": "collection_panel",
-     "collection_name": "form_buttons",
-     "size": [
-      "100%",
-      "100%"
-     ],
-     "layer": 1,
-     "controls": [
-      {
-       "title@modularrouters_forms.label": {
-        "collection_index": 0,
-        "offset": [
-         24,
-         7
-        ],
-        "$mr_size": [
-         224,
-         9
-        ],
-        "$mr_color": [
-         0.133,
-         0.133,
-         0.533
-        ],
-        "$mr_align": "center"
-       }
-      },
-      {
-       "back@modularrouters_forms.icon_button": {
-        "collection_index": 1,
-        "offset": [
-         6,
-         4
-        ],
-        "$mr_size": [
-         16,
-         16
-        ]
-       }
-      },
-      {
-       "prev@modularrouters_forms.text_button": {
-        "collection_index": 2,
-        "offset": [
-         8,
-         180
-        ],
-        "$mr_size": [
-         70,
-         14
-        ]
-       }
-      },
-      {
-       "next@modularrouters_forms.text_button": {
-        "collection_index": 3,
-        "offset": [
-         194,
-         180
-        ],
-        "$mr_size": [
-         70,
-         14
-        ]
-       }
-      },
-      {
-       "page@modularrouters_forms.label": {
-        "collection_index": 4,
-        "offset": [
-         90,
-         183
-        ],
-        "$mr_size": [
-         92,
-         9
-        ],
-        "$mr_color": [
-         0.251,
-         0.251,
-         0.251
-        ],
-        "$mr_align": "center"
-       }
-      },
-      {
-       "picture@modularrouters_forms.image": {
-        "collection_index": 5,
-        "offset": [
-         72,
-         20
-        ],
-        "$mr_size": [
-         128,
-         128
-        ]
-       }
-      },
-      {
-       "recipe_0@modularrouters_forms.slot": {
-        "collection_index": 6,
-        "offset": [
-         83,
-         125
-        ],
-        "$mr_size": [
-         18,
-         18
-        ],
-        "$mr_icon_size": [
-         16,
-         16
-        ]
-       }
-      },
-      {
-       "recipe_1@modularrouters_forms.slot": {
-        "collection_index": 7,
-        "offset": [
-         101,
-         125
-        ],
-        "$mr_size": [
-         18,
-         18
-        ],
-        "$mr_icon_size": [
-         16,
-         16
-        ]
-       }
-      },
-      {
-       "recipe_2@modularrouters_forms.slot": {
-        "collection_index": 8,
-        "offset": [
-         119,
-         125
-        ],
-        "$mr_size": [
-         18,
-         18
-        ],
-        "$mr_icon_size": [
-         16,
-         16
-        ]
-       }
-      },
-      {
-       "recipe_3@modularrouters_forms.slot": {
-        "collection_index": 9,
-        "offset": [
-         83,
-         143
-        ],
-        "$mr_size": [
-         18,
-         18
-        ],
-        "$mr_icon_size": [
-         16,
-         16
-        ]
-       }
-      },
-      {
-       "recipe_4@modularrouters_forms.slot": {
-        "collection_index": 10,
-        "offset": [
-         101,
-         143
-        ],
-        "$mr_size": [
-         18,
-         18
-        ],
-        "$mr_icon_size": [
-         16,
-         16
-        ]
-       }
-      },
-      {
-       "recipe_5@modularrouters_forms.slot": {
-        "collection_index": 11,
-        "offset": [
-         119,
-         143
-        ],
-        "$mr_size": [
-         18,
-         18
-        ],
-        "$mr_icon_size": [
-         16,
-         16
-        ]
-       }
-      },
-      {
-       "recipe_6@modularrouters_forms.slot": {
-        "collection_index": 12,
-        "offset": [
-         83,
-         161
-        ],
-        "$mr_size": [
-         18,
-         18
-        ],
-        "$mr_icon_size": [
-         16,
-         16
-        ]
-       }
-      },
-      {
-       "recipe_7@modularrouters_forms.slot": {
-        "collection_index": 13,
-        "offset": [
-         101,
-         161
-        ],
-        "$mr_size": [
-         18,
-         18
-        ],
-        "$mr_icon_size": [
-         16,
-         16
-        ]
-       }
-      },
-      {
-       "recipe_8@modularrouters_forms.slot": {
-        "collection_index": 14,
-        "offset": [
-         119,
-         161
-        ],
-        "$mr_size": [
-         18,
-         18
-        ],
-        "$mr_icon_size": [
-         16,
-         16
-        ]
-       }
-      },
-      {
-       "result@modularrouters_forms.slot": {
-        "collection_index": 15,
-        "offset": [
-         163,
-         143
-        ],
-        "$mr_size": [
-         18,
-         18
-        ],
-        "$mr_icon_size": [
-         16,
-         16
-        ]
-       }
-      },
-      {
-       "entry_0@modularrouters_forms.entry_button": {
-        "collection_index": 16,
-        "offset": [
-         8,
-         22
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_1@modularrouters_forms.entry_button": {
-        "collection_index": 17,
-        "offset": [
-         137,
-         22
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_2@modularrouters_forms.entry_button": {
-        "collection_index": 18,
-        "offset": [
-         8,
-         35
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_3@modularrouters_forms.entry_button": {
-        "collection_index": 19,
-        "offset": [
-         137,
-         35
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_4@modularrouters_forms.entry_button": {
-        "collection_index": 20,
-        "offset": [
-         8,
-         48
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_5@modularrouters_forms.entry_button": {
-        "collection_index": 21,
-        "offset": [
-         137,
-         48
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_6@modularrouters_forms.entry_button": {
-        "collection_index": 22,
-        "offset": [
-         8,
-         61
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_7@modularrouters_forms.entry_button": {
-        "collection_index": 23,
-        "offset": [
-         137,
-         61
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_8@modularrouters_forms.entry_button": {
-        "collection_index": 24,
-        "offset": [
-         8,
-         74
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_9@modularrouters_forms.entry_button": {
-        "collection_index": 25,
-        "offset": [
-         137,
-         74
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_10@modularrouters_forms.entry_button": {
-        "collection_index": 26,
-        "offset": [
-         8,
-         87
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_11@modularrouters_forms.entry_button": {
-        "collection_index": 27,
-        "offset": [
-         137,
-         87
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_12@modularrouters_forms.entry_button": {
-        "collection_index": 28,
-        "offset": [
-         8,
-         100
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_13@modularrouters_forms.entry_button": {
-        "collection_index": 29,
-        "offset": [
-         137,
-         100
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_14@modularrouters_forms.entry_button": {
-        "collection_index": 30,
-        "offset": [
-         8,
-         113
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_15@modularrouters_forms.entry_button": {
-        "collection_index": 31,
-        "offset": [
-         137,
-         113
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_16@modularrouters_forms.entry_button": {
-        "collection_index": 32,
-        "offset": [
-         8,
-         126
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_17@modularrouters_forms.entry_button": {
-        "collection_index": 33,
-        "offset": [
-         137,
-         126
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_18@modularrouters_forms.entry_button": {
-        "collection_index": 34,
-        "offset": [
-         8,
-         139
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_19@modularrouters_forms.entry_button": {
-        "collection_index": 35,
-        "offset": [
-         137,
-         139
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_20@modularrouters_forms.entry_button": {
-        "collection_index": 36,
-        "offset": [
-         8,
-         152
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_21@modularrouters_forms.entry_button": {
-        "collection_index": 37,
-        "offset": [
-         137,
-         152
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_22@modularrouters_forms.entry_button": {
-        "collection_index": 38,
-        "offset": [
-         8,
-         165
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      },
-      {
-       "entry_23@modularrouters_forms.entry_button": {
-        "collection_index": 39,
-        "offset": [
-         137,
-         165
-        ],
-        "$mr_size": [
-         127,
-         13
-        ]
-       }
-      }
-     ]
-    }
-   },
-   {
-    "close@common.close_button": {
-     "$close_button_offset": [
-      16,
-      0
-     ],
-     "$close_button_visible_binding_type": "none",
-     "layer": 20
-    }
+    "book@modularrouters_manual.manual": {}
    }
   ]
- },
- "book_body": {
-  "type": "panel",
-  "size": [
-   256,
-   156
-  ],
-  "anchor_from": "top_left",
-  "anchor_to": "top_left",
-  "offset": [
-   8,
-   20
-  ],
-  "layer": 1,
-  "controls": [
-   {
-    "scroll@common.scrolling_panel": {
-     "size": [
-      "100%",
-      "100%"
-     ],
-     "$show_background": false,
-     "$allow_scrolling_even_when_content_fits": false,
-     "$scrolling_content": "modularrouters_forms.book_text"
-    }
-   }
-  ]
- },
- "book_text": {
-  "type": "label",
-  "size": [
-   "100% - 6px",
-   "default"
-  ],
-  "anchor_from": "top_left",
-  "anchor_to": "top_left",
-  "color": [
-   0.251,
-   0.251,
-   0.251
-  ],
-  "text": "#form_text",
-  "localize": false,
-  "line_padding": 1
  },
  "screens": {
   "type": "panel",
@@ -10080,9 +11622,38 @@
    },
    {
     "select_module_screen@modularrouters_forms.select_module_screen": {}
-   },
+   }
+  ]
+ },
+ "nothing": {
+  "type": "panel",
+  "size": [
+   0,
+   0
+  ]
+ },
+ "built": {
+  "type": "stack_panel",
+  "orientation": "vertical",
+  "size": [
+   "100%",
+   "100%"
+  ],
+  "collection_name": "form_buttons",
+  "factory": {
+   "name": "buttons",
+   "control_ids": {
+    "button": "@modularrouters_forms.nothing",
+    "label": "@modularrouters_forms.nothing",
+    "header": "@modularrouters_forms.screens",
+    "divider": "@modularrouters_forms.manual"
+   }
+  },
+  "bindings": [
    {
-    "book_screen@modularrouters_forms.book_screen": {}
+    "binding_name": "#form_button_contents",
+    "binding_name_override": "#collection_length",
+    "binding_condition": "always_when_visible"
    }
   ]
  },
@@ -10108,7 +11679,28 @@
     }
    },
    {
-    "modular_routers@modularrouters_forms.screens": {}
+    "modular_routers": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%"
+     ],
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - 'mr:') = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "built@modularrouters_forms.built": {}
+      }
+     ]
+    }
    }
   ]
  },

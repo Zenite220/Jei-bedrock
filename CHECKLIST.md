@@ -143,7 +143,7 @@ One slot per type.
 | `blank_upgrade` | Blank Upgrade | crafting part | ✅ | ✅ |
 | `augment_core` | Augment Core | crafting part | ✅ | ✅ |
 | `override_card` | Security Override Card | bypasses Security Upgrades; no recipe | ✅ | ✅ |
-| `manual` | Guide book | guide book, 55 entries | ✅ | ✅ |
+| `manual` | Guide book | guide book, 57 pages | ✅ | ✅ |
 
 Creative tab "Modular Routers": 🟡 built, look not seen. `range_upgrade` and `rangedown_upgrade` still have names in the Java language files, but no such items exist.
 
@@ -263,7 +263,7 @@ red marks a slot, blue a help area, purple an icon chosen at run time, and label
 | Regex Filter | 176×186 | [regex_filter](docs/previews/regex_filter.png) | 🟡 | ✅ |
 | Sync Upgrade | 176×48 | [sync_upgrade](docs/previews/sync_upgrade.png) | 🟡 | ✅ |
 | Module picker (port only) | 176×104 | [select_module](docs/previews/select_module.png) | 🟡 | ✅ |
-| Manual (Patchouli in Java) | 272×200 | [book](docs/previews/book.png) | 🟡 | ✅ |
+| Manual (Patchouli in Java) | 300×206 | [manual](docs/previews/manual.png) | 🟡 | ✅ |
 
 Number and text entry window (mod's frame around a Bedrock form): 🟡, function ✅.
 
@@ -271,6 +271,7 @@ Number and text entry window (mod's frame around a Bedrock form): 🟡, function
 
 | Language | Texts | Manual | Files |
 |---|---|---|---|
+| Brazilian Portuguese | not in the jar; written for this port | written for this port | `pt_BR.lang` |
 | en_US | complete | original | ✅ |
 | fr_FR | 28 lines missing in the jar, shown in English | not in the jar, shown in English | ✅ |
 | ja_JP | complete | translated | ✅ |
@@ -350,6 +351,9 @@ Players change the "Client" ones for themselves with `/modularrouters:options <k
 | Client | `heldRouterShowsCamoRouters` | true | on/off | ✅ |
 
 ## 14. Manual
+
+Since 1.3.0 the port has its own manual: 57 pages about every block, module, upgrade, augment and filter, with the recipes. The list below
+is the jar's book, whose topics it covers.
 
 6 categories, 55 entries: text and 5 images ✅, screen 🟡, function ✅.
 

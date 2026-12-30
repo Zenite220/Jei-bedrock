@@ -41,6 +41,7 @@ python3 -I tools/convert_assets.py <modular-routers.jar> .
 python3 -I tools/build_looks.py <bedrock-samples>/resource_pack .
 python3 -I tools/build_ui.py . docs/previews
 python3 -I tools/build_bp.py .
+python3 -I tools/draw_ui.py . <bedrock-samples>/resource_pack <new folder>   # optional: pictures of the manual and the "?" help
 python3 -I tools/build_structures.py .
 python3 -I tools/validate_bp.py . <bedrock-samples>/resource_pack
 python3 -I tools/validate_rp.py . <modular-routers.jar> <bedrock-samples>/resource_pack <bedrock-schemas>/schemas

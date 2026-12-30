@@ -19,7 +19,7 @@ from bp_recipes import PICKAXES, convert, variant  # noqa: E402
 
 NS = "modularrouters"
 FORMAT = "1.26.70"
-VERSION = [1, 2, 1]
+VERSION = [1, 3, 0]
 ENGINE = [1, 26, 70]
 ROUTER, EMITTER, CONFIGURED = f"{NS}:modular_router", f"{NS}:modular_router_emitter", f"{NS}:modular_router_configured"
 FACES = ["down", "up", "north", "south", "west", "east"]  # Java's Direction order, also Bedrock's
@@ -341,28 +341,6 @@ def main():
     (bp / "scripts/data_icons.js").write_text(
         f"{head}export const TEXTURES = {json.dumps(own, separators=(',', ':'))};\nexport const ITEM_IDS = {json.dumps(ids, separators=(',', ':'))};\n", encoding="utf-8")
 
-    # The manual: pages from the jar's book, and the crafting grids it shows.
-    book = json.loads((repo / "port_data/book_index.json").read_text())
-    grids = {}
-    for category in book["categories"]:
-        for entry in category["entries"]:
-            for page in entry["pages"]:
-                for name in filter(None, (page.get("recipe"), page.get("recipe2"))):
-                    short = name.split(":")[1]
-                    data = next(recipes[n] for n in (short, f"{short}_stone", *sorted(n for n in recipes if n.startswith(short))) if n in recipes)
-                    r = data.get("minecraft:recipe_shaped") or data["minecraft:recipe_shapeless"]
-                    cell = lambda i: i.get("item") or {"minecraft:wool": "minecraft:white_wool", "minecraft:stone_bricks": "minecraft:stone_bricks",
-                                                       "minecraft:arrow": "minecraft:arrow"}[i["tag"]]
-                    if "pattern" in r:
-                        rows_ = [row.ljust(3) for row in r["pattern"]] + ["   "] * (3 - len(r["pattern"]))
-                        cells = [cell(r["key"][c]) if c != " " else None for row in rows_ for c in row[:3]]
-                    else:
-                        cells = [cell(i) for i in r["ingredients"] for _ in range(i.get("count", 1))]
-                    result = r["result"][0] if isinstance(r["result"], list) else r["result"]
-                    amount = sum(x.get("count", 1) for x in r["result"]) if isinstance(r["result"], list) else r["result"].get("count", 1)
-                    grids[name] = [cells + [None] * (9 - len(cells)), result["item"], amount]
-    (bp / "scripts/data_book.js").write_text(
-        f"{head}export const BOOK = {json.dumps(book, separators=(',', ':'))};\nexport const GRIDS = {json.dumps(grids, separators=(',', ':'))};\n", encoding="utf-8")
     print(f"BP: {len(list((bp / 'items').rglob('*.json')))} items, {len(list((bp / 'blocks').rglob('*.json')))} blocks, "
           f"{len(recipes)} recipes, {len(looks)} looks, {len(rows)} redstone outputs")
 

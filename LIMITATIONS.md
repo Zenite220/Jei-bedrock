@@ -21,7 +21,8 @@ anything. Check these first, with both packs in a world:
 5. Forms of other add-ons still look normal.
 6. Screens fit on a phone, with touch and with a controller.
 7. Beam, highlight and flying item effects have the right position, size and colour.
-8. Camouflaged routers and the Extruder Mk2's template blocks look like the block they copy, and turn the right way.
+8. The "?" beside the router, module and filter screens opens and closes, and the pages of the manual change when clicked.
+9. Camouflaged routers and the Extruder Mk2's template blocks look like the block they copy, and turn the right way.
 
 ## Router
 
@@ -58,7 +59,7 @@ anything. Check these first, with both packs in a world:
 | Middle click or the C key to configure an installed module | add-ons cannot add keys or see middle clicks | Alternative: a "configure" button in the router opens a module picker for the player who clicked it |
 | Tooltips and mouse-over help | no pointer on touch screens | Same with mouse; Not possible on touch, where only names are shown |
 | Shift for more item information | item text cannot react to keys | Alternative: the settings are always listed, up to 20 lines of 50 characters. The usage texts are in the "?" help of the module screen, and in chat when an upgrade or augment is used in the air |
-| Patchouli manual | no such mod | Alternative: a screen in the mod's own style with every page. Links inside the text are listed on a last "see also" page. Patchouli's book artwork is not in the jar and is not copied |
+| Patchouli manual | no such mod | Alternative: a new manual written for this port, 57 pages in one screen, in English and Portuguese (Japanese keeps the jar's text). The client turns the pages by itself, so there is no wait for the server. It describes what this port does, so Java-only topics are left out |
 | `moduleGuiBackgroundTint`, `renderFlyingItems`, `heldRouterShowsCamoRouters` | packs have no per-player client config | Alternative: each player sets them with `/modularrouters:options`. Items in flight can be hidden for one player only if everyone near the router hides them; the beam is always drawn |
 | `alwaysShowSettings` | item text cannot react to keys | Not possible to switch off: the settings are always shown |
 
@@ -103,8 +104,8 @@ A container of another add-on with exactly 22 slots would also be drawn as a rou
 | Highlight boxes visible through walls | particles are hidden by blocks | Alternative: the box stands just outside the target block, and a coloured square in its middle is visible through walls |
 | `success.ogg` is stereo | positioned sounds must be mono | Alternative: mixed to mono |
 | Texts for French, Korean, Russian and Chinese | the jar has 28 lines missing in each, and the manual only in English and Japanese | Those are in English, as in Java |
+| Brazilian Portuguese | not in the jar | Added, written for this port |
 | Three outdated tooltips in those languages | their placeholders do not match the current mod | Corrected; `upgradeCount` uses the English line in some |
-| Japanese manual has one page more in "Overview" | pages follow the English manual | The extra text was added to the page before it |
 | `%d` and `%.02f` in texts | Bedrock fills in `%s` | Changed to `%s` and the script rounds the number |
 
 ## Other mods and the Marketplace

@@ -21,6 +21,10 @@ from pathlib import Path
 
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I leaves it out
+import manual_text  # noqa: E402
+import pt_br  # noqa: E402
+
 MODID = "modularrouters"
 A = f"assets/{MODID}/"
 TEX = f"textures/{MODID}"  # own folder, so nothing can collide with vanilla or other packs
@@ -85,7 +89,7 @@ for _i, _d in enumerate(["none", "down", "up", "left", "right", "front", "back"]
     WIDGETS[f"direction_{_d}"] = W16(_i * 32, 48)
     WIDGETS[f"direction_{_d}_on"] = W16(_i * 32 + 16, 48)
 
-LANGS = {"en_us": "en_US", "fr_fr": "fr_FR", "ja_jp": "ja_JP", "ko_kr": "ko_KR", "ru_ru": "ru_RU", "zh_cn": "zh_CN"}
+LANGS = {"en_us": "en_US", "fr_fr": "fr_FR", "ja_jp": "ja_JP", "ko_kr": "ko_KR", "pt_br": "pt_BR", "ru_ru": "ru_RU", "zh_cn": "zh_CN"}
 G = "modularrouters.guiText."
 # fr/ko/ru/zh were never updated after the 1.21 key renames, so Java itself falls back to English for
 # them. Keys whose only change was letter case are matched automatically; these are the real renames.
@@ -322,6 +326,11 @@ def gui(jar, rp):
             frame.paste(crop(router, (u, v, 4, 4)), (x, y))
     save_png(frame, out / "frame.png")
     write_json(out / "frame.json", {"nineslice_size": 4, "base_size": [12, 12]})
+    help_panel = Image.new("RGBA", (12, 12), (24, 28, 44, 255))  # behind the "?" help; made for this port
+    for box, colour in (((0, 0, 12, 12), (0, 0, 0, 255)), ((1, 1, 11, 11), (90, 110, 170, 255)), ((2, 2, 10, 10), (24, 28, 44, 255))):
+        help_panel.paste(colour, box)
+    save_png(help_panel, out / "help_panel.png")
+    write_json(out / "help_panel.json", {"nineslice_size": 3, "base_size": [12, 12]})
     # The regulator fields use Minecraft's own bordered EditBox.
     box = Image.new("RGBA", (8, 8), (160, 160, 160, 255))
     box.paste((0, 0, 0, 255), (1, 1, 7, 7))
@@ -545,36 +554,37 @@ def book(jar, langs):
 
 # Strings the port needs that the Java mod has no key for. Kept short; everything else comes from the jar.
 PORT_STRINGS = {
+    "pt_BR": pt_br.PORT,
     "en_US": {"smartFilter":
               "Click again: open this filter. Click an inventory slot: remove it. Click another filter slot: move it.",
               "inventory": "Inventory", "configure": "Configure Modules", "configure.tooltip":
               "Click, then close this screen to configure an installed module", "selectModule": "Select a Module",
-              "enterValue": "Enter Value", "prev": "< Previous", "next": "Next >", "contents": "Contents"},
+              "enterValue": "Enter Value"},
     "fr_FR": {"smartFilter":
               "Cliquez encore : ouvrir ce filtre. Cliquez sur l'inventaire : le retirer. Cliquez sur un autre emplacement de filtre : le déplacer.",
               "inventory": "Inventaire", "configure": "Configurer les modules", "configure.tooltip":
               "Cliquez puis fermez cet écran pour configurer un module installé", "selectModule": "Choisir un module",
-              "enterValue": "Entrer une valeur", "prev": "< Précédent", "next": "Suivant >", "contents": "Sommaire"},
+              "enterValue": "Entrer une valeur"},
     "ja_JP": {"smartFilter":
               "もう一度クリック：フィルターを開く。インベントリをクリック：取り除く。別のフィルタースロットをクリック：移動する。",
               "inventory": "インベントリ", "configure": "モジュール設定", "configure.tooltip":
               "クリックしてから画面を閉じると、装着済みモジュールを設定できます", "selectModule": "モジュールを選択",
-              "enterValue": "値を入力", "prev": "< 前へ", "next": "次へ >", "contents": "目次"},
+              "enterValue": "値を入力"},
     "ko_KR": {"smartFilter":
               "다시 클릭: 필터 열기. 인벤토리 칸 클릭: 제거. 다른 필터 칸 클릭: 이동.",
               "inventory": "인벤토리", "configure": "모듈 설정", "configure.tooltip":
               "클릭한 뒤 화면을 닫으면 설치된 모듈을 설정할 수 있습니다", "selectModule": "모듈 선택",
-              "enterValue": "값 입력", "prev": "< 이전", "next": "다음 >", "contents": "목차"},
+              "enterValue": "값 입력"},
     "ru_RU": {"smartFilter":
               "Нажмите ещё раз: открыть фильтр. Нажмите на инвентарь: убрать. Нажмите на другую ячейку фильтра: переместить.",
               "inventory": "Инвентарь", "configure": "Настроить модули", "configure.tooltip":
               "Нажмите и закройте экран, чтобы настроить установленный модуль", "selectModule": "Выберите модуль",
-              "enterValue": "Введите значение", "prev": "< Назад", "next": "Далее >", "contents": "Содержание"},
+              "enterValue": "Введите значение"},
     "zh_CN": {"smartFilter":
               "再次点击：打开此过滤器。点击物品栏：移除。点击其他过滤槽：移动。",
               "inventory": "物品栏", "configure": "配置模块", "configure.tooltip":
               "点击后关闭此界面即可配置已安装的模块", "selectModule": "选择模块",
-              "enterValue": "输入数值", "prev": "< 上一页", "next": "下一页 >", "contents": "目录"},
+              "enterValue": "输入数值"},
 }
 
 
@@ -623,7 +633,7 @@ def control_texts(t, lang):
 
 
 def texts(jar, rp):
-    langs = {l: jar.json(f"{A}lang/{l}.json") for l in LANGS}
+    langs = {l: pt_br.java_texts() if l == "pt_br" else jar.json(f"{A}lang/{l}.json") for l in LANGS}
     en = langs["en_us"]
     index, book_texts, book_langs = book(jar, langs)
     report = {}
@@ -657,13 +667,15 @@ def texts(jar, rp):
         for k in list(rows):  # the same descriptions with line breaks, for tooltips; chat breaks lines itself
             if m := re.fullmatch(rf"{MODID}\.itemText\.(?:usage\.item\.)?(\w+_(?:module|upgrade|augment|filter)\w*|targetingHint\w*)", k):
                 out[f"{MODID}.port.usage.{m[1]}"] = wrap(out[k], jl.startswith(("zh", "ja")))
-        out.update({**book_texts["en_us"], **book_texts[jl]})
+        own_book = book_texts[jl] if jl in book_langs and jl != "en_us" else None
+        guide = manual_text.texts(jl == "pt_br", own_book)
+        out.update({f"{MODID}.{k}": v for k, v in guide.items()})
         lines = [f"{k}={lang_value(v)}" for k, v in out.items()]
         path = rp / f"texts/{bl}.lang"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         report[bl] = {"java_keys": len(rows), "english_fallback": fell_back,
-                      "book": "translated" if jl in book_langs else "english fallback"}
+                      "book": "translated" if jl in (*book_langs, "pt_br") else "english fallback"}
     write_json(rp / "texts/languages.json", list(LANGS.values()))
     return index, report
 

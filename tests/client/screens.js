@@ -197,6 +197,7 @@ async function main () {
       await s.ask('slot', { ...at, slot: 1, item: [M('dropper_module')] })
       f = await a.click('whitelist', 800)
       eq('a click on a module that was replaced does nothing', [(await s.ask('item', { ...at, slot: 1 })).settings.whitelist, f?.name ?? null], [m.settings.whitelist, 'module.basic'])
+      await a.click(undefined)
     },
     async targets () {
       const at = await setup('targets', { 0: [M('sender_module_2')], 1: [M('distributor_module')], 2: [M('player_module')], 3: [M('sync_upgrade')], 4: [M('security_upgrade')], 5: [M('camouflage_upgrade')] })
@@ -270,22 +271,8 @@ async function main () {
     },
     async manual () {
       await setup('manual', { 0: [M('manual')] })
-      let f = await use()
-      eq('contents', [f?.name, !!f.parts.entry_0, f.parts.back], ['book', true, undefined])
-      let seen = 0
-      const top = Object.keys(f.parts).filter((k) => /^entry_/.test(k))
-      for (const c of top) {
-        f = await a.click(c)
-        const entries = Object.keys(f.parts).filter((k) => /^entry_/.test(k))
-        ok(`category ${c}`, entries.length)
-        for (const e of entries) {
-          f = await a.click(e)
-          for (;;) { seen++; if (!f) throw new Error(`${c} ${e}: no page`); if (!f.parts.next) break; f = await a.click('next') }
-          f = await a.click('back')
-        }
-        f = await a.click('back')
-      }
-      ok(`read ${seen} pages`, seen > 60)
+      const f = await use()
+      eq('one form, and the client builds the manual only', [f?.name, f?.mark, f?.names.length], ['book', 'divider', 1])
       await a.click(undefined)
     }
   }

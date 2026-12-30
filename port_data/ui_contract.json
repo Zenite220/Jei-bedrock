@@ -32,6 +32,7 @@
   "title": "mr:<screen>; followed by nothing. Module screens use mr:module.<variant>; and also show 'module'.",
   "rules": [
    "send buttons in index order and never skip one",
+   "end with a header (module and filter screens) or a divider (book): it makes the client build the screens",
    "empty text hides an element",
    "icon = texture path starting with textures/, or an item aux id as a decimal string",
    "slot text is 'c:NN;tooltip' ('s:' when selected), NN is the count padded to 2 characters",
@@ -1868,170 +1869,14 @@
    "book": {
     "java_screen": "Patchouli",
     "size": [
-     272,
-     200
+     300,
+     206
     ],
     "extends": null,
     "elements": {
      "title": {
       "index": 0,
       "kind": "label"
-     },
-     "back": {
-      "index": 1,
-      "kind": "icon"
-     },
-     "prev": {
-      "index": 2,
-      "kind": "text_button"
-     },
-     "next": {
-      "index": 3,
-      "kind": "text_button"
-     },
-     "page": {
-      "index": 4,
-      "kind": "label"
-     },
-     "picture": {
-      "index": 5,
-      "kind": "image"
-     },
-     "recipe_0": {
-      "index": 6,
-      "kind": "slot"
-     },
-     "recipe_1": {
-      "index": 7,
-      "kind": "slot"
-     },
-     "recipe_2": {
-      "index": 8,
-      "kind": "slot"
-     },
-     "recipe_3": {
-      "index": 9,
-      "kind": "slot"
-     },
-     "recipe_4": {
-      "index": 10,
-      "kind": "slot"
-     },
-     "recipe_5": {
-      "index": 11,
-      "kind": "slot"
-     },
-     "recipe_6": {
-      "index": 12,
-      "kind": "slot"
-     },
-     "recipe_7": {
-      "index": 13,
-      "kind": "slot"
-     },
-     "recipe_8": {
-      "index": 14,
-      "kind": "slot"
-     },
-     "result": {
-      "index": 15,
-      "kind": "slot"
-     },
-     "entry_0": {
-      "index": 16,
-      "kind": "text_button"
-     },
-     "entry_1": {
-      "index": 17,
-      "kind": "text_button"
-     },
-     "entry_2": {
-      "index": 18,
-      "kind": "text_button"
-     },
-     "entry_3": {
-      "index": 19,
-      "kind": "text_button"
-     },
-     "entry_4": {
-      "index": 20,
-      "kind": "text_button"
-     },
-     "entry_5": {
-      "index": 21,
-      "kind": "text_button"
-     },
-     "entry_6": {
-      "index": 22,
-      "kind": "text_button"
-     },
-     "entry_7": {
-      "index": 23,
-      "kind": "text_button"
-     },
-     "entry_8": {
-      "index": 24,
-      "kind": "text_button"
-     },
-     "entry_9": {
-      "index": 25,
-      "kind": "text_button"
-     },
-     "entry_10": {
-      "index": 26,
-      "kind": "text_button"
-     },
-     "entry_11": {
-      "index": 27,
-      "kind": "text_button"
-     },
-     "entry_12": {
-      "index": 28,
-      "kind": "text_button"
-     },
-     "entry_13": {
-      "index": 29,
-      "kind": "text_button"
-     },
-     "entry_14": {
-      "index": 30,
-      "kind": "text_button"
-     },
-     "entry_15": {
-      "index": 31,
-      "kind": "text_button"
-     },
-     "entry_16": {
-      "index": 32,
-      "kind": "text_button"
-     },
-     "entry_17": {
-      "index": 33,
-      "kind": "text_button"
-     },
-     "entry_18": {
-      "index": 34,
-      "kind": "text_button"
-     },
-     "entry_19": {
-      "index": 35,
-      "kind": "text_button"
-     },
-     "entry_20": {
-      "index": 36,
-      "kind": "text_button"
-     },
-     "entry_21": {
-      "index": 37,
-      "kind": "text_button"
-     },
-     "entry_22": {
-      "index": 38,
-      "kind": "text_button"
-     },
-     "entry_23": {
-      "index": 39,
-      "kind": "text_button"
      }
     }
    }

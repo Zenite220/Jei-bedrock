@@ -73,9 +73,11 @@ class Bot extends EventEmitter {
       const names = entry ? [] : [...(name.startsWith('module.') ? SCREENS.module : []), ...SCREENS[name]].map((x) => x[0])
       const parts = {}
       const list = f.buttons ?? f.elements?.filter((x) => x.type === 'button') ?? []
+      const mark = f.elements?.at(-1)?.type
+      if (!entry && mark !== (name === 'book' ? 'divider' : 'header')) this.errors.push(`${name}: ends with ${mark}`)
       if (!entry && list.length !== names.length) this.errors.push(`${name}: ${list.length} elements, not ${names.length}`)
       list.forEach((x, i) => { if (plain(x.text) !== '') parts[names[i]] = { text: plain(x.text), icon: x.image?.data } })
-      this.forms.push({ id: p.form_id, name, names, parts, entry, title, body: plain(f.content), value: f.content?.[0]?.default })
+      this.forms.push({ id: p.form_id, name, mark: f.elements?.at(-1)?.type, names, parts, entry, title, body: plain(f.content), value: f.content?.[0]?.default })
       this.emit('form')
     })
     c.on('add_player', (p) => { this.players[p.username] = p.runtime_id })

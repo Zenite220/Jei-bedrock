@@ -169,8 +169,7 @@ bad_spec = [(l, k) for l, d in langs.items() for k in d if k in en and len(spec(
 check("only %s placeholders remain", (f"{l}: {k}" for l, d in langs.items() for k, v in d.items() if re.search(r"%(\d\$)?[df]", v)))
 labels = {s for n, d in docs.items() if n.startswith("ui/") for s in strings(d) if re.match(rf"({NS}|tile)\.", s)
           and not re.match(rf"{NS}_", s)}
-book = {s for s in strings(port["book_index.json"]) if s.startswith((f"{NS}.book.", f"{NS}.patchouli."))}
-check("UI labels, subtitles and book keys translated", ((labels | book | set(port["inventory.json"]["sounds"].values())) - set(en)))
+check("UI labels, manual, help and subtitles translated", ((labels | set(port["inventory.json"]["sounds"].values())) - set(en)))
 
 # ---- JSON UI: every @reference, $scrolling_content and variable resolves against vanilla + this pack
 ui = {}
@@ -248,8 +247,9 @@ check("GUI textures", (g for g in stems("textures/gui/", ".png") if not list((RP
                        and not (RP / f"textures/{NS}/gui/{gui_map.get(g, g)}").is_dir()))
 java_en = json.loads(z.read(f"{A}lang/en_us.json").decode("utf-8-sig"))
 check(f"{len(java_en)} Java language keys kept", {k for k in java_en if not k.endswith("_comment")} - set(en))
-entries = [n for n in names if "/en_us/entries/" in n]
-check(f"{len(entries)} manual entries", [] if sum(len(c["entries"]) for c in port["book_index.json"]["categories"]) == len(entries) else ["count"])
+pages = {k.split(".")[2] for k in en if re.fullmatch(rf"{NS}\.guide\.\w+\.0", k)}
+ids_of_items = {k.split(".")[2] for k in java_en if k.startswith(f"item.{NS}.")} - {"range_upgrade", "rangedown_upgrade"}
+check(f"the manual has a page for each item ({len(pages)} pages)", {i for i in ids_of_items if i not in (RP / "ui/modularrouters/manual.json").read_text(encoding="utf-8")})
 recipes = [n for n in z.namelist() if n.startswith(f"data/{NS}/recipe/") and n.endswith(".json")]
 check(f"{len(recipes)} recipes recorded", {Path(n).stem for n in recipes} ^ set(port["java_data.json"]["recipes"]))
 icons = {k for k in docs["textures/item_texture.json"]["texture_data"]}

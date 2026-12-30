@@ -367,6 +367,26 @@
       ],
       "book": "english fallback"
     },
+    "pt_BR": {
+      "java_keys": 370,
+      "english_fallback": [
+        "config.jade.plugin_modularrouters.router",
+        "key.modularrouters.category",
+        "modularrouters.guiText.label.inspectionOp.EQ",
+        "modularrouters.guiText.label.inspectionOp.GE",
+        "modularrouters.guiText.label.inspectionOp.GT",
+        "modularrouters.guiText.label.inspectionOp.LE",
+        "modularrouters.guiText.label.inspectionOp.LT",
+        "modularrouters.guiText.label.inspectionOp.NE",
+        "modularrouters.guiText.label.inspectionOp.NONE",
+        "modularrouters.guiText.label.inspectionSubject.none",
+        "modularrouters.guiText.tooltip.regulator.labelFluidmB",
+        "modularrouters.guiText.tooltip.regulator.labelFluidPct",
+        "itemGroup.modularrouters",
+        "modularrouters.patchouli.book.landing"
+      ],
+      "book": "translated"
+    },
     "ru_RU": {
       "java_keys": 370,
       "english_fallback": [

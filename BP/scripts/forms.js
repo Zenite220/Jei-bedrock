@@ -87,6 +87,9 @@ export async function show(player, screen, parts, body) {
     if (icon) form.button(text, icon);
     else form.button(text);
   }
+  // Tells the client which screens to build, see "built" in RP/ui/modularrouters/forms.json. Last, so the buttons keep their numbers.
+  if (screen === "book") form.divider();
+  else form.header(" ");
   const answer = await untilShown(player, form);
   return answer.canceled || !player.isValid ? undefined : elements[answer.selection][0];
 }

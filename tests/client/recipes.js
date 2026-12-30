@@ -14,6 +14,8 @@ async function main () {
   if (!await a.until('spawn', 15000)) throw new Error(`could not join: ${a.errors}`)
   await sleep(600)
   const s = new Server(a, log)
+  const unlocked = new Set()
+  a.c.on('unlocked_recipes', (p) => p.recipes?.forEach((r) => unlocked.add(r)))
   await s.ask('place', { x: 22, z: 22, type: 'minecraft:crafting_table' })
   await s.ask('tp', { name: 'Ana', x: 21, z: 23 })
   await sleep(400)
@@ -41,6 +43,10 @@ async function main () {
     const want = [...results.map((x) => `${short(x.item)}x${x.count ?? 1}`), ...(got.includes('bucketx1') && Object.values(slots).some(([i]) => /lava_bucket/.test(i)) ? ['bucketx1'] : [])].sort().join()
     if (status === 'ok' && got === want) { passed++; done.add(r.description.identifier) } else { failed++; console.log(`FAIL ${file}: ${status}, got ${got}, want ${want}`); a.closeBox(); await sleep(400); await s.ask('clear') }
   }
+  // Java's advancements: having the main ingredient unlocks the recipe
+  const known = [...done].filter((id) => unlocked.has(id)).length
+  console.log(`INFO ${known} of the ${done.size} were unlocked by their ingredients`)
+  if (known === done.size) passed++; else { failed++; console.log(`FAIL not unlocked: ${[...done].filter((id) => !unlocked.has(id)).slice(0, 8)}`) }
   if (a.errors.length) { failed++; console.log('FAIL', a.errors.slice(0, 3)) }
   console.log(`RESULT ${passed} recipes crafted, ${failed} failed (client)`)
   a.command('/scriptevent test:end x')

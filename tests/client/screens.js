@@ -128,6 +128,8 @@ async function main () {
       f = await open(7, 'vacuum'); eq('plain vacuum', f.parts.xp_type, undefined); f = await clicks('inv_1', 'augment_0'); eq('XP', text(f, 'xp_type'), 'item.experience_bottle.name'); await close()
       await open(8, 'extruder_2'); f = await clicks('inv_0', 'template_4'); eq('template', text(f, 'template_4').slice(0, 5), 'c: 7;')
       await a.click('template_4'); f = await a.click('3'); eq('fewer', [(await settings(8)).template[4].n, text(f, 'template_4').slice(0, 5)], [3, 'c: 3;']); await close()
+      await s.ask('hold', { name: 'Ana', kind: 'energy_distributor_module', settings: {} }); await sleep(300)
+      await open(0, 'energy_distributor'); await a.click('transfer_direction'); m = await settings(0); eq('energy distributor', [m.transfer, (await hand(0)).id], ['to_router', 'energy_distributor_module_pull']); await close()
     },
     async filters () {
       const at = await setup('filters', { 0: [M('bulk_item_filter')], 1: [M('inspection_filter')], 2: [M('mod_filter')], 3: [M('tag_filter')], 4: [M('regex_filter')], 9: ['minecraft:dirt', 4], 10: ['minecraft:oak_planks', 4], 11: ['minecraft:stone', 1] })
@@ -165,11 +167,11 @@ async function main () {
       let f = await a.nextForm()
       eq('choose a module', [f?.name, words(f, 'module_1')?.split('\n')[0], words(f, 'buffer_0'), f?.parts.module_0, text(f, 'upgrade_1')?.slice(0, 5)], ['select_module', 'item.modularrouters:dropper_module', 'tile.cobblestone.name', undefined, 'c: 2;'])
       f = await a.click('module_1'); eq('its screen, with back', [f?.name, icon(f, 'back')], ['module.basic', 'back'])
-      f = await clicks('direction_down', 'hotbar_1', 'filter_0')
+      f = await clicks('hotbar_1', 'filter_0')
       f = await clicks('filter_0', 'filter_0'); eq('smart filter in the module', f?.name, 'regex_filter')
       await a.click('regex'); await a.click('cobble'); await a.click('add')
       f = await a.click('back'); eq('back to the module', f?.name, 'module.basic')
-      f = await a.click('match_damage')
+      f = await clicks('match_damage', 'direction_down')
       f = await a.click('back'); eq('back to the list', f?.name, 'select_module')
       f = await a.click('upgrade_0'); eq('sync upgrade', f?.name, 'sync_upgrade'); await a.click('tuning'); f = await a.click('5'); eq('tuned', text(f, 'tuning'), '5'); await a.click(undefined)
       const m = (await s.ask('item', { ...at, slot: 2 })).settings

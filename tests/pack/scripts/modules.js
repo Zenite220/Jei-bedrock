@@ -1,5 +1,5 @@
 // What the modules do in the world, compared with what Java's compiled modules do. No players.
-import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
+import { BlockPermutation, EnchantmentTypes, ItemStack, system, world } from "@minecraft/server";
 import { MR, Y, at, dump, inv, router, runTests, stack, wait, D } from "./lib.js";
 import { mod } from "./modkit.js";
 import { describe, writeFilter } from "../filters.js";
@@ -97,6 +97,15 @@ runTests([
     cases.push(["damage matters", worn(5), { filter: ["iron_sword"] }, false], ["damage ignored", worn(5), { filter: ["iron_sword"], matchDamage: false }, true],
       ["same damage", worn(5), { filter: [worn(5)] }, true]);
     cases.push(["inspection: durability", worn(125), { filter: [smart("inspection_filter", [["durability", "LE", 50]])] }, true]);
+    const ench = (id, level) => { const s = stack("iron_sword"); s.getComponent("minecraft:enchantable").addEnchantment({ type: EnchantmentTypes.get(id), level }); return s; };
+    const named = (n) => { const s = stack("stone"); s.nameTag = n; return s; };
+    const look = (...rule) => ({ filter: [smart("inspection_filter", [rule])] });
+    cases.push(["components matter: name", named("a"), { filter: [named("b")], matchComponents: true }, false], ["same name", named("a"), { filter: [named("a")], matchComponents: true }, true],
+      ["components ignored", named("a"), { filter: [named("b")] }, true], ["components matter: enchantment", ench("sharpness", 2), { filter: ["iron_sword"], matchComponents: true }, false],
+      ["same enchantment", ench("sharpness", 2), { filter: [ench("sharpness", 2)], matchComponents: true }, true],
+      ["inspection: enchantment 3", ench("sharpness", 3), look("enchant", "GE", 3), true], ["inspection: enchantment 2", ench("sharpness", 2), look("enchant", "GE", 3), false],
+      ["inspection: not enchanted counts as -1, as in Java", "iron_sword", look("enchant", "LT", 9), true], ["inspection: full bucket", "water_bucket", look("fluid", "EQ", 100), true],
+      ["inspection: empty bucket", "bucket", look("fluid", "GT", 0), false], ["inspection: battery", `${MR}test_battery`, look("energy", "GT", 50), true], ["inspection: no battery", "stone", look("energy", "GE", 0), false]);
     const r = await place(x, z);
     const got = [];
     for (const [name, item, s] of cases) {
@@ -117,6 +126,23 @@ runTests([
       mod("sender_module_2", { targets: [target(x - 2, z)] })]);
     await wait(3 * RUN);
     t.eq("one of each", [dump(inv(c)), dump(inv(out))], [{ 0: "dirtx2", 1: "stonex2", 2: "sandx2" }, { 0: "dirtx1", 1: "stonex1", 2: "sandx1" }]);
+  }),
+  test("seven directions", async (t, x, z) => {
+    // the router looks north, so its left is east
+    const all = { front: [0, 0, -1], back: [0, 0, 1], left: [1, 0, 0], right: [-1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
+    for (const [facing, [dx, dy, dz]] of Object.entries(all)) {
+      const c = at(x + dx, z + dz, Y + dy);
+      const before = c.permutation;
+      c.setType("minecraft:chest"); await wait(2);
+      const r = await place(x, z, stack("dirt", 3), [mod("sender_module_1", { facing })]);
+      await wait(RUN);
+      t.eq(facing, [r.buffer, dump(inv(c))], ["dirtx2", { 0: "dirtx1" }]);
+      inv(c).clearAll(); c.setPermutation(before); at(x, z).setType("minecraft:air"); await wait(2);
+      loose(x, z).forEach((e) => e.remove());
+    }
+    const none = await place(x, z, stack("dirt", 3), [mod("sender_module_1")]);
+    await wait(RUN);
+    t.eq("none", none.buffer, "dirtx3");
   }),
   // ---------------------------------------------------------------- pullers
   test("pullers", async (t, x, z) => {

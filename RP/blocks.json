@@ -10,7 +10,49 @@
   "modularrouters:modular_router_emitter": {
     "sound": "metal"
   },
-  "modularrouters:template_frame": {
+  "modularrouters:modular_router_camo_0": {
+    "sound": "metal"
+  },
+  "modularrouters:modular_router_camo_emitter_0": {
+    "sound": "metal"
+  },
+  "modularrouters:template_frame_0": {
+    "sound": "stone"
+  },
+  "modularrouters:modular_router_camo_1": {
+    "sound": "metal"
+  },
+  "modularrouters:modular_router_camo_emitter_1": {
+    "sound": "metal"
+  },
+  "modularrouters:template_frame_1": {
+    "sound": "stone"
+  },
+  "modularrouters:modular_router_camo_2": {
+    "sound": "metal"
+  },
+  "modularrouters:modular_router_camo_emitter_2": {
+    "sound": "metal"
+  },
+  "modularrouters:template_frame_2": {
+    "sound": "stone"
+  },
+  "modularrouters:modular_router_camo_3": {
+    "sound": "metal"
+  },
+  "modularrouters:modular_router_camo_emitter_3": {
+    "sound": "metal"
+  },
+  "modularrouters:template_frame_3": {
+    "sound": "stone"
+  },
+  "modularrouters:modular_router_camo_4": {
+    "sound": "metal"
+  },
+  "modularrouters:modular_router_camo_emitter_4": {
+    "sound": "metal"
+  },
+  "modularrouters:template_frame_4": {
     "sound": "stone"
   }
 }

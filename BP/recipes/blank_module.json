@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:blank_module"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:gold_nugget"
+      }
+    ],
+    "pattern": [
+      " R ",
+      "PPP",
+      "GGG"
+    ],
+    "key": {
+      "G": {
+        "item": "minecraft:gold_nugget"
+      },
+      "P": {
+        "item": "minecraft:paper"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      }
+    },
+    "result": {
+      "item": "modularrouters:blank_module",
+      "count": 6
+    }
+  }
+}

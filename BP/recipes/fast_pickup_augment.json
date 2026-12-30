@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:fast_pickup_augment"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:augment_core"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:augment_core"
+      },
+      {
+        "item": "minecraft:fishing_rod"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:fast_pickup_augment",
+      "count": 1
+    }
+  }
+}

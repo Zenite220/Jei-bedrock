@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modularrouters:breaker_module_wooden",
+      "menu_category": {
+        "category": "none",
+        "is_hidden_in_commands": true
+      }
+    },
+    "components": {
+      "minecraft:icon": "modularrouters:breaker_module",
+      "minecraft:display_name": {
+        "value": "item.modularrouters:breaker_module"
+      },
+      "minecraft:max_stack_size": 1,
+      "modularrouters:usable": {
+        "kind": "module"
+      },
+      "minecraft:interact_button": true,
+      "minecraft:tags": {
+        "tags": [
+          "modularrouters:module"
+        ]
+      }
+    }
+  }
+}

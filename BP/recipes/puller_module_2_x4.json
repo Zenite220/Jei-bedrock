@@ -1,0 +1,43 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:puller_module_2_x4"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:puller_module_1"
+      }
+    ],
+    "pattern": [
+      "M M",
+      " I ",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "modularrouters:puller_module_1"
+      },
+      "I": {
+        "item": "minecraft:ender_pearl"
+      }
+    },
+    "result": [
+      {
+        "item": "modularrouters:puller_module_2"
+      },
+      {
+        "item": "modularrouters:puller_module_2"
+      },
+      {
+        "item": "modularrouters:puller_module_2"
+      },
+      {
+        "item": "modularrouters:puller_module_2"
+      }
+    ]
+  }
+}

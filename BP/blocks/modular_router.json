@@ -51,6 +51,11 @@
           "render_method": "opaque"
         }
       },
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:map_color": "#5A6E64",
+      "minecraft:light_dampening": 15,
       "minecraft:destructible_by_mining": {
         "base_time_to_destroy": 1.5
       },
@@ -60,11 +65,6 @@
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 30.0
       },
-      "minecraft:movable": {
-        "movement_type": "immovable"
-      },
-      "minecraft:map_color": "#5A6E64",
-      "minecraft:light_dampening": 15,
       "minecraft:loot": "loot_tables/modularrouters/modular_router.json",
       "minecraft:tick": {
         "interval_range": [

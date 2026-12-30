@@ -1,0 +1,31 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:sender_module_3"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:sender_module_2"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:sender_module_2"
+      },
+      {
+        "item": "minecraft:end_stone"
+      },
+      {
+        "item": "minecraft:ender_chest"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:sender_module_3",
+      "count": 1
+    }
+  }
+}

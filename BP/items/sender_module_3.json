@@ -1,0 +1,27 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modularrouters:sender_module_3",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "modularrouters:sender_module_3",
+      "minecraft:display_name": {
+        "value": "item.modularrouters:sender_module_3"
+      },
+      "minecraft:max_stack_size": 1,
+      "modularrouters:usable": {
+        "kind": "module"
+      },
+      "minecraft:interact_button": true,
+      "minecraft:tags": {
+        "tags": [
+          "modularrouters:module"
+        ]
+      }
+    }
+  }
+}

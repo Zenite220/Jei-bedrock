@@ -1,5 +1,5 @@
 // Placing and breaking. A broken router keeps its redstone mode, modules and upgrades in the dropped item, as in Java.
-import { ItemStack, system } from "@minecraft/server";
+import { BlockPermutation, ItemStack, system } from "@minecraft/server";
 import { CONFIGURED, NS, ROUTER, canSerialize, center, isControl, isModule, isRouter, isUpgrade, itemFromJson, itemToJson,
   keyOf, signature } from "./common.js";
 import { SLOTS } from "./generated.js";
@@ -20,7 +20,7 @@ export function beforePlayerPlace({ player, block }) {
   pending.set(keyOf(block.dimension, block.location), {
     tick: system.currentTick,
     owner: { id: player.id, name: player.name },
-    saved: held?.typeId === CONFIGURED ? held.getDynamicProperty(SAVED) : undefined,
+    saved: held?.typeId === CONFIGURED ? readSaved(held) : undefined,
   });
 }
 
@@ -38,13 +38,40 @@ export function onPlace({ block, dimension, previousBlock }) {
   const router = routerAt(block);
   if (placed?.tick === system.currentTick) {
     router.owner = placed.owner;
-    if (placed.saved) {
-      const saved = JSON.parse(placed.saved);
-      if (saved.redstone) router.setRedstoneMode(saved.redstone);
-      for (const slot in saved.slots) container.setItem(Number(slot), itemFromJson(saved.slots[slot]));
-    }
+    if (placed.saved) restore(router, container, placed.saved);
   }
   router.save();
+}
+
+function restore(router, container, text) {
+  const saved = JSON.parse(text);
+  if (saved.redstone) router.setRedstoneMode(saved.redstone);
+  for (const slot in saved.slots) container.setItem(Number(slot), itemFromJson(saved.slots[slot]));
+}
+
+/** A router placed by another router's Placer or Extruder. @returns the permutation that was placed */
+export function placeRouter(block, item, facing, owner) {
+  const key = keyOf(block.dimension, block.location);
+  const front = { north: "south", south: "north", west: "east", east: "west" }[facing] ?? "north";
+  routers.delete(key);
+  block.setPermutation(BlockPermutation.resolve(ROUTER, { "minecraft:cardinal_direction": front }));
+  const router = routerAt(block);
+  router.owner = owner;
+  const saved = item.typeId === CONFIGURED ? readSaved(item) : undefined;
+  if (saved) restore(router, block.getComponent("minecraft:inventory").container, saved);
+  router.save();
+  return block.permutation;
+}
+
+/** An item property holds 32767 characters, and nine full Bulk Item Filters are more than that. */
+const CHUNK = 30000;
+function readSaved(item) {
+  let text = item.getDynamicProperty(SAVED);
+  for (let i = 1; text && item.getDynamicProperty(`${SAVED}_${i}`); i++) text += item.getDynamicProperty(`${SAVED}_${i}`);
+  return text;
+}
+function writeSaved(item, text) {
+  for (let i = 0; i * CHUNK < text.length; i++) item.setDynamicProperty(i ? `${SAVED}_${i}` : SAVED, text.slice(i * CHUNK, (i + 1) * CHUNK));
 }
 
 /** The block is gone. Its items and a router item already lie where it was. */
@@ -91,7 +118,7 @@ export function configuredRouter(redstone, slots) {
     if (isModule(part)) lines.module.push({ rawtext: [{ text: "§r§b• " }, name] });
     else lines.upgrade.push({ rawtext: [{ text: `§r§b• ${part.amount} x ` }, name] });
   }
-  item.setDynamicProperty(SAVED, JSON.stringify(saved));
+  writeSaved(item, JSON.stringify(saved));
   const heading = (color, ...parts) => ({ rawtext: [{ text: `§r${color}` }, ...parts] });
   const lore = [heading("§7§o", { translate: `${NS}.itemText.misc.routerConfigured` })];
   if (lines.module.length) lore.push(heading("§e", { translate: `${NS}.guiText.label.modules` }), ...lines.module);

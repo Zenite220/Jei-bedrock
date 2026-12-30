@@ -1,0 +1,45 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:speed_upgrade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:blank_upgrade"
+      }
+    ],
+    "pattern": [
+      "RIR",
+      "NBN",
+      "GZG"
+    ],
+    "key": {
+      "B": {
+        "item": "modularrouters:blank_upgrade"
+      },
+      "G": {
+        "item": "minecraft:gunpowder"
+      },
+      "I": {
+        "item": "minecraft:gold_ingot"
+      },
+      "N": {
+        "item": "minecraft:gold_nugget"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      },
+      "Z": {
+        "item": "minecraft:blaze_rod"
+      }
+    },
+    "result": {
+      "item": "modularrouters:speed_upgrade",
+      "count": 3
+    }
+  }
+}

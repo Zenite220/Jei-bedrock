@@ -1,6 +1,7 @@
 // Redstone input, output and comparator support.
 import { BlockPermutation } from "@minecraft/server";
 import { NS, FACES, OFFSETS, EMITTER, ROUTER, add, blockAt, inventoryOf } from "./common.js";
+import { lookStates } from "./camo.js";
 import { EMISSIONS } from "./generated.js";
 
 const CARDINAL = "minecraft:cardinal_direction";
@@ -128,10 +129,23 @@ export function emissionFor(signals, facing) {
   return EMISSIONS[`${level}:${mask}:${!several && strong >= 0 ? strong : -1}`];
 }
 
+/** Outputs of a camouflaged router, whose model does not turn: none, all sides, one side, one side strongly. All at full power. */
+const CAMO_FACES = [0, ALL, ...FACES.map((_, i) => 1 << i), ...FACES.map((_, i) => 1 << i)];
+/** @returns {number} the `emit` state for this output, or -1 when a camouflaged router cannot show it */
+export function camoEmission(signals) {
+  const on = signals.map((s, i) => (s.level > 0 ? i : -1)).filter((i) => i >= 0);
+  if (!on.length) return 0;
+  if (signals.some((s) => s.level > 0 && s.level < 15) || (on.length > 1 && on.length < 6)) return -1;
+  return on.length === 6 ? 1 : 2 + on[0] + (signals[on[0]].strong ? 6 : 0);
+}
+
 /** Bit mask of the world faces that an emitter block powers now */
 export function emittedFaces(block) {
-  const onModel = EMISSION_FACES[emissionState(block.permutation)];
-  return TURN[block.permutation.getState(CARDINAL)].reduce((mask, i, world) => (onModel & (1 << i) ? mask | (1 << world) : mask), 0);
+  const p = block.permutation;
+  const camo = p.getState(`${NS}:emit`);
+  if (camo !== undefined) return CAMO_FACES[camo];
+  const onModel = EMISSION_FACES[emissionState(p)];
+  return TURN[p.getState(CARDINAL)].reduce((mask, i, world) => (onModel & (1 << i) ? mask | (1 << world) : mask), 0);
 }
 const EMISSION_FACES = [];
 for (const key in EMISSIONS) EMISSION_FACES[EMISSIONS[key]] = Number(key.split(":")[1]);
@@ -140,14 +154,18 @@ function emissionState(permutation) {
   return (permutation.getState(`${NS}:emit_a`) ?? 0) * 16 + (permutation.getState(`${NS}:emit_b`) ?? 0);
 }
 
-/** The block as it should be, given what the router does now. */
-export function routerPermutation(current, emitter, active, emission) {
-  const states = { [CARDINAL]: current.getState(CARDINAL), [`${NS}:active`]: active };
-  if (emitter) Object.assign(states, { [`${NS}:emit_a`]: emission >> 4, [`${NS}:emit_b`]: emission & 15 });
-  return BlockPermutation.resolve(emitter ? EMITTER : ROUTER, states);
-}
-
-export function samePermutation(current, emitter, active, emission) {
-  return current.type.id === (emitter ? EMITTER : ROUTER) && current.getState(`${NS}:active`) === active
-    && (!emitter || emissionState(current) === emission);
+/**
+ * The block a router should be now.
+ * @param {{facing: string, emitter: boolean, active: boolean, signals: Signal[], look?: number}} want look: camouflage
+ */
+export function routerPermutation({ facing, emitter, active, signals, look }) {
+  const camo = look === undefined ? -1 : camoEmission(signals);
+  if (camo >= 0) {
+    const { part, states } = lookStates(look);
+    return BlockPermutation.resolve(`${ROUTER}_camo${emitter ? "_emitter" : ""}_${part}`, emitter ? { ...states, [`${NS}:emit`]: camo } : states);
+  }
+  const states = { [CARDINAL]: facing, [`${NS}:active`]: active };
+  if (!emitter) return BlockPermutation.resolve(ROUTER, states);
+  const emission = emissionFor(signals, facing);
+  return BlockPermutation.resolve(EMITTER, { ...states, [`${NS}:emit_a`]: emission >> 4, [`${NS}:emit_b`]: emission & 15 });
 }

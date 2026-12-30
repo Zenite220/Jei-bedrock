@@ -1,0 +1,2683 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "modularrouters:modular_router_camo_emitter_3",
+      "states": {
+        "modularrouters:look_a": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "modularrouters:look_b": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "modularrouters:emit": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "menu_category": {
+        "category": "none",
+        "is_hidden_in_commands": true
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.modularrouters:modular_router.name",
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:map_color": "#5A6E64",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "poplar_log_side",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_dampening": 15,
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 1.5
+      },
+      "minecraft:tags": [
+        "minecraft:is_pickaxe_item_destructible"
+      ],
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 30.0
+      },
+      "minecraft:loot": "loot_tables/modularrouters/modular_router.json",
+      "minecraft:tick": {
+        "interval_range": [
+          1,
+          1
+        ],
+        "looping": true
+      },
+      "minecraft:block_entity": {
+        "container": {
+          "slot_count": 22,
+          "title": "modularrouters:modular_router"
+        },
+        "dynamic_properties": true
+      },
+      "modularrouters:router": {},
+      "minecraft:redstone_producer": {
+        "power": 0,
+        "connected_faces": []
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "poplar_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "potent_sulfur",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "flattened_prismarine",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "prismarine_bricks",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "modularrouters:look/pumpkin_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "modularrouters:look/pumpkin_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "modularrouters:look/pumpkin_top",
+              "render_method": "opaque"
+            },
+            "south": {
+              "texture": "modularrouters:look/pumpkin_face_off",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "purple_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "purple_concrete_powder",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "purple_glazed_terracotta",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "purple_shulker_box",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "purple_stained_glass",
+              "render_method": "blend"
+            }
+          },
+          "minecraft:light_dampening": 0
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "purple_terracotta",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wool_colored_purple",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "flattened_purpur_block",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "purpur_pillar_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "purpur_pillar_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "purpur_pillar_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "purpur_pillar_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "purpur_pillar_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "purpur_pillar_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 0",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "purpur_pillar_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "purpur_pillar_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "purpur_pillar_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "purpur_pillar_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "purpur_pillar_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "flattened_quartz_block_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "flattened_quartz_block_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "flattened_quartz_block_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "flattened_quartz_block_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "flattened_quartz_block_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "flattened_quartz_block_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "flattened_quartz_block_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "flattened_quartz_block_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "flattened_quartz_block_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "flattened_quartz_block_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "flattened_quartz_block_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "quartz_bricks",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "quartz_ore",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "quartz_pillar_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "quartz_pillar_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "quartz_pillar_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "quartz_pillar_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "quartz_pillar_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "quartz_pillar_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "quartz_pillar_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "quartz_pillar_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "quartz_pillar_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "quartz_pillar_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "quartz_pillar_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "raw_copper_block",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "raw_gold_block",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "raw_iron_block",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "red_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "red_concrete_powder",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "red_glazed_terracotta",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "modularrouters:look/mushroom_block_inside",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 1",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "red_nether_brick",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "modularrouters:look/red_poplar_leaves",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:light_dampening": 0
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "red_sand",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "flattened_redsandstone",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "flattened_redsandstone_bottom",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "flattened_redsandstone_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "red_shulker_box",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "red_stained_glass",
+              "render_method": "blend"
+            }
+          },
+          "minecraft:light_dampening": 0
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "red_terracotta",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wool_colored_red",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "redstone_block",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "redstone_lamp_off",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "redstone_ore",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "reinforced_deepslate_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "reinforced_deepslate_bottom",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "reinforced_deepslate_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "resin_block",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "resin_bricks",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "modularrouters:look/respawn_anchor_side0",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "modularrouters:look/respawn_anchor_bottom",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "modularrouters:look/respawn_anchor_top_off",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "flattened_sand",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 2",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "flattened_sandstone",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "flattened_sandstone_bottom",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "flattened_sandstone_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "sculk",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "modularrouters:look/sculk_catalyst_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "modularrouters:look/sculk_catalyst_bottom",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "modularrouters:look/sculk_catalyst_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "sea_lantern",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "shroomlight",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "silver_glazed_terracotta",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "slime_block",
+              "render_method": "blend"
+            }
+          },
+          "minecraft:light_dampening": 0
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "smithing_table_front",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "smithing_table_bottom",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "smithing_table_top",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "smithing_table_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "smithing_table_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "modularrouters:look/smoker_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "modularrouters:look/smoker_bottom",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "modularrouters:look/smoker_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "smoker_front_off",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "smoker_front_off",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "modularrouters:look/smoker_bottom",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "modularrouters:look/smoker_top",
+              "render_method": "opaque"
+            },
+            "south": {
+              "texture": "modularrouters:look/smoker_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "modularrouters:look/smoker_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "modularrouters:look/smoker_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "modularrouters:look/smoker_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "modularrouters:look/smoker_bottom",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "modularrouters:look/smoker_top",
+              "render_method": "opaque"
+            },
+            "south": {
+              "texture": "smoker_front_off",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "modularrouters:look/smoker_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "modularrouters:look/smoker_bottom",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "modularrouters:look/smoker_top",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "smoker_front_off",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "smooth_basalt",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "smooth_quartz",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "smooth_red_sandstone",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "flattened_redsandstone_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "flattened_redsandstone_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "smooth_sandstone",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "flattened_sandstone_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "flattened_sandstone_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "smooth_stone",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "snow",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "soul_sand",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "soul_soil",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "flattened_sponge",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "modularrouters:look/leaves_spruce",
+              "render_method": "alpha_test",
+              "tint_method": "evergreen_foliage"
+            }
+          },
+          "minecraft:light_dampening": 0
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "spruce_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "spruce_log_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "spruce_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "spruce_log_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "spruce_log_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "spruce_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "spruce_log_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "spruce_log_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "spruce_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "spruce_log_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "spruce_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "spruce_planks",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "spruce_wood",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "modularrouters:look/piston_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "modularrouters:look/piston_bottom",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "modularrouters:look/piston_inner",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "flattened_stone",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stone_bricks",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_acacia_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_acacia_log_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_acacia_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_acacia_log_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_acacia_log_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_acacia_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_acacia_log_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_acacia_log_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_acacia_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_acacia_log_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_acacia_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_acacia_wood",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_bamboo_block",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_bamboo_block_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_bamboo_block_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_bamboo_block",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_bamboo_block_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_bamboo_block_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_bamboo_block_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_bamboo_block",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_bamboo_block",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_bamboo_block",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_bamboo_block",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_birch_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_birch_log_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_birch_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_birch_log_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_birch_log_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_birch_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_birch_log_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_birch_log_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_birch_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_birch_log_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_birch_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_birch_wood",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_cherry_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_cherry_log_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_cherry_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_cherry_log_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_cherry_log_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_cherry_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_cherry_log_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_cherry_log_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_cherry_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_cherry_log_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_cherry_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_cherry_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_crimson_stem_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_crimson_stem_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_crimson_stem_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_crimson_stem_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_crimson_stem_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_crimson_stem_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_crimson_stem_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_crimson_stem_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_crimson_stem_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_crimson_stem_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_crimson_stem_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_crimson_stem_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_dark_oak_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_dark_oak_log_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_dark_oak_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_dark_oak_log_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_dark_oak_log_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_dark_oak_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_dark_oak_log_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_dark_oak_log_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_dark_oak_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_dark_oak_log_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_dark_oak_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_dark_oak_wood",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_jungle_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_jungle_log_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_jungle_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_jungle_log_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_jungle_log_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_jungle_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_jungle_log_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_jungle_log_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_jungle_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_jungle_log_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_jungle_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_jungle_wood",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_mangrove_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_mangrove_log_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_mangrove_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_mangrove_log_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_mangrove_log_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_mangrove_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_mangrove_log_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_mangrove_log_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_mangrove_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_mangrove_log_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_mangrove_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_mangrove_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_oak_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_oak_log_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_oak_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_oak_log_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_oak_log_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_oak_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_oak_log_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_oak_log_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_oak_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_oak_log_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_oak_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_oak_wood",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_pale_oak_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_pale_oak_log_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_pale_oak_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_pale_oak_log_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_pale_oak_log_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_pale_oak_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_pale_oak_log_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_pale_oak_log_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_pale_oak_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_pale_oak_log_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_pale_oak_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_pale_oak_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_poplar_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_poplar_log_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_poplar_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_poplar_log_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_poplar_log_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_poplar_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_poplar_log_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_poplar_log_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_poplar_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_poplar_log_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_poplar_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_poplar_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_spruce_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_spruce_log_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_spruce_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_spruce_log_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_spruce_log_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_spruce_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_spruce_log_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_spruce_log_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_spruce_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_spruce_log_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_spruce_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_spruce_wood",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_warped_stem_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_warped_stem_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_warped_stem_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_warped_stem_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_warped_stem_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_warped_stem_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_warped_stem_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "stripped_warped_stem_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "stripped_warped_stem_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "stripped_warped_stem_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "stripped_warped_stem_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "stripped_warped_stem_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit') == 1",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down",
+              "up",
+              "north",
+              "south",
+              "west",
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit') == 2",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit') == 3",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit') == 4",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit') == 5",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit') == 6",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit') == 7",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "east"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit') == 8",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "down"
+            ],
+            "strongly_powered_face": "down"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit') == 9",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "up"
+            ],
+            "strongly_powered_face": "up"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit') == 10",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "north"
+            ],
+            "strongly_powered_face": "north"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit') == 11",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "south"
+            ],
+            "strongly_powered_face": "south"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit') == 12",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "west"
+            ],
+            "strongly_powered_face": "west"
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:emit') == 13",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "connected_faces": [
+              "east"
+            ],
+            "strongly_powered_face": "east"
+          }
+        }
+      }
+    ]
+  }
+}

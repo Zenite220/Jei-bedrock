@@ -1,0 +1,35 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:mimic_augment"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "group": "modularrouters:mimic_augment",
+    "unlock": [
+      {
+        "item": "modularrouters:augment_core"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:augment_core"
+      },
+      {
+        "item": "minecraft:obsidian"
+      },
+      {
+        "item": "minecraft:redstone"
+      },
+      {
+        "item": "minecraft:glowstone_dust"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:mimic_augment",
+      "count": 1
+    }
+  }
+}

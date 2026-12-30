@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:fluid_upgrade_yellow_stained_glass"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "group": "modularrouters:fluid_upgrade",
+    "unlock": [
+      {
+        "item": "modularrouters:blank_upgrade"
+      }
+    ],
+    "pattern": [
+      " U ",
+      "GBG"
+    ],
+    "key": {
+      "B": {
+        "item": "modularrouters:blank_upgrade"
+      },
+      "G": {
+        "item": "minecraft:yellow_stained_glass"
+      },
+      "U": {
+        "item": "minecraft:bucket"
+      }
+    },
+    "result": {
+      "item": "modularrouters:fluid_upgrade",
+      "count": 3
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:security_upgrade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:blank_upgrade"
+      }
+    ],
+    "pattern": [
+      " Q ",
+      "NBN",
+      " R "
+    ],
+    "key": {
+      "B": {
+        "item": "modularrouters:blank_upgrade"
+      },
+      "N": {
+        "item": "minecraft:gold_nugget"
+      },
+      "Q": {
+        "item": "minecraft:quartz"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      }
+    },
+    "result": {
+      "item": "modularrouters:security_upgrade",
+      "count": 1
+    }
+  }
+}

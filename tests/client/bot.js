@@ -51,6 +51,8 @@ class Bot extends EventEmitter {
       this.flags.push('handled_teleport')
     })
     c.on('update_block', (p) => { if (!p.layer) this.blocks[[p.position.x, p.position.y, p.position.z]] = p.block_runtime_id })
+    c.on('crafting_data', (p) => { this.recipes = [...p.shapeless_recipes, ...p.shaped_recipes].map((r) => r.recipe ?? r) })
+    c.on('packet_violation_warning', (p) => this.errors.push(`${p.packet_id}: ${p.reason}`))
     c.on('text', (p) => this.chat.push(JSON.stringify(p, (k, v) => typeof v === 'bigint' ? String(v) : v)))
     c.on('spawn', () => {
       c.queue('serverbound_loading_screen', { type: 1 })
@@ -74,7 +76,7 @@ class Bot extends EventEmitter {
     this.c.queue('player_auth_input', { pitch: 0, yaw: 0, position: this.pos, move_vector: zero, head_yaw: 0, input_data: this.flags,
       input_mode: 'mouse', play_mode: 'normal', interaction_model: 'crosshair', interact_rotation: zero, tick: this.tick++,
       delta: { x: 0, y: 0, z: 0 }, analogue_move_vector: zero, camera_orientation: { x: 0, y: 0, z: 1 }, raw_move_vector: zero })
-    this.flags = []
+    this.flags = this.sneaking ? ['sneaking', 'sneak_down', 'sneak_current_raw', 'persist_sneak'] : []
   }
 
   until (event, ms = 2500) {
@@ -95,6 +97,36 @@ class Bot extends EventEmitter {
       transaction_data: { action_type: 'click_block', trigger_type: 'player_input', block_position: { x, y, z }, face, hotbar_slot: this.sel,
         hand: 'main_hand', held_item: this.inv[this.sel]?.raw ?? AIR, player_pos: this.pos, click_pos: { x: 0.5, y: 1, z: 0.5 },
         block_runtime_id: (this.blocks[[x, y, z]] ?? 0) >>> 0, client_prediction: 'success', client_cooldown_state: 'off' } } })
+  }
+
+  sneak (on) {
+    if (on === !!this.sneaking) return
+    this.sneaking = on
+    this.flags = on ? ['start_sneaking', 'sneaking', 'sneak_down', 'sneak_current_raw', 'persist_sneak'] : ['stop_sneaking']
+  }
+
+  /** Right-click without pointing at a block */
+  useAir () {
+    this.c.queue('inventory_transaction', { transaction: { legacy: { legacy_request_id: 0 }, transaction_type: 'item_use', actions: [],
+      transaction_data: { action_type: 'click_air', trigger_type: 'player_input', block_position: { x: 0, y: 0, z: 0 }, face: 255, hotbar_slot: this.sel,
+        hand: 'main_hand', held_item: this.inv[this.sel]?.raw ?? AIR, player_pos: this.pos, click_pos: { x: 0, y: 0, z: 0 },
+        block_runtime_id: 0, client_prediction: 'failure', client_cooldown_state: 'off' } } })
+  }
+
+  /** Craft as the recipe book does. @param {number[]} from inventory slots of the ingredients @param {number[]} to slots for the results */
+  async craft (recipe, from, to, opt = {}) {
+    const id = this.request
+    this.request -= 2
+    const r = this.recipes.find((x) => x.recipe_id === recipe)
+    const result = { slot_type: { container_id: opt.out ?? 'creative_output' }, slot: 50, stack_id: id }
+    const actions = [{ type_id: 'craft_recipe_auto', legacy_type_id: 13, recipe_network_id: r.network_id, times_crafted: 1, ingredients: r.input.flat().filter((i) => i.type !== 'invalid') },
+      ...(opt.results ? [{ type_id: 'results_deprecated', legacy_type_id: 19, times_crafted: 1, result_items: r.output.map((o) => ({ ...o, extra: undefined, ...opt.fix })) }] : []),
+      ...from.map((i) => ({ type_id: 'consume', legacy_type_id: 5, count: 1, source: this.place(['inv', i]) })),
+      ...to.flatMap((i, n) => [...(to.length > 1 ? [{ type_id: 'create', legacy_type_id: 6, result_slot_id: n }] : []),
+        { type_id: 'take', legacy_type_id: 0, count: r.output[n].count, source: result, destination: this.place(['inv', i]) }])]
+    const answer = new Promise((resolve) => { this.waiting.set(id, resolve); setTimeout(() => resolve(null), 2000) })
+    this.c.queue('item_stack_request', { requests: [{ request_id: id, actions, custom_names: [], cause: -1 }] })
+    return (await answer)?.status ?? 'no answer'
   }
 
   async openBox (x, y, z, ms = 1000) {

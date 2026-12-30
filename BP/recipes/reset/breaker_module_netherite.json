@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:reset_breaker_module_netherite"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "group": "modularrouters:reset_module",
+    "unlock": [
+      {
+        "item": "modularrouters:breaker_module_netherite"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:breaker_module_netherite"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:breaker_module_netherite"
+    }
+  }
+}

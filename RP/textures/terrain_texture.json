@@ -33,6 +33,231 @@
     },
     "modularrouters:template_frame": {
       "textures": "textures/modularrouters/blocks/template_frame"
+    },
+    "modularrouters:look/azalea_leaves": {
+      "textures": "textures/blocks/azalea_leaves"
+    },
+    "modularrouters:look/azalea_leaves_flowers": {
+      "textures": "textures/blocks/azalea_leaves_flowers"
+    },
+    "modularrouters:look/barrel_bottom": {
+      "textures": "textures/blocks/barrel_bottom"
+    },
+    "modularrouters:look/barrel_side": {
+      "textures": "textures/blocks/barrel_side"
+    },
+    "modularrouters:look/barrel_top": {
+      "textures": "textures/blocks/barrel_top"
+    },
+    "modularrouters:look/bee_nest_bottom": {
+      "textures": "textures/blocks/bee_nest_bottom"
+    },
+    "modularrouters:look/bee_nest_front": {
+      "textures": "textures/blocks/bee_nest_front"
+    },
+    "modularrouters:look/bee_nest_side": {
+      "textures": "textures/blocks/bee_nest_side"
+    },
+    "modularrouters:look/bee_nest_top": {
+      "textures": "textures/blocks/bee_nest_top"
+    },
+    "modularrouters:look/beehive_front": {
+      "textures": "textures/blocks/beehive_front"
+    },
+    "modularrouters:look/beehive_side": {
+      "textures": "textures/blocks/beehive_side"
+    },
+    "modularrouters:look/beehive_top": {
+      "textures": "textures/blocks/beehive_top"
+    },
+    "modularrouters:look/blast_furnace_side": {
+      "textures": "textures/blocks/blast_furnace_side"
+    },
+    "modularrouters:look/blast_furnace_top": {
+      "textures": "textures/blocks/blast_furnace_top"
+    },
+    "modularrouters:look/brittle_ice_0": {
+      "textures": "textures/blocks/brittle_ice_0"
+    },
+    "modularrouters:look/cherry_leaves": {
+      "textures": "textures/blocks/cherry_leaves"
+    },
+    "modularrouters:look/chiseled_bookshelf_empty": {
+      "textures": "textures/blocks/chiseled_bookshelf_empty"
+    },
+    "modularrouters:look/copper_bulb": {
+      "textures": "textures/blocks/copper_bulb"
+    },
+    "modularrouters:look/crafter_bottom": {
+      "textures": "textures/blocks/crafter_bottom"
+    },
+    "modularrouters:look/crafter_east": {
+      "textures": "textures/blocks/crafter_east"
+    },
+    "modularrouters:look/crafter_north": {
+      "textures": "textures/blocks/crafter_north"
+    },
+    "modularrouters:look/crafter_south": {
+      "textures": "textures/blocks/crafter_south"
+    },
+    "modularrouters:look/crafter_top": {
+      "textures": "textures/blocks/crafter_top"
+    },
+    "modularrouters:look/crafter_west": {
+      "textures": "textures/blocks/crafter_west"
+    },
+    "modularrouters:look/creaking_heart_side_inactive": {
+      "textures": "textures/blocks/creaking_heart_side_inactive"
+    },
+    "modularrouters:look/creaking_heart_top_inactive": {
+      "textures": "textures/blocks/creaking_heart_top_inactive"
+    },
+    "modularrouters:look/dirt": {
+      "textures": "textures/blocks/dirt"
+    },
+    "modularrouters:look/exposed_copper_bulb": {
+      "textures": "textures/blocks/exposed_copper_bulb"
+    },
+    "modularrouters:look/frosted_ice_0": {
+      "textures": "textures/blocks/frosted_ice_0"
+    },
+    "modularrouters:look/furnace_side": {
+      "textures": "textures/blocks/furnace_side"
+    },
+    "modularrouters:look/furnace_top": {
+      "textures": "textures/blocks/furnace_top"
+    },
+    "modularrouters:look/grass_side_carried": {
+      "textures": "textures/blocks/grass_side_carried"
+    },
+    "modularrouters:look/grass_top": {
+      "textures": "textures/blocks/grass_top"
+    },
+    "modularrouters:look/honeycomb": {
+      "textures": "textures/blocks/honeycomb"
+    },
+    "modularrouters:look/leaves_acacia": {
+      "textures": "textures/blocks/leaves_acacia"
+    },
+    "modularrouters:look/leaves_big_oak": {
+      "textures": "textures/blocks/leaves_big_oak"
+    },
+    "modularrouters:look/leaves_birch": {
+      "textures": "textures/blocks/leaves_birch"
+    },
+    "modularrouters:look/leaves_jungle": {
+      "textures": "textures/blocks/leaves_jungle"
+    },
+    "modularrouters:look/leaves_oak": {
+      "textures": "textures/blocks/leaves_oak"
+    },
+    "modularrouters:look/leaves_spruce": {
+      "textures": "textures/blocks/leaves_spruce"
+    },
+    "modularrouters:look/lodestone_side": {
+      "textures": "textures/blocks/lodestone_side"
+    },
+    "modularrouters:look/lodestone_top": {
+      "textures": "textures/blocks/lodestone_top"
+    },
+    "modularrouters:look/mangrove_leaves": {
+      "textures": "textures/blocks/mangrove_leaves"
+    },
+    "modularrouters:look/mushroom_block_inside": {
+      "textures": "textures/blocks/mushroom_block_inside"
+    },
+    "modularrouters:look/mushroom_block_skin_stem": {
+      "textures": "textures/blocks/mushroom_block_skin_stem"
+    },
+    "modularrouters:look/mycelium_side": {
+      "textures": "textures/blocks/mycelium_side"
+    },
+    "modularrouters:look/mycelium_top": {
+      "textures": "textures/blocks/mycelium_top"
+    },
+    "modularrouters:look/observer_back": {
+      "textures": "textures/blocks/observer_back"
+    },
+    "modularrouters:look/observer_front": {
+      "textures": "textures/blocks/observer_front"
+    },
+    "modularrouters:look/observer_side": {
+      "textures": "textures/blocks/observer_side"
+    },
+    "modularrouters:look/observer_top": {
+      "textures": "textures/blocks/observer_top"
+    },
+    "modularrouters:look/orange_poplar_leaves": {
+      "textures": "textures/blocks/orange_poplar_leaves"
+    },
+    "modularrouters:look/oxidized_copper_bulb": {
+      "textures": "textures/blocks/oxidized_copper_bulb"
+    },
+    "modularrouters:look/pale_oak_leaves": {
+      "textures": "textures/blocks/pale_oak_leaves"
+    },
+    "modularrouters:look/piston_bottom": {
+      "textures": "textures/blocks/piston_bottom"
+    },
+    "modularrouters:look/piston_inner": {
+      "textures": "textures/blocks/piston_inner"
+    },
+    "modularrouters:look/piston_side": {
+      "textures": "textures/blocks/piston_side"
+    },
+    "modularrouters:look/pumpkin_face_off": {
+      "textures": "textures/blocks/pumpkin_face_off"
+    },
+    "modularrouters:look/pumpkin_side": {
+      "textures": "textures/blocks/pumpkin_side"
+    },
+    "modularrouters:look/pumpkin_top": {
+      "textures": "textures/blocks/pumpkin_top"
+    },
+    "modularrouters:look/red_poplar_leaves": {
+      "textures": "textures/blocks/red_poplar_leaves"
+    },
+    "modularrouters:look/respawn_anchor_bottom": {
+      "textures": "textures/blocks/respawn_anchor_bottom"
+    },
+    "modularrouters:look/respawn_anchor_side0": {
+      "textures": "textures/blocks/respawn_anchor_side0"
+    },
+    "modularrouters:look/respawn_anchor_top_off": {
+      "textures": "textures/blocks/respawn_anchor_top_off"
+    },
+    "modularrouters:look/sculk_catalyst_bottom": {
+      "textures": "textures/blocks/sculk_catalyst_bottom"
+    },
+    "modularrouters:look/sculk_catalyst_side": {
+      "textures": "textures/blocks/sculk_catalyst_side"
+    },
+    "modularrouters:look/sculk_catalyst_top": {
+      "textures": "textures/blocks/sculk_catalyst_top"
+    },
+    "modularrouters:look/smoker_bottom": {
+      "textures": "textures/blocks/smoker_bottom"
+    },
+    "modularrouters:look/smoker_side": {
+      "textures": "textures/blocks/smoker_side"
+    },
+    "modularrouters:look/smoker_top": {
+      "textures": "textures/blocks/smoker_top"
+    },
+    "modularrouters:look/suspicious_gravel_0": {
+      "textures": "textures/blocks/suspicious_gravel_0"
+    },
+    "modularrouters:look/suspicious_sand_0": {
+      "textures": "textures/blocks/suspicious_sand_0"
+    },
+    "modularrouters:look/warped_wart_block": {
+      "textures": "textures/blocks/warped_wart_block"
+    },
+    "modularrouters:look/weathered_copper_bulb": {
+      "textures": "textures/blocks/weathered_copper_bulb"
+    },
+    "modularrouters:look/yellow_poplar_leaves": {
+      "textures": "textures/blocks/yellow_poplar_leaves"
     }
   }
 }

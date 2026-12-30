@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:reset_breaker_module_diamond"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "group": "modularrouters:reset_module",
+    "unlock": [
+      {
+        "item": "modularrouters:breaker_module_diamond"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:breaker_module_diamond"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:breaker_module_diamond"
+    }
+  }
+}

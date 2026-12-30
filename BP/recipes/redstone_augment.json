@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:redstone_augment"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:augment_core"
+      }
+    ],
+    "pattern": [
+      " T ",
+      "RMR",
+      " T "
+    ],
+    "key": {
+      "M": {
+        "item": "modularrouters:augment_core"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      },
+      "T": {
+        "item": "minecraft:redstone_torch"
+      }
+    },
+    "result": {
+      "item": "modularrouters:redstone_augment",
+      "count": 1
+    }
+  }
+}

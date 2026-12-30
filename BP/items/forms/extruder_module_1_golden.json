@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modularrouters:extruder_module_1_golden",
+      "menu_category": {
+        "category": "none",
+        "is_hidden_in_commands": true
+      }
+    },
+    "components": {
+      "minecraft:icon": "modularrouters:extruder_module_1",
+      "minecraft:display_name": {
+        "value": "item.modularrouters:extruder_module_1"
+      },
+      "minecraft:max_stack_size": 1,
+      "modularrouters:usable": {
+        "kind": "module"
+      },
+      "minecraft:interact_button": true,
+      "minecraft:tags": {
+        "tags": [
+          "modularrouters:module"
+        ]
+      }
+    }
+  }
+}

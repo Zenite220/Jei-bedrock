@@ -1,0 +1,37 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:blast_upgrade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "group": "modularrouters:blast_upgrade",
+    "unlock": [
+      {
+        "item": "modularrouters:blank_upgrade"
+      }
+    ],
+    "pattern": [
+      "IOI",
+      "OBO",
+      "IOI"
+    ],
+    "key": {
+      "B": {
+        "item": "modularrouters:blank_upgrade"
+      },
+      "I": {
+        "item": "minecraft:iron_bars"
+      },
+      "O": {
+        "item": "minecraft:obsidian"
+      }
+    },
+    "result": {
+      "item": "modularrouters:blast_upgrade",
+      "count": 1
+    }
+  }
+}

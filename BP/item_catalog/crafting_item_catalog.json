@@ -1,0 +1,105 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "items",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "modularrouters:modular_router",
+              "name": "modularrouters:itemGroup.name.base"
+            },
+            "items": [
+              "modularrouters:modular_router",
+              "modularrouters:blank_module",
+              "modularrouters:blank_upgrade",
+              "modularrouters:augment_core",
+              "modularrouters:override_card",
+              "modularrouters:manual"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "modularrouters:blank_module",
+              "name": "modularrouters:itemGroup.name.modules"
+            },
+            "items": [
+              "modularrouters:activator_module",
+              "modularrouters:breaker_module",
+              "modularrouters:creative_module",
+              "modularrouters:detector_module",
+              "modularrouters:distributor_module",
+              "modularrouters:dropper_module",
+              "modularrouters:energy_distributor_module",
+              "modularrouters:energy_output_module",
+              "modularrouters:extruder_module_1",
+              "modularrouters:extruder_module_2",
+              "modularrouters:flinger_module",
+              "modularrouters:fluid_module",
+              "modularrouters:fluid_module_2",
+              "modularrouters:placer_module",
+              "modularrouters:player_module",
+              "modularrouters:puller_module_1",
+              "modularrouters:puller_module_2",
+              "modularrouters:sender_module_1",
+              "modularrouters:sender_module_2",
+              "modularrouters:sender_module_3",
+              "modularrouters:vacuum_module",
+              "modularrouters:void_module"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "modularrouters:blank_upgrade",
+              "name": "modularrouters:itemGroup.name.upgrades"
+            },
+            "items": [
+              "modularrouters:blast_upgrade",
+              "modularrouters:camouflage_upgrade",
+              "modularrouters:energy_upgrade",
+              "modularrouters:fluid_upgrade",
+              "modularrouters:muffler_upgrade",
+              "modularrouters:security_upgrade",
+              "modularrouters:speed_upgrade",
+              "modularrouters:stack_upgrade",
+              "modularrouters:sync_upgrade"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "modularrouters:augment_core",
+              "name": "modularrouters:itemGroup.name.augments"
+            },
+            "items": [
+              "modularrouters:fast_pickup_augment",
+              "modularrouters:filter_round_robin_augment",
+              "modularrouters:mimic_augment",
+              "modularrouters:pickup_delay_augment",
+              "modularrouters:pushing_augment",
+              "modularrouters:range_down_augment",
+              "modularrouters:range_up_augment",
+              "modularrouters:redstone_augment",
+              "modularrouters:regulator_augment",
+              "modularrouters:stack_augment",
+              "modularrouters:xp_vacuum_augment"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "modularrouters:bulk_item_filter",
+              "name": "modularrouters:itemGroup.name.filters"
+            },
+            "items": [
+              "modularrouters:bulk_item_filter",
+              "modularrouters:inspection_filter",
+              "modularrouters:mod_filter",
+              "modularrouters:regex_filter",
+              "modularrouters:tag_filter"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

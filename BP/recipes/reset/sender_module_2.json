@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:reset_sender_module_2"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "group": "modularrouters:reset_module",
+    "unlock": [
+      {
+        "item": "modularrouters:sender_module_2"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:sender_module_2"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:sender_module_2"
+    }
+  }
+}

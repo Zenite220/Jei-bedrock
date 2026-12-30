@@ -11,7 +11,10 @@ export const TAG_MODULE = `${NS}:module`;
 export const TAG_UPGRADE = `${NS}:upgrade`;
 export const TAG_GUI = `${NS}:gui`;
 
-export const isRouter = (typeId) => typeId === ROUTER || typeId === EMITTER;
+/** Every form of the router block: plain, with redstone output, and both of them camouflaged. */
+export const isRouter = (typeId) => typeId?.startsWith(ROUTER) ?? false;
+export const isEmitter = (typeId) => typeId.startsWith(ROUTER) && typeId.includes("_emitter");
+export const FRAME = `${NS}:template_frame`;
 export const isModule = (item) => item?.hasTag(TAG_MODULE) ?? false;
 export const isUpgrade = (item) => item?.hasTag(TAG_UPGRADE) ?? false;
 export const isControl = (item) => item?.typeId.startsWith(`${NS}:gui_`) ?? false;

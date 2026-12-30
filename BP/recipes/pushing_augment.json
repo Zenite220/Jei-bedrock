@@ -1,0 +1,31 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:pushing_augment"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:augment_core"
+      }
+    ],
+    "pattern": [
+      "PMP"
+    ],
+    "key": {
+      "M": {
+        "item": "modularrouters:augment_core"
+      },
+      "P": {
+        "item": "minecraft:piston"
+      }
+    },
+    "result": {
+      "item": "modularrouters:pushing_augment",
+      "count": 1
+    }
+  }
+}

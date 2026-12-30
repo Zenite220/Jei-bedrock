@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:muffler_upgrade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:blank_upgrade"
+      }
+    ],
+    "pattern": [
+      " W ",
+      "WBW",
+      " W "
+    ],
+    "key": {
+      "B": {
+        "item": "modularrouters:blank_upgrade"
+      },
+      "W": {
+        "tag": "minecraft:wool"
+      }
+    },
+    "result": {
+      "item": "modularrouters:muffler_upgrade",
+      "count": 4
+    }
+  }
+}

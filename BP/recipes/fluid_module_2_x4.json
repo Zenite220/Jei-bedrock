@@ -1,0 +1,43 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:fluid_module_2_x4"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:fluid_module"
+      }
+    ],
+    "pattern": [
+      "M M",
+      " I ",
+      "M M"
+    ],
+    "key": {
+      "M": {
+        "item": "modularrouters:fluid_module"
+      },
+      "I": {
+        "item": "minecraft:prismarine_shard"
+      }
+    },
+    "result": [
+      {
+        "item": "modularrouters:fluid_module_2"
+      },
+      {
+        "item": "modularrouters:fluid_module_2"
+      },
+      {
+        "item": "modularrouters:fluid_module_2"
+      },
+      {
+        "item": "modularrouters:fluid_module_2"
+      }
+    ]
+  }
+}

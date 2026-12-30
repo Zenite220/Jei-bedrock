@@ -1,0 +1,42 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:player_module"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:puller_module_2"
+      }
+    ],
+    "pattern": [
+      " H ",
+      "SZP",
+      " C "
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:diamond_chestplate"
+      },
+      "H": {
+        "item": "minecraft:diamond_helmet"
+      },
+      "P": {
+        "item": "modularrouters:puller_module_2"
+      },
+      "S": {
+        "item": "modularrouters:sender_module_3"
+      },
+      "Z": {
+        "item": "minecraft:wither_skeleton_skull"
+      }
+    },
+    "result": {
+      "item": "modularrouters:player_module",
+      "count": 1
+    }
+  }
+}

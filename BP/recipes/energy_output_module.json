@@ -1,0 +1,39 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:energy_output_module"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:blank_module"
+      }
+    ],
+    "pattern": [
+      " R ",
+      "GBG",
+      " Q "
+    ],
+    "key": {
+      "B": {
+        "item": "modularrouters:blank_module"
+      },
+      "G": {
+        "item": "minecraft:gold_ingot"
+      },
+      "Q": {
+        "item": "minecraft:quartz"
+      },
+      "R": {
+        "item": "minecraft:redstone_block"
+      }
+    },
+    "result": {
+      "item": "modularrouters:energy_output_module",
+      "count": 1
+    }
+  }
+}

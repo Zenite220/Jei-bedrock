@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:stack_augment"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:augment_core"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:augment_core"
+      },
+      {
+        "item": "modularrouters:stack_upgrade"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:stack_augment",
+      "count": 1
+    }
+  }
+}

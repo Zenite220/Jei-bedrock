@@ -1,0 +1,227 @@
+// Facts about vanilla blocks and items that Java asks the game for and a Bedrock script cannot.
+import { BlockPermutation, BlockTypes, EnchantmentTypes, ItemStack, LiquidType } from "@minecraft/server";
+import { CONFIGURED, NS, FACES, ROUTER, add, blockAt, faceIndex, inventoryOf, OFFSETS } from "./common.js";
+import { LOOKS } from "./data_looks.js";
+
+const words = (s) => new Set(s.trim().split(/\s+/));
+export const short = (id) => (id.startsWith("minecraft:") ? id.slice(10) : id);
+
+// ------------------------------------------------------------------ fuel and compost
+const FUEL_TAGS = ["minecraft:coals", "minecraft:planks", "minecraft:logs", "minecraft:wooden_slabs", "minecraft:wool", "minecraft:boats", "minecraft:sign"];
+const FUELS = words(`lava_bucket coal_block blaze_rod dried_kelp_block stick bamboo bowl crafting_table bookshelf chest trapped_chest barrel lectern
+  composter loom cartography_table fletching_table smithing_table jukebox noteblock daylight_detector bow crossbow fishing_rod wooden_sword wooden_shovel
+  wooden_pickaxe wooden_axe wooden_hoe ladder scaffolding azalea flowering_azalea deadbush mangrove_roots bee_nest beehive chiseled_bookshelf`);
+export function isFuel(item) {
+  const id = short(item.typeId);
+  if (/^(crimson|warped)_/.test(id)) return false;
+  return FUELS.has(id) || FUEL_TAGS.some((t) => item.hasTag(t)) || item.hasComponent("minecraft:fuel")
+    || /_(planks|stairs|slab|fence|fence_gate|log|wood|sapling|banner|carpet|chest_boat|boat)$|^(wooden|oak|spruce|birch|jungle|acacia|dark_oak|mangrove|cherry|pale_oak|bamboo)_(door|trapdoor|button|pressure_plate)$|^trapdoor$/
+      .test(id) && !/stone|brick|quartz|sandstone|prismarine|purpur|copper|blackstone|deepslate|tuff|resin|andesite|diorite|granite/.test(id);
+}
+
+const COMPOST = [
+  [0.3, words(`beetroot_seeds dried_kelp short_grass grass_block hanging_roots kelp melon_seeds moss_carpet pale_moss_carpet pale_hanging_moss pumpkin_seeds
+    seagrass sweet_berries glow_berries wheat_seeds torchflower_seeds pitcher_pod mangrove_roots small_dripleaf_block pink_petals leaf_litter wildflowers bush
+    firefly_bush cactus_flower short_dry_grass tall_dry_grass`)],
+  [0.5, words("cactus dried_kelp_block melon_slice nether_sprouts sugar_cane tall_grass twisting_vines vine weeping_vines flowering_azalea_leaves azalea_leaves_flowered glow_lichen")],
+  [0.65, words(`apple azalea beetroot big_dripleaf brown_mushroom carrot cocoa_beans crimson_fungus crimson_roots fern large_fern melon_block mushroom_stem
+    nether_wart potato pumpkin carved_pumpkin red_mushroom sea_pickle shroomlight spore_blossom warped_fungus warped_roots waterlily wheat moss_block pale_moss_block
+    crimson_nylium warped_nylium`)],
+  [0.85, words("baked_potato bread brown_mushroom_block cookie flowering_azalea hay_block nether_wart_block red_mushroom_block torchflower pitcher_plant warped_wart_block")],
+  [1, words("cake pumpkin_pie")],
+];
+const FLOWERS = words(`dandelion poppy blue_orchid allium azure_bluet red_tulip orange_tulip white_tulip pink_tulip oxeye_daisy cornflower lily_of_the_valley
+  wither_rose open_eyeblossom closed_eyeblossom golden_dandelion`);
+/** @returns {number|undefined} chance to raise the compost level */
+export function compostChance(item) {
+  if (!item.typeId.startsWith("minecraft:")) return undefined;
+  const id = short(item.typeId);
+  if (/_sapling$|_leaves$|mangrove_propagule/.test(id)) return 0.3;
+  if (FLOWERS.has(id)) return 0.65;
+  return COMPOST.find(([, set]) => set.has(id))?.[0];
+}
+export function growCompost(block, item) {
+  const level = block.permutation.getState("composter_fill_level");
+  if (level >= 7) return false;
+  const grew = level === 0 || Math.random() < compostChance(item);
+  if (grew) block.setPermutation(block.permutation.withState("composter_fill_level", level + 1)); // the engine turns 7 into 8 itself
+  block.dimension.playSound(grew ? "block.composter.fill_success" : "block.composter.fill", block.center());
+  return true;
+}
+
+// ------------------------------------------------------------------ breaking
+const UNBREAKABLE = words(`bedrock barrier border_block allow deny command_block chain_command_block repeating_command_block structure_block structure_void jigsaw
+  end_portal end_portal_frame end_gateway portal light_block invisible_bedrock moving_block pistonarmcollision piston_arm_collision sticky_piston_arm_collision reinforced_deepslate
+  test_block test_instance_block`);
+const LIQUIDS = words("water flowing_water lava flowing_lava");
+export const isLiquid = (block) => LIQUIDS.has(short(block.typeId));
+export const isUnbreakable = (block) => UNBREAKABLE.has(short(block.typeId)) || short(block.typeId).startsWith("light_block");
+/** Which tier tags each pickaxe may break. Java: Tier.getIncorrectBlocksForDrops */
+const TIER = { wooden: 0, golden: 0, stone: 1, copper: 1, iron: 2, diamond: 3, netherite: 3 };
+export function tooHard(block, tier) {
+  const need = block.hasTag("minecraft:diamond_tier_destructible") ? 3 : block.hasTag("minecraft:iron_tier_destructible") ? 2
+    : block.hasTag("minecraft:stone_tier_destructible") ? 1 : 0;
+  return need > TIER[tier];
+}
+const ORE_XP = { coal: [0, 2], diamond: [3, 7], emerald: [3, 7], lapis: [2, 5], quartz: [2, 5], redstone: [1, 5], lit_redstone: [1, 5], lit_deepslate_redstone: [1, 5] };
+/** Experience a broken block gives in Java, or 0 */
+export function blockXp(id, silkTouch) {
+  const name = short(id);
+  if (silkTouch) return 0;
+  const range = name === "mob_spawner" ? [15, 43] : name === "sculk" ? [1, 1] : name === "nether_gold_ore" ? [0, 1]
+    : /^(sculk_sensor|calibrated_sculk_sensor|sculk_shrieker|sculk_catalyst)$/.test(name) ? [5, 5] : ORE_XP[/^(?:deepslate_)?(\w+?)_ore$/.exec(name)?.[1]];
+  return range ? range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1)) : 0;
+}
+
+// ------------------------------------------------------------------ placing
+const REPLACEABLE = words(`air water flowing_water lava flowing_lava short_grass tallgrass fern tall_grass large_fern deadbush vine fire soul_fire seagrass
+  nether_sprouts crimson_roots warped_roots hanging_roots glow_lichen structure_void light_block bush short_dry_grass tall_dry_grass leaf_litter`);
+export function isReplaceable(block) {
+  const id = short(block.typeId);
+  if (id === "snow_layer") return block.permutation.getState("height") === 0;
+  return REPLACEABLE.has(id) || id.startsWith("light_block");
+}
+
+/** Items whose block has another name. */
+const BLOCK_OF = {
+  redstone: "redstone_wire", wheat_seeds: "wheat", beetroot_seeds: "beetroot", melon_seeds: "melon_stem", pumpkin_seeds: "pumpkin_stem",
+  torchflower_seeds: "torchflower_crop", pitcher_pod: "pitcher_crop", carrot: "carrots", potato: "potatoes", string: "trip_wire",
+  sweet_berries: "sweet_berry_bush", glow_berries: "cave_vines", sugar_cane: "reeds", bamboo: "bamboo_sapling", repeater: "unpowered_repeater",
+  comparator: "unpowered_comparator", oak_sign: "standing_sign", dark_oak_sign: "darkoak_standing_sign", nether_wart: "nether_wart", kelp: "kelp",
+  cake: "cake", flower_pot: "flower_pot", brewing_stand: "brewing_stand", cauldron: "cauldron", hopper: "hopper", campfire: "campfire",
+  soul_campfire: "soul_campfire", oak_door: "wooden_door", cocoa_beans: "cocoa", wheat: "", beetroot: "", copper_chain: "copper_chain",
+};
+/** Things that cannot be placed without data a script cannot read (colour, pattern), or that hang from walls in ways Java leaves to the player. */
+const REFUSED = /(^|_)(bed|banner)$|hanging_sign$|^(frame|glow_frame|painting|decorated_pot)$/;
+const FARMLAND = words("wheat beetroot carrots potatoes melon_stem pumpkin_stem torchflower_crop pitcher_crop");
+const NEEDS_FLOOR = /rail$|^redstone_wire$|_repeater$|_comparator$|pressure_plate$|_door$|^standing_sign$|_standing_sign$|^flower_pot$|^cake$|^trip_wire$/;
+const SOIL = words(`dirt grass_block podzol mycelium coarse_dirt dirt_with_roots moss_block pale_moss_block mud muddy_mangrove_roots farmland`);
+const PLANT = /_sapling$|^mangrove_propagule$|^(sweet_berry_bush|bamboo_sapling|pink_petals|wildflowers|bush|firefly_bush|tall_grass|large_fern|sunflower|lilac|rose_bush|peony|short_grass|fern|torchflower|pitcher_plant|azalea|flowering_azalea|open_eyeblossom|closed_eyeblossom)$/;
+const DOUBLE = /_door$|^(tall_grass|large_fern|sunflower|lilac|rose_bush|peony|pitcher_plant)$/;
+const OPPOSITE = { north: "south", south: "north", east: "west", west: "east", up: "down", down: "up" };
+const TORCH = /torch$/;
+const WALL_ORDER = ["north", "south", "west", "east"];
+
+/** Is this side of the block a full face? Known for the blocks the camouflage list knows; other blocks count by their shape's name. */
+export function solidSide(block, face) {
+  if (!block || block.isAir || block.isLiquid) return false;
+  const id = short(block.typeId);
+  if (isFullCube(block.typeId)) return true;
+  if (/slab$/.test(id) && !/double/.test(id)) return face === (block.permutation.getState("minecraft:vertical_half") === "top" ? "up" : "down");
+  if (/stairs$/.test(id)) return face === (block.permutation.getState("upside_down_bit") ? "up" : "down");
+  return id === "farmland" || (id === "hopper" && face === "up");
+}
+export const isFullCube = (id) => short(id) in LOOKS || id.startsWith(`${NS}:`) || /glass$|_log$|_wood$|leaves|shulker_box$|_ore$|concrete|terracotta|copper$|^minecraft:(chest|trapped_chest)$/.test(id) && !/chest|pane/.test(id);
+
+function supported(id, block) {
+  const below = blockAt(block.dimension, add(block.location, OFFSETS[0]));
+  const under = below ? short(below.typeId) : "";
+  if (FARMLAND.has(id)) return under === "farmland";
+  if (id === "nether_wart") return under === "soul_sand";
+  if (id === "reeds") {
+    return under === "reeds" || ((SOIL.has(under) || /sand$/.test(under)) && [2, 3, 4, 5].some((i) => /water/.test(blockAt(block.dimension, add(below.location, OFFSETS[i]))?.typeId ?? "")));
+  }
+  if (id === "cactus") {
+    return (/sand$/.test(under) || under === "cactus") && ![2, 3, 4, 5].some((i) => { const b = blockAt(block.dimension, add(block.location, OFFSETS[i])); return b && isFullCube(b.typeId); });
+  }
+  if (id === "deadbush" || id === "short_dry_grass" || id === "tall_dry_grass") return SOIL.has(under) || /sand$|terracotta$/.test(under);
+  if (id === "waterlily") return /water/.test(under);
+  if (id === "kelp") return /water/.test(block.typeId) && (solidSide(below, "up") || under === "kelp");
+  if (id === "crimson_fungus" || id === "warped_fungus") return SOIL.has(under) || /nylium$|^soul_soil$/.test(under);
+  if (id === "brown_mushroom" || id === "red_mushroom") return isFullCube(below?.typeId ?? "");
+  if (id === "cave_vines") { const top = blockAt(block.dimension, add(block.location, OFFSETS[1])); return solidSide(top, "down") || /cave_vines/.test(top?.typeId ?? ""); }
+  if (id === "cocoa") return WALL_ORDER.some((f) => /jungle_(log|wood)$/.test(blockAt(block.dimension, add(block.location, OFFSETS[faceIndex(f)]))?.typeId ?? ""));
+  if (PLANT.test(id) || FLOWERS.has(id)) return SOIL.has(under) || (id === "wither_rose" && /netherrack|soul/.test(under));
+  if (NEEDS_FLOOR.test(id)) return solidSide(below, "up");
+  if (/carpet$/.test(id)) return below ? !below.isAir : false;
+  if (id === "snow_layer") return solidSide(below, "up") && !/ice$/.test(under);
+  return true;
+}
+
+/** The faces a wall-mounted block could hang on here, the one it was pushed towards first. */
+function walls(block, facing) {
+  return [facing, ...WALL_ORDER.filter((f) => f !== facing)].filter((f) => faceIndex(f) > 1 && solidSide(blockAt(block.dimension, add(block.location, OFFSETS[faceIndex(f)])), OPPOSITE[f]));
+}
+
+const states = (permutation) => permutation.getAllStates();
+const with_ = (p, values) => Object.entries(values).reduce((q, [k, v]) => (k in states(q) ? q.withState(k, v) : q), p);
+
+/** @returns {string|undefined} the block an item places, or undefined when it is not a block item (or cannot be placed by a script) */
+export function blockOf(typeId) {
+  if (typeId === ROUTER || typeId === CONFIGURED) return ROUTER;
+  if (!typeId.startsWith("minecraft:")) return BlockTypes.get(typeId) ? typeId : undefined;
+  const id = short(typeId);
+  const block = BLOCK_OF[id] ?? (/_sign$/.test(id) && !/hanging/.test(id) ? id.replace(/_sign$/, "_standing_sign") : id);
+  if (!block || UNBREAKABLE.has(block) || REFUSED.test(id) || LIQUIDS.has(block)) return undefined;
+  return BlockTypes.get(`minecraft:${block}`) ? `minecraft:${block}` : undefined;
+}
+
+/**
+ * Java: BlockItem.useOn with a fake player that looks from the router towards the new block.
+ * @param {string} facing world direction from the router @returns {BlockPermutation|undefined} what was placed
+ */
+export function placeItem(item, block, facing) {
+  const typeId = blockOf(item.typeId);
+  if (!typeId || !isReplaceable(block)) return undefined;
+  const id = short(typeId);
+  if (!supported(id, block)) return undefined;
+  const look = faceIndex(facing) > 1 ? facing : "south"; // Java's fake player looks south when pointed up or down
+  let p = BlockPermutation.resolve(typeId);
+  const has = states(p);
+  if ("pillar_axis" in has) p = p.withState("pillar_axis", { down: "y", up: "y", north: "z", south: "z", west: "x", east: "x" }[facing]);
+  if ("minecraft:cardinal_direction" in has) p = p.withState("minecraft:cardinal_direction", /_door$|fence_gate$/.test(id) ? (/_door$/.test(id) ? DOOR[look] : look) : OPPOSITE[look]);
+  if ("minecraft:facing_direction" in has) p = p.withState("minecraft:facing_direction", id === "observer" ? look : OPPOSITE[look]);
+  if ("minecraft:block_face" in has) p = p.withState("minecraft:block_face", facing);
+  if ("weirdo_direction" in has) p = with_(p, { weirdo_direction: ["east", "west", "south", "north"].indexOf(look), upside_down_bit: facing === "down" });
+  if ("minecraft:vertical_half" in has && facing === "down") p = p.withState("minecraft:vertical_half", "top");
+  if ("ground_sign_direction" in has) p = p.withState("ground_sign_direction", { south: 8, west: 12, north: 0, east: 4 }[look]);
+  if (TORCH.test(id) && "torch_facing_direction" in has) {
+    const wall = faceIndex(facing) > 1 ? walls(block, facing)[0] : undefined;
+    const floor = solidSide(blockAt(block.dimension, add(block.location, OFFSETS[0])), "up");
+    if (!wall && !floor) return undefined;
+    p = p.withState("torch_facing_direction", wall && !(facing === "down") ? wall : "top");
+  } else if (/_button$/.test(id) || id === "lever") {
+    // Pushed against the block ahead, or standing on the floor.
+    const at = [facing, "down", ...FACES].find((f) => solidSide(blockAt(block.dimension, add(block.location, OFFSETS[faceIndex(f)])), OPPOSITE[f]));
+    if (!at) return undefined;
+    p = id === "lever" ? p.withState("lever_direction", { down: "up_north_south", up: "down_north_south", north: "south", south: "north", west: "east", east: "west" }[at])
+      : p.withState("facing_direction", faceIndex(OPPOSITE[at]));
+  } else if (id === "ladder") {
+    const wall = walls(block, facing)[0];
+    if (!wall) return undefined;
+    p = p.withState("facing_direction", faceIndex(OPPOSITE[wall]));
+  } else if (id === "hopper") {
+    p = p.withState("facing_direction", faceIndex(facing) > 1 ? faceIndex(OPPOSITE[facing]) : 0);
+  } else if ("facing_direction" in has) {
+    p = p.withState("facing_direction", /shulker_box$|rod$/.test(id) ? faceIndex(facing) : faceIndex(id === "observer" ? look : OPPOSITE[look]));
+  }
+  if (id === "cocoa") {
+    const wall = WALL_ORDER.find((f) => /jungle_(log|wood)$/.test(blockAt(block.dimension, add(block.location, OFFSETS[faceIndex(f)]))?.typeId ?? ""));
+    p = p.withState("direction", ["north", "east", "south", "west"].indexOf(wall));
+  }
+  const upper = DOUBLE.test(id) ? blockAt(block.dimension, add(block.location, OFFSETS[1])) : undefined;
+  if (DOUBLE.test(id) && !(upper && isReplaceable(upper))) return undefined;
+  const wet = block.typeId === "minecraft:water" && block.permutation.getState("liquid_depth") === 0;
+  try {
+    if (!block.isAir && !block.isLiquid) block.setType("minecraft:air"); // grass and the like
+    block.setPermutation(p);
+    upper?.setPermutation(p.withState("upper_block_bit", true));
+    if (wet && p.canContainLiquid(LiquidType.Water)) block.setWaterlogged(true);
+  } catch {
+    return undefined;
+  }
+  // Shulker boxes keep what is in them.
+  const from = item.getComponent("minecraft:inventory")?.container;
+  const to = from && inventoryOf(block);
+  if (to) for (let i = 0; i < Math.min(from.size, to.size); i++) to.setItem(i, from.getItem(i));
+  return p;
+}
+/** Bedrock doors store the direction their closed panel faces, a quarter turn from Java's. */
+const DOOR = { north: "west", east: "north", south: "east", west: "south" };
+
+export function toolItem(tier, enchants = []) {
+  const item = new ItemStack(`minecraft:${tier}_pickaxe`);
+  const e = item.getComponent("minecraft:enchantable");
+  for (const [id, level] of enchants) e.addEnchantment({ type: EnchantmentTypes.get(id), level });
+  return item;
+}

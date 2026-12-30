@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:fluid_module_2"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:fluid_module"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:fluid_module"
+      },
+      {
+        "item": "minecraft:prismarine_shard"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:fluid_module_2",
+      "count": 1
+    }
+  }
+}

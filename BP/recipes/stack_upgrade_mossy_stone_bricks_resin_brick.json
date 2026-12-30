@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:stack_upgrade_mossy_stone_bricks_resin_brick"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "group": "modularrouters:stack_upgrade",
+    "unlock": [
+      {
+        "item": "modularrouters:blank_upgrade"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:blank_upgrade"
+      },
+      {
+        "item": "minecraft:mossy_stone_bricks"
+      },
+      {
+        "item": "minecraft:resin_brick"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:stack_upgrade",
+      "count": 1
+    }
+  }
+}

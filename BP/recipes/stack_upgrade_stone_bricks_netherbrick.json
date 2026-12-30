@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:stack_upgrade_stone_bricks_netherbrick"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "group": "modularrouters:stack_upgrade",
+    "unlock": [
+      {
+        "item": "modularrouters:blank_upgrade"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:blank_upgrade"
+      },
+      {
+        "item": "minecraft:stone_bricks"
+      },
+      {
+        "item": "minecraft:netherbrick"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:stack_upgrade",
+      "count": 1
+    }
+  }
+}

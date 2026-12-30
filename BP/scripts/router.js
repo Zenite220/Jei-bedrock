@@ -1,15 +1,15 @@
 // One Modular Router: its settings, timing, energy and output. A port of ModularRouterBlockEntity.serverTick.
 import { system } from "@minecraft/server";
-import { NS, EMITTER, FACES, absoluteFace, center, faceIndex, inventoryOf, mergeInto,
-  report, signature, withAmount } from "./common.js";
+import { NS, FACES, absoluteFace, center, faceIndex, inventoryOf, isEmitter, mergeInto, report, signature, withAmount } from "./common.js";
 import { config } from "./config.js";
 import { SLOTS, SLOT_COUNT } from "./generated.js";
 import { ENERGY_DIRECTIONS, REDSTONE_MODES, compilerFor, shouldRun } from "./modules.js";
-import { bufferSignal, emissionFor, emittedFaces, findComparator, readInput, routerPermutation, samePermutation } from "./redstone.js";
+import { bufferSignal, emittedFaces, findComparator, readInput, routerPermutation } from "./redstone.js";
 import { transferWithItem } from "./energy.js";
 import { tickHoppers } from "./hoppers.js";
 import { RouterScreen } from "./screen.js";
 import { permittedPlayers } from "./security.js";
+import { camouflageOf, lookOf } from "./camo.js";
 
 export const BUFFER = SLOTS.buffer;
 export const FIRST_MODULE = SLOTS.module_0;
@@ -19,6 +19,11 @@ export const UPGRADE_COUNT = 5;
 /** How often the module and upgrade slots are compared with what was compiled, in case a command changed them. */
 const RECHECK = 40;
 const STATE = `${NS}:state`;
+const sameStates = (a, b) => {
+  const s = a.getAllStates();
+  const other = b.getAllStates();
+  return Object.keys(s).every((k) => s[k] === other[k]);
+};
 const quiet = () => FACES.map(() => ({ level: 0, strong: false }));
 
 export class Router {
@@ -50,6 +55,9 @@ export class Router {
     this.owner = s.owner;
     /** Data kept by modules between runs (Java: extension data). Set it through `setExtra`. */
     this.extra = s.extra ?? {};
+    /** The camouflaged block has no direction of its own. */
+    this.savedFacing = s.facing;
+    this.look = s.look;
     this.savedState = saved;
 
     this.changedAt = system.currentTick;
@@ -86,6 +94,7 @@ export class Router {
     if (this.active) s.active = true;
     if (this.activeTimer) s.activeTimer = this.activeTimer;
     if (this.owner) s.owner = this.owner;
+    if (this.look !== undefined) Object.assign(s, { look: this.look, facing: this.facing });
     if (Object.keys(this.extra).length) s.extra = this.extra;
     const text = JSON.stringify(s);
     if (text === this.savedState) return;
@@ -153,6 +162,8 @@ export class Router {
   compileUpgrades(container) {
     this.upgrades = {};
     this.tunedSync = -1;
+    const facing = this.facing;
+    this.look = undefined;
     const stacks = [];
     for (let i = FIRST_UPGRADE; i < FIRST_UPGRADE + UPGRADE_COUNT; i++) {
       const item = container.getItem(i);
@@ -161,7 +172,9 @@ export class Router {
       const name = item.typeId.slice(NS.length + 1).replace(/_upgrade$/, "");
       this.upgrades[name] = this.upgradeCount(name) + item.amount;
       if (name === "sync") this.tunedSync = item.getDynamicProperty(`${NS}:tuning`) ?? 1;
+      if (name === "camouflage") this.look = camouflageOf(item);
     }
+    this.savedFacing = facing;
     this.permitted = permittedPlayers(stacks);
     this.itemsPerTick = 1 << Math.min(6, this.upgradeCount("stack"));
     this.tickRate = Math.max(config.hardMinTickRate, config.baseTickRate - config.ticksPerUpgrade * this.upgradeCount("speed"));
@@ -218,6 +231,7 @@ export class Router {
         if (ran) {
           active = true;
           this.extractEnergy(m.energyCost ?? 0);
+          m.ran?.(this);
           if (m.termination === "ran") break;
         } else if (m.termination === "not_ran") break;
       }
@@ -232,7 +246,7 @@ export class Router {
   measurePower() {
     let covered = 0;
     FACES.forEach((f, i) => { if (this.extra?.[`extruded_${f}`] > 0) covered |= 1 << i; });
-    if (this.block.typeId === EMITTER) return readInput(this.block, covered, emittedFaces(this.block));
+    if (isEmitter(this.block.typeId)) return readInput(this.block, covered, emittedFaces(this.block));
     if (covered) return readInput(this.block, covered);
     const power = this.block.getRedstonePower();
     // For two ticks after its own state changed, a block reads as unpowered. That is not a real change.
@@ -287,15 +301,18 @@ export class Router {
       signals = quiet();
       signals[this.comparator] = { level: bufferSignal(this.block), strong: false };
     }
-    const emission = emissionFor(signals, this.facing);
     const showActive = this.active && this.upgradeCount("muffler") < 3;
     const current = this.block.permutation;
     let emitter = this.canEmit || this.comparator >= 0;
+    let look = this.look;
     // Changing the variant closes the screen of anyone looking inside, so it waits until they are done.
-    if (this.screen.isOpen) emitter = current.type.id === EMITTER;
-    if (samePermutation(current, emitter, showActive, emission)) return;
+    if (this.screen.isOpen) {
+      emitter = isEmitter(current.type.id);
+      look = lookOf(current);
+    }
+    const next = routerPermutation({ facing: this.facing, emitter, active: showActive, signals, look });
+    if (next === current || (next.type.id === current.type.id && sameStates(next, current))) return;
     this.changedAt = system.currentTick;
-    const next = routerPermutation(current, emitter, showActive, emission);
     if (next.type.id === current.type.id) this.block.setPermutation(next);
     else this.changeVariant(next);
   }
@@ -356,7 +373,7 @@ export class Router {
 
   // ---------------------------------------------------------------- helpers for modules
   get facing() {
-    return this.block.permutation.getState("minecraft:cardinal_direction");
+    return this.block.permutation.getState("minecraft:cardinal_direction") ?? this.savedFacing ?? "north";
   }
 
   /** World face for a side of the router: "front", "back", "left", "right", "up" or "down" */

@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:range_down_from_up"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:range_up_augment"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:range_up_augment"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:range_down_augment",
+      "count": 1
+    }
+  }
+}

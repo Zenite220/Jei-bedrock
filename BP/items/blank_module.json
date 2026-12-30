@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modularrouters:blank_module",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "modularrouters:blank_module",
+      "minecraft:display_name": {
+        "value": "item.modularrouters:blank_module"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

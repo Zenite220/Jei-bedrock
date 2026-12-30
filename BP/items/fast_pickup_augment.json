@@ -1,0 +1,23 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "modularrouters:fast_pickup_augment",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "modularrouters:fast_pickup_augment",
+      "minecraft:display_name": {
+        "value": "item.modularrouters:fast_pickup_augment"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:tags": {
+        "tags": [
+          "modularrouters:augment"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:regulator_augment"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:augment_core"
+      }
+    ],
+    "pattern": [
+      " Q ",
+      "CMC",
+      " Q "
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:comparator"
+      },
+      "M": {
+        "item": "modularrouters:augment_core"
+      },
+      "Q": {
+        "item": "minecraft:quartz"
+      }
+    },
+    "result": {
+      "item": "modularrouters:regulator_augment",
+      "count": 1
+    }
+  }
+}

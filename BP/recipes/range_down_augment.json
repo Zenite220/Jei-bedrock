@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "modularrouters:range_down_augment"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "modularrouters:augment_core"
+      }
+    ],
+    "pattern": [
+      " S ",
+      "QMQ",
+      " Q "
+    ],
+    "key": {
+      "M": {
+        "item": "modularrouters:augment_core"
+      },
+      "Q": {
+        "item": "minecraft:quartz"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "modularrouters:range_down_augment",
+      "count": 4
+    }
+  }
+}

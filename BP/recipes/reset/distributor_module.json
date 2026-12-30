@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:reset_distributor_module"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "group": "modularrouters:reset_module",
+    "unlock": [
+      {
+        "item": "modularrouters:distributor_module"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:distributor_module"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:distributor_module"
+    }
+  }
+}

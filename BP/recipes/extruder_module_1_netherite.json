@@ -1,0 +1,31 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:extruder_module_1_netherite"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "group": "modularrouters:extruder_module_1",
+    "unlock": [
+      {
+        "item": "modularrouters:blank_module"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:blank_module"
+      },
+      {
+        "item": "modularrouters:placer_module"
+      },
+      {
+        "item": "modularrouters:breaker_module_netherite"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:extruder_module_1_netherite"
+    }
+  }
+}

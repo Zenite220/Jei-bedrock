@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "modularrouters:reset_extruder_module_1_iron"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "group": "modularrouters:reset_module",
+    "unlock": [
+      {
+        "item": "modularrouters:extruder_module_1_iron"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "modularrouters:extruder_module_1_iron"
+      }
+    ],
+    "result": {
+      "item": "modularrouters:extruder_module_1_iron"
+    }
+  }
+}

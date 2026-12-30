@@ -1,6 +1,6 @@
 entity.modern_industrialization:industrialist.name=Industrialista
-pack.name=Modern Industrialization Complete
-pack.description=Port não oficial para Bedrock por Daniel. Mod original de Azercoco e Technici4n (MIT).
+pack.name=Modern Industrialization
+pack.description=by Daniel
 text.modern_industrialization.be.Working=Funcionando
 text.modern_industrialization.be.LockHint=Editando travas: clique para travar ou destravar este slot
 text.modern_industrialization.be.Idle=Parada

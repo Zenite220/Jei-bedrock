@@ -463,7 +463,7 @@ def bedrock_text(v):
     return v.replace("\n", "\\n").replace("\t", " ")
 
 
-EXTRA = {"entity.modern_industrialization:industrialist.name": "Industrialist", "pack.name": "Modern Industrialization Complete", "pack.description": "Unofficial Bedrock port by Daniel. Original mod by Azercoco & Technici4n (MIT)."}
+EXTRA = {"entity.modern_industrialization:industrialist.name": "Industrialist", "pack.name": "Modern Industrialization", "pack.description": "by Daniel"}
 # strings the Java screens show as icons or tooltips; translations in data/texts, else English
 EXTRA.update({"text.modern_industrialization.be." + k: v for k, v in {
     "Working": "Working",
@@ -687,7 +687,7 @@ shutil.copy(ASSETS + "/milogo.png", RP + "/pack_icon.png")
 dump_pretty(RP + "/manifest.json", {"format_version": 2, "header": {
     "name": "pack.name", "description": "pack.description", "uuid": "3c0c5c0e-6d0f-4d0b-9a55-7a2b1e5f7c11", "version": [0, 1, 0], "min_engine_version": [1, 26, 70]},
     "modules": [{"type": "resources", "uuid": "a3f1f7f2-0f0b-4b0e-8b6e-52c9d6a1c3d4", "version": [0, 1, 0]}],
-    "metadata": {"authors": ["Daniel (unofficial Bedrock port)", "Azercoco & Technici4n (original mod)"], "license": "MIT",
+    "metadata": {"authors": ["Daniel (unofficial Bedrock port)", "Azercoco & Technici4n (original mod)"], "license": open(f"{ROOT}/LICENSE", encoding="utf-8").read(),
                  "url": "https://github.com/AztechMC/Modern-Industrialization"}})
 report["terrain keys"], report["flipbooks"] = len(terrain), len(flipbook)
 dump_pretty(DATA + "/asset_report.json", {"counts": dict(report), "itemsDrawnFromBlockOrModel": len(no_icon), "localeCoverage": coverage})

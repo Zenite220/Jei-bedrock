@@ -6,7 +6,7 @@
     "uuid": "3c0c5c0e-6d0f-4d0b-9a55-7a2b1e5f7c11",
     "version": [
       1,
-      25,
+      26,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "a3f1f7f2-0f0b-4b0e-8b6e-52c9d6a1c3d4",
       "version": [
         1,
-        25,
+        26,
         0
       ]
     }
@@ -31,7 +31,7 @@
       "Daniel (unofficial Bedrock port)",
       "Azercoco & Technici4n (original mod)"
     ],
-    "license": "MIT",
+    "license": "MIT License\n\nCopyright (c) 2020 Azercoco & Technici4n\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
     "url": "https://github.com/AztechMC/Modern-Industrialization"
   }
 }

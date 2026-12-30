@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Packs BP/ and RP/ with licence, attribution and guide into dist/Modern_Industrialization_Complete.mcaddon.
+"""Packs BP/ and RP/ into dist/Modern Industrialization.mcaddon. The licence of the original mod travels in the "metadata" of both manifests.
 
 What the game never asks for stays out of the archives: pictures and texts of the Java mod that nothing here shows (they are kept in RP/,
 because the checklist compares them with the jar), and the blanks in the JSON files. build/packed/ holds what was packed, for the tests
@@ -130,7 +130,7 @@ def squeeze(path):
 
 
 with ProcessPoolExecutor() as pool:
-    squeezed = dict(pool.map(squeeze, [f for f in glob.glob(f"{OUT}/?P/**/*", recursive=True) if os.path.isfile(f)] + [f"{ROOT}/LICENSE", f"{ROOT}/NOTICE.md"], chunksize=8))
+    squeezed = dict(pool.map(squeeze, [f for f in glob.glob(f"{OUT}/?P/**/*", recursive=True) if os.path.isfile(f)], chunksize=8))
 
 
 class Ready:
@@ -168,9 +168,7 @@ def pack(name, folders, kind="mcaddon"):
                 for f in sorted(files):
                     full = os.path.join(d, f)
                     add(z, full, to + os.path.relpath(full, f"{OUT}/{src}").replace(os.sep, "/"))
-            for f in ("LICENSE", "NOTICE.md"):
-                add(z, f"{ROOT}/{f}", to + f)
     print(out, os.path.getsize(out), "bytes, version", ".".join(map(str, load(f"{ROOT}/{next(iter(folders))}/manifest.json")["header"]["version"])))
 
 
-pack("Modern_Industrialization_Complete", {"BP": "MI_BP/", "RP": "MI_RP/"})
+pack("Modern Industrialization", {"BP": "MI_BP/", "RP": "MI_RP/"})

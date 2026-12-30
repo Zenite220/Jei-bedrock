@@ -1,5 +1,5 @@
-// Modern Industrialization Complete, unofficial Bedrock port by Daniel.
-// Original mod (c) Azercoco & Technici4n, MIT License: see LICENSE and NOTICE.md.
+// Modern Industrialization, unofficial Bedrock port by Daniel.
+// Original mod (c) Azercoco & Technici4n, MIT License; the full text is in manifest.json.
 import { system, world } from "@minecraft/server";
 import { MACHINES, STORAGE } from "./data/machines.js";
 import { PIPES } from "./data/pipes.js";

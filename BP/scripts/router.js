@@ -1,6 +1,6 @@
 // One Modular Router: its settings, timing, energy and output. A port of ModularRouterBlockEntity.serverTick.
-import { system } from "@minecraft/server";
-import { NS, FACES, absoluteFace, center, faceIndex, inventoryOf, isEmitter, mergeInto, report, signature, withAmount } from "./common.js";
+import { ItemStack, system } from "@minecraft/server";
+import { NS, FACES, ROUTER, absoluteFace, center, faceIndex, inventoryOf, isEmitter, mergeInto, report, signature, withAmount } from "./common.js";
 import { config } from "./config.js";
 import { SLOTS, SLOT_COUNT } from "./generated.js";
 import { ENERGY_DIRECTIONS, REDSTONE_MODES, compilerFor, shouldRun } from "./modules.js";
@@ -77,7 +77,8 @@ export class Router {
     this.canEmit = this.hadEmitter = false;
     this.signals = quiet();
     this.nextSignals = quiet();
-    this.comparator = -1;
+    this.comparator = undefined;
+    this.guarded = 0; // until this tick, `kept` holds a copy of the contents
     this.lastTick = system.currentTick;
   }
 
@@ -134,6 +135,10 @@ export class Router {
     this.updateBlock();
     this.screen.refresh();
     this.save();
+    if (this.guarded > system.currentTick) {
+      const now = this.container;
+      this.kept = Array.from({ length: SLOT_COUNT }, (_, i) => now.getItem(i));
+    } else this.kept = undefined;
   }
 
   get currentTickRate() {
@@ -297,13 +302,13 @@ export class Router {
   updateBlock() {
     if ((system.currentTick + this.location.x + this.location.y + this.location.z) % 4 === 0) this.comparator = findComparator(this.block);
     let signals = this.canEmit ? this.signals : quiet();
-    if (this.comparator >= 0 && signals.every((s) => s.level === 0)) {
+    if (this.comparator && signals.every((s) => s.level === 0)) {
       signals = quiet();
-      signals[this.comparator] = { level: bufferSignal(this.block), strong: false };
+      signals[this.comparator.face] = { level: bufferSignal(this.block), strong: this.comparator.strong };
     }
     const showActive = this.active && this.upgradeCount("muffler") < 3;
     const current = this.block.permutation;
-    let emitter = this.canEmit || this.comparator >= 0;
+    let emitter = this.canEmit || !!this.comparator;
     let look = this.look;
     // Changing the variant closes the screen of anyone looking inside, so it waits until they are done.
     if (this.screen.isOpen) {
@@ -335,6 +340,44 @@ export class Router {
     }
     const to = this.container;
     items.forEach((item, i) => item && to.setItem(i, item));
+    this.savedState = undefined;
+    this.save();
+  }
+
+  /**
+   * A Wither or the Ender Dragon broke the block. With a Blast Upgrade, Java does not let them (canEntityDestroy); here the
+   * block comes back at once. Loose items of several broken routers may have joined, so `kept` says what goes where, and only
+   * what really lies there goes back: nothing is made twice.
+   */
+  putBack(block, permutation) {
+    const kept = this.kept ?? [];
+    const loose = block.dimension.getEntities({ type: "minecraft:item", location: center(block.location), maxDistance: 4 })
+      .map((entity) => ({ entity, item: entity.getComponent("minecraft:item")?.itemStack })).filter((d) => d.item);
+    const take = (item) => {
+      let n = 0;
+      const mark = signature(item);
+      for (const d of loose) {
+        if (n === item.amount || !d.item || d.item.typeId !== item.typeId || !(d.item.isStackableWith(item) || signature(d.item) === mark)) continue;
+        const some = Math.min(d.item.amount, item.amount - n);
+        n += some;
+        d.changed = true;
+        d.item = d.item.amount > some ? withAmount(d.item, d.item.amount - some) : undefined;
+      }
+      return n;
+    };
+    block.setPermutation(permutation);
+    this.block = block;
+    const to = this.container;
+    take(new ItemStack(ROUTER));
+    kept.forEach((item, slot) => {
+      const n = item ? take(item) : 0;
+      if (n) to.setItem(slot, withAmount(item, n));
+    });
+    for (const d of loose.filter((x) => x.changed)) {
+      const at = d.entity.location;
+      d.entity.remove();
+      if (d.item) block.dimension.spawnItem(d.item, at);
+    }
     this.savedState = undefined;
     this.save();
   }

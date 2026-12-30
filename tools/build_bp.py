@@ -6,16 +6,20 @@ The hand-written part is BP/scripts/*.js. Run convert_assets.py, build_ui.py and
 """
 import itertools
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import shapes as joined  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I leaves it out
 from bp_recipes import PICKAXES, convert, variant  # noqa: E402
 
 NS = "modularrouters"
 FORMAT = "1.26.70"
-VERSION = [1, 1, 0]
+VERSION = [1, 2, 0]
 ENGINE = [1, 26, 70]
 ROUTER, EMITTER, CONFIGURED = f"{NS}:modular_router", f"{NS}:modular_router_emitter", f"{NS}:modular_router_configured"
 FACES = ["down", "up", "north", "south", "west", "east"]  # Java's Direction order, also Bedrock's
@@ -41,9 +45,9 @@ LOOKS_PER_BLOCK = 128
 CAMO_EMISSIONS = [(0, [], None), (15, FACES, None), *((15, [f], None) for f in FACES), *((15, [f], f) for f in FACES)]
 
 
-def write(path, data):
+def write(path, data, indent=2):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(data, indent=indent, separators=(",", ": " if indent else ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def emissions():
@@ -96,7 +100,14 @@ def block(identifier, art, rows=None):
 
 
 BOX = lambda y, h, d=16: {"min": [0, y, 0], "max": [16, y + h, d]}
-COLLISION = {"slab": [BOX(0, 8)], "slab_top": [BOX(8, 8)], "stairs": [BOX(0, 8), BOX(8, 8, 8)], "stairs_top": [BOX(8, 8), BOX(0, 8, 8)]}
+CORNERS_OF = lambda b: {"min": list(b[:3]), "max": list(b[3:])}
+COLLISION = {**{n: [CORNERS_OF(b) for b in joined.collision(n)] for n in joined.ALL}, "slab": [BOX(0, 8)], "slab_top": [BOX(8, 8)], "stairs": [BOX(0, 8), BOX(8, 8, 8)], "stairs_top": [BOX(8, 8), BOX(0, 8, 8)]}
+
+
+def SELECTION(boxes):
+    """One box around them all: a block's outline cannot have more. Here, unlike in collision boxes, x grows to the west."""
+    low, high = ([f(b[i + k] for b in boxes) for i in range(3)] for f, k in ((min, 0), (max, 3)))
+    return {"origin": [8 - high[0], low[1], low[2] - 8], "size": [h - l for l, h in zip(low, high)]}
 
 
 def look_components(look):
@@ -105,7 +116,7 @@ def look_components(look):
     render = look.get("render", "opaque")
     instance = lambda f: {"texture": faces[f], "render_method": render,
                           **({"tint_method": tint.get(f) or tint["*"]} if f in tint or "*" in tint else {})}
-    instances = {f: instance(f) for f in FACES}
+    instances = {f: instance(f) for f in faces}
     out = {"minecraft:geometry": {"identifier": f"geometry.{NS}.look_{look['axis']}"} if look.get("axis") else "minecraft:geometry.full_block",
            "minecraft:material_instances": {"*": instances["north"], **{f: i for f, i in instances.items() if i != instances["north"]}},
            "minecraft:light_dampening": 0 if render != "opaque" or "shape" in look else 15}
@@ -114,6 +125,8 @@ def look_components(look):
         out["minecraft:collision_box"] = COLLISION[look["shape"]]
         if look["shape"].startswith("slab"):
             out["minecraft:selection_box"] = {"origin": [-8, COLLISION[look["shape"]][0]["min"][1], -8], "size": [16, 8, 16]}
+        elif re.match("fence|wall|pane", look["shape"]):
+            out["minecraft:selection_box"] = SELECTION(joined.boxes(look["shape"]))
         if "turn" in look:
             out["minecraft:transformation"] = {"rotation": [0, look["turn"], 0]}
     return out
@@ -146,10 +159,12 @@ def look_block(kind, part, looks):
         if kind == "camo":
             components["minecraft:redstone_consumer"] = {"min_power": 0, "propagates_power": False}
         else:
-            states[f"{NS}:emit"] = list(range(len(CAMO_EMISSIONS)))
+            # A joined shape gives power to all sides or none. For one side, the router shows the simple shape instead.
+            outputs = CAMO_EMISSIONS[:2] if all("extra" in k for k in looks) else CAMO_EMISSIONS
+            states[f"{NS}:emit"] = list(range(len(outputs)))
             components["minecraft:redstone_producer"] = {"power": 0, "connected_faces": []}
             permutations += [{"condition": f"q.block_state('{NS}:emit') == {i}", "components": {"minecraft:redstone_producer": producer(*row)}}
-                             for i, row in enumerate(CAMO_EMISSIONS) if i]
+                             for i, row in enumerate(outputs) if i]
     components = {"minecraft:display_name": f"tile.{NS}:{'template_frame' if kind == 'frame' else 'modular_router'}.name",
                   "minecraft:movable": {"movement_type": "immovable"}, "minecraft:map_color": "#5A6E64",
                   **look_components({k: v for k, v in looks[0].items() if k not in ("shape", "turn", "axis")}), **components}  # nothing that would leak into the other looks
@@ -223,9 +238,9 @@ def main():
     looks = json.loads((repo / "port_data/looks.json").read_text())
     parts = [looks[i:i + LOOKS_PER_BLOCK] for i in range(0, len(looks), LOOKS_PER_BLOCK)]
     for i, part in enumerate(parts):
-        for kind in ("camo", "camo_emitter", "frame"):
+        for kind in ("camo", "camo_emitter") if all("extra" in k for k in part) else ("camo", "camo_emitter", "frame"):
             name, data = look_block(kind, i, part)
-            write(bp / f"blocks/looks/{name}.json", data)
+            write(bp / f"blocks/looks/{name}.json", data, None)
 
     # "minecraft:interact_button" shows the use button on touch screens.
     usable = lambda kind: {f"{NS}:usable": {"kind": kind}, "minecraft:interact_button": True}
@@ -301,9 +316,13 @@ def main():
     index = {}
     for i, k in enumerate(looks):
         index.setdefault(k["block"], {})[k["state"]] = i
+    extra = next(i for i, k in enumerate(looks) if "extra" in k)
+    simple = [index[k["block"]][k["extra"]] for k in looks[extra:]]
     ui = json.loads((repo / "port_data/ui_contract.json").read_text())["forms"]["screens"]
     (bp / "scripts/data_looks.js").write_text("// Generated by tools/build_bp.py. Do not edit.\n// Block -> state -> number of the look.\n"
-                                              f"export const LOOKS = {json.dumps(index, separators=(',', ':'))};\n", encoding="utf-8")
+                                              f"export const LOOKS = {json.dumps(index, separators=(',', ':'))};\n"
+                                              f"// Looks from this number on are shapes joined to their neighbours. SIMPLE: the look each stands for alone.\n"
+                                              f"export const EXTRA = {extra};\nexport const SIMPLE = {json.dumps(simple, separators=(',', ':'))};\n", encoding="utf-8")
     (bp / "scripts/data_screens.js").write_text(
         "// Generated by tools/build_bp.py. Do not edit.\n// The elements of every form screen, in the order they must be sent.\nexport const SCREENS = "
         + json.dumps({n: [[k, e["kind"]] for k, e in sorted(v["elements"].items(), key=lambda x: x[1]["index"])] for n, v in ui.items()},

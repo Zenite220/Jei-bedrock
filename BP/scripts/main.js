@@ -13,6 +13,8 @@ import { mayUse } from "./security.js";
 import { registerActivator } from "./activator.js";
 import { registerCrafting } from "./craft.js";
 import { registerFluidAndEnergy } from "./fluid.js";
+import { registerHoppers } from "./hoppers.js";
+import { registerMarkers } from "./effects.js";
 import { registerPickup } from "./pickup.js";
 import { registerTransport } from "./transport.js";
 import { registerItemUse, registerUseEvents } from "./use.js";
@@ -48,6 +50,8 @@ registerWorldModules();
 registerActivator();
 registerFluidAndEnergy();
 registerPickup();
+registerHoppers();
+registerMarkers();
 registerUseEvents();
 registerCrafting();
 
@@ -95,6 +99,20 @@ world.beforeEvents.explosion.subscribe((event) => {
   const kept = blocks.filter((b) => !(isRouter(b.typeId) && routers.get(keyOf(b.dimension, b.location))?.upgradeCount("blast")));
   if (kept.length !== blocks.length) event.setImpactedBlocks(kept);
 });
+
+// Withers and the Ender Dragon break blocks without an explosion. Protected routers near one keep a copy of their contents.
+system.runInterval(() => {
+  const strong = [...routers.values()].filter((r) => r.upgradeCount("blast"));
+  if (!strong.length) return;
+  const mobs = [...new Set(strong.map((r) => r.dimension))].flatMap((d) => ["wither", "ender_dragon"].flatMap((m) => d.getEntities({ type: `minecraft:${m}` })));
+  for (const mob of mobs) {
+    const { x, y, z } = mob.location;
+    for (const r of strong) {
+      const l = r.location;
+      if (r.dimension.id === mob.dimension.id && Math.max(Math.abs(l.x - x), Math.abs(l.y - y), Math.abs(l.z - z)) < 32) r.guarded = system.currentTick + 15;
+    }
+  }
+}, 5);
 
 // Routers in unloaded chunks stop ticking. Their state is in the block, so the copy in memory can go.
 system.runInterval(() => {

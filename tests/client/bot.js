@@ -22,6 +22,14 @@ class Bot extends EventEmitter {
     Object.assign(this, { name, inv: Array(36).fill(null), ui: Array(60).fill(null), box: null, open: null, names: {}, blocks: {},
       request: -1, waiting: new Map(), players: {}, chat: [], forms: [], bars: [], sel: 0, tick: 0n, errors: [], flags: [] })
     const c = this.c = join(name, port)
+    // Marks through walls come in a packet (328, primitive shapes) that this library cannot read yet: count them instead.
+    this.marks = 0
+    const read = c.readPacket.bind(c)
+    c.readPacket = (packet) => {
+      const id = (packet[0] & 127) | (packet[1] & 7) << 7
+      if (id === 328) this.marks++
+      else read(packet)
+    }
     c.on('error', (e) => this.errors.push(e.message.slice(0, 200)))
     c.on('kick', (p) => this.errors.push(`kick ${p.message}`))
     c.on('start_game', (p) => { this.pos = { ...p.player_position }; this.rid = p.runtime_entity_id })

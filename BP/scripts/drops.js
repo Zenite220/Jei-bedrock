@@ -75,7 +75,7 @@ function writeSaved(item, text) {
 }
 
 /** The block is gone. Its items and a router item already lie where it was. */
-export function onBreak({ block, dimension }) {
+export function onBreak({ block, dimension, brokenBlockPermutation, entitySource }) {
   if (isRouter(block.typeId)) return; // the script changed the block's variant
   const key = keyOf(dimension, block.location);
   const router = routers.get(key);
@@ -85,6 +85,11 @@ export function onBreak({ block, dimension }) {
     .map((entity) => ({ entity, item: entity.getComponent("minecraft:item")?.itemStack })).filter((d) => d.item);
   for (const d of drops) if (isControl(d.item)) d.entity.remove();
   if (!router) return;
+  if (/^minecraft:(wither|ender_dragon)$/.test(entitySource?.typeId) && router.upgradeCount("blast") && router.kept) {
+    routers.set(key, router);
+    router.putBack(block, brokenBlockPermutation);
+    return;
+  }
 
   const box = drops.find((d) => d.item.typeId === ROUTER);
   if (!box) return; // no router dropped (creative mode, some explosions): the contents stay as loose items

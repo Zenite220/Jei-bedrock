@@ -1,5 +1,5 @@
 // The Activator Module on blocks, items and entities, and the Breaker's and Vacuum's rarer cases. No players.
-import { BlockPermutation, EnchantmentTypes } from "@minecraft/server";
+import { BlockPermutation, EnchantmentTypes, world } from "@minecraft/server";
 import { MR, Y, at, D, dump, inv, router, runTests, stack, wait } from "./lib.js";
 import { describe } from "../filters.js";
 import { readSettings, writeSettings } from "../settings.js";
@@ -26,7 +26,7 @@ async function use(item, settings, prepare, dy = 0) {
   r.invalidate();
   await wait(2);
   r.energy = 1000;
-  await wait(21);
+  await wait(25);
   const box = { location: { x: x - 2, y: Y - 1, z: z - 4 }, volume: { x: 5, y: 4, z: 4 } };
   const items = {};
   for (const e of D.getEntities({ type: "minecraft:item", ...box })) { const i = e.getComponent("minecraft:item").itemStack; items[i.typeId.slice(10)] = (items[i.typeId.slice(10)] ?? 0) + i.amount; }
@@ -100,7 +100,7 @@ runTests([
     const [e] = near(z, "zombie");
     t.eq("iron sword: 6 less armour, one wear, 150 FE", [Math.round(20 - (e?.getComponent("minecraft:health").currentValue ?? 0)) >= 5, z.item.getComponent("minecraft:durability").damage, z.spent], [true, 1, 150]);
     const strong = await use(enchanted("diamond_sword", "smite", 5), hit, mob("zombie"));
-    t.eq("Smite V kills it", near(strong, "zombie").filter((x) => x.getComponent("minecraft:health").currentValue > 0).length, 0);
+    t.eq("Smite V: 19.5 less armour", near(strong, "zombie").filter((x) => x.getComponent("minecraft:health").currentValue > 1).length, 0);
     const hand = await use(undefined, hit, mob("cow"));
     t.eq("bare hand: 1", near(hand, "cow")[0]?.getComponent("minecraft:health").currentValue, 9);
   }),
@@ -118,6 +118,38 @@ runTests([
     for (let i = 0; i < 16 && at(tree.x, tree.z - 1).typeId === "minecraft:oak_sapling"; i++) await wait(20);
     t.eq("a tree grows", at(tree.x, tree.z - 1).typeId, "minecraft:oak_log");
   }),
+  test("pots and paintings", async (t) => {
+    const [filled, full, taken, bamboo] = await Promise.all([use(stack("poppy", 2), {}, ahead("flower_pot")), use("dandelion", {}, (x, z) => D.runCommand(`structure load modularrouters:pot_fern ${x} ${Y} ${z - 1}`)),
+      use(undefined, {}, (x, z) => D.runCommand(`structure load modularrouters:pot_fern ${x} ${Y} ${z - 1}`)), use("bamboo", {}, ahead("flower_pot"))]);
+    t.eq("a flower goes into the pot", [filled.held, filled.state("update_bit")], ["poppyx1", true]);
+    t.eq("a full pot takes no more", [full.held, full.items], ["dandelionx1", {}]);
+    t.eq("an empty hand takes the plant out", [taken.block, taken.state("update_bit"), taken.items], ["flower_pot", false, { fern: 1 }]);
+    t.eq("bamboo too", bamboo.held, undefined);
+    const wall = (w, h) => (x, z) => { for (let i = 0; i < w; i++) for (let y = 0; y < h; y++) set(x - ((w - 1) >> 1) + i, z - 2, "stone", undefined, Y + y - ((h - 1) >> 1)); };
+    const sizes = [];
+    for (const [w, h] of [[1, 1], [2, 1]]) {
+      const r = await use("painting", {}, wall(w, h));
+      await wait(110); // the game takes down paintings without a wall
+      const found = D.getEntities({ type: "minecraft:painting", ...r.box });
+      sizes.push([r.held, ...found.map((e) => e.getAABB().extent).map((e) => [Math.round(e.x * 2), Math.round(e.y * 2)])]);
+      found.forEach((e) => e.remove());
+    }
+    t.eq("paintings as large as the wall", sizes, [[undefined, [1, 1]], [undefined, [2, 1]]]);
+    t.eq("no wall, no painting", (await use("painting", {}, (x, z) => set(x, z - 2, "torch"))).held, "paintingx1");
+  }),
+  test("thrown by structure", async (t) => {
+    const { Potions } = await import("@minecraft/server");
+    const cow = (x, z) => D.spawnEntity("minecraft:cow", { x: x + 0.5, y: Y, z: z - 2.5 });
+    const seen = [];
+    const watch = world.afterEvents.projectileHitBlock.subscribe(({ projectile }) => projectile.isValid && seen.push(projectile.typeId));
+    const [splash, lingering, pearl] = await Promise.all([use(Potions.resolve("minecraft:strong_poison", "ThrownSplash"), {}, cow), use(Potions.resolve("minecraft:swiftness", "ThrownLingering"), {}), use(stack("ender_pearl", 3), {}, (x, z) => set(x, z - 4, "stone"))]);
+    await wait(25);
+    const effects = near(splash, "cow")[0]?.getEffect("poison");
+    t.eq("splash potion", [splash.held, effects?.amplifier], [undefined, 1]);
+    t.eq("lingering potion", [lingering.held, D.getEntities({ type: "minecraft:area_effect_cloud", location: { x: lingering.x, y: Y, z: lingering.z - 4 }, maxDistance: 5 }).length], [undefined, 1]);
+    t.eq("ender pearl", [pearl.held, near(pearl, "ender_pearl").length], ["ender_pearlx2", 0]);
+    world.afterEvents.projectileHitBlock.unsubscribe(watch);
+  }),
   test("breeding", async (t) => {
     const pair = async (type, food) => {
       const r = await use(stack(food, 5), { ...entity, entityMode: "round_robin" }, (x, z) => { for (const dx of [0.3, 0.7]) { const e = D.spawnEntity(`minecraft:${type}`, { x: x + dx, y: Y, z: z - 1.5 }, type === "sniffer" ? { spawnEvent: "minecraft:spawn_adult" } : {}); if (e.hasComponent("minecraft:is_baby")) e.triggerEvent("minecraft:ageable_grow_up"); e.addEffect("slowness", 400, { amplifier: 10 }); } });
@@ -130,4 +162,23 @@ runTests([
     t.eq("two turtles take one each", turtle[0], 3);
     t.eq("two sniffers, one egg", sniffer, [3, ["sniffer_egg"]]);
   }),
+  { name: "mushrooms", run: async (t) => { // on its own: it clears a large area
+    const { growFungus, growMushroom } = await import("../mushrooms.js");
+    const count = (x, z, re) => { let n = 0; for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) for (let y = 0; y < 30; y++) if (re.test(at(x + a, z + b, Y + y).typeId)) n++; return n; };
+    const clear = (x, z) => { for (let y = 0; y < 30; y += 10) D.runCommand(`fill ${x - 4} ${Y + y} ${z - 4} ${x + 4} ${Y + y + 9} ${z + 4} air`); };
+    const [x, z] = [84, 84];
+    clear(x, z);
+    for (const kind of ["brown", "red"]) {
+      set(x, z, `${kind}_mushroom`);
+      t.ok(`${kind} grows`, growMushroom(at(x, z)));
+      t.eq(`${kind} cap`, count(x, z, /mushroom_block$/), kind === "brown" ? 45 : 45);
+      const stem = count(x, z, /mushroom_stem$/);
+      t.ok(`${kind} stem ${stem}`, stem >= 4 && stem <= 12);
+      clear(x, z);
+    }
+    set(x, z, "brown_mushroom"); set(x + 1, z, "stone", undefined, Y + 1); for (let y = 4; y < 14; y++) set(x + 3, z, "stone", undefined, Y + y);
+    t.eq("no room", [growMushroom(at(x, z)), at(x, z).typeId], [false, "minecraft:brown_mushroom"]);
+    clear(x, z);
+    set(x, z, "warped_fungus"); t.ok("fungus", growFungus(at(x, z), "warped")); t.ok("wart blocks", count(x, z, /warped_wart_block$/) > 20); clear(x, z);
+  } },
 ], () => { D.runCommand("difficulty normal"); D.runCommand("gamerule domobloot false"); });

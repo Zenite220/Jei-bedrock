@@ -96,6 +96,7 @@ async function main () {
       const targets = [{ d: 'minecraft:overworld', x: at.x + 1, y: Y, z: at.z, f: 'up' }]
       await s.ask('hold', { name: 'Ana', kind: 'sender_module_2', settings: { targets } }); a.select(0)
       let v = await watch(1200); ok(`target box ${JSON.stringify(v.particle)}`, v.particle['modularrouters:highlight_face'] >= 6)
+      const marks = await s.ask('markers', {}); ok(`a mark through walls, for one player ${JSON.stringify(marks)}`, JSON.stringify(marks) === JSON.stringify([[at.x + 1.5, Y + 0.5, at.z + 0.5, 1, false]]) && a.marks > 0)
       const click = async () => { a.sneak(true); await sleep(150); a.use(at.x + 1, Y, at.z); await sleep(400); a.sneak(false) }
       await click(); await click()
       await command('modularrouters:config bleepVolume 0.25'); for (const k in seen) seen[k] = {}; await click()

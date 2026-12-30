@@ -12,6 +12,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import shapes as joined  # noqa: E402
+
 FACES = ["down", "up", "north", "south", "west", "east"]
 SKIP = re.compile(r"^element_|double_slab|double_cut|wall_sign|^hard_|constructor|creator|reducer|lab_table|^vine$|^web$"
                   r"|dripleaf|firefly|red_shrub|azalea$|dragon_egg|^camera|deprecated|chorus_flower|^stonecutter$"
@@ -151,9 +154,37 @@ def main():
                 for end in ("", "_top"):
                     add(block, facing + end, faces, shape="stairs" + end, **({"turn": turn} if turn else {}), **more)
 
+    # Shapes that depend on the neighbours: corners of stairs, fences, walls and panes. "extra": only routers take them, for
+    # an Extruder's block does not join its neighbours; "simple" is the look that stands in for it there.
+    def strength(name, otherwise):
+        return next(([h, r] for p, h, r in STRENGTH if re.search(p, name)), otherwise)
+    for look in [x for x in looks if x.get("shape") == "stairs" and x["state"] == "north"]:
+        for shape in joined.STAIR_CORNERS:
+            add(look["block"], shape, look["faces"], shape=shape, strength=look["strength"], extra="north_top" if shape.endswith("_top") else "north")
+    for block in sorted(k for k in blocks if re.search(r"(_fence|_wall|glass_pane|_bars)$", k) and not k.startswith("hard_")):
+        t = blocks[block]["textures"]
+        t = {"up": t, "down": t, "side": t} if isinstance(t, str) else t
+        t = {f: t.get(f, t.get("side", t.get("north"))) for f in FACES}
+        if block == "bamboo_fence":  # the game's own texture is cut up for its own model
+            t = dict.fromkeys(FACES, "bamboo_planks")
+        faces = {f: texture(k) for f, k in t.items()}
+        more, shapes = {}, joined.WALLS
+        if block.endswith("_fence"):
+            shapes, more["strength"] = joined.FENCES, [2, 6] if "nether" in block else [2, 3]
+        elif block.endswith("_wall"):
+            more["strength"] = strength(re.sub(r"brick_wall$", "bricks", block).removesuffix("_wall"), [1.5, 6])
+        else:
+            shapes, more["render"] = joined.PANES, "blend" if "stained" in block else "alpha_test"
+            more["strength"] = [.3, .3] if "glass" in block else [5, 6]
+            faces["edge"] = texture(t["east"])
+            faces.update(dict.fromkeys(FACES, faces["north"]))
+        for shape in shapes:
+            state = shape.partition("_")[2]
+            add(block, state, faces, shape=shape, **({"extra": ""} if state else {}), **more)
+
     # What a template block shows for an item without a look of its own. Java shows its empty frame there too.
     add("frame", "", {f: "modularrouters:template_frame" for f in FACES}, render="alpha_test", strength=[0, 0])
-    looks.sort(key=lambda x: (x["block"], x["state"]))
+    looks.sort(key=lambda x: ("extra" in x, x["block"], x["state"]))
     (repo / "port_data/looks.json").write_text(json.dumps(looks, separators=(",", ":")).replace("},{\"block", "},\n{\"block") + "\n")
     atlas = repo / "RP/textures/terrain_texture.json"
     data = json.loads(atlas.read_text())
@@ -177,7 +208,30 @@ def main():
         g["description"]["identifier"] = f"geometry.modularrouters.look_{name}"
         g["bones"][0]["cubes"] = cubes
         return g
-    shapes = [shape(n, b) for n, b in SHAPES.items()]
+    def joined_shape(name):
+        """In these files x grows to the west. Faces inside the block, where two pieces meet, are left out."""
+        cubes, parts = [], joined.boxes(name)
+        for x0, y0, z0, x1, y1, z1 in parts:
+            planes = {"north": (2, z0, (x0, y0, x1, y1)), "south": (2, z1, (x0, y0, x1, y1)), "west": (0, x0, (z0, y0, z1, y1)),
+                      "east": (0, x1, (z0, y0, z1, y1)), "up": (1, y1, (x0, z0, x1, z1)), "down": (1, y0, (x0, z0, x1, z1))}
+            uv = {}
+            for f, (axis, at, (a0, b0, a1, b1)) in planes.items():
+                rest = [i for i in (0, 2, 1) if i != axis] if axis != 1 else [0, 2]
+                hidden = any(o[axis + (0 if f in ("south", "east", "up") else 3)] == at and o[rest[0]] <= a0 and o[rest[0] + 3] >= a1
+                             and o[rest[1]] <= b0 and o[rest[1] + 3] >= b1 for o in parts)
+                if hidden:
+                    continue
+                u = 16 - a1 if f in ("north", "east") else a0
+                v = b0 if axis == 1 else 16 - b1
+                uv[f] = {"uv": [u, v], "uv_size": [a1 - a0, b1 - b0]}
+                if name.startswith("pane") and (axis == 1 or a1 - a0 == 2):
+                    uv[f] = {"uv": [7, v], "uv_size": [2, b1 - b0] if axis != 1 or b1 - b0 > 2 else [2, 2], "material_instance": "edge"}
+            cubes.append({"origin": [8 - x1, y0, z0 - 8], "size": [x1 - x0, y1 - y0, z1 - z0], "uv": uv})
+        g = geometry("x", ())
+        g["description"]["identifier"] = f"geometry.modularrouters.look_{name}"
+        g["bones"][0]["cubes"] = cubes
+        return g
+    shapes = [shape(n, b) for n, b in SHAPES.items()] + [joined_shape(n) for n in joined.ALL]
     (repo / "RP/models/blocks/modularrouters/looks.geo.json").write_text(json.dumps(
         {"format_version": "1.21.0", "minecraft:geometry": [geometry("x", ("north", "south", "up", "down")), geometry("z", ("east", "west")), *shapes]}, indent=2) + "\n")
     sounds = json.loads((repo / "RP/blocks.json").read_text())

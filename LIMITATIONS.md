@@ -39,12 +39,12 @@ anything. Check these first, with both packs in a world:
 | Energy use shown in the GUI | – | Alternative: counts all 9 modules. Java forgets the ninth |
 | Redstone input | `redstone_consumer` | Same |
 | Redstone output | `redstone_producer`; a block cannot be both consumer and producer | Alternative: the block changes to a second variant while it emits. All powered faces share one level, and only one face can power strongly. The change waits while someone has the screen open |
-| Comparator output from the buffer | comparators ignore add-on containers | Alternative: the router sends the signal to a comparator that touches it. Reading through a solid block does not work |
-| Hoppers use only the buffer slot | hoppers ignore add-on containers | Alternative: the script moves items at the vanilla speed. Hopper minecarts and droppers do not work |
+| Comparator output from the buffer | comparators ignore add-on containers | Alternative: the router sends the signal to a comparator that touches it or reads through one solid block. In the second case the block is powered, so dust beside it also lights up |
+| Hoppers use only the buffer slot | hoppers, droppers and crafters ignore add-on containers | Alternative: the script moves the items: hoppers at the vanilla speed, hopper minecarts one item a tick. Items that droppers and crafters throw out are caught at the mouth; what does not fit goes back into the dropper |
 | Pulse mode after a restart | – | Same, including Java's quirk that a signal which was already on does not count as a new pulse |
-| Blast Upgrade | `ExplosionBeforeEvent` can change the affected blocks | Alternative: the script removes the router from an explosion's block list. Withers and the Ender Dragon, which break blocks in another way, are not stopped |
+| Blast Upgrade | `ExplosionBeforeEvent` can change the affected blocks | Alternative: the script removes the router from an explosion's block list. When a Wither or the Ender Dragon breaks it, it comes back in the same moment with its contents (tested with a Wither) |
 | Security Upgrade access | – | Alternative: owner and trusted players may open the router, as the manual says. Java's code checks only the trusted players, and lets everyone in when there are none |
-| Camouflage Upgrade | a block cannot take another block's model at run time | Alternative: 1602 looks are built into the add-on: full blocks (turned logs, furnaces, glass, leaves), slabs and stairs, with their real collision. A stair's corner shape becomes a straight one. Walls, fences, panes and blocks of other add-ons are refused with Java's message. The copied block's name is in the item's text only |
+| Camouflage Upgrade | a block cannot take another block's model at run time | Alternative: 5185 looks are built into the add-on: full blocks (turned logs, furnaces, glass, leaves), slabs, stairs with their corners, fences, walls, panes and bars with the sides they reach to, all with their real collision. High and low arms on one wall become all high. While it gives redstone power on one side only, a joined shape shows its simple form. The game pushes loose items off such stairs. Other shapes and blocks of other add-ons are refused with Java's message. The copied block's name is in the item's text only |
 | Works while its chunk is loaded | scripts run only in ticking chunks | Same in practice; the ticking distance is the world's simulation distance |
 
 ## Screens
@@ -71,11 +71,11 @@ to this port is passed to Mojang's layout. Another pack that replaces the same c
 |---|---|---|
 | Item components with module settings | dynamic properties | Same, but only for items that do not stack: configured modules and filters have a stack size of 1 |
 | Modules reach any block with an item handler | `minecraft:inventory` containers only | Alternative: vanilla and add-on containers work. The sided rules of furnaces, brewing stands and composters are written by hand |
-| Activator acts as a fake player | simulated players exist only for GameTest | Alternative: the script reproduces a written list of vanilla uses: doors, levers, tools, buckets, bone meal (crops, trees, moss, flowers), shears, dyes, thrown items, frames, feeding, breeding and more. Not on it: filling flower pots, splash potions, ender pearls, bows and fishing rods, paintings, huge mushrooms, and items or blocks of other add-ons. Villagers are left out, as in Java |
+| Activator acts as a fake player | simulated players exist only for GameTest | Alternative: the script reproduces a written list of vanilla uses: doors, levers, tools, buckets, bone meal (crops, trees, moss, flowers, huge mushrooms and fungi), shears, dyes, flower pots, thrown items with potions and ender pearls, frames, paintings (the 26 classic ones), feeding, breeding and more. Bows, crossbows and tridents do nothing, as in Java, where the fake player never lets go. Not on it: fishing rods (Java reels in before a fish can bite), eyes of ender, and items or blocks of other add-ons. Villagers are left out, as in Java |
 | Breaker drops with enchantments | loot from `LootTableManager` with the tool | Same. The pickaxe's Fortune and Silk Touch apply |
 | Placer | placing by script | Alternative: orientation and placing rules are written by hand, and were compared with a simulated player for all four directions. Coloured beds and banners come from small structures in the pack. Banners with a pattern and pots with sherds are refused, because a script cannot read either and they would be lost. Frames and paintings are refused as in Java |
 | Extruder pushes entities | no block-push event | Alternative: the script pushes them with an impulse, stronger with Pushing Augments |
-| Extruder Mk2 template blocks copy any block | same limit as camouflage | Alternative: the same 1602 looks. With the Mimic Augment, blocks that give light or redstone power do so here too |
+| Extruder Mk2 template blocks copy any block | same limit as camouflage | Alternative: the same looks in their simple form, since Java does not join them either. With the Mimic Augment, blocks that give light or redstone power do so here too |
 | Player Module | inventory, equipment and `ender_inventory` components | Same, all five sections |
 | Player Module while the player is offline | no access | Same: Java also needs the player online |
 | Sender Mk3 to unloaded chunks or other dimensions | needs a loaded chunk | Same: Java also skips unloaded targets |
@@ -99,7 +99,7 @@ to this port is passed to Mojang's layout. Another pack that replaces the same c
 | Java | Bedrock | Mapping |
 |---|---|---|
 | Beams, flying items, highlight boxes | drawn by code in Java | Alternative: particles and a client entity made for this port |
-| Highlight boxes visible through walls | particles are hidden by blocks | Alternative: the box stands just outside the target block and is hidden by blocks in front of it |
+| Highlight boxes visible through walls | particles are hidden by blocks | Alternative: the box stands just outside the target block, and a coloured square in its middle is visible through walls |
 | `success.ogg` is stereo | positioned sounds must be mono | Alternative: mixed to mono |
 | Texts for French, Korean, Russian and Chinese | the jar has 28 lines missing in each, and the manual only in English and Japanese | Those are in English, as in Java |
 | Three outdated tooltips in those languages | their placeholders do not match the current mod | Corrected; `upgradeCount` uses the English line in some |

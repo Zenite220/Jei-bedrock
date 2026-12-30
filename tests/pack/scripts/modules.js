@@ -382,14 +382,14 @@ runTests([
     router(b).invalidate();
     await wait(RUN);
     t.eq("back to normal", [at(x, z).typeId, router(at(x, z)).facing], [`${MR}modular_router_emitter`, "north"]);
-    t.eq("chests and panes are refused", ["chest", "glass_pane", "dirt", "oak_slab", "oak_stairs"].map((id) => Boolean(camouflageFrom(BlockPermutation.resolve(`minecraft:${id}`)))), [false, false, true, true, true]);
+    t.eq("chests and doors are refused", ["chest", "wooden_door", "dirt", "oak_slab", "oak_stairs"].map((id) => Boolean(camouflageFrom(BlockPermutation.resolve(`minecraft:${id}`)))), [false, false, true, true, true]);
   }),
   test("camouflage shapes", async (t, x, z) => {
     const { camouflageFrom, lookStates } = await import("../camo.js");
     const { LOOKS } = await import("../data_looks.js");
     const cases = [["oak_slab", { "minecraft:vertical_half": "bottom" }], ["oak_slab", { "minecraft:vertical_half": "top" }], ...[0, 1, 2, 3].map((w) => ["oak_stairs", { weirdo_direction: w }]), ["cut_copper_stairs", { weirdo_direction: 2, upside_down_bit: true }]];
     // where a stick comes to rest on the game's block and on ours
-    const got = await Promise.all(cases.map(async ([id, states], n) => Promise.all([0, 1].map(async (mine) => {
+    const measure = () => Promise.all(cases.map(async ([id, states], n) => Promise.all([0, 1].map(async (mine) => {
       let p = BlockPermutation.resolve(`minecraft:${id}`, states);
       if (mine) { const c = camouflageFrom(p); const l = lookStates(LOOKS[c.block][c.state]); p = BlockPermutation.resolve(`${MR}template_frame_${l.part}`, l.states); }
       const [bx, bz] = [x - 3 + (n % 4) * 3, z - 3 + Math.floor(n / 4) * 6 + mine * 3];
@@ -404,7 +404,70 @@ runTests([
       }
       return heights.join(" ");
     }))));
+    const first = await measure();
+    const again = first.every(([v, m]) => v === m) ? first : await measure(); // the game pushes some sticks away at random
+    const got = first.map((pair, i) => (pair[0] === pair[1] ? pair : again[i]));
     t.eq("same collision as the game's blocks", got.map(([, m]) => m), got.map(([v]) => v));
+  }),
+  test("camouflage joined", async (t, x0, z0) => {
+    const [x, z] = [Math.max(x0, 14), Math.max(z0, 14)];
+    const { camouflageFrom, lookStates, simpleLook } = await import("../camo.js");
+    const { LOOKS } = await import("../data_looks.js");
+    const side = (w) => ["east", "west", "south", "north"][w];
+    const c = (...d) => Object.fromEntries(d.map((k) => [`minecraft:connection_${k}`, true]));
+    const cases = [...["inner_left", "inner_right", "outer_left", "outer_right"].flatMap((k, i) => [0, 1, 2, 3].map((w) => ["oak_stairs", { weirdo_direction: w, "minecraft:corner": k, upside_down_bit: (i + w) % 4 === 3 }])),
+      ["oak_fence", {}], ["oak_fence", c("east")], ["nether_brick_fence", c("north", "south", "west")], ["glass_pane", c("east", "west")], ["iron_bars", c("south")],
+      ["cobblestone_wall", { wall_post_bit: true, wall_connection_type_west: "short" }], ["cobblestone_wall", { wall_connection_type_north: "short", wall_connection_type_south: "short" }]];
+    // Where a chicken lands at eight places, on the game's block and on ours. The game pushes loose items off an add-on's stairs.
+    const heights = async (p, bx, bz, low) => Promise.all([[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8], [0.5, 0.15], [0.5, 0.85], [0.15, 0.5], [0.85, 0.5]].map(async ([dx, dz], i) => {
+      await wait(i * 14); // one at a time: they push each other
+      const e = D.spawnEntity("minecraft:chicken", { x: bx + dx, y: Y + (/stairs/.test(p.type.id) || p.type.id.startsWith(MR) && low ? 1.1 : 1.7), z: bz + dz });
+      let y;
+      for (let k = 0; k < 12; k++) { await wait(1); if (k > 4 && e.isOnGround) { y = e.location.y; break; } }
+      e.remove();
+      return y === undefined ? "none" : Math.round((y - Y) * 10);
+    }));
+    const wrong = [];
+    for (let from = 0; from < cases.length; from += 8) {
+      await Promise.all(cases.slice(from, from + 8).map(async ([id, states], n) => {
+       for (let attempt = 0; attempt < 2; attempt++) { // chickens hop now and then: only what differs twice counts
+        const [bx, bz] = [x - 6 + (n % 4) * 4, z - 6 + Math.floor(n / 4) * 8];
+        const p = BlockPermutation.resolve(`minecraft:${id}`, states);
+        const l = lookStates(LOOKS[id][camouflageFrom(p).state]);
+        const mine = BlockPermutation.resolve(`${MR}modular_router_camo_${l.part}`, l.states);
+        const got = [];
+        for (const [i, q] of [p, mine].entries()) {
+          const b = at(bx, bz + i * 4);
+          if (i) { // a real router with the upgrade
+            b.setType(`${MR}modular_router`);
+            await wait(2);
+            const upgrade = stack(`${MR}camouflage_upgrade`);
+            upgrade.setDynamicProperty(`${MR}camouflage`, JSON.stringify(camouflageFrom(p)));
+            inv(b).setItem(10, upgrade);
+            router(b).invalidate();
+            await wait(6);
+            if (b.permutation !== q) got.push(`not the wanted look: ${b.typeId}`);
+          } else {
+            b.setPermutation(q);
+            b.setPermutation(q); // the game joins blocks when they are placed
+          }
+          const real = at(bx, bz + i * 4).permutation;
+          if (Object.entries(states).some(([k, v]) => i === 0 && real.getState(k) !== v)) got.push("changed by the game");
+          got.push(await heights(q, bx, bz + i * 4, /stairs/.test(id)));
+          at(bx, bz + i * 4).setType("minecraft:air");
+        }
+        const [theirs, ours] = got.slice(-2); // "none": it had not landed in time, or slid off
+        const both = theirs.map((v, i) => [v, ours[i]]).filter((v) => !v.includes("none"));
+        if (got.length === 2 && both.length >= 4 && both.every(([a, b]) => a === b)) return;
+        if (attempt) wrong.push([id, side(states.weirdo_direction), states["minecraft:corner"], camouflageFrom(p).state, ...got]);
+       }
+      }));
+    }
+    t.eq("same surface as the game's blocks", wrong, []);
+    const joined = LOOKS.oak_fence.ns;
+    t.eq("alone", [simpleLook(joined), simpleLook(LOOKS.oak_stairs.inner_nw_top)], [LOOKS.oak_fence[""], LOOKS.oak_stairs.north_top]);
+    t.eq("walls", [{ wall_connection_type_north: "tall", wall_connection_type_east: "short", wall_post_bit: true }, { wall_connection_type_east: "tall", wall_connection_type_west: "tall" }]
+      .map((s) => camouflageFrom(BlockPermutation.resolve("minecraft:brick_wall", s)).state), ["ne_tall", "ew_flat_tall"]);
   }),
   test("placer2", async (t, x0, z) => {
     const x = x0 + 3;

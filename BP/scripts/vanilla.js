@@ -123,7 +123,7 @@ export function solidSide(block, face) {
   if (/stairs$/.test(id)) return face === (block.permutation.getState("upside_down_bit") ? "up" : "down");
   return id === "farmland" || (id === "hopper" && face === "up");
 }
-const isPartial = (id) => /(slab|stairs)$/.test(id) && !/double/.test(id);
+const isPartial = (id) => /(slab|stairs|_fence|_wall|glass_pane|_bars)$/.test(id) && !/double/.test(id);
 export const isFullCube = (id) => (short(id) in LOOKS && !isPartial(id)) || id.startsWith(`${NS}:`) || /glass$|_log$|_wood$|leaves|shulker_box$|_ore$|concrete|terracotta|copper$|^minecraft:(chest|trapped_chest)$/.test(id) && !/chest|pane/.test(id);
 
 function supported(id, block) {

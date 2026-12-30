@@ -37,6 +37,7 @@ const actions = {
   },
   set: ({ x, z, ...values }) => { Object.assign(router(at(x, z)), values); },
   module: ({ x, z, slot, kind, settings }) => { inv(at(x, z)).setItem(slot, mod(kind, settings)); router(at(x, z)).invalidate(); },
+  markers: () => world.primitiveShapesManager.getShapes().map((s) => [s.location.x, s.location.y, s.location.z, s.visibleTo.length, s.depthTest]),
   hold: ({ name, kind, settings = {}, targets }) => {
     if (targets) settings.targets = Array.from({ length: targets }, (_, i) => ({ d: "minecraft:overworld", x: 40 + i, y: Y, z: 40, f: "up" }));
     pockets(player(name)).setItem(0, mod(kind, settings));

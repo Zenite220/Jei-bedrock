@@ -100,7 +100,7 @@ One slot per type.
 | ID | Name | Limit | Effect | Icon | Function |
 |---|---|---|---|---|---|
 | `blast_upgrade` | Blast Upgrade | 1 | explosion-proof | ✅ | ✅ |
-| `camouflage_upgrade` | Camouflage Upgrade | 1 | copies the look of a block | ✅ | 🟡 1602 looks: full blocks, slabs and stairs; other shapes are refused; look not seen |
+| `camouflage_upgrade` | Camouflage Upgrade | 1 | copies the look of a block | ✅ | 🟡 5185 looks: full blocks, slabs, stairs, fences, walls, panes and bars; other shapes are refused; look not seen |
 | `energy_upgrade` | Energy Upgrade | 64 | +50,000 FE, +1,000 FE/t | ✅ | ✅ |
 | `fluid_upgrade` | Fluid Transfer Upgrade | 35 | +10 mB/t | ✅ | ✅ allowance; used by the fluid modules ✅ |
 | `muffler_upgrade` | Muffler Upgrade | 3 | 1 sounds, 2 particles, 3 animation | ✅ | ✅ sound and animation; particles ✅ |

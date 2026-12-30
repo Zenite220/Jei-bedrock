@@ -92,7 +92,8 @@ def geometry_problems():
                 if b.get("parent", b["name"]) not in bones:
                     yield f"{n}: parent of {b['name']}"
                 for c in b.get("cubes", []):
-                    if set(c["uv"]) != {"north", "south", "east", "west", "up", "down"}:
+                    # joined camouflage shapes leave out the faces inside the block
+                    if set(c["uv"]) != {"north", "south", "east", "west", "up", "down"} and not re.search(r"look_(fence|pane|wall|inner|outer)_", g["description"]["identifier"]):
                         yield f"{n}: missing faces"
                     for f, u in c["uv"].items():
                         (x, y), (sx, sy) = u["uv"], u["uv_size"]

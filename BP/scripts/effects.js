@@ -1,5 +1,5 @@
 // What routers show and play: item beams, flying items, particles and sounds.
-import { MolangVariableMap, system } from "@minecraft/server";
+import { MolangVariableMap, TextPrimitive, system, world } from "@minecraft/server";
 import { FACES, NS, OFFSETS, center, report } from "./common.js";
 import { config, optionsOf } from "./config.js";
 
@@ -96,6 +96,46 @@ export function bleep(player, sound, pitch) {
   player.playSound(`${NS}.${sound}`, { volume: sound === "error" ? 1 : config.bleepVolume, pitch });
 }
 
+/** Blocks hide particles, but not text: a square in the target's colour shows where it is, also behind a wall. */
+const markers = new Map();
+function marker(player, t, color, seconds) {
+  const key = `${player.id} ${t.x},${t.y},${t.z}`;
+  const until = system.currentTick + Math.ceil(seconds * 20);
+  const old = markers.get(key);
+  if (old) {
+    old.until = Math.max(old.until, until);
+    old.shape.color = { ...rgb(color), alpha: 1 };
+    return;
+  }
+  const shape = new TextPrimitive(center(t), "■");
+  shape.color = { ...rgb(color), alpha: 1 };
+  shape.backgroundColorOverride = { red: 0, green: 0, blue: 0, alpha: 0 };
+  shape.visibleTo = [player];
+  shape.depthTest = false;
+  shape.maximumRenderDistance = 96;
+  try {
+    world.primitiveShapesManager.addText(shape, player.dimension);
+    markers.set(key, { shape, until, player: player.id });
+  } catch {
+    // the world has as many as it can hold
+  }
+}
+/** An empty visibleTo means everyone, so a marker goes before its player does. */
+const dropMarkers = (which) => {
+  for (const [key, m] of markers) {
+    if (!which(m)) continue;
+    m.shape.remove();
+    markers.delete(key);
+  }
+};
+export function registerMarkers() {
+  system.runInterval(() => dropMarkers((m) => m.until <= system.currentTick), 5);
+  world.beforeEvents.playerLeave.subscribe(({ player }) => {
+    const { id } = player;
+    system.run(() => dropMarkers((m) => m.player === id));
+  });
+}
+
 /** Java: ModuleTargetRenderer. A coloured half-size cube inside each target, stronger on the chosen face. */
 export function highlight(player, targets, color, seconds) {
   const seen = new Map();
@@ -116,5 +156,6 @@ export function highlight(player, targets, color, seconds) {
       vars.setColorRGB("color", rgb(color));
       player.spawnParticle(`${NS}:highlight_face`, center(t), vars);
     });
+    marker(player, t, color, seconds);
   }
 }

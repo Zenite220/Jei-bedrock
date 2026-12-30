@@ -127,6 +127,12 @@
     "modularrouters:look/furnace_top": {
       "textures": "textures/blocks/furnace_top"
     },
+    "modularrouters:look/glass_pane_top_white": {
+      "textures": "textures/blocks/glass_pane_top_white"
+    },
+    "modularrouters:look/glass_white": {
+      "textures": "textures/blocks/glass_white"
+    },
     "modularrouters:look/grass_side_carried": {
       "textures": "textures/blocks/grass_side_carried"
     },

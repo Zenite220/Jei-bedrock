@@ -1,8 +1,9 @@
 // The Activator Module. Java uses a fake player that clicks; Bedrock scripts cannot click, so each vanilla use is written out here.
-import { BlockPermutation, BlockTypes, EnchantmentTypes, EntityDamageCause, ItemStack, system, world } from "@minecraft/server";
+import { BlockPermutation, BlockTypes, EnchantmentTypes, EntityDamageCause, ItemStack, Potions, system, world } from "@minecraft/server";
 import { NS, OFFSETS, add, blockAt, center, faceIndex, inventoryOf, withAmount } from "./common.js";
 import { CompiledModule, opposite, registerKind } from "./compiled.js";
 import { particles } from "./effects.js";
+import { growFungus, growMushroom } from "./mushrooms.js";
 import { compostChance, growCompost, isFullCube, isReplaceable, placeItem, short } from "./vanilla.js";
 
 const HAND_BLACKLIST = new Set([`${NS}:modular_router`]);
@@ -186,6 +187,7 @@ function useBlock(u, block) {
     u.sound("note.harp", at);
     return true;
   }
+  if (id === "flower_pot") return usePot(u, block);
   if (id === "dragon_egg") return teleportEgg(u, block);
   if (/candle(_cake)?$/.test(id) && !u.stack && state(block, "lit")) {
     set(block, { lit: false });
@@ -196,6 +198,24 @@ function useBlock(u, block) {
     return u.shrink();
   }
   return false;
+}
+
+const PLANTS = new Set(`dandelion poppy blue_orchid allium azure_bluet red_tulip orange_tulip white_tulip pink_tulip oxeye_daisy cornflower
+  lily_of_the_valley wither_rose torchflower open_eyeblossom closed_eyeblossom oak_sapling spruce_sapling birch_sapling jungle_sapling
+  acacia_sapling dark_oak_sapling cherry_sapling pale_oak_sapling mangrove_propagule azalea flowering_azalea red_mushroom brown_mushroom
+  crimson_fungus warped_fungus crimson_roots warped_roots fern deadbush cactus bamboo`.split(/\s+/));
+/** Java: FlowerPotBlock. The plant is block data: a structure puts it in, and what falls out of an emptied pot tells what it was. */
+function usePot(u, block) {
+  const full = state(block, "update_bit");
+  if (PLANTS.has(u.id)) {
+    if (full) return true; // Java counts this as done
+    world.structureManager.place(`${NS}:pot_${u.id}`, u.dimension, block.location);
+    return u.shrink();
+  }
+  if (!full) return true;
+  block.setType("minecraft:air"); // the plant drops
+  block.setType("minecraft:flower_pot");
+  return true;
 }
 
 /** Java: DragonEggBlock.teleport */
@@ -314,6 +334,7 @@ function useItemOnBlock(u, block, face) {
     u.sound("block.itemframe.place", at);
     return u.shrink();
   }
+  if (id === "painting") return hangPainting(u, beside, face);
   if (id === "end_crystal" && /^(obsidian|bedrock)$/.test(target) && above(block)?.isAir) {
     u.dimension.spawnEntity("minecraft:ender_crystal", { ...at, y: at.y + 0.5 });
     return u.shrink();
@@ -330,6 +351,39 @@ function useItemOnBlock(u, block, face) {
     return u.shrink();
   }
   return false;
+}
+
+/** The same list is in tools/build_structures.py. Java: the paintings of the placeable tag, without those newer than Bedrock's old names. */
+const PAINTINGS = [["pointer pigscene burningskull", 4, 4], ["skeleton donkeykong", 4, 3], ["fighters", 4, 2], ["match bust stage void skullandroses wither", 2, 2],
+  ["pool courbet sunset sea creebet", 2, 1], ["wanderer graham", 1, 2], ["kebab aztec alban aztec2 bomb plant wasteland", 1, 1]]
+  .map(([names, w, h]) => ({ names: names.split(" "), w, h }));
+const DIRECTIONS = ["south", "west", "north", "east"];
+const LEFT = { south: "east", west: "south", north: "west", east: "north" }; // Java: Direction.getCounterClockWise
+
+/** Java: Painting.create: a random one of the largest that fit */
+function hangPainting(u, block, face) {
+  const i = DIRECTIONS.indexOf(face);
+  if (!block || i < 0) return false;
+  const left = OFFSETS[faceIndex(LEFT[face])];
+  const back = OFFSETS[faceIndex(opposite[face])];
+  const others = u.dimension.getEntities({ type: "minecraft:painting", location: center(block.location), maxDistance: 8 }).map((e) => e.getAABB());
+  const free = (n, y) => {
+    const b = blockAt(block.dimension, { x: block.location.x + left.x * n, y: block.location.y + y, z: block.location.z + left.z * n });
+    const wall = b && blockAt(block.dimension, add(b.location, back));
+    if (!wall || !isFullCube(wall.typeId) || !(b.isAir || isReplaceable(b) || /torch|lever|button|sign|carpet/.test(b.typeId))) return false;
+    const c = center(b.location);
+    return others.every((o) => ["x", "y", "z"].some((k) => Math.abs(o.center[k] - c[k]) >= o.extent[k] + 0.49));
+  };
+  const fits = ({ w, h }) => {
+    for (let n = -((w - 1) >> 1); n <= w >> 1; n++) for (let y = -((h - 1) >> 1); y <= h >> 1; y++) if (!free(n, y)) return false;
+    return true;
+  };
+  const best = PAINTINGS.find(fits);
+  if (!best) return false;
+  const same = PAINTINGS.filter((p) => p.w * p.h === best.w * best.h && fits(p)).flatMap((p) => p.names);
+  world.structureManager.place(`${NS}:painting_${same[Math.floor(Math.random() * same.length)]}_${i}`, u.dimension, block.location);
+  u.sound("block.itemframe.place", center(block.location));
+  return u.shrink();
 }
 
 function boneMeal(u, block, target, at) {
@@ -354,6 +408,16 @@ function boneMeal(u, block, target, at) {
       return grown();
     }
     if (Math.random() < 0.45) growTree(u, block, kind); // Java: a sapling grows at 45 % of the tries
+    return grown();
+  }
+  if (/^(red|brown)_mushroom$/.test(target)) {
+    if (Math.random() < 0.4) growMushroom(block); // Java: 40 %
+    return grown();
+  }
+  if (/^(crimson|warped)_fungus$/.test(target)) {
+    const kind = target.split("_")[0];
+    if (blockAt(u.dimension, add(block.location, OFFSETS[0]))?.typeId !== `minecraft:${kind}_nylium`) return false;
+    if (Math.random() < 0.4) growFungus(block, kind);
     return grown();
   }
   if (target === "moss_block" && above(block)?.isAir) {
@@ -430,8 +494,34 @@ const THROWN = { snowball: ["snowball", 1.5], egg: ["egg", 1.5], blue_egg: ["egg
   wind_charge: ["wind_charge_projectile", 1.5] };
 const FISH = { cod_bucket: "cod", salmon_bucket: "salmon", pufferfish_bucket: "pufferfish", tropical_fish_bucket: "tropicalfish", axolotl_bucket: "axolotl", tadpole_bucket: "tadpole" };
 
+/** Things the game does not let a script make directly. @returns the entity */
+function fromStructure(u, name, eye) {
+  const at = { x: Math.floor(eye.x), y: Math.floor(eye.y), z: Math.floor(eye.z) };
+  const kind = `minecraft:${name.replace(/_\d+$/, "")}`;
+  const box = { type: kind, location: at, volume: { x: 1, y: 1, z: 1 } };
+  const before = new Set(u.dimension.getEntities(box).map((e) => e.id));
+  world.structureManager.place(`${NS}:${name}`, u.dimension, at);
+  const entity = u.dimension.getEntities(box).find((e) => !before.has(e.id));
+  entity?.teleport(eye);
+  return entity;
+}
+
 function useItem(u, eye, look) {
   const id = u.id;
+  if (/^(ender_pearl|(splash|lingering)_potion)$/.test(id)) {
+    const effect = u.stack.getComponent("minecraft:potion")?.potionEffectType.id;
+    const kind = id === "ender_pearl" ? "" : `_${Potions.getAllEffectTypes().findIndex((t) => t.id === effect)}`;
+    const entity = fromStructure(u, id + kind, eye);
+    if (!entity) return false;
+    // Java: a pearl flies at 1.5; a potion at 0.5, thrown 20 degrees higher than the eyes look
+    const flat = Math.hypot(look.x, look.z);
+    const up = kind ? Math.atan2(look.y, flat) + Math.PI / 9 : 0;
+    const v = kind ? { x: flat ? look.x / flat * Math.cos(up) : 0, y: flat ? Math.sin(up) : look.y, z: flat ? look.z / flat * Math.cos(up) : 0 } : look;
+    const speed = kind ? 0.5 : 1.5;
+    entity.getComponent("minecraft:projectile").shoot({ x: v.x * speed, y: v.y * speed, z: v.z * speed });
+    u.sound("random.bow", eye);
+    return u.shrink();
+  }
   const thrown = THROWN[id];
   if (thrown) {
     const entity = u.dimension.spawnEntity(`minecraft:${thrown[0]}`, eye);

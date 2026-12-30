@@ -1,8 +1,9 @@
 // Redstone input, output and comparator support.
 import { BlockPermutation } from "@minecraft/server";
 import { NS, FACES, OFFSETS, EMITTER, ROUTER, add, blockAt, inventoryOf } from "./common.js";
-import { lookStates } from "./camo.js";
+import { lookStates, simpleLook } from "./camo.js";
 import { EMISSIONS } from "./generated.js";
+import { isFullCube } from "./vanilla.js";
 
 const CARDINAL = "minecraft:cardinal_direction";
 const ALL = 63;
@@ -70,8 +71,8 @@ function wireLinks(wire, i) {
   }
   if (id === "minecraft:observer") return side.permutation.getState("minecraft:facing_direction") === FACES[i];
   const isWire = (dy) => blockAt(wire.dimension, { ...at, y: at.y + dy })?.typeId === "minecraft:redstone_wire";
-  if (side.isAir || !side.isSolid) return isWire(-1);
-  return isWire(1) && !blockAt(wire.dimension, { ...wire.location, y: wire.location.y + 1 })?.isSolid;
+  if (side.isAir || !isFullCube(id)) return isWire(-1);
+  return isWire(1) && !isFullCube(blockAt(wire.dimension, { ...wire.location, y: wire.location.y + 1 })?.typeId ?? "");
 }
 const SOURCES = new Set(["redstone_block", "redstone_torch", "unlit_redstone_torch", "lever", "target", "trapped_chest",
   "daylight_detector", "daylight_detector_inverted", "tripwire_hook", "sculk_sensor", "calibrated_sculk_sensor",
@@ -81,16 +82,20 @@ const SOURCE_NAME = /_(button|pressure_plate|lightning_rod)$/;
 // ------------------------------------------------------------------ comparator
 /**
  * The engine makes a comparator read 0 from an add-on's container, but it does read redstone power.
- * @returns the face a comparator reads this router from, or -1
+ * @returns {{face: number, strong: boolean}|undefined} the face a comparator reads this router from. strong: through a block,
+ * as Java's comparators do too.
  */
 export function findComparator(block) {
   for (const i of [2, 5, 3, 4]) {
     const n = blockAt(block.dimension, add(block.location, OFFSETS[i]));
-    // A comparator's direction is the side it reads from.
-    if (n?.typeId.endsWith("powered_comparator") && n.permutation.getState(CARDINAL) === faceTowards(i)) return i;
+    if (readsFrom(n, i)) return { face: i, strong: false };
+    if (n && isFullCube(n.typeId) && !/glass|ice$|leaves/.test(n.typeId) && readsFrom(blockAt(block.dimension, add(n.location, OFFSETS[i])), i)) return { face: i, strong: true };
   }
-  return -1;
+  return undefined;
 }
+
+/** A comparator's direction is the side it reads from. */
+const readsFrom = (n, i) => n?.typeId.endsWith("powered_comparator") && n.permutation.getState(CARDINAL) === faceTowards(i);
 
 /** Java: ItemHandlerHelper.calcRedstoneFromInventory for the one buffer slot */
 export function bufferSignal(block) {
@@ -161,7 +166,7 @@ function emissionState(permutation) {
 export function routerPermutation({ facing, emitter, active, signals, look }) {
   const camo = look === undefined ? -1 : camoEmission(signals);
   if (camo >= 0) {
-    const { part, states } = lookStates(look);
+    const { part, states } = lookStates(camo > 1 ? simpleLook(look) : look);
     return BlockPermutation.resolve(`${ROUTER}_camo${emitter ? "_emitter" : ""}_${part}`, emitter ? { ...states, [`${NS}:emit`]: camo } : states);
   }
   const states = { [CARDINAL]: facing, [`${NS}:active`]: active };

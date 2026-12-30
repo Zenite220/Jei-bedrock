@@ -612,7 +612,7 @@ def control_texts(t, lang):
     out[f"item.{MODID}:manual"] = t[f"{MODID}.patchouli.book.name"]
     out[f"{item}configure"] = t[f"{MODID}.port.configure"]
     out[f"tile.{MODID}:modular_router_emitter.name"] = out[f"item.{MODID}:modular_router_configured"] = router
-    for i in range(5):  # see tools/build_looks.py
+    for i in range(13):  # see tools/build_looks.py
         out[f"tile.{MODID}:modular_router_camo_{i}.name"] = out[f"tile.{MODID}:modular_router_camo_emitter_{i}.name"] = router
         out[f"tile.{MODID}:template_frame_{i}.name"] = t[f"tile.{MODID}:template_frame.name"]
     label = f"{MODID}.guiText.label."

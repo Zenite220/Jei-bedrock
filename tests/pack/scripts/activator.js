@@ -104,4 +104,30 @@ runTests([
     const hand = await use(undefined, hit, mob("cow"));
     t.eq("bare hand: 1", near(hand, "cow")[0]?.getComponent("minecraft:health").currentValue, 9);
   }),
+  test("additions", async (t) => {
+    const egg = await use(undefined, {}, ahead("dragon_egg"));
+    t.eq("the dragon egg teleports", egg.block, "air");
+    t.eq("candle put out", (await use(undefined, {}, ahead("candle", { lit: true }))).state("lit"), false);
+    const frame = await use("frame", {}, (x, z) => set(x, z - 2, "stone"));
+    t.eq("frame on the block ahead", [frame.held, frame.block, frame.state("facing_direction")], [undefined, "frame", 3]);
+    t.eq("slab becomes double", (await use("oak_slab", {}, ahead("oak_slab", { "minecraft:vertical_half": "top" }))).block, "oak_double_slab");
+    t.eq("bone meal on moss", (await use(stack("bone_meal", 2), {}, ahead("moss_block"))).held, "bone_mealx1");
+    t.eq("lilac drops itself", (await use(stack("bone_meal", 2), {}, ahead("lilac"))).items, { lilac: 1 });
+    // sixteen meals: a one in 14000 chance that none works
+    const tree = await use(stack("bone_meal", 16), {}, (x, z) => { set(x, z - 1, "dirt", undefined, Y - 1); set(x, z - 1, "oak_sapling"); });
+    for (let i = 0; i < 16 && at(tree.x, tree.z - 1).typeId === "minecraft:oak_sapling"; i++) await wait(20);
+    t.eq("a tree grows", at(tree.x, tree.z - 1).typeId, "minecraft:oak_log");
+  }),
+  test("breeding", async (t) => {
+    const pair = async (type, food) => {
+      const r = await use(stack(food, 5), { ...entity, entityMode: "round_robin" }, (x, z) => { for (const dx of [0.3, 0.7]) { const e = D.spawnEntity(`minecraft:${type}`, { x: x + dx, y: Y, z: z - 1.5 }, type === "sniffer" ? { spawnEvent: "minecraft:spawn_adult" } : {}); if (e.hasComponent("minecraft:is_baby")) e.triggerEvent("minecraft:ageable_grow_up"); e.addEffect("slowness", 400, { amplifier: 10 }); } });
+      await wait(45);
+      const out = [inv(at(r.x, r.z)).getItem(0)?.amount, D.getEntities({ type: "minecraft:item", ...r.box }).map((e) => e.getComponent("minecraft:item").itemStack.typeId.slice(10))];
+      near(r, type).forEach((e) => e.remove());
+      return out;
+    };
+    const [turtle, sniffer] = await Promise.all([pair("turtle", "seagrass"), pair("sniffer", "torchflower_seeds")]);
+    t.eq("two turtles take one each", turtle[0], 3);
+    t.eq("two sniffers, one egg", sniffer, [3, ["sniffer_egg"]]);
+  }),
 ], () => { D.runCommand("difficulty normal"); D.runCommand("gamerule domobloot false"); });

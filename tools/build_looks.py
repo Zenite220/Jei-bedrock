@@ -49,6 +49,12 @@ STRENGTH = [(p, h, r) for p, h, r in (
     (r"bookshelf|amethyst", 1.5, 1.5), (r"piston", 1.5, 1.5), (r"blue_ice", 2.8, 2.8), (r"bee_nest", .3, .3), (r"beehive|composter", .6, .6), (r"shulker_box", 2, 2))]
 
 
+# Boxes of (origin, size), the same as COLLISION in build_bp.py. Stairs are high in the north.
+SHAPES = {"slab": [((-8, 0, -8), (16, 8, 16))], "slab_top": [((-8, 8, -8), (16, 8, 16))],
+          "stairs": [((-8, 0, -8), (16, 8, 16)), ((-8, 8, -8), (16, 8, 8))],
+          "stairs_top": [((-8, 8, -8), (16, 8, 16)), ((-8, 0, -8), (16, 8, 8))]}
+
+
 def load(path):
     return json.loads(re.sub(r"^\s*//.*$", "", path.read_text(encoding="utf-8"), flags=re.M))
 
@@ -125,6 +131,26 @@ def main():
         else:
             add(block, "", {f: texture(keys[f]) for f in FACES}, **more)
 
+    # Slabs and stairs. "north" is where a stair's high side is, as Java's "facing".
+    for block in (repo / "port_data/partial_blocks.txt").read_text().split():
+        t = blocks[block]["textures"]
+        t = {"up": t, "down": t, "side": t} if isinstance(t, str) else t
+        side = t.get("side") or t.get("west")
+        faces = {f: texture(t.get(f, side)) for f in FACES}
+        for pattern, hardness, resistance in STRENGTH:
+            if re.search(pattern, re.sub(r"_(slab|stairs)$", "", block)):
+                break
+        else:
+            hardness, resistance = (.8, .8) if "wool" in block else (1.8, 1.8) if "concrete" in block else (2, 3) if blocks[block].get("sound") in ("wood", "bamboo_wood", "cherry_wood", "nether_wood") else (1.5, 6)
+        more = {"strength": [hardness, resistance]}
+        if block.endswith("slab"):
+            add(block, "bottom", faces, shape="slab", **more)
+            add(block, "top", faces, shape="slab_top", **more)
+        else:
+            for facing, turn in (("north", 0), ("west", 90), ("south", 180), ("east", 270)):
+                for end in ("", "_top"):
+                    add(block, facing + end, faces, shape="stairs" + end, **({"turn": turn} if turn else {}), **more)
+
     # What a template block shows for an item without a look of its own. Java shows its empty frame there too.
     add("frame", "", {f: "modularrouters:template_frame" for f in FACES}, render="alpha_test", strength=[0, 0])
     looks.sort(key=lambda x: (x["block"], x["state"]))
@@ -139,8 +165,21 @@ def main():
         return {"description": {"identifier": f"geometry.modularrouters.look_{axis}", "texture_width": 16, "texture_height": 16,
                                 "visible_bounds_width": 2, "visible_bounds_height": 2.5, "visible_bounds_offset": [0, 0.75, 0]},
                 "bones": [{"name": "block", "pivot": [0, 0, 0], "cubes": [{"origin": [-8, 0, -8], "size": [16, 16, 16], "uv": uv}]}]}
+    def shape(name, boxes):
+        cubes = []
+        for (x, y, z), (w, h, d) in boxes:
+            # Every face shows the part of the texture that lies there, as on the game's own blocks.
+            v = 16 - y - h
+            uv = {"north": ([8 - x - w, v], [w, h]), "south": ([x + 8, v], [w, h]), "west": ([z + 8, v], [d, h]), "east": ([8 - z - d, v], [d, h]),
+                  "up": ([x + 8, z + 8], [w, d]), "down": ([x + 8, 8 - z - d], [w, d])}
+            cubes.append({"origin": [x, y, z], "size": [w, h, d], "uv": {f: {"uv": a, "uv_size": b} for f, (a, b) in uv.items()}})
+        g = geometry("x", ())
+        g["description"]["identifier"] = f"geometry.modularrouters.look_{name}"
+        g["bones"][0]["cubes"] = cubes
+        return g
+    shapes = [shape(n, b) for n, b in SHAPES.items()]
     (repo / "RP/models/blocks/modularrouters/looks.geo.json").write_text(json.dumps(
-        {"format_version": "1.21.0", "minecraft:geometry": [geometry("x", ("north", "south", "up", "down")), geometry("z", ("east", "west"))]}, indent=2) + "\n")
+        {"format_version": "1.21.0", "minecraft:geometry": [geometry("x", ("north", "south", "up", "down")), geometry("z", ("east", "west")), *shapes]}, indent=2) + "\n")
     sounds = json.loads((repo / "RP/blocks.json").read_text())
     sounds = {k: v for k, v in sounds.items() if not re.search(r"_\d+$", k) and k != "modularrouters:template_frame"}
     for i in range((len(looks) + 127) // 128):  # 128: LOOKS_PER_BLOCK in build_bp.py

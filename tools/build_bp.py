@@ -15,7 +15,7 @@ from bp_recipes import PICKAXES, convert, variant  # noqa: E402
 
 NS = "modularrouters"
 FORMAT = "1.26.70"
-VERSION = [1, 0, 0]
+VERSION = [1, 1, 0]
 ENGINE = [1, 26, 70]
 ROUTER, EMITTER, CONFIGURED = f"{NS}:modular_router", f"{NS}:modular_router_emitter", f"{NS}:modular_router_configured"
 FACES = ["down", "up", "north", "south", "west", "east"]  # Java's Direction order, also Bedrock's
@@ -95,6 +95,10 @@ def block(identifier, art, rows=None):
                                                           "permutations": permutations}}
 
 
+BOX = lambda y, h, d=16: {"min": [0, y, 0], "max": [16, y + h, d]}
+COLLISION = {"slab": [BOX(0, 8)], "slab_top": [BOX(8, 8)], "stairs": [BOX(0, 8), BOX(8, 8, 8)], "stairs_top": [BOX(8, 8), BOX(0, 8, 8)]}
+
+
 def look_components(look):
     """What a block needs to look like another one."""
     faces, tint = look["faces"], look.get("tint", {})
@@ -104,7 +108,14 @@ def look_components(look):
     instances = {f: instance(f) for f in FACES}
     out = {"minecraft:geometry": {"identifier": f"geometry.{NS}.look_{look['axis']}"} if look.get("axis") else "minecraft:geometry.full_block",
            "minecraft:material_instances": {"*": instances["north"], **{f: i for f, i in instances.items() if i != instances["north"]}},
-           "minecraft:light_dampening": 0 if render != "opaque" else 15}
+           "minecraft:light_dampening": 0 if render != "opaque" or "shape" in look else 15}
+    if "shape" in look:
+        out["minecraft:geometry"] = {"identifier": f"geometry.{NS}.look_{look['shape']}"}
+        out["minecraft:collision_box"] = COLLISION[look["shape"]]
+        if look["shape"].startswith("slab"):
+            out["minecraft:selection_box"] = {"origin": [-8, COLLISION[look["shape"]][0]["min"][1], -8], "size": [16, 8, 16]}
+        if "turn" in look:
+            out["minecraft:transformation"] = {"rotation": [0, look["turn"], 0]}
     return out
 
 
@@ -141,7 +152,7 @@ def look_block(kind, part, looks):
                              for i, row in enumerate(CAMO_EMISSIONS) if i]
     components = {"minecraft:display_name": f"tile.{NS}:{'template_frame' if kind == 'frame' else 'modular_router'}.name",
                   "minecraft:movable": {"movement_type": "immovable"}, "minecraft:map_color": "#5A6E64",
-                  **look_components(looks[0]), **components}
+                  **look_components({k: v for k, v in looks[0].items() if k not in ("shape", "turn", "axis")}), **components}  # nothing that would leak into the other looks
     return f"{name}_{part}", {"format_version": FORMAT, "minecraft:block": {
         "description": {"identifier": f"{NS}:{name}_{part}", "states": states,
                         "menu_category": {"category": "none", "is_hidden_in_commands": True}},

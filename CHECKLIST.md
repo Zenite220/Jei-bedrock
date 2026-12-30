@@ -13,7 +13,7 @@ This file is updated by hand from here on.
 | 🟡 | Built and checked statically, but its look depends on the game engine and needs an in-game look | Works only partly like Java, or not tested, as noted |
 | ⬜ | Not done | Not possible on Bedrock |
 
-**State: 298 of 361 marks in the tables below are ✅ (82.5 %), 62 are 🟡 and 1 ⬜.** Before the last round of work it was 104 (28.8 %), 56 and 201.
+**State: 300 of 361 marks in the tables below are ✅ (83.1 %), 60 are 🟡 and 1 ⬜.** After Phase 2 it was 104 (28.8 %), 56 and 201.
 Of the 🟡, most are screens and effects that work but whose look nobody has seen.
 
 "Tested" means on Bedrock Dedicated Server 1.26.71, with test worlds, simulated players, and test players on real network
@@ -66,7 +66,7 @@ Each has an icon, a tinted GUI background and a screen variant. 🟡 is the scre
 | `flinger_module` | Flinger Module | speed 0–20, pitch ±90°, yaw ±60° | ✅ | 🟡 `flinger` | ✅ |
 | `fluid_module` | Fluid Module Mk1 | adjacent; tanks or world | ✅ | 🟡 `fluid` | ✅ alternative: buckets, world and cauldrons; other add-ons have no tanks to reach |
 | `fluid_module_2` | Fluid Module Mk2 | 12–24 | ✅ | 🟡 `fluid` | ✅ alternative: buckets, world and cauldrons; other add-ons have no tanks to reach |
-| `placer_module` | Placer Module | – | ✅ | 🟡 `basic` | 🟡 places blocks and plants; refuses beds, banners, hanging signs, frames, paintings, decorated pots |
+| `placer_module` | Placer Module | – | ✅ | 🟡 `basic` | ✅ except banners with a pattern and pots with sherds, which are refused so that nothing is lost |
 | `player_module` | Player Module | main, main without hotbar, armour, offhand or ender chest | ✅ | 🟡 `player` | ✅ |
 | `puller_module_1` | Puller Module Mk1 | adjacent | ✅ | 🟡 `basic` | ✅ |
 | `puller_module_2` | Puller Module Mk2 | 12–24 | ✅ | 🟡 `basic` | ✅ |
@@ -100,7 +100,7 @@ One slot per type.
 | ID | Name | Limit | Effect | Icon | Function |
 |---|---|---|---|---|---|
 | `blast_upgrade` | Blast Upgrade | 1 | explosion-proof | ✅ | ✅ |
-| `camouflage_upgrade` | Camouflage Upgrade | 1 | copies the look of a block | ✅ | 🟡 574 looks of full blocks; other shapes are refused; look not seen |
+| `camouflage_upgrade` | Camouflage Upgrade | 1 | copies the look of a block | ✅ | 🟡 1602 looks: full blocks, slabs and stairs; other shapes are refused; look not seen |
 | `energy_upgrade` | Energy Upgrade | 64 | +50,000 FE, +1,000 FE/t | ✅ | ✅ |
 | `fluid_upgrade` | Fluid Transfer Upgrade | 35 | +10 mB/t | ✅ | ✅ allowance; used by the fluid modules ✅ |
 | `muffler_upgrade` | Muffler Upgrade | 3 | 1 sounds, 2 particles, 3 animation | ✅ | ✅ sound and animation; particles ✅ |
@@ -218,7 +218,7 @@ Also: 1 loot table ✅, 54 recipe-unlock advancements (recipe `unlock` rules her
 
 | Sound | Played for | File, subtitle | Function |
 |---|---|---|---|
-| `error` | refused access, bad target or camouflage, bad regex | ✅ | ✅ refused access, others 🟡 built, not tested |
+| `error` | refused access, bad target or camouflage, bad regex | ✅ | ✅ refused access, others ✅ |
 | `success` | target set, filter merged, upgrade configured | ✅ (stereo mixed to mono, so it can be positioned) | ✅ |
 | `thud` | Flinger throw | ✅ | ✅ |
 

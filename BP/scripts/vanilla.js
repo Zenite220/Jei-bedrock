@@ -1,5 +1,5 @@
 // Facts about vanilla blocks and items that Java asks the game for and a Bedrock script cannot.
-import { BlockPermutation, BlockTypes, EnchantmentTypes, ItemStack, LiquidType, system } from "@minecraft/server";
+import { BlockPermutation, BlockTypes, EnchantmentTypes, ItemStack, LiquidType, system, world } from "@minecraft/server";
 import { CONFIGURED, NS, FACES, ROUTER, add, blockAt, faceIndex, inventoryOf, OFFSETS } from "./common.js";
 import { LOOKS } from "./data_looks.js";
 
@@ -103,8 +103,8 @@ const BLOCK_OF = {
   cake: "cake", flower_pot: "flower_pot", brewing_stand: "brewing_stand", cauldron: "cauldron", hopper: "hopper", campfire: "campfire",
   soul_campfire: "soul_campfire", oak_door: "wooden_door", cocoa_beans: "cocoa", wheat: "", beetroot: "", copper_chain: "copper_chain",
 };
-/** Things that cannot be placed without data a script cannot read (colour, pattern), or that hang from walls in ways Java leaves to the player. */
-const REFUSED = /(^|_)(bed|banner)$|hanging_sign$|^(frame|glow_frame|painting|decorated_pot)$/;
+/** No block items in Java, so its Placer refuses them too. The Activator can hang frames. */
+const REFUSED = /^(frame|glow_frame|painting)$/;
 const FARMLAND = words("wheat beetroot carrots potatoes melon_stem pumpkin_stem torchflower_crop pitcher_crop");
 const NEEDS_FLOOR = /rail$|^redstone_wire$|_repeater$|_comparator$|pressure_plate$|_door$|^standing_sign$|_standing_sign$|^flower_pot$|^cake$|^trip_wire$/;
 const SOIL = words(`dirt grass_block podzol mycelium coarse_dirt dirt_with_roots moss_block pale_moss_block mud muddy_mangrove_roots farmland`);
@@ -123,7 +123,8 @@ export function solidSide(block, face) {
   if (/stairs$/.test(id)) return face === (block.permutation.getState("upside_down_bit") ? "up" : "down");
   return id === "farmland" || (id === "hopper" && face === "up");
 }
-export const isFullCube = (id) => short(id) in LOOKS || id.startsWith(`${NS}:`) || /glass$|_log$|_wood$|leaves|shulker_box$|_ore$|concrete|terracotta|copper$|^minecraft:(chest|trapped_chest)$/.test(id) && !/chest|pane/.test(id);
+const isPartial = (id) => /(slab|stairs)$/.test(id) && !/double/.test(id);
+export const isFullCube = (id) => (short(id) in LOOKS && !isPartial(id)) || id.startsWith(`${NS}:`) || /glass$|_log$|_wood$|leaves|shulker_box$|_ore$|concrete|terracotta|copper$|^minecraft:(chest|trapped_chest)$/.test(id) && !/chest|pane/.test(id);
 
 function supported(id, block) {
   const below = blockAt(block.dimension, add(block.location, OFFSETS[0]));
@@ -155,6 +156,13 @@ function walls(block, facing) {
   return [facing, ...WALL_ORDER.filter((f) => f !== facing)].filter((f) => faceIndex(f) > 1 && solidSide(blockAt(block.dimension, add(block.location, OFFSETS[faceIndex(f)])), OPPOSITE[f]));
 }
 
+/** Java: BlockPlaceContext.getNearestLookingDirections: ahead, the floor, the sides, and last the router behind. @returns a face or undefined */
+function mount(block, facing) {
+  const look = faceIndex(facing) > 1 ? facing : "south";
+  const sides = WALL_ORDER.filter((f) => f !== look && f !== OPPOSITE[look]);
+  return [look, "down", ...sides, OPPOSITE[look]].find((f) => solidSide(blockAt(block.dimension, add(block.location, OFFSETS[faceIndex(f)])), OPPOSITE[f]));
+}
+
 const states = (permutation) => permutation.getAllStates();
 const with_ = (p, values) => Object.entries(values).reduce((q, [k, v]) => (k in states(q) ? q.withState(k, v) : q), p);
 
@@ -163,7 +171,7 @@ export function blockOf(typeId) {
   if (typeId === ROUTER || typeId === CONFIGURED) return ROUTER;
   if (!typeId.startsWith("minecraft:")) return BlockTypes.get(typeId) ? typeId : undefined;
   const id = short(typeId);
-  const block = BLOCK_OF[id] ?? (/_sign$/.test(id) && !/hanging/.test(id) ? id.replace(/_sign$/, "_standing_sign") : id);
+  const block = BLOCK_OF[id] ?? (id === "banner" ? "standing_banner" : /_sign$/.test(id) && !/hanging/.test(id) ? id.replace(/_sign$/, "_standing_sign") : id);
   if (!block || UNBREAKABLE.has(block) || REFUSED.test(id) || LIQUIDS.has(block)) return undefined;
   return BlockTypes.get(`minecraft:${block}`) ? `minecraft:${block}` : undefined;
 }
@@ -172,10 +180,22 @@ export function blockOf(typeId) {
  * Java: BlockItem.useOn with a fake player that looks from the router towards the new block.
  * @param {string} facing world direction from the router @returns {BlockPermutation|undefined} what was placed
  */
-export function placeItem(item, block, facing) {
+export function placeItem(item, block, facing, clicked = true) {
   const typeId = blockOf(item.typeId);
-  if (!typeId || !isReplaceable(block)) return undefined;
+  if (!typeId) return undefined;
+  const more = addTo(item, block, facing, clicked);
+  if (more) return more;
+  if (!isReplaceable(block)) return undefined;
   const id = short(typeId);
+  if (id === "bed" || id === "standing_banner") return placeColored(item, id, block, facing);
+  if (id === "decorated_pot" && !item.isStackableWith(new ItemStack(item.typeId))) return undefined; // its sherds cannot be read, and must not be lost
+  if (/hanging_sign$/.test(id)) return hangSign(typeId, block, facing);
+  if (/standing_sign$/.test(id)) {
+    const wall = mount(block, facing);
+    if (!wall) return undefined;
+    const other = `minecraft:${id === "standing_sign" ? "wall_sign" : id.replace("standing", "wall")}`;
+    if (wall !== "down" && BlockTypes.get(other)) return put(block, BlockPermutation.resolve(other, { facing_direction: faceIndex(OPPOSITE[wall]) }));
+  }
   if (!supported(id, block)) return undefined;
   const look = faceIndex(facing) > 1 ? facing : "south"; // Java's fake player looks south when pointed up or down
   let p = BlockPermutation.resolve(typeId);
@@ -191,10 +211,9 @@ export function placeItem(item, block, facing) {
   if ("minecraft:vertical_half" in has && facing === "down") p = p.withState("minecraft:vertical_half", "top");
   if ("ground_sign_direction" in has) p = p.withState("ground_sign_direction", { south: 8, west: 12, north: 0, east: 4 }[look]);
   if (TORCH.test(id) && "torch_facing_direction" in has) {
-    const wall = faceIndex(facing) > 1 ? walls(block, facing)[0] : undefined;
-    const floor = solidSide(blockAt(block.dimension, add(block.location, OFFSETS[0])), "up");
-    if (!wall && !floor) return undefined;
-    p = p.withState("torch_facing_direction", wall && !(facing === "down") ? wall : "top");
+    const at = mount(block, facing);
+    if (!at) return undefined;
+    p = p.withState("torch_facing_direction", at === "down" ? "top" : at);
   } else if (/_button$/.test(id) || id === "lever") {
     // Pushed against the block ahead, or standing on the floor.
     const at = [facing, "down", ...FACES].find((f) => solidSide(blockAt(block.dimension, add(block.location, OFFSETS[faceIndex(f)])), OPPOSITE[f]));
@@ -231,6 +250,91 @@ export function placeItem(item, block, facing) {
   if (to) for (let i = 0; i < Math.min(from.size, to.size); i++) to.setItem(i, from.getItem(i));
   return p;
 }
+function put(block, permutation) {
+  if (!block.isAir && !block.isLiquid) block.setType("minecraft:air");
+  block.setPermutation(permutation);
+  return permutation;
+}
+
+/** One more of the same in a block that holds several. Java: canBeReplaced of slabs, candles, snow and so on. */
+function addTo(item, block, face, clicked) {
+  const id = short(block.typeId);
+  if (block.typeId !== item.typeId) return undefined;
+  const p = block.permutation;
+  const has = states(p);
+  if (/slab$/.test(id) && !/double/.test(id)) {
+    const top = has["minecraft:vertical_half"] === "top";
+    if (clicked && !(top ? face !== "up" : face === "up")) return undefined;
+    const double = [id.replace(/slab$/, "double_slab"), id.replace(/cut_copper_slab$/, "double_cut_copper_slab")].find((d) => /double/.test(d) && BlockTypes.get(`minecraft:${d}`));
+    return double && put(block, BlockPermutation.resolve(`minecraft:${double}`));
+  }
+  const set = (next) => { block.setPermutation(next); return next; };
+  if (/candle$/.test(id)) return has.candles < 3 ? set(p.withState("candles", has.candles + 1)) : undefined;
+  if (id === "sea_pickle") return has.cluster_count < 3 ? set(p.withState("cluster_count", has.cluster_count + 1)) : undefined;
+  if (id === "turtle_egg") {
+    const next = EGGS[EGGS.indexOf(has.turtle_egg_count) + 1];
+    return next && set(p.withState("turtle_egg_count", next));
+  }
+  if (id === "snow_layer") return has.height < 7 && (!clicked || face === "up") ? set(p.withState("height", has.height + 1)) : undefined;
+  if (/^(pink_petals|wildflowers|leaf_litter)$/.test(id)) return has.growth < 3 ? set(p.withState("growth", has.growth + 1)) : undefined;
+  return undefined;
+}
+const EGGS = ["one_egg", "two_egg", "three_egg", "four_egg"];
+
+/** Beds and banners. Their colour is block data, so they come from structures made by tools/build_structures.py. */
+function placeColored(item, id, block, facing) {
+  const color = /^item\.(?:bed|banner)\.(\w+)\.name$/.exec(item.localizationKey)?.[1];
+  if (!color) return undefined;
+  const { dimension, location } = block;
+  const look = faceIndex(facing) > 1 ? facing : "south";
+  const place = (name, at, rotation) => world.structureManager.place(`${NS}:${name}`, dimension, at, { rotation });
+  if (id === "bed") {
+    const head = blockAt(dimension, add(location, OFFSETS[faceIndex(look)]));
+    if (!head || !isReplaceable(head)) return undefined;
+    const l = head.location;
+    place(`bed_${color}`, { x: Math.min(l.x, location.x), y: l.y, z: Math.min(l.z, location.z) }, TURN[look]);
+    return block.permutation;
+  }
+  if (!plainBanners(color, block).some((plain) => plain.isStackableWith(item))) return undefined; // its pattern cannot be read, and must not be lost
+  const at = mount(block, facing);
+  if (!at) return undefined;
+  if (at === "down") place(`standing_banner_${color}`, location, TURN[OPPOSITE[look]]);
+  else place(`wall_banner_${color}`, location, TURN[OPPOSITE[at]]);
+  return block.permutation;
+}
+/** The structures look south. */
+const TURN = { south: "None", west: "Rotate90", north: "Rotate180", east: "Rotate270" };
+const banners = new Map();
+/** Plain banners of a colour. The game does not stack ones from a chest, a recipe and a broken banner, so there are several. */
+function plainBanners(color, block) {
+  if (!banners.has(color)) {
+    const before = block.permutation;
+    const place = (name) => world.structureManager.place(`${NS}:${name}_${color}`, block.dimension, block.location);
+    place("plain_banner"); // a barrel with two, there only until the next line but one
+    const box = inventoryOf(block);
+    const plain = [box.getItem(0), box.getItem(1)];
+    box.clearAll();
+    place("standing_banner");
+    plain.push(block.getItemStack(1, false), block.getItemStack(1, true));
+    block.setPermutation(before);
+    banners.set(color, plain.filter(Boolean));
+  }
+  return banners.get(color);
+}
+
+/** Java: WallHangingSignBlock hangs from a side of the router or the block ahead, so its text faces a quarter turn away. */
+function hangSign(typeId, block, facing) {
+  const beside = (f) => solidSide(blockAt(block.dimension, add(block.location, OFFSETS[faceIndex(f)])), OPPOSITE[f]);
+  const sides = faceIndex(facing) > 1 ? [QUARTERS[(QUARTERS.indexOf(facing) + 1) % 4]] : ["north", "west"];
+  for (const f of sides) {
+    const next = QUARTERS[(QUARTERS.indexOf(f) + 1) % 4];
+    if (beside(next) || beside(OPPOSITE[next])) return put(block, BlockPermutation.resolve(typeId, { hanging: false, facing_direction: faceIndex(f) }));
+  }
+  if (!beside("up")) return undefined;
+  const look = faceIndex(facing) > 1 ? facing : "south";
+  return put(block, BlockPermutation.resolve(typeId, { hanging: true, attached_bit: false, ground_sign_direction: { south: 8, west: 12, north: 0, east: 4 }[look] }));
+}
+
 /** Bedrock doors store the direction their closed panel faces, a quarter turn from Java's. */
 const DOOR = { north: "east", east: "south", south: "west", west: "north" };
 const ANVIL = { north: "west", east: "north", south: "east", west: "south" };

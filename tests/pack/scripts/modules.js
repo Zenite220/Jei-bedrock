@@ -382,6 +382,65 @@ runTests([
     router(b).invalidate();
     await wait(RUN);
     t.eq("back to normal", [at(x, z).typeId, router(at(x, z)).facing], [`${MR}modular_router_emitter`, "north"]);
-    t.eq("slabs and chests are refused", ["stone_block_slab", "chest", "glass_pane", "dirt"].map((id) => Boolean(camouflageFrom(BlockPermutation.resolve(`minecraft:${id === "stone_block_slab" ? "smooth_stone_slab" : id}`)))), [false, false, false, true]);
+    t.eq("chests and panes are refused", ["chest", "glass_pane", "dirt", "oak_slab", "oak_stairs"].map((id) => Boolean(camouflageFrom(BlockPermutation.resolve(`minecraft:${id}`)))), [false, false, true, true, true]);
+  }),
+  test("camouflage shapes", async (t, x, z) => {
+    const { camouflageFrom, lookStates } = await import("../camo.js");
+    const { LOOKS } = await import("../data_looks.js");
+    const cases = [["oak_slab", { "minecraft:vertical_half": "bottom" }], ["oak_slab", { "minecraft:vertical_half": "top" }], ...[0, 1, 2, 3].map((w) => ["oak_stairs", { weirdo_direction: w }]), ["cut_copper_stairs", { weirdo_direction: 2, upside_down_bit: true }]];
+    // where a stick comes to rest on the game's block and on ours
+    const got = await Promise.all(cases.map(async ([id, states], n) => Promise.all([0, 1].map(async (mine) => {
+      let p = BlockPermutation.resolve(`minecraft:${id}`, states);
+      if (mine) { const c = camouflageFrom(p); const l = lookStates(LOOKS[c.block][c.state]); p = BlockPermutation.resolve(`${MR}template_frame_${l.part}`, l.states); }
+      const [bx, bz] = [x - 3 + (n % 4) * 3, z - 3 + Math.floor(n / 4) * 6 + mine * 3];
+      at(bx, bz).setPermutation(p);
+      const heights = [];
+      for (const [dx, dz] of [[0.2, 0.5], [0.8, 0.5], [0.5, 0.2], [0.5, 0.8]]) {
+        const e = D.spawnItem(stack("stick"), { x: bx + dx, y: Y + 1.4, z: bz + dz });
+        e.clearVelocity();
+        await wait(22);
+        heights.push(Math.round((e.location.y - Y) * 10));
+        e.remove();
+      }
+      return heights.join(" ");
+    }))));
+    t.eq("same collision as the game's blocks", got.map(([, m]) => m), got.map(([v]) => v));
+  }),
+  test("placer2", async (t, x0, z) => {
+    const x = x0 + 3;
+    const dyed = (id, data, i) => { const c = set(x + 8, z + 8, "chest"); D.runCommand(`replaceitem block ${x + 8} ${Y} ${z + 8} slot.container ${i} ${id} 2 ${data}`); return inv(c).getItem(i) ?? inv(c).getItem(i); };
+    set(x + 8, z + 8, "chest"); await wait(2);
+    const put = async (dx, dz, item, before, facing = "front", states) => {
+      const target = facing === "up" ? [x + dx, z + dz, Y + 1] : [x + dx, z + dz - 1, Y];
+      if (before) set(target[0], target[1], before, states, target[2]);
+      const r = await place(x + dx, z + dz, typeof item === "string" ? stack(item, 1) : item, [mod("placer_module", { facing })]);
+      await wait(RUN);
+      const b = at(...target);
+      return [r.buffer ?? null, b.typeId.slice(10), b.permutation, b.getItemStack(1, true)?.localizationKey];
+    };
+    const bed = await put(-3, 0, dyed("bed", 14, 0));
+    t.eq("red bed, head away from the router", [bed[1], bed[3], bed[2].getState("direction"), bed[2].getState("head_piece_bit"), at(x - 3, z - 2).permutation.getState("head_piece_bit"), at(x - 3, z - 2).getItemStack(1, true)?.localizationKey],
+      ["bed", "item.bed.red.name", 2, false, true, "item.bed.red.name"]);
+    set(x, z - 2, "stone");
+    t.eq("no room for a bed", (await put(0, 0, dyed("bed", 3, 1))).slice(0, 2), ["bedx1", "air"]);
+    const flag = await put(3, 0, dyed("banner", 10, 2));
+    t.eq("lime banner on the floor", [flag[1], flag[3], flag[2].getState("ground_sign_direction")], ["standing_banner", "item.banner.lime.name", 0]);
+    set(x + 6, z - 2, "stone");
+    const wall = await put(6, 0, dyed("banner", 1, 3));
+    t.eq("red banner on the wall", [wall[1], wall[3], wall[2].getState("facing_direction")], ["wall_banner", "item.banner.red.name", 3]);
+    set(x - 3, z + 4, "stone");
+    const sign = await put(-3, 6, "oak_sign");
+    t.eq("sign on the wall", [sign[1], sign[2].getState("facing_direction")], ["wall_sign", 3]);
+    t.eq("hanging sign", (await put(0, 6, "oak_hanging_sign")).slice(0, 2), [null, "oak_hanging_sign"]);
+    t.eq("pot", (await put(3, 6, "decorated_pot")).slice(0, 2), [null, "decorated_pot"]);
+    t.eq("frames are no blocks, as in Java", (await put(6, 6, "frame")).slice(0, 2), ["framex1", "air"]);
+    const more = [];
+    for (const [item, before, facing, states] of [["oak_slab", "oak_slab", "up"], ["oak_slab", "oak_slab", "front"], ["oak_slab", "oak_slab", "front", { "minecraft:vertical_half": "top" }], ["cut_copper_slab", "cut_copper_slab", "up"], ["candle", "candle", "front"], ["snow_layer", "snow_layer", "up"], ["turtle_egg", "turtle_egg", "front"], ["sea_pickle", "sea_pickle", "front", { cluster_count: 3 }]]) {
+      const r = await put(more.length % 4 * 3 - 3, 11, item, before, facing, states);
+      const s = r[2];
+      more.push([r[0], r[1], s.getState("candles") ?? s.getState("height") ?? s.getState("cluster_count") ?? s.getState("turtle_egg_count") ?? ""].join(" "));
+      for (const [a, b] of [[Y, 0], [Y, -1], [Y + 1, 0]]) at(x + (more.length - 1) % 4 * 3 - 3, z + 11 + b, a).setType("minecraft:air");
+    }
+    t.eq("one more of the same", more, [" oak_double_slab ", "oak_slabx1 oak_slab ", " oak_double_slab ", " double_cut_copper_slab ", " candle 1", " snow_layer 1", " turtle_egg two_egg", "sea_picklex1 sea_pickle 3"]);
   }),
 ]);

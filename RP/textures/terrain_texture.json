@@ -205,6 +205,9 @@
     "modularrouters:look/piston_side": {
       "textures": "textures/blocks/piston_side"
     },
+    "modularrouters:look/prismarine_rough": {
+      "textures": "textures/blocks/prismarine_rough"
+    },
     "modularrouters:look/pumpkin_face_off": {
       "textures": "textures/blocks/pumpkin_face_off"
     },
@@ -217,6 +220,15 @@
     "modularrouters:look/red_poplar_leaves": {
       "textures": "textures/blocks/red_poplar_leaves"
     },
+    "modularrouters:look/red_sandstone_bottom": {
+      "textures": "textures/blocks/red_sandstone_bottom"
+    },
+    "modularrouters:look/red_sandstone_normal": {
+      "textures": "textures/blocks/red_sandstone_normal"
+    },
+    "modularrouters:look/red_sandstone_top": {
+      "textures": "textures/blocks/red_sandstone_top"
+    },
     "modularrouters:look/respawn_anchor_bottom": {
       "textures": "textures/blocks/respawn_anchor_bottom"
     },
@@ -225,6 +237,15 @@
     },
     "modularrouters:look/respawn_anchor_top_off": {
       "textures": "textures/blocks/respawn_anchor_top_off"
+    },
+    "modularrouters:look/sandstone_bottom": {
+      "textures": "textures/blocks/sandstone_bottom"
+    },
+    "modularrouters:look/sandstone_normal": {
+      "textures": "textures/blocks/sandstone_normal"
+    },
+    "modularrouters:look/sandstone_top": {
+      "textures": "textures/blocks/sandstone_top"
     },
     "modularrouters:look/sculk_catalyst_bottom": {
       "textures": "textures/blocks/sculk_catalyst_bottom"
@@ -243,6 +264,12 @@
     },
     "modularrouters:look/smoker_top": {
       "textures": "textures/blocks/smoker_top"
+    },
+    "modularrouters:look/stone": {
+      "textures": "textures/blocks/stone"
+    },
+    "modularrouters:look/stonebrick": {
+      "textures": "textures/blocks/stonebrick"
     },
     "modularrouters:look/suspicious_gravel_0": {
       "textures": "textures/blocks/suspicious_gravel_0"

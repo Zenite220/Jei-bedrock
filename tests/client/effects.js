@@ -79,6 +79,17 @@ async function main () {
       }
       await text('vacuumParticles', true)
     },
+    async errors () {
+      const at = await setup('errors', 'void_module')
+      await s.ask('place', { x: at.x + 1, z: at.z, ...chest })
+      const errorOf = async (what, act) => { await sleep(300); for (const k in seen) seen[k] = {}; await act(); await sleep(400); ok(`${what} ${JSON.stringify(seen.sound)}`, seen.sound['modularrouters.error'] === 1) }
+      const onChest = async () => { a.sneak(true); await sleep(150); a.use(at.x + 1, Y, at.z); await sleep(300); a.sneak(false) }
+      a.select(0)
+      await s.ask('hold', { name: 'Ana', kind: 'distributor_module', targets: 8 }); await errorOf('a ninth target', onChest)
+      await s.ask('give', { name: 'Ana', clear: true, slots: { 0: ['modularrouters:camouflage_upgrade'] } }); await errorOf('a chest as camouflage', onChest)
+      await s.ask('give', { name: 'Ana', clear: true, slots: { 0: ['modularrouters:regex_filter'] } }); await sleep(200)
+      a.useAir(); await a.nextForm(); await a.click('regex'); await a.click('('); await errorOf('a bad expression', () => a.click('add')); await a.click(undefined)
+    },
     async player () {
       const at = await setup('player', 'void_module')
       await s.ask('place', { x: at.x + 1, z: at.z, ...chest })

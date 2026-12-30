@@ -11,7 +11,9 @@ const COLORS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "p
   "green", "red", "black"];
 const CROPS = { wheat: ["growth", 7], beetroot: ["growth", 7], carrots: ["growth", 7], potatoes: ["growth", 7], melon_stem: ["growth", 7],
   pumpkin_stem: ["growth", 7], sweet_berry_bush: ["growth", 3], cocoa: ["age", 2], torchflower_crop: ["growth", 7], pitcher_crop: ["growth", 7] };
-const TREES = { oak: "oak", spruce: "spruce", birch: "birch", jungle: "jungle", acacia: "savanna", cherry: "cherry" };
+const TREES = { oak: "oak", spruce: "spruce", birch: "birch", jungle: "jungle", acacia: "savanna", cherry: "cherry", mangrove_propagule: "mangrove", azalea: "azalea", flowering_azalea: "azalea" };
+/** Four saplings in a square make a big tree; dark and pale oak grow only like this. */
+const BIG_TREES = { spruce: "mega_spruce", jungle: "mega_jungle", dark_oak: "roofed", pale_oak: "pale_oak" };
 
 /** One use. `stack` is what the fake player holds; what it holds afterwards goes back into the router. */
 class Use {
@@ -175,9 +177,36 @@ function useBlock(u, block) {
     u.sound("block.end_portal_frame.fill", at);
     return u.shrink();
   }
+  if (id === "bell") {
+    u.sound("block.bell.hit", at);
+    return true;
+  }
+  if (id === "noteblock") {
+    if (!above(block)?.isAir) return false;
+    u.sound("note.harp", at);
+    return true;
+  }
+  if (id === "dragon_egg") return teleportEgg(u, block);
+  if (/candle(_cake)?$/.test(id) && !u.stack && state(block, "lit")) {
+    set(block, { lit: false });
+    return true;
+  }
   if (/candle$/.test(id) && u.stack?.typeId === block.typeId && state(block, "candles") < 3) {
     set(block, { candles: state(block, "candles") + 1 });
     return u.shrink();
+  }
+  return false;
+}
+
+/** Java: DragonEggBlock.teleport */
+function teleportEgg(u, block) {
+  const near = (n) => Math.floor(Math.random() * n) - Math.floor(Math.random() * n);
+  for (let i = 0; i < 200; i++) {
+    const to = blockAt(u.dimension, add(block.location, { x: near(16), y: near(8), z: near(16) }));
+    if (!to?.isAir) continue;
+    to.setPermutation(block.permutation);
+    block.setType("minecraft:air");
+    return true;
   }
   return false;
 }
@@ -280,6 +309,11 @@ function useItemOnBlock(u, block, face) {
     u.dimension.spawnEntity("minecraft:armor_stand", { ...center(beside.location), y: beside.location.y });
     return u.shrink();
   }
+  if (/^(frame|glow_frame)$/.test(id) && beside?.isAir && isFullCube(block.typeId)) {
+    beside.setPermutation(BlockPermutation.resolve(`minecraft:${id}`, { facing_direction: faceIndex(face) }));
+    u.sound("block.itemframe.place", at);
+    return u.shrink();
+  }
   if (id === "end_crystal" && /^(obsidian|bedrock)$/.test(target) && above(block)?.isAir) {
     u.dimension.spawnEntity("minecraft:ender_crystal", { ...at, y: at.y + 0.5 });
     return u.shrink();
@@ -289,8 +323,10 @@ function useItemOnBlock(u, block, face) {
     return u.shrink();
   }
   // Blocks and seeds go on the clicked face.
-  if (beside && u.stack && placeItem(withAmount(u.stack, 1), beside, opposite[face])) {
-    u.sound("use.stone", center(beside.location));
+  const place = (at, facing, clicked) => at && placeItem(withAmount(u.stack, 1), at, facing, clicked);
+  // Java: a slab, candle and the like first takes one more of the same.
+  if ((u.stack.typeId === block.typeId && place(block, face, true)) || place(beside, opposite[face], beside === block)) {
+    u.sound("use.stone", at);
     return u.shrink();
   }
   return false;
@@ -310,17 +346,44 @@ function boneMeal(u, block, target, at) {
     set(block, { [name]: Math.min(max, now + (max === 7 ? 2 + Math.floor(Math.random() * 4) : 1)) });
     return grown();
   }
-  if (/_sapling$/.test(target)) {
-    const tree = TREES[target.slice(0, -8)];
-    if (!tree || Math.random() >= 0.45) return grown(); // Java: a sapling grows at 45 % of the tries
-    const before = block.permutation;
-    block.setType("minecraft:air");
-    try {
-      if (u.dimension.placeFeature(`minecraft:${tree}_tree_feature`, block.location, false)) return grown();
-    } catch {
-      // this version has no such feature
+  if (/_sapling$|^(mangrove_propagule|azalea|flowering_azalea)$/.test(target)) {
+    const kind = target.replace(/_sapling$/, "");
+    if (state(block, "hanging")) {
+      if (state(block, "propagule_stage") >= 4) return false;
+      set(block, { propagule_stage: state(block, "propagule_stage") + 1 });
+      return grown();
     }
-    block.setPermutation(before);
+    if (Math.random() < 0.45) growTree(u, block, kind); // Java: a sapling grows at 45 % of the tries
+    return grown();
+  }
+  if (target === "moss_block" && above(block)?.isAir) {
+    u.dimension.placeFeature("minecraft:moss_patch_bonemeal_feature", above(block).location, false);
+    return grown();
+  }
+  if (target === "cave_vines") {
+    block.setPermutation(BlockPermutation.resolve("minecraft:cave_vines_body_with_berries", { growing_plant_age: state(block, "growing_plant_age") }));
+    return grown();
+  }
+  if (/^(sunflower|lilac|rose_bush|peony)$/.test(target)) {
+    u.drop(new ItemStack(`minecraft:${target}`), at);
+    return grown();
+  }
+  if (target === "pink_petals" || target === "wildflowers") {
+    if (state(block, "growth") < 3) set(block, { growth: state(block, "growth") + 1 });
+    else u.drop(new ItemStack(`minecraft:${target}`), at);
+    return grown();
+  }
+  if (target === "sea_pickle" && !state(block, "dead_bit") && state(block, "cluster_count") < 3) {
+    set(block, { cluster_count: 3 });
+    return grown();
+  }
+  if (target === "kelp" || /^bamboo(_sapling)?$/.test(target)) {
+    let top = block;
+    while (above(top)?.typeId === block.typeId) top = above(top);
+    const next = above(top);
+    if (target === "kelp" ? next?.typeId !== "minecraft:water" : !next?.isAir) return false;
+    next.setPermutation(target === "bamboo_sapling" ? BlockPermutation.resolve("minecraft:bamboo") : top.permutation);
+    if (target === "bamboo_sapling") block.setType("minecraft:bamboo");
     return grown();
   }
   if (target === "grass_block" && above(block)?.isAir) {
@@ -339,6 +402,27 @@ function boneMeal(u, block, target, at) {
     return grown();
   }
   return false;
+}
+
+/** Java: TreeGrower.growTree */
+function growTree(u, block, kind) {
+  const { x, y, z } = block.location;
+  const put = (squares, feature) => {
+    const before = squares.map((b) => b.permutation);
+    squares.forEach((b) => b.setType("minecraft:air"));
+    try {
+      if (u.dimension.placeFeature(`minecraft:${feature}_tree_feature`, squares[0].location, false)) return true;
+    } catch {
+      // this version of the game has no such feature
+    }
+    squares.forEach((b, i) => b.setPermutation(before[i]));
+    return false;
+  };
+  for (const [dx, dz] of BIG_TREES[kind] ? [[0, 0], [0, -1], [-1, 0], [-1, -1]] : []) {
+    const four = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => blockAt(u.dimension, { x: x + dx + a, y, z: z + dz + b }));
+    if (four.every((b) => b?.typeId === block.typeId)) return put(four, BIG_TREES[kind]);
+  }
+  return TREES[kind] ? put([block], TREES[kind]) : false;
 }
 
 // ------------------------------------------------------------------ the item by itself (Java: Item.use)
@@ -418,7 +502,8 @@ const BREED = { cow: ["wheat"], mooshroom: ["wheat"], sheep: ["wheat"], goat: ["
   donkey: ["golden_apple", "golden_carrot", "enchanted_golden_apple"], llama: ["hay_block"], hoglin: ["crimson_fungus"], strider: ["warped_fungus"],
   bee: ["poppy", "dandelion", "cornflower", "blue_orchid", "allium", "azure_bluet", "oxeye_daisy", "sunflower"], panda: ["bamboo"], fox: ["sweet_berries", "glow_berries"],
   wolf: ["beef", "chicken", "mutton", "porkchop", "rabbit", "cooked_beef", "cooked_chicken", "cooked_mutton", "cooked_porkchop", "cooked_rabbit", "rotten_flesh"],
-  cat: ["cod", "salmon"], ocelot: ["cod", "salmon"], camel: ["cactus"], armadillo: ["spider_eye"] };
+  cat: ["cod", "salmon"], ocelot: ["cod", "salmon"], camel: ["cactus"], armadillo: ["spider_eye"],
+  turtle: ["seagrass"], frog: ["slime_ball"], axolotl: ["tropical_fish_bucket"], sniffer: ["torchflower_seeds"] };
 const loves = new Map(); // entity ID -> { until, cooldown }
 
 function useOnEntity(u, entity, owner) {
@@ -455,7 +540,7 @@ function useOnEntity(u, entity, owner) {
     return u.turnInto(new ItemStack(`minecraft:${kind}_bucket`));
   }
   const dye = /^(\w+)_dye$/.exec(id)?.[1];
-  if (dye && kind === "sheep") {
+  if (dye && (kind === "sheep" || (/^(wolf|cat)$/.test(kind) && entity.getComponent("minecraft:tameable")?.isTamed))) {
     const color = entity.getComponent("minecraft:color");
     const value = COLORS.indexOf(dye);
     if (value < 0 || !color || color.value === value) return false;
@@ -495,6 +580,7 @@ function useOnEntity(u, entity, owner) {
 /** Growing and breeding. The engine has no script access to love mode, so the script pairs the animals. */
 function feed(u, entity, kind, baby) {
   const at = entity.location;
+  const eaten = () => (kind === "axolotl" ? u.turnInto(new ItemStack("minecraft:water_bucket")) : u.shrink());
   const now = system.currentTick;
   if (baby) {
     // Java: a tenth of the remaining time per item, and it grows up in the end.
@@ -508,7 +594,7 @@ function feed(u, entity, kind, baby) {
         // grows by itself
       }
     }
-    return u.shrink();
+    return eaten();
   }
   const mine = loves.get(entity.id);
   if (mine && (mine.cooldown > now || (mine.until > now && !mine.fed))) return false;
@@ -518,16 +604,20 @@ function feed(u, entity, kind, baby) {
   particles(u.dimension, "minecraft:heart_particle", { ...at, y: at.y + 1 }, 5, 0.4);
   if (mate) {
     try {
-      const child = u.dimension.spawnEntity(entity.typeId, at, { spawnEvent: "minecraft:entity_born" });
-      const color = child.getComponent("minecraft:color");
-      if (color && kind === "sheep") color.value = (Math.random() < 0.5 ? entity : mate).getComponent("minecraft:color").value;
+      if (kind === "turtle" || kind === "frog") entity.triggerEvent(kind === "frog" ? "become_pregnant" : "minecraft:become_pregnant");
+      else if (kind === "sniffer") u.drop(new ItemStack("minecraft:sniffer_egg"), at);
+      else {
+        const child = u.dimension.spawnEntity(entity.typeId, at, { spawnEvent: "minecraft:entity_born" });
+        const color = child.getComponent("minecraft:color");
+        if (color && kind === "sheep") color.value = (Math.random() < 0.5 ? entity : mate).getComponent("minecraft:color").value;
+      }
       u.dimension.spawnXp(at, 1 + Math.floor(Math.random() * 7));
     } catch {
-      return u.shrink();
+      return eaten();
     }
     for (const e of [entity, mate]) loves.set(e.id, { until: 0, cooldown: now + 6000 });
   }
-  return u.shrink();
+  return eaten();
 }
 system.runInterval(() => {
   for (const [id, l] of loves) if (l.until < system.currentTick && l.cooldown < system.currentTick) loves.delete(id);

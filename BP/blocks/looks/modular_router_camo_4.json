@@ -47,7 +47,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "sulfur",
+          "texture": "granite",
           "render_method": "opaque"
         }
       },
@@ -86,108 +86,323 @@
       {
         "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 0",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "sulfur",
+              "texture": "granite",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 0",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "sulfur_bricks",
+              "texture": "granite",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ]
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 0",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "modularrouters:look/suspicious_gravel_0",
+              "texture": "granite",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ]
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 0",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "modularrouters:look/suspicious_sand_0",
+              "texture": "granite",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 0",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "target_side",
-              "render_method": "opaque"
-            },
-            "down": {
-              "texture": "target_top",
-              "render_method": "opaque"
-            },
-            "up": {
-              "texture": "target_top",
+              "texture": "granite",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 0",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "tinted_glass",
-              "render_method": "blend"
+              "texture": "granite",
+              "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 0
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 0",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "flattened_tnt_side",
-              "render_method": "opaque"
-            },
-            "down": {
-              "texture": "flattened_tnt_bottom",
-              "render_method": "opaque"
-            },
-            "up": {
-              "texture": "flattened_tnt_top",
+              "texture": "granite",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
         }
       },
       {
@@ -196,8 +411,17 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "tube_coral_block",
+              "texture": "modularrouters:look/grass_side_carried",
               "render_method": "opaque"
+            },
+            "down": {
+              "texture": "modularrouters:look/dirt",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "modularrouters:look/grass_top",
+              "render_method": "opaque",
+              "tint_method": "grass"
             }
           },
           "minecraft:light_dampening": 15
@@ -209,7 +433,7 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "tuff",
+              "texture": "gravel",
               "render_method": "opaque"
             }
           },
@@ -222,7 +446,7 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "tuff_bricks",
+              "texture": "gray_concrete",
               "render_method": "opaque"
             }
           },
@@ -235,7 +459,7 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "undyed_shulker_box_top",
+              "texture": "gray_concrete_powder",
               "render_method": "opaque"
             }
           },
@@ -246,210 +470,452 @@
         "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 0",
         "components": {
           "minecraft:geometry": {
-            "identifier": "geometry.modularrouters.look_x"
+            "identifier": "geometry.modularrouters.look_slab"
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "verdant_froglight_side",
-              "render_method": "opaque"
-            },
-            "west": {
-              "texture": "verdant_froglight_top",
-              "render_method": "opaque"
-            },
-            "east": {
-              "texture": "verdant_froglight_top",
+              "texture": "gray_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 0",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "verdant_froglight_side",
-              "render_method": "opaque"
-            },
-            "down": {
-              "texture": "verdant_froglight_top",
-              "render_method": "opaque"
-            },
-            "up": {
-              "texture": "verdant_froglight_top",
+              "texture": "gray_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 0",
         "components": {
           "minecraft:geometry": {
-            "identifier": "geometry.modularrouters.look_z"
+            "identifier": "geometry.modularrouters.look_stairs"
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "verdant_froglight_top",
-              "render_method": "opaque"
-            },
-            "down": {
-              "texture": "verdant_froglight_side",
-              "render_method": "opaque"
-            },
-            "up": {
-              "texture": "verdant_froglight_side",
-              "render_method": "opaque"
-            },
-            "west": {
-              "texture": "verdant_froglight_side",
-              "render_method": "opaque"
-            },
-            "east": {
-              "texture": "verdant_froglight_side",
+              "texture": "gray_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 0",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "warped_stem_side",
+              "texture": "gray_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 0",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "warped_nylium_side",
-              "render_method": "opaque"
-            },
-            "down": {
-              "texture": "netherrack",
-              "render_method": "opaque"
-            },
-            "up": {
-              "texture": "warped_nylium_top",
+              "texture": "gray_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ]
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 1",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "warped_planks",
+              "texture": "gray_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ]
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 1",
         "components": {
           "minecraft:geometry": {
-            "identifier": "geometry.modularrouters.look_x"
+            "identifier": "geometry.modularrouters.look_stairs"
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "warped_stem_side",
-              "render_method": "opaque"
-            },
-            "west": {
-              "texture": "warped_stem_top",
-              "render_method": "opaque"
-            },
-            "east": {
-              "texture": "warped_stem_top",
+              "texture": "gray_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 1",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "warped_stem_side",
-              "render_method": "opaque"
-            },
-            "down": {
-              "texture": "warped_stem_top",
-              "render_method": "opaque"
-            },
-            "up": {
-              "texture": "warped_stem_top",
+              "texture": "gray_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 1",
         "components": {
           "minecraft:geometry": {
-            "identifier": "geometry.modularrouters.look_z"
+            "identifier": "geometry.modularrouters.look_stairs"
           },
           "minecraft:material_instances": {
             "*": {
-              "texture": "warped_stem_top",
-              "render_method": "opaque"
-            },
-            "down": {
-              "texture": "warped_stem_side",
-              "render_method": "opaque"
-            },
-            "up": {
-              "texture": "warped_stem_side",
-              "render_method": "opaque"
-            },
-            "west": {
-              "texture": "warped_stem_side",
-              "render_method": "opaque"
-            },
-            "east": {
-              "texture": "warped_stem_side",
+              "texture": "gray_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 1",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "modularrouters:look/warped_wart_block",
+              "texture": "gray_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
         }
       },
       {
@@ -458,7 +924,7 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "chiseled_copper",
+              "texture": "gray_glazed_terracotta",
               "render_method": "opaque"
             }
           },
@@ -471,7 +937,7 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "copper_block",
+              "texture": "gray_shulker_box",
               "render_method": "opaque"
             }
           },
@@ -484,11 +950,11 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "modularrouters:look/copper_bulb",
-              "render_method": "opaque"
+              "texture": "gray_stained_glass",
+              "render_method": "blend"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0
         }
       },
       {
@@ -497,11 +963,11 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "copper_grate",
-              "render_method": "alpha_test"
+              "texture": "gray_terracotta",
+              "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 0
+          "minecraft:light_dampening": 15
         }
       },
       {
@@ -510,7 +976,7 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "cut_copper",
+              "texture": "wool_colored_gray",
               "render_method": "opaque"
             }
           },
@@ -520,131 +986,453 @@
       {
         "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 1",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "exposed_chiseled_copper",
+              "texture": "gray_wool_slab",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 1",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "exposed_copper",
+              "texture": "gray_wool_slab",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 1",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "modularrouters:look/exposed_copper_bulb",
+              "texture": "gray_wool_stairs",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 1",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "exposed_copper_grate",
-              "render_method": "alpha_test"
+              "texture": "gray_wool_stairs",
+              "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 0
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 1",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "exposed_cut_copper",
+              "texture": "gray_wool_stairs",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ]
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 1",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "oxidized_chiseled_copper",
+              "texture": "gray_wool_stairs",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ]
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "oxidized_copper",
+              "texture": "gray_wool_stairs",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "modularrouters:look/oxidized_copper_bulb",
+              "texture": "gray_wool_stairs",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "oxidized_copper_grate",
-              "render_method": "alpha_test"
+              "texture": "gray_wool_stairs",
+              "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 0
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "oxidized_cut_copper",
+              "texture": "gray_wool_stairs",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
         }
       },
       {
@@ -653,7 +1441,7 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "weathered_chiseled_copper",
+              "texture": "green_concrete",
               "render_method": "opaque"
             }
           },
@@ -666,7 +1454,7 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "weathered_copper",
+              "texture": "green_concrete_powder",
               "render_method": "opaque"
             }
           },
@@ -676,131 +1464,453 @@
       {
         "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "modularrouters:look/weathered_copper_bulb",
+              "texture": "green_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "weathered_copper_grate",
-              "render_method": "alpha_test"
+              "texture": "green_concrete",
+              "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 0
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "weathered_cut_copper",
+              "texture": "green_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "weathered_chiseled_copper",
+              "texture": "green_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "weathered_copper",
+              "texture": "green_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ]
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "modularrouters:look/weathered_copper_bulb",
+              "texture": "green_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ]
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "weathered_copper_grate",
-              "render_method": "alpha_test"
+              "texture": "green_concrete",
+              "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 0
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "weathered_cut_copper",
+              "texture": "green_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "wet_sponge",
+              "texture": "green_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 2",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "white_concrete",
+              "texture": "green_concrete",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
         }
       },
       {
@@ -809,7 +1919,7 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "white_concrete_powder",
+              "texture": "green_glazed_terracotta",
               "render_method": "opaque"
             }
           },
@@ -822,7 +1932,7 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "white_glazed_terracotta",
+              "texture": "green_shulker_box",
               "render_method": "opaque"
             }
           },
@@ -835,11 +1945,11 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "white_shulker_box",
-              "render_method": "opaque"
+              "texture": "green_stained_glass",
+              "render_method": "blend"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0
         }
       },
       {
@@ -848,11 +1958,11 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "white_stained_glass",
-              "render_method": "blend"
+              "texture": "green_terracotta",
+              "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 0
+          "minecraft:light_dampening": 15
         }
       },
       {
@@ -861,7 +1971,7 @@
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "white_terracotta",
+              "texture": "wool_colored_green",
               "render_method": "opaque"
             }
           },
@@ -871,75 +1981,462 @@
       {
         "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 3",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "wool_colored_white",
+              "texture": "green_wool_slab",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 3",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "yellow_concrete",
+              "texture": "green_wool_slab",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 3",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "yellow_concrete_powder",
+              "texture": "green_wool_stairs",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 3",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "yellow_glazed_terracotta",
+              "texture": "green_wool_stairs",
               "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 15
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 3",
         "components": {
-          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
           "minecraft:material_instances": {
             "*": {
-              "texture": "modularrouters:look/yellow_poplar_leaves",
-              "render_method": "alpha_test"
+              "texture": "green_wool_stairs",
+              "render_method": "opaque"
             }
           },
-          "minecraft:light_dampening": 0
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ]
         }
       },
       {
         "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 3",
         "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "green_wool_stairs",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "green_wool_stairs",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "green_wool_stairs",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "green_wool_stairs",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "green_wool_stairs",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 3",
+        "components": {
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "yellow_shulker_box",
+              "texture": "hardened_clay",
               "render_method": "opaque"
             }
           },
@@ -947,12 +2444,113 @@
         }
       },
       {
-        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 3",
+        "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "hayblock_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "hayblock_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "hayblock_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 4",
         "components": {
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "yellow_stained_glass",
+              "texture": "hayblock_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "hayblock_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "hayblock_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "hayblock_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "hayblock_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "hayblock_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "hayblock_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "hayblock_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "modularrouters:look/honeycomb",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "horn_coral_block",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ice",
               "render_method": "blend"
             }
           },
@@ -960,12 +2558,12 @@
         }
       },
       {
-        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 3",
+        "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 4",
         "components": {
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "yellow_terracotta",
+              "texture": "iron_block",
               "render_method": "opaque"
             }
           },
@@ -973,16 +2571,2007 @@
         }
       },
       {
-        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 3",
+        "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 4",
         "components": {
           "minecraft:geometry": "minecraft:geometry.full_block",
           "minecraft:material_instances": {
             "*": {
-              "texture": "wool_colored_yellow",
+              "texture": "iron_ore",
               "render_method": "opaque"
             }
           },
           "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "jukebox_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "jukebox_bottom",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "jukebox_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "modularrouters:look/leaves_jungle",
+              "render_method": "alpha_test",
+              "tint_method": "default_foliage"
+            }
+          },
+          "minecraft:light_dampening": 0
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_x"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "jungle_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "jungle_log_top",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "jungle_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "jungle_log_side",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "jungle_log_top",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "jungle_log_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_z"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "jungle_log_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "jungle_log_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "jungle_log_side",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "jungle_log_side",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "jungle_log_side",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "jungle_planks",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "jungle_planks",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 4",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "jungle_planks",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wood_jungle",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wood_jungle",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wood_jungle",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wood_jungle",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wood_jungle",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wood_jungle",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wood_jungle",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wood_jungle",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "jungle_wood",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "lapis_block",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "lapis_ore",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_concrete_powder",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 5",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_glazed_terracotta",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_shulker_box",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_stained_glass",
+              "render_method": "blend"
+            }
+          },
+          "minecraft:light_dampening": 0
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_terracotta",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "wool_colored_light_blue",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_wool_slab",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_wool_slab",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_wool_stairs",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 6",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_wool_stairs",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 0 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_wool_stairs",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 1 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_wool_stairs",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 2 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_wool_stairs",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 3 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_wool_stairs",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 4 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_wool_stairs",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 5 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_blue_wool_stairs",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 6 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_gray_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 7 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_gray_concrete_powder",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 8 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_gray_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 9 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_slab_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_gray_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              8,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 10 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_gray_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 11 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_gray_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 12 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_gray_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 13 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_gray_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 14 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_gray_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('modularrouters:look_a') == 15 && q.block_state('modularrouters:look_b') == 7",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.modularrouters.look_stairs_top"
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "light_gray_concrete",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_dampening": 0,
+          "minecraft:collision_box": [
+            {
+              "min": [
+                0,
+                8,
+                0
+              ],
+              "max": [
+                16,
+                16,
+                16
+              ]
+            },
+            {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                16,
+                8,
+                8
+              ]
+            }
+          ],
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
         }
       }
     ]

@@ -1,4 +1,4 @@
-# Report: Modular Routers Complete 1.0.0
+# Report: Modular Routers Complete 1.1.0
 
 Port of Modular Routers 13.2.7 (Minecraft Java 1.21.1) to Bedrock 1.26.70 and newer. File: `dist/modular_routers.mcaddon`.
 
@@ -8,16 +8,16 @@ Counted from the marks in the tables of `CHECKLIST.md`, the same way both times.
 
 | | Before (commit `5d19e80`) | After |
 |---|---|---|
-| ✅ done and tested | 104 (**28.8 %**) | 298 (**82.5 %**) |
-| 🟡 partly like Java, or never seen or tested | 56 | 62 |
+| ✅ done and tested | 104 (**28.8 %**) | 300 (**83.1 %**) |
+| 🟡 partly like Java, or never seen or tested | 56 | 60 |
 | ⬜ missing | 201 | 1 |
-| Counting 🟡 as half | 36.6 % | 91.1 % |
+| Counting 🟡 as half | 36.6 % | 91.4 % |
 
 What keeps it from 100 %:
 
 - 57 of the 🟡 are looks: screens, models and effects that are built and pass the static checks, but nobody has seen them in the game.
-- 5 are functions. The Activator reproduces a written list of vanilla uses. The Placer refuses a few kinds of block. Camouflage
-  offers 574 full blocks. The value of experience orbs is estimated. The "error" sound was tested only for refused access.
+- 3 are functions. The Activator reproduces a written list of vanilla uses. Camouflage offers full blocks,
+  slabs and stairs, but no other shapes. The value of experience orbs is estimated.
 - The ⬜ is `alwaysShowSettings`: item text cannot react to keys, so the settings are always shown.
 
 JEI, Jade, The One Probe and FTB Filter System are not in the count. They have no Bedrock version.
@@ -44,23 +44,25 @@ On Bedrock Dedicated Server 1.26.71. Expected results come from Java's decompile
 | Test | What | Checks passed |
 |---|---|---|
 | `core` | tick rate, redstone, energy, hoppers, comparators, explosions, 50 µs per idle router and tick | 90 |
-| `modules` | module behaviour, 33 filter cases, all directions, chains of routers without loss or duplication | 82 |
-| `activator` | block, item, entity and attack uses | 27 |
+| `modules` | module behaviour, 33 filter cases, all directions, beds, banners and signs, camouflage shapes, chains of routers without loss or duplication | 92 |
+| `activator` | block, item, entity and attack uses | 36 |
 | `options` | every range, energy cost and switch; remaining augments | 44 |
 | `players`, `interplay` | simulated players: placing, mining, Player Module, breaking a full router | 44 |
 | `persist` | server restart with nine fully configured modules | 6 |
-| `gui.js` | three network clients in one router: buttons, slots, security, lost connection, 811 random actions without loss | 83 |
+| `gui.js` | three network clients in one router: buttons, slots, security, lost connection, 917 random actions without loss | 83 |
 | `screens.js` | every other screen, targets, crafting with enchantments, resetting, manual | 113 |
 | `recipes.js` | crafted at a table: every recipe file except the glass colours; all were unlocked by their ingredients | 127 recipes |
-| `effects.js` | particles, sounds and flying items a client is told to show, and the options that hide them | 21 |
+| `effects.js` | particles, sounds and flying items a client is told to show, and the options that hide them | 24 |
 | `run_package.py` | the finished file, both packs, in a plain world: no errors or warnings | loads and works |
 | `validate_bp.py`, `validate_rp.py` | static checks | 47, no problems |
 
-In the last full run, three client groups (security, filters, nested) failed checks at first. The nested one was a mistake in the
-test's order of clicks, now corrected. The other two passed unchanged each time they were repeated, alone and in the same
-combination. Servers running side by side were the likely cause, but that is not proven.
+Some groups failed at first in the last full run and passed when repeated: most because tests began before the ground was loaded,
+which is fixed. Two client groups passed unchanged twice in a row; one had picked up a stray sugar cane, the other was not explained.
 
-Bugs found by comparing with Java in this round, all fixed: composters did not finish, some placed blocks faced the wrong way, axes did
+New in 1.1.0: the Placer places beds, banners, hanging and wall signs and pots, and adds to slabs, candles, snow and the like; torches and
+signs prefer the floor as in Java; camouflage as slabs and stairs; more Activator uses.
+
+Bugs found by comparing with Java for 1.0.0, all fixed: composters did not finish, some placed blocks faced the wrong way, axes did
 not strip logs, enchantments were lost or went to the wrong module when crafting, the configure button opened for the wrong player,
 the config command refused numbers, the Tag Filter showed the wrong page size, and new items ignored Java's pickup delay for a moment.
 

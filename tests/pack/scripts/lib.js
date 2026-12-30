@@ -56,7 +56,7 @@ export function runTests(tests, setup) {
       D.runCommand("tickingarea add 0 0 0 95 0 95 test true");
       for (let i = 0; i < 300; i++) {
         await wait(2);
-        try { if ([0, 95].every((x) => [0, 95].every((z) => D.getBlock({ x, y: Y, z })))) break; } catch { /* not loaded yet */ }
+        try { if ([0, 16, 32, 48, 64, 80, 95].every((x, _, all) => all.every((z) => D.getBlock({ x, y: Y, z })))) break; } catch { /* not loaded yet */ }
       }
       if (!world.getDynamicProperty("floor")) {
         for (let x = 0; x < 96; x += 32) for (let z = 0; z < 96; z += 32) {

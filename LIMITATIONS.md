@@ -44,7 +44,7 @@ anything. Check these first, with both packs in a world:
 | Pulse mode after a restart | – | Same, including Java's quirk that a signal which was already on does not count as a new pulse |
 | Blast Upgrade | `ExplosionBeforeEvent` can change the affected blocks | Alternative: the script removes the router from an explosion's block list. Withers and the Ender Dragon, which break blocks in another way, are not stopped |
 | Security Upgrade access | – | Alternative: owner and trusted players may open the router, as the manual says. Java's code checks only the trusted players, and lets everyone in when there are none |
-| Camouflage Upgrade | a block cannot take another block's model at run time | Alternative: 574 looks of full blocks, including turned logs, furnaces, glass and leaves, are built into the add-on. Stairs, slabs, chests and blocks of other add-ons are refused with Java's message. The copied block's name is in the item's text only |
+| Camouflage Upgrade | a block cannot take another block's model at run time | Alternative: 1602 looks are built into the add-on: full blocks (turned logs, furnaces, glass, leaves), slabs and stairs, with their real collision. A stair's corner shape becomes a straight one. Walls, fences, panes and blocks of other add-ons are refused with Java's message. The copied block's name is in the item's text only |
 | Works while its chunk is loaded | scripts run only in ticking chunks | Same in practice; the ticking distance is the world's simulation distance |
 
 ## Screens
@@ -71,11 +71,11 @@ to this port is passed to Mojang's layout. Another pack that replaces the same c
 |---|---|---|
 | Item components with module settings | dynamic properties | Same, but only for items that do not stack: configured modules and filters have a stack size of 1 |
 | Modules reach any block with an item handler | `minecraft:inventory` containers only | Alternative: vanilla and add-on containers work. The sided rules of furnaces, brewing stands and composters are written by hand |
-| Activator acts as a fake player | simulated players exist only for GameTest | Alternative: the script reproduces a written list of vanilla uses: doors, levers, tools, buckets, bone meal, shears, dyes, thrown items, feeding and breeding, and more. Uses missing from that list, and items or blocks of other add-ons, do nothing. Villagers are left out, as in Java |
+| Activator acts as a fake player | simulated players exist only for GameTest | Alternative: the script reproduces a written list of vanilla uses: doors, levers, tools, buckets, bone meal (crops, trees, moss, flowers), shears, dyes, thrown items, frames, feeding, breeding and more. Not on it: filling flower pots, splash potions, ender pearls, bows and fishing rods, paintings, huge mushrooms, and items or blocks of other add-ons. Villagers are left out, as in Java |
 | Breaker drops with enchantments | loot from `LootTableManager` with the tool | Same. The pickaxe's Fortune and Silk Touch apply |
-| Placer | placing by script | Alternative: orientation and placing rules are written by hand, and were compared with a simulated player for all four directions. Beds, banners, hanging signs, item frames, paintings and decorated pots are refused. Slabs, candles, sea pickles, turtle eggs and snow are not stacked in one block |
+| Placer | placing by script | Alternative: orientation and placing rules are written by hand, and were compared with a simulated player for all four directions. Coloured beds and banners come from small structures in the pack. Banners with a pattern and pots with sherds are refused, because a script cannot read either and they would be lost. Frames and paintings are refused as in Java |
 | Extruder pushes entities | no block-push event | Alternative: the script pushes them with an impulse, stronger with Pushing Augments |
-| Extruder Mk2 template blocks copy any block | same limit as camouflage | Alternative: the same 574 looks. With the Mimic Augment, blocks that give light or redstone power do so here too |
+| Extruder Mk2 template blocks copy any block | same limit as camouflage | Alternative: the same 1602 looks. With the Mimic Augment, blocks that give light or redstone power do so here too |
 | Player Module | inventory, equipment and `ender_inventory` components | Same, all five sections |
 | Player Module while the player is offline | no access | Same: Java also needs the player online |
 | Sender Mk3 to unloaded chunks or other dimensions | needs a loaded chunk | Same: Java also skips unloaded targets |
@@ -107,6 +107,19 @@ to this port is passed to Mojang's layout. Another pack that replaces the same c
 | `%d` and `%.02f` in texts | Bedrock fills in `%s` | Changed to `%s` and the script rounds the number |
 
 ## Other mods and the Marketplace
+
+What the Java mod does with other mods, for anyone who wants to connect a Bedrock add-on. Nothing below is built yet, except the energy event.
+
+| Java mod | What Modular Routers does with it | Needed on Bedrock |
+|---|---|---|
+| Any mod with Forge Energy | energy goes into and out of routers | works through the script event `modularrouters:energy`, if the other add-on uses it |
+| Any mod with tanks | Fluid Modules fill and empty them | an add-on that lets scripts reach its tanks |
+| JEI | drag items from the list into filters | a recipe viewer that other add-ons can talk to |
+| Jade, The One Probe | shows a router's modules and upgrades when looked at | an overlay that other add-ons can add text to |
+| FTB Filter System | its filters work in modules | the same filter add-on |
+| Create, Actually Additions | XP Vacuum makes their solid experience items | their item IDs |
+| PneumaticCraft, Cyclic, Industrial Foregoing, Sophisticated Core | XP Vacuum makes their liquid experience | their fluids, reachable by script |
+| Patchouli | shows the manual | not needed: built in |
 
 - JEI, Jade, The One Probe and FTB Filter System do not exist on Bedrock. Not possible. They are not counted in the checklist.
 - Other add-ons cannot extend the port's lists (blacklists, camouflage looks) the way Java packs extend tags.

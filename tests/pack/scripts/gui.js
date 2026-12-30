@@ -37,7 +37,10 @@ const actions = {
   },
   set: ({ x, z, ...values }) => { Object.assign(router(at(x, z)), values); },
   module: ({ x, z, slot, kind, settings }) => { inv(at(x, z)).setItem(slot, mod(kind, settings)); router(at(x, z)).invalidate(); },
-  hold: ({ name, kind, settings }) => pockets(player(name)).setItem(0, mod(kind, settings)),
+  hold: ({ name, kind, settings = {}, targets }) => {
+    if (targets) settings.targets = Array.from({ length: targets }, (_, i) => ({ d: "minecraft:overworld", x: 40 + i, y: Y, z: 40, f: "up" }));
+    pockets(player(name)).setItem(0, mod(kind, settings));
+  },
   drop: ({ x, z, item }) => { lib.D.spawnItem(make(item), { x: x + 0.5, y: Y, z: z + 0.5 }); },
   hoppers: ({ x, z }) => {
     at(x + 1, z).setPermutation(BlockPermutation.resolve("minecraft:hopper", { facing_direction: 4 }));

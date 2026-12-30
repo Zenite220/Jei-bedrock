@@ -22,12 +22,14 @@ export function lookOf(permutation) {
 
 const facingOf = (p) => p.getState("minecraft:cardinal_direction") ?? p.getState("minecraft:facing_direction") ?? FACES[p.getState("facing_direction")];
 
-/** @returns {{block: string, state: string}|undefined} undefined: not a full block, so it cannot be a camouflage */
+/** @returns {{block: string, state: string}|undefined} undefined: a shape without a look */
 export function camouflageFrom(permutation) {
   const block = permutation.type.id.replace(/^minecraft:/, "");
   const looks = LOOKS[block];
   if (!looks || block === "frame") return undefined;
-  const state = "" in looks ? "" : "y" in looks ? permutation.getState("pillar_axis") ?? "y" : facingOf(permutation) ?? "north";
+  const half = permutation.getState("minecraft:vertical_half");
+  const state = /stairs$/.test(block) ? `${["east", "west", "south", "north"][permutation.getState("weirdo_direction")]}${permutation.getState("upside_down_bit") ? "_top" : ""}`
+    : "bottom" in looks ? half ?? "bottom" : "" in looks ? "" : "y" in looks ? permutation.getState("pillar_axis") ?? "y" : facingOf(permutation) ?? "north";
   return { block, state: state in looks ? state : Object.keys(looks)[0] };
 }
 

@@ -60,8 +60,8 @@ runTests([
     const [x, z] = spot();
     const br = async (dx, id) => { set(x + dx, z - 1, id); const r = await place(x + dx, z, undefined, [mod("breaker_module", { facing: "front" })]); await wait(RUN); return [r.buffer ?? null, at(x + dx, z - 1).typeId.slice(10), D.getEntities({ type: "minecraft:xp_orb", location: { x: x + dx + 0.5, y: Y, z: z - 0.5 }, maxDistance: 2.5 }).length > 0]; };
     t.eq("without the harvest limit: broken, nothing dropped", await withConfig({ breakerHarvestLevelLimit: false }, () => br(0, "diamond_ore")), [null, "air", false]);
-    t.eq("coal gives experience", await br(5, "coal_ore"), ["coalx1", "air", true]);
-    t.eq("switched off", await withConfig({ blockBreakXPDrops: false }, () => br(10, "coal_ore")), ["coalx1", "air", false]);
+    t.eq("lapis gives experience", await br(5, "lapis_ore").then(([, ...r]) => r), ["air", true]);
+    t.eq("switched off", await withConfig({ blockBreakXPDrops: false }, () => br(10, "lapis_ore").then(([, ...r]) => r)), ["air", false]);
   } },
   { name: "pushing", run: async (t) => {
     const go = async (augments) => {

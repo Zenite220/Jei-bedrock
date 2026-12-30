@@ -1,4 +1,4 @@
-# Report: Modular Routers Complete 1.2.0
+# Report: Modular Routers Complete 1.2.1
 
 Port of Modular Routers 13.2.7 (Minecraft Java 1.21.1) to Bedrock 1.26.70 and newer. File: `dist/modular_routers.mcaddon`.
 
@@ -59,6 +59,9 @@ On Bedrock Dedicated Server 1.26.71. Expected results come from Java's decompile
 
 In the last full run four checks failed at first. All four were faults of the tests (an expectation from the old version, one test
 clearing another's place, chickens that hop, a zombie's armour); corrected, they passed.
+
+Reported by a player with 1.2.0: the router opened as a plain chest-like container. 1.2.1 recognises its screen by the number of
+slots as well as by the title. **Not confirmed yet**: no game client was available here.
 
 New in 1.2.0: camouflage as corners of stairs, fences, walls, panes and bars; droppers, crafters and hopper minecarts; comparators
 through a block; the Blast Upgrade against Withers and the dragon; target marks through walls; and for the Activator flower pots,

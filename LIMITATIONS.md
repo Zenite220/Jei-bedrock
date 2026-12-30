@@ -64,6 +64,7 @@ anything. Check these first, with both packs in a world:
 
 Two Minecraft UI files are overridden, `server_form.json` and `data_driven_container_screen.json`. Anything not marked as belonging
 to this port is passed to Mojang's layout. Another pack that replaces the same controls can still conflict; the higher pack wins.
+A container of another add-on with exactly 22 slots would also be drawn as a router.
 
 ## Modules, upgrades, augments and filters
 

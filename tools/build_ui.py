@@ -480,9 +480,10 @@ def router_ui():
     return ui, slots
 
 
-def overrides():
+def overrides(slot_count):
     """The two vanilla files touched. Both keep Mojang's behaviour for anything that is not ours."""
-    ours = f"($container_title = '{ROUTER_TITLE}')"
+    # The title alone was not enough: a player got the plain container screen. The game also tells the number of slots.
+    ours = f"(($container_size = {slot_count}) or ($container_title = '{ROUTER_TITLE}'))"
     screen = {"namespace": "data_driven_container", "screen@common.inventory_screen_common": {
         "$close_on_player_hurt|default": True, "$use_custom_pocket_toast|default": False,
         "close_on_player_hurt": "$close_on_player_hurt", "use_custom_pocket_toast": "$use_custom_pocket_toast",
@@ -625,7 +626,7 @@ def main():
     root = Path(sys.argv[1]).resolve()
     s = screens()
     router, slots = router_ui()
-    screen, form = overrides()
+    screen, form = overrides(len(slots))
     files = {"modularrouters/forms.json": forms_ui(s), "modularrouters/router.json": router,
              "data_driven_container_screen.json": screen, "server_form.json": form,
              "_ui_defs.json": {"ui_defs": ["ui/modularrouters/forms.json", "ui/modularrouters/router.json"]}}

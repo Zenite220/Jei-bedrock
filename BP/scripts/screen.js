@@ -27,8 +27,8 @@ export class RouterScreen {
     this.shown = new Map(); // control slot -> description of the item placed there
     this.known = []; // contents of the real slots after the last tick
     this.bufferType = undefined;
-    /** The configure button was pressed: whoever closes the screen first gets to choose a module. */
-    this.configuring = false;
+    /** ID of the player who pressed the configure button. "" when that is not known: then it is whoever closes the screen first. */
+    this.configuring = undefined;
   }
 
   get isOpen() {
@@ -46,11 +46,18 @@ export class RouterScreen {
     this.refresh();
   }
 
+  /** @returns {boolean} whether this player asked to configure a module */
   close(player) {
     const container = this.router.container;
     if (container) this.applyPlayerChanges(container);
     this.viewers.delete(player.id);
-    this.configuring = false;
+    const configure = this.configuring === player.id || this.configuring === "";
+    if (configure || !this.isOpen) this.configuring = undefined;
+    this.finish(container);
+    return configure;
+  }
+
+  finish(container) {
     if (this.isOpen) return;
     if (container) this.clearControls(container);
     this.router.invalidate();
@@ -59,10 +66,8 @@ export class RouterScreen {
   /** Someone left or changed without closing the screen in the normal way. */
   prune() {
     for (const [id, v] of this.viewers) if (!v.player.isValid) this.viewers.delete(id);
-    if (this.isOpen) return;
-    const container = this.router.container;
-    if (container) this.clearControls(container);
-    this.router.invalidate();
+    if (this.configuring && !this.viewers.has(this.configuring)) this.configuring = undefined;
+    this.finish(this.router.container);
   }
 
   /** Empty the control slots. Anything in them that is not a control belongs to a player. */
@@ -119,9 +124,20 @@ export class RouterScreen {
     switch (slot) {
       case SLOTS.redstone: r.setRedstoneMode(next(REDSTONE_MODES, r.redstoneMode)); break;
       case SLOTS.eco: r.setEcoMode(!r.ecoMode); break;
-      case SLOTS.configure: this.configuring = !this.configuring; break;
+      case SLOTS.configure: this.configuring = this.configuring === undefined ? this.whoTook(`${NS}:gui_configure`) : undefined; break;
       case SLOTS.energy_direction: r.energyDirection = next(ENERGY_DIRECTIONS, r.energyDirection); break;
     }
+  }
+
+  /** The player who now has a button that was taken out of the screen */
+  whoTook(type) {
+    const ids = [...this.viewers.keys()];
+    if (ids.length === 1) return ids[0];
+    const has = ({ player }) => {
+      const c = pocketsOf(player);
+      return cursorOf(player)?.item?.typeId === type || (c && Array.from({ length: c.size }, (_, i) => c.getItem(i)).some((i) => i?.typeId === type));
+    };
+    return ids.find((id) => has(this.viewers.get(id))) ?? "";
   }
 
   /** Java's shift-click sends modules and upgrades to their own slots; Bedrock's fills the first free slot. */
@@ -220,9 +236,9 @@ export class RouterScreen {
     const seconds = r.ecoMode ? [config.ecoTimeout / 20, config.lowPowerTickRate / 20].map(String) : [];
     put(SLOTS.eco, r.ecoMode ? "eco_on" : "eco_off", seconds,
       (i) => i.setLore([{ translate: `${NS}.port.eco.${r.ecoMode ? "on" : "off"}`, with: seconds }]));
-    if (this.configuring || MODULES.some((slot) => container.getItem(slot))) {
-      put(SLOTS.configure, "configure", this.configuring === true, (i) => {
-        i.setLore([{ translate: `${NS}.port.configure.tooltip` }, ...(this.configuring ? [{ text: "§a✔" }] : [])]);
+    if (this.configuring !== undefined || MODULES.some((slot) => container.getItem(slot))) {
+      put(SLOTS.configure, "configure", this.configuring !== undefined, (i) => {
+        i.setLore([{ translate: `${NS}.port.configure.tooltip` }, ...(this.configuring !== undefined ? [{ text: "§a✔" }] : [])]);
       });
     }
     const cost = r.modules.reduce((sum, m) => sum + (m.energyCost ?? 0), 0);

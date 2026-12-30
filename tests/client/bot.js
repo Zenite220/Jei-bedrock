@@ -2,6 +2,7 @@
 // exactly as a game client does, so comparing that copy with the server's inventory shows desync.
 const { EventEmitter } = require('events')
 const fs = require('fs')
+const path = require('path')
 const { join } = require('./connect')
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -9,12 +10,17 @@ const AIR = { network_id: 0, count: 0, metadata: 0, has_stack_id: false, block_r
 const short = (id) => id.replace(/^\w+:/, '')
 const text = (list) => Object.fromEntries((list ?? []).map((x, i) => [i, x && `${short(x.id)}x${x.n}`]).filter((e) => e[1]))
 
+const SCREENS = JSON.parse(/SCREENS = (.*);/.exec(fs.readFileSync(path.join(__dirname, '../../BP/scripts/data_screens.js'), 'utf8'))[1])
+/** Raw text with translation keys instead of translations */
+const plain = (x) => typeof x === 'string' ? x : !x ? '' : Array.isArray(x) ? '' : x.text ?? (x.translate !== undefined ? `${x.translate}${x.with ? `(${(x.with.rawtext ?? x.with).map(plain)})` : ''}` : (x.rawtext ?? []).map(plain).join(''))
+
 /** Slots are written as ['box', 15], ['inv', 0] or ['cur']. */
 class Bot extends EventEmitter {
   constructor (name, port) {
     super()
+    this.setMaxListeners(50)
     Object.assign(this, { name, inv: Array(36).fill(null), ui: Array(60).fill(null), box: null, open: null, names: {}, blocks: {},
-      request: -1, waiting: new Map(), chat: [], sel: 0, tick: 0n, errors: [], flags: [] })
+      request: -1, waiting: new Map(), players: {}, chat: [], forms: [], bars: [], sel: 0, tick: 0n, errors: [], flags: [] })
     const c = this.c = join(name, port)
     c.on('error', (e) => this.errors.push(e.message.slice(0, 200)))
     c.on('kick', (p) => this.errors.push(`kick ${p.message}`))
@@ -51,6 +57,21 @@ class Bot extends EventEmitter {
       this.flags.push('handled_teleport')
     })
     c.on('update_block', (p) => { if (!p.layer) this.blocks[[p.position.x, p.position.y, p.position.z]] = p.block_runtime_id })
+    c.on('modal_form_request', (p) => {
+      const f = JSON.parse(p.data)
+      const title = plain(f.title)
+      const entry = title.startsWith('mr:entry;')
+      const name = entry ? 'entry' : /^mr:([^;]*);/.exec(title)?.[1]
+      const names = entry ? [] : [...(name.startsWith('module.') ? SCREENS.module : []), ...SCREENS[name]].map((x) => x[0])
+      const parts = {}
+      const list = f.buttons ?? f.elements?.filter((x) => x.type === 'button') ?? []
+      if (!entry && list.length !== names.length) this.errors.push(`${name}: ${list.length} elements, not ${names.length}`)
+      list.forEach((x, i) => { if (plain(x.text) !== '') parts[names[i]] = { text: plain(x.text), icon: x.image?.data } })
+      this.forms.push({ id: p.form_id, name, names, parts, entry, title, body: plain(f.content), value: f.content?.[0]?.default })
+      this.emit('form')
+    })
+    c.on('add_player', (p) => { this.players[p.username] = p.runtime_id })
+    c.on('set_title', (p) => { if (/action_bar/.test(p.type)) this.bars.push(p.text) })
     c.on('crafting_data', (p) => { this.recipes = [...p.shapeless_recipes, ...p.shaped_recipes].map((r) => r.recipe ?? r) })
     c.on('packet_violation_warning', (p) => this.errors.push(`${p.packet_id}: ${p.reason}`))
     c.on('text', (p) => this.chat.push(JSON.stringify(p, (k, v) => typeof v === 'bigint' ? String(v) : v)))
@@ -113,20 +134,61 @@ class Bot extends EventEmitter {
         block_runtime_id: 0, client_prediction: 'failure', client_cooldown_state: 'off' } } })
   }
 
-  /** Craft as the recipe book does. @param {number[]} from inventory slots of the ingredients @param {number[]} to slots for the results */
-  async craft (recipe, from, to, opt = {}) {
+  async stackRequest (actions) {
     const id = this.request
     this.request -= 2
-    const r = this.recipes.find((x) => x.recipe_id === recipe)
-    const result = { slot_type: { container_id: opt.out ?? 'creative_output' }, slot: 50, stack_id: id }
-    const actions = [{ type_id: 'craft_recipe_auto', legacy_type_id: 13, recipe_network_id: r.network_id, times_crafted: 1, ingredients: r.input.flat().filter((i) => i.type !== 'invalid') },
-      ...(opt.results ? [{ type_id: 'results_deprecated', legacy_type_id: 19, times_crafted: 1, result_items: r.output.map((o) => ({ ...o, extra: undefined, ...opt.fix })) }] : []),
-      ...from.map((i) => ({ type_id: 'consume', legacy_type_id: 5, count: 1, source: this.place(['inv', i]) })),
-      ...to.flatMap((i, n) => [...(to.length > 1 ? [{ type_id: 'create', legacy_type_id: 6, result_slot_id: n }] : []),
-        { type_id: 'take', legacy_type_id: 0, count: r.output[n].count, source: result, destination: this.place(['inv', i]) }])]
     const answer = new Promise((resolve) => { this.waiting.set(id, resolve); setTimeout(() => resolve(null), 2000) })
-    this.c.queue('item_stack_request', { requests: [{ request_id: id, actions, custom_names: [], cause: -1 }] })
-    return (await answer)?.status ?? 'no answer'
+    this.c.queue('item_stack_request', { requests: [{ request_id: id, actions: actions(id), custom_names: [], cause: -1 }] })
+    return answer
+  }
+
+  /**
+   * Lay one of each item in the crafting grid and take the result, as a player does.
+   * @param {Object<number, number>} grid grid cell (0-3 in the inventory, 0-8 at an open crafting table) -> inventory slot
+   * @param {number[]} to inventory slots for the results
+   */
+  async craft (recipe, grid, to) {
+    if (!this.open) {
+      const opened = this.until('open', 1000)
+      this.c.queue('interact', { action_id: 'open_inventory', target_entity_id: this.rid, has_position: false })
+      if (!await opened) return 'no inventory'
+    }
+    const first = this.open.window_type === 'workbench' ? 32 : 28
+    const cells = []
+    for (const [cell, from] of Object.entries(grid)) {
+      const slot = first + Number(cell)
+      const at = (sid) => ({ slot_type: { container_id: 'crafting_input' }, slot, stack_id: sid })
+      const r = await this.stackRequest(() => [{ type_id: 'place', legacy_type_id: 1, count: 1, source: this.place(['inv', from]), destination: at(0) }])
+      if (r?.status !== 'ok') return `cell ${cell}: ${r?.status}`
+      cells.push(at(r.containers.find((x) => x.slot_type.container_id === 'crafting_input').slots[0].item_stack_id))
+      await sleep(60)
+    }
+    const { network_id: id } = this.recipes.find((x) => x.recipe_id === recipe)
+    const r = await this.stackRequest((request) => [{ type_id: 'craft_recipe', legacy_type_id: 12, recipe_network_id: id, times_crafted: 1 },
+      ...cells.map((source) => ({ type_id: 'consume', legacy_type_id: 5, count: 1, source })),
+      ...to.flatMap((slot, n) => [...(to.length > 1 ? [{ type_id: 'create', legacy_type_id: 6, result_slot_id: n }] : []),
+        { type_id: 'take', legacy_type_id: 0, count: 1, source: { slot_type: { container_id: 'creative_output' }, slot: 50, stack_id: request }, destination: this.place(['inv', slot]) }])])
+    return r?.status ?? 'no answer'
+  }
+
+  // ---------------------------------------------------------------- forms
+  /** @returns {Promise<{name: string, parts: object}|null>} the form the server shows next; parts holds the visible elements by name */
+  async nextForm (ms = 2500) {
+    if (!this.forms.length && !await this.until('form', ms)) return null
+    this.form = this.forms.shift()
+    return this.form
+  }
+
+  /** Click an element by name, or answer a text entry with its text, or close the form with undefined. @returns the next form */
+  async click (answer, ms) {
+    const { id, names, entry } = this.form
+    const index = entry ? 0 : names.indexOf(answer)
+    if (answer !== undefined && index < 0) throw new Error(`form ${this.form.name} has no ${answer}`)
+    const closed = answer === undefined
+    this.c.queue('modal_form_response', { form_id: id, has_response_data: !closed, ...(closed ? {} : { data: JSON.stringify(entry ? [answer] : index) }),
+      has_cancel_reason: closed, ...(closed ? { cancel_reason: 'closed' } : {}) })
+    this.form = null
+    return closed ? null : this.nextForm(ms)
   }
 
   async openBox (x, y, z, ms = 1000) {

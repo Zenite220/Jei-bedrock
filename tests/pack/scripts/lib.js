@@ -86,3 +86,19 @@ async function one({ name, run }) {
     log("FAIL", `${name} threw ${e}`, e.stack ?? "");
   }
 }
+
+/** Nine Distributor Modules, each with a full Bulk Item Filter and eight targets: about the most a router can hold. */
+export async function fillUp(container) {
+  const { readSettings, writeSettings } = await import("../settings.js");
+  const { describe, writeFilter } = await import("../filters.js");
+  const { ItemTypes } = await import("@minecraft/server");
+  const types = ItemTypes.getAll().filter((i) => i.id.startsWith("minecraft:") && i.id.length > 20).slice(0, 54);
+  const bulk = writeFilter(stack(`${MR}bulk_item_filter`), { items: types.map((i) => ({ t: i.id })) });
+  for (let i = 1; i <= 9; i++) {
+    const m = stack(`${MR}distributor_module`);
+    m.nameTag = `Module number ${i}`;
+    container.setItem(i, writeSettings(m, { ...readSettings(m), filter: { 0: describe(bulk) }, augments: [["stack", 6], ["range_up", 24]],
+      targets: Array.from({ length: 8 }, (_, k) => ({ d: "minecraft:overworld", x: 10 + k, y: 100, z: 1000 + i, f: "north", n: "tile.chest.name" })) }));
+  }
+}
+export const contents = (container) => Array.from({ length: container.size }, (_, i) => container.getItem(i)).map((i) => i && [i.typeId, i.amount, i.nameTag, i.maxAmount === 1 ? Object.fromEntries(i.getDynamicPropertyIds().sort().map((k) => [k, i.getDynamicProperty(k)])) : 0]).slice(0, 15);

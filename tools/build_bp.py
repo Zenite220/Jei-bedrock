@@ -221,13 +221,13 @@ def main():
     shown = lambda name, stack=64, icon=None, tags=(), **more: write(bp / f"items/{name}.json", item(
         name, icon or name, f"item.{NS}:{name}", stack, category="items", tags=tags, **more))
     for name, (limit, data) in UPGRADES.items():
-        shown(f"{name}_upgrade", 1 if data else 64, tags=[f"{NS}:upgrade"], **(usable("upgrade") if data else {}))
+        shown(f"{name}_upgrade", 1 if data else 64, tags=[f"{NS}:upgrade"], **usable("upgrade"))
     shown("override_card", 1)
     for name in ("blank_module", "blank_upgrade", "augment_core"):
         shown(name)
     shown("manual", 1, **usable("manual"))
     for name in AUGMENTS:
-        shown(name, tags=[f"{NS}:augment"])
+        shown(name, tags=[f"{NS}:augment"], **usable("augment"))
     for name in FILTERS:
         shown(name, 1, tags=[f"{NS}:filter"], **usable("filter"))
     variants = {}  # item ID -> the module it is a form of

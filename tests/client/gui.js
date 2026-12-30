@@ -115,10 +115,10 @@ async function main () {
       await s.ask('cost', { n: 'd', fe: 500 })
       const r = await setup('energy', { 1: [M('d')] }, { 0: [U('energy'), 2], 1: ['modularrouters:test_battery'] })
       await r.open()
-      eq('warning: no upgrade', text(a.box), { 1: 'test_module_dx1', ...BASE, 20: 'gui_energy_warning_nonex1' })
+      eq('warning: no upgrade', text(a.box), { 1: 'test_module_dx1', 17: 'gui_configurex1', ...BASE, 20: 'gui_energy_warning_nonex1' })
       await a.act('place', ['inv', 0], ['box', 10])
       await tick(4)
-      eq('warning: low energy', text(a.box), { 1: 'test_module_dx1', 10: 'energy_upgradex2', ...BASE, 19: 'gui_energy_gaugex1', 21: 'gui_energy_warning_lowx1' })
+      eq('warning: low energy', text(a.box), { 1: 'test_module_dx1', 10: 'energy_upgradex2', 17: 'gui_configurex1', ...BASE, 19: 'gui_energy_gaugex1', 21: 'gui_energy_warning_lowx1' })
       await s.ask('set', { x: r.x, z: r.z, energy: 50000 })
       await tick()
       const nbt = JSON.stringify(a.box[19].raw.extra)
@@ -268,7 +268,7 @@ async function main () {
     }
   }
   for (const [name, test] of Object.entries(tests)) {
-    if (only && !name.includes(only)) continue
+    if (only && !only.split('+').includes(name)) continue
     try { await test() } catch (e) { failed++; console.log(`FAIL ${name} threw ${e.stack}`) }
   }
   for (const bot of [a, b, c]) if (bot.errors.length) { failed++; console.log(`FAIL ${bot.name}: ${bot.errors.slice(0, 3)}`) }

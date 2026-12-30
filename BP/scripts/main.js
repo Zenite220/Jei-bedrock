@@ -74,9 +74,7 @@ world.afterEvents.blockContainerClosed.subscribe(({ block, closeSource }) => {
   const player = closeSource.entity;
   if (!player || !isRouter(block.typeId)) return;
   const { screen } = routerAt(block);
-  const configure = screen.configuring && player.isValid;
-  screen.close(player);
-  if (configure) session(player, () => selectModuleScreen(player, block)).catch((e) => report("screen", e));
+  if (screen.close(player) && player.isValid) session(player, () => selectModuleScreen(player, block)).catch((e) => report("screen", e));
 });
 
 // ------------------------------------------------------------------ control items never leave the screen

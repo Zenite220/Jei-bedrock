@@ -8,7 +8,7 @@ import { readFilter, writeFilter } from "./filters.js";
 import { isBusy, session } from "./forms.js";
 import { guideScreen } from "./guide.js";
 import { handlerAt } from "./handlers.js";
-import { camouflageLore, securityLore, t, targetText } from "./lore.js";
+import { camouflageLore, securityLore, t, targetText, usageOf } from "./lore.js";
 import { withinRange } from "./modules.js";
 import { routers } from "./registry.js";
 import { handHandle, mergeItems, moduleScreen, smartFilterScreen, syncScreen, tuned } from "./screens.js";
@@ -165,7 +165,11 @@ function use(player, block, face) {
       bleep(player, "success", 1.5);
       return undefined;
     }
-    default: return undefined;
+    default: {
+      if (block) return undefined;
+      for (const message of usageOf(item.typeId, undefined, true)) player.sendMessage(message);
+      return undefined;
+    }
   }
 }
 

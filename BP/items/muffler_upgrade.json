@@ -13,6 +13,10 @@
         "value": "item.modularrouters:muffler_upgrade"
       },
       "minecraft:max_stack_size": 64,
+      "modularrouters:usable": {
+        "kind": "upgrade"
+      },
+      "minecraft:interact_button": true,
       "minecraft:tags": {
         "tags": [
           "modularrouters:upgrade"

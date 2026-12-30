@@ -99,8 +99,16 @@ export function registerConfigCommand(registry) {
     permissionLevel: CommandPermissionLevel.GameDirectors,
     cheatsRequired: false,
     mandatoryParameters: [{ name: `${NS}:setting`, type: CustomCommandParamType.Enum }],
-    optionalParameters: [{ name: "value", type: CustomCommandParamType.String }],
-  }, (_origin, key, text) => {
+    optionalParameters: [{ name: "number", type: CustomCommandParamType.Float }],
+  }, (origin, key, number) => change(key, number === undefined ? undefined : String(number)));
+  registry.registerCommand({
+    name: `${NS}:config_text`,
+    description: "Change a Modular Routers setting that is not a number: true, false or a list of dimensions",
+    permissionLevel: CommandPermissionLevel.GameDirectors,
+    cheatsRequired: false,
+    mandatoryParameters: [{ name: `${NS}:setting`, type: CustomCommandParamType.Enum }, { name: "value", type: CustomCommandParamType.String }],
+  }, (_origin, key, text) => change(key, text));
+  function change(key, text) {
     if (text === undefined) {
       return { status: CustomCommandStatus.Success, message: `${key} = ${JSON.stringify(config[key])} (default ${JSON.stringify(DEFAULTS[key])})` };
     }
@@ -109,7 +117,7 @@ export function registerConfigCommand(registry) {
     if (wrong) return { status: CustomCommandStatus.Failure, message: wrong };
     system.run(() => setConfig(key, value));
     return { status: CustomCommandStatus.Success, message: `${key} = ${JSON.stringify(value)}` };
-  });
+  }
   registry.registerCommand({
     name: `${NS}:options`,
     description: "Show or change your own Modular Routers display options",

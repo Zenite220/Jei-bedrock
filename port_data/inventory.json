@@ -140,6 +140,30 @@
       "vacuum_module": "textures/modularrouters/gui/module/vacuum_module",
       "void_module": "textures/modularrouters/gui/module/void_module"
     },
+    "module_backgrounds_plain": {
+      "activator_module": "textures/modularrouters/gui/module_plain/activator_module",
+      "breaker_module": "textures/modularrouters/gui/module_plain/breaker_module",
+      "creative_module": "textures/modularrouters/gui/module_plain/creative_module",
+      "detector_module": "textures/modularrouters/gui/module_plain/detector_module",
+      "distributor_module": "textures/modularrouters/gui/module_plain/distributor_module",
+      "dropper_module": "textures/modularrouters/gui/module_plain/dropper_module",
+      "energy_distributor_module": "textures/modularrouters/gui/module_plain/energy_distributor_module",
+      "energy_output_module": "textures/modularrouters/gui/module_plain/energy_output_module",
+      "extruder_module_1": "textures/modularrouters/gui/module_plain/extruder_module_1",
+      "extruder_module_2": "textures/modularrouters/gui/module_plain/extruder_module_2",
+      "flinger_module": "textures/modularrouters/gui/module_plain/flinger_module",
+      "fluid_module": "textures/modularrouters/gui/module_plain/fluid_module",
+      "fluid_module_2": "textures/modularrouters/gui/module_plain/fluid_module_2",
+      "placer_module": "textures/modularrouters/gui/module_plain/placer_module",
+      "player_module": "textures/modularrouters/gui/module_plain/player_module",
+      "puller_module_1": "textures/modularrouters/gui/module_plain/puller_module_1",
+      "puller_module_2": "textures/modularrouters/gui/module_plain/puller_module_2",
+      "sender_module_1": "textures/modularrouters/gui/module_plain/sender_module_1",
+      "sender_module_2": "textures/modularrouters/gui/module_plain/sender_module_2",
+      "sender_module_3": "textures/modularrouters/gui/module_plain/sender_module_3",
+      "vacuum_module": "textures/modularrouters/gui/module_plain/vacuum_module",
+      "void_module": "textures/modularrouters/gui/module_plain/void_module"
+    },
     "unused_by_the_java_mod": [
       "textures/modularrouters/particle/particleblob"
     ],

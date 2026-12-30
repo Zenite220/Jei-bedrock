@@ -1,8 +1,10 @@
 // Server side of tests/client/gui.js: does what the test players ask through "scriptevent test:ask".
-import { BlockPermutation, system, world } from "@minecraft/server";
+import { BlockPermutation, EnchantmentTypes, system, world } from "@minecraft/server";
 import * as lib from "./lib.js";
 import { MR, Y, at, clearItems, dump, inv, items, log, router, runTests, stack, wait } from "./lib.js";
 import { registerModule } from "../modules.js";
+import { readSettings } from "../settings.js";
+import { readFilter } from "../filters.js";
 
 const cost = {};
 const pump = { on: false };
@@ -46,6 +48,20 @@ const actions = {
   dump: ({ x, z }) => ({ box: inv(at(x, z)) && dump(inv(at(x, z))), state: state(at(x, z)) }),
   pockets: ({ name }) => { const c = player(name).getComponent("minecraft:cursor_inventory").item; return { inv: dump(pockets(player(name))), cursor: c && `${c.typeId.replace(/^\w+:/, "")}x${c.amount}` }; },
   left: ({ name }) => left[name],
+  // everything a script can tell about one item in a player's inventory or a router
+  item: ({ name, x, z, slot }) => {
+    const i = (name ? pockets(player(name)) : inv(at(x, z))).getItem(slot);
+    if (!i) return null;
+    const id = i.typeId.replace(/^\w+:/, "");
+    const data = {};
+    if (i.maxAmount === 1) for (const k of i.getDynamicPropertyIds()) data[k.replace(/^\w+:/, "")] = i.getDynamicProperty(k);
+    return { id, n: i.amount, data, settings: /_module(_|$)/.test(id) && !/test|blank/.test(id) ? readSettings(i) : undefined, filter: /_filter$/.test(id) ? readFilter(i) : undefined,
+      lore: i.getLore().length };
+  },
+  enchant: ({ name, slot, ench, level }) => { const c = pockets(player(name)); const i = c.getItem(slot); i.getComponent("minecraft:enchantable").addEnchantment({ type: EnchantmentTypes.get(ench), level }); c.setItem(slot, i); },
+  gone: ({ x, z }) => at(x, z).setType("minecraft:air"),
+  block: ({ x, z, y }) => at(x, z, y).typeId.replace("minecraft:", ""),
+  states: ({ x, z }) => at(x, z).permutation.getAllStates(),
   loose: () => items().map((e) => e.getComponent("minecraft:item").itemStack).map((s) => `${s.typeId.replace(/^\w+:/, "")}x${s.amount}`).sort(),
   clear: () => clearItems(),
   pump: ({ on }) => { pump.on = on; },
@@ -60,7 +76,7 @@ const actions = {
     for (const b of [at(x + 1, z), at(x, z, Y - 1)]) if (b.typeId === "minecraft:hopper") all(inv(b)); // one feeds the router, one drains it
     for (const p of world.getAllPlayers()) { all(pockets(p)); add(p.getComponent("minecraft:cursor_inventory").item); }
     for (const e of items()) add(e.getComponent("minecraft:item").itemStack);
-    return Object.fromEntries(Object.entries(t).filter(([k]) => !/^gui_(redstone|eco|energy)/.test(k)).sort());
+    return Object.fromEntries(Object.entries(t).filter(([k]) => !/^gui_(redstone|eco|configure|energy)/.test(k)).sort());
   },
 };
 runTests([{ name: "gui", run: async () => {

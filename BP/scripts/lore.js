@@ -1,5 +1,6 @@
 // The text under an item's name. Java builds it when the mouse is over the item; here it is written on the item.
 import { NS } from "./common.js";
+import { config } from "./config.js";
 import { augmentCount, energyCostOf, infoOf, kindOf, rangeOf, tierOf } from "./settings.js";
 import { descName, filterSize } from "./filters.js";
 
@@ -108,6 +109,30 @@ function specific(kind, s) {
       t("%item.experience_bottle.name"), " - §9Minecraft")] : [];
     default: return [];
   }
+}
+
+// ------------------------------------------------------------------ what an item does
+/**
+ * Java shows this under an item while a key is held.
+ * @param {string} typeId @param {object} [router] the router it is in, for the numbers in some texts
+ * @param {boolean} chat chat breaks long lines itself, tooltips do not
+ * @returns {RawMessage[]} lines; none for items without a description
+ */
+export function usageOf(typeId, router, chat = false) {
+  if (!typeId.startsWith(`${NS}:`)) return [];
+  const kind = infoOf(typeId) ? kindOf(typeId) : typeId.slice(NS.length + 1);
+  if (!/_(module(_\d)?|upgrade|augment|filter)$/.test(kind) || /^blank/.test(kind)) return [];
+  const key = (name) => (chat ? `itemText.${/^targeting/.test(name) ? "" : "usage.item."}${name}` : `port.usage.${name}`);
+  const rate = router?.tickRate ?? config.baseTickRate;
+  const args = { energy_upgrade: [config.fePerEnergyUpgrade, config.feXferPerEnergyUpgrade], fluid_upgrade: [config.mBperFluidUpgrade],
+    speed_upgrade: [(rate / 20).toFixed(2), rate, Math.ceil((config.baseTickRate - config.hardMinTickRate) / config.ticksPerUpgrade)],
+    stack_upgrade: [router?.itemsPerTick ?? 1, 6] }[kind] ?? [];
+  const out = [t(key(kind), ...args)];
+  if (router && kind === "energy_upgrade") out.push(t(`itemText.usage.item.energyUpgradeRouter`, router.energyCapacity, router.energyRate));
+  if (router && kind === "fluid_upgrade") out.push(t(`itemText.usage.item.fluidUpgradeRouter`, router.fluidRate));
+  const targets = infoOf(typeId)?.targets;
+  if (targets) out.push({ rawtext: [text("§e"), t(key(`targetingHint${targets > 1 ? "Multi" : ""}`))] });
+  return out;
 }
 
 // ------------------------------------------------------------------ upgrades and filters

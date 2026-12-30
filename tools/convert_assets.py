@@ -115,7 +115,7 @@ def repair_placeholders(key, v, english):
         return v.replace("%s", "%2$s")
     if key.endswith("misc.upgradeCount") and v.count("%") == 1:  # was a total, is now "count x upgrade"
         return english
-    return v
+    return v.replace("%.02f", "%s")
 
 
 def fail(msg):
@@ -341,10 +341,10 @@ def gui(jar, rp):
             bg.alpha_composite(crop(module, (204, 0, 52, 52)), (69, 17))
         if item == "extruder_module_2":
             bg.alpha_composite(crop(module, (202, 52, 54, 54)), (128, 16))
-        bg = multiply(bg, t)
-        for uv, x, y in MODULE_DECOR.get(item, []):  # Java draws these after resetting the tint to white
-            bg.alpha_composite(crop(module, uv), (x, y))
-        save_png(bg, out / f"module/{item}.png")
+        for picture, folder in ((multiply(bg, t), "module"), (bg, "module_plain")):  # plain: the option moduleGuiBackgroundTint is off
+            for uv, x, y in MODULE_DECOR.get(item, []):  # Java draws these after resetting the tint to white
+                picture.alpha_composite(crop(module, uv), (x, y))
+            save_png(picture, out / f"{folder}/{item}.png")
         dark_title[item] = title_is_dark(tint)
 
     save_png(jar.image(f"{A}textures/misc/particleblob.png"), rp / f"{TEX}/particle/particleblob.png")
@@ -353,6 +353,7 @@ def gui(jar, rp):
     for name in jar.under(f"{A}textures/patchouli/", ".png"):
         save_png(jar.image(name), rp / f"{TEX}/book/{Path(name).name}")
     return {"module_backgrounds": {i: f"{TEX}/gui/module/{i}" for i in MODULE_TINT},
+            "module_backgrounds_plain": {i: f"{TEX}/gui/module_plain/{i}" for i in MODULE_TINT},
             "unused_by_the_java_mod": [f"{TEX}/particle/particleblob"], "module_title_dark_text": dark_title, "non_directional": sorted(NON_DIRECTIONAL),
             "widgets": {k: f"{TEX}/gui/widgets/{k}" for k in WIDGETS}}
 
@@ -608,6 +609,7 @@ def control_texts(t, lang):
     out[f"{item}energy_warning_none"] = "§6" + wrap(t[f"{MODID}.itemText.misc.energyWarning.noBuffer"], cjk)
     router = t[f"tile.{MODID}:modular_router.name"]
     out[f"{item}energy_gauge"] = "FE"
+    out[f"item.{MODID}:manual"] = t[f"{MODID}.patchouli.book.name"]
     out[f"{item}configure"] = t[f"{MODID}.port.configure"]
     out[f"tile.{MODID}:modular_router_emitter.name"] = out[f"item.{MODID}:modular_router_configured"] = router
     for i in range(5):  # see tools/build_looks.py
@@ -652,6 +654,9 @@ def texts(jar, rp):
         for k, v in PORT_STRINGS[bl].items():
             out[f"{MODID}.port.{k}"] = v
         out.update(control_texts(out, jl))
+        for k in list(rows):  # the same descriptions with line breaks, for tooltips; chat breaks lines itself
+            if m := re.fullmatch(rf"{MODID}\.itemText\.(?:usage\.item\.)?(\w+_(?:module|upgrade|augment|filter)\w*|targetingHint\w*)", k):
+                out[f"{MODID}.port.usage.{m[1]}"] = wrap(out[k], jl.startswith(("zh", "ja")))
         out.update({**book_texts["en_us"], **book_texts[jl]})
         lines = [f"{k}={lang_value(v)}" for k, v in out.items()]
         path = rp / f"texts/{bl}.lang"

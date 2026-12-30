@@ -26,7 +26,8 @@ export function registerPickup() {
     if (left) delayPickup(entity, left);
   });
   world.afterEvents.entityItemDrop.subscribe(({ entity, items }) => {
-    if (entity.typeId === "minecraft:player") for (const item of items) if (item.isValid) until.set(item.id, system.currentTick + 40);
+    if (!Array.isArray(items)) return; // now and then the engine's list is unusable
+    if (entity.typeId === "minecraft:player") for (const item of items) if (item?.isValid) until.set(item.id, system.currentTick + 40);
   });
   world.beforeEvents.entityItemPickup.subscribe((event) => {
     if (forced.has(event.item.id) && pickupDelayed(event.item)) event.cancel = true;

@@ -2,15 +2,17 @@
 // resetting a module returns its augments. Bedrock's recipes cannot do that and there is no event for crafting, so the script
 // remembers what just left a player's inventory for a crafting grid, and completes a module when it appears there new.
 import { ItemStack, system, world } from "@minecraft/server";
-import { NS, isModule, signature } from "./common.js";
+import { NS, signature } from "./common.js";
 import { giveTo } from "./screen.js";
 import { SECURITY } from "./security.js";
-import { isFresh, kindOf, readSettings, writeSettings } from "./settings.js";
+import { infoOf, isFresh, kindOf, readSettings, writeSettings } from "./settings.js";
 import { securityLore } from "./lore.js";
 
 /** World property: IDs of modules whose augments were given back. A copy that turns up later has none left. */
 const CONSUMED = `${NS}:consumed`;
 const consumed = () => JSON.parse(world.getDynamicProperty(CONSUMED) ?? "[]");
+
+const isModule = (item) => infoOf(item.typeId) !== undefined;
 
 /** Player ID -> items that may lie in the crafting grid now, latest last */
 const lost = new Map();
@@ -26,7 +28,15 @@ const enchantsOf = (item) => {
 const matters = (item) => (/^minecraft:\w+_pickaxe$/.test(item.typeId) ? enchantsOf(item).length > 0
   : isModule(item) && !isFresh(item) && (enchantsOf(item).length > 0 || readSettings(item).augments.some(Boolean)));
 
+/** The same thing before and after, only worn or with other settings: nothing left the inventory. */
+const sameThing = (a, b) => {
+  if (!b || a.typeId.replace(/_pull$/, "") !== b.typeId.replace(/_pull$/, "")) return false;
+  const aid = isModule(a) ? readSettings(a).aid : undefined;
+  return aid ? readSettings(b).aid === aid : JSON.stringify(enchantsOf(a)) === JSON.stringify(enchantsOf(b));
+};
+
 function onChange({ player, slot, itemStack, beforeItemStack }) {
+  if (!player.isValid) return;
   let list = lost.get(player.id) ?? [];
   if (itemStack && list.length) { // came back
     const sig = signature(itemStack);
@@ -34,7 +44,7 @@ function onChange({ player, slot, itemStack, beforeItemStack }) {
     if (i >= 0) list.splice(i, 1);
   }
   const busy = containerOpen.has(player.id) || system.currentTick - (touched.get(player.id) ?? -9) <= 2;
-  if (beforeItemStack && !busy && matters(beforeItemStack) && signature(beforeItemStack) !== signature(itemStack)) {
+  if (beforeItemStack && !busy && matters(beforeItemStack) && !sameThing(beforeItemStack, itemStack)) {
     list.push({ item: beforeItemStack, sig: signature(beforeItemStack) });
     list = list.slice(-10);
   }
@@ -85,17 +95,22 @@ function stripConsumed(item, put) {
 
 export function registerCrafting() {
   world.afterEvents.playerInventoryItemChange.subscribe(onChange);
-  world.afterEvents.blockContainerOpened.subscribe(({ openSource }) => { if (openSource.entity) containerOpen.add(openSource.entity.id); });
+  world.afterEvents.blockContainerOpened.subscribe(({ block, openSource }) => { if (openSource.entity && !/crafting_table$/.test(block.typeId)) containerOpen.add(openSource.entity.id); });
   world.afterEvents.blockContainerClosed.subscribe(({ closeSource }) => { if (closeSource.entity) containerOpen.delete(closeSource.entity.id); });
-  const touch = ({ player }) => touched.set(player.id, system.currentTick);
+  // Whoever acts in the world has no crafting grid open: what is still missing by then was lost some other way, such as a broken pickaxe.
+  const touch = ({ player }) => {
+    touched.set(player.id, system.currentTick);
+    lost.delete(player.id);
+  };
   world.beforeEvents.playerInteractWithBlock.subscribe(touch);
   world.beforeEvents.playerInteractWithEntity.subscribe(touch);
   world.afterEvents.playerBreakBlock.subscribe(touch);
+  world.afterEvents.playerSwingStart.subscribe(({ player, swingSource }) => { if (/^(Attack|Mine|Build|Interact)$/.test(swingSource)) touch({ player }); });
   world.afterEvents.entityItemDrop.subscribe(({ entity, items }) => {
     const list = lost.get(entity.id);
-    if (!list?.length) return;
+    if (!list?.length || !Array.isArray(items)) return;
     for (const item of items) {
-      const sig = signature(item.getComponent("minecraft:item")?.itemStack);
+      const sig = signature(item?.isValid ? item.getComponent("minecraft:item")?.itemStack : undefined);
       const i = list.findIndex((x) => x.sig === sig);
       if (i >= 0) list.splice(i, 1);
     }

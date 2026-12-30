@@ -29,6 +29,8 @@ async function place(x, z, buffer, modules = [], upgrades = [], y = Y) {
   modules.forEach((m, i) => inv(b).setItem(1 + i, m));
   upgrades.forEach((u, i) => inv(b).setItem(10 + i, u));
   r.invalidate();
+  // The engine sometimes starts ticking a new block a few ticks late, in the first seconds of a server's life above all.
+  for (let i = 0; i < 40 && r.counter < 1; i++) await wait(1);
   return { b, r, get buffer() { return dump({ size: 1, getItem: () => inv(b).getItem(0) })[0]; } };
 }
 const chest = (x, z, items = {}, y = Y) => { const b = set(x, z, "chest", undefined, y); for (const i in items) inv(b).setItem(Number(i), items[i]); return b; };
@@ -204,7 +206,7 @@ runTests([
     await wait(2 * RUN);
     t.eq("all", [v.buffer, sum(loose(x + 3, z, 3))], ["dirtx20", {}]);
     const out = await place(x, z + 9, undefined, [mod("vacuum_module", { facing: "right", augments: { range_down: 4, stack: 6 } })]);
-    D.spawnItem(stack("sand", 5), { x: x + 1.5, y: Y + 0.2, z: z + 9.5 }); // facing north, right is west
+    D.spawnItem(stack("sand", 5), { x: x + 5.5, y: Y + 0.2, z: z + 9.5 }); // facing north, right is west
     D.spawnItem(stack("sand", 7), { x: x - 1.5, y: Y + 0.2, z: z + 9.5 });
     await wait(12 + RUN);
     t.eq("range 2 to the west only", out.buffer, "sandx7");

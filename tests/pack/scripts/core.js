@@ -400,7 +400,7 @@ runTests([
       if (b.typeId !== (i % 2 ? ROUTER : EMITTER)) t.eq(`variant after change ${i}`, b.typeId, i % 2 ? ROUTER : EMITTER);
     }
     t.eq("same items", dump(inv(b)), before);
-    t.eq("nothing dropped", items().length, 0);
+    t.eq("nothing dropped", items().map((e) => [e.getComponent("minecraft:item").itemStack.typeId, e.location]), []);
     t.eq("item data", [inv(b).getItem(7).getDynamicProperty("n"), inv(b).getItem(7).nameTag], [7, "module 7"]);
     t.eq("router data", [r.energy, r.owner.name, router(b) === r], [4321, "Somebody", true]);
     inv(at(33, 14))?.clearAll();
@@ -440,7 +440,9 @@ runTests([
     t.eq("used at once", [gaps(m.runs), router(at(40, 14)).energyCapacity], [[7], 1234]);
     t.eq("stored in the world", JSON.parse(world.getDynamicProperty(`${MR}config`)), { baseTickRate: 7, fePerEnergyUpgrade: 1234 });
     let bad; try { bad = D().runCommand("modularrouters:config baseTickRate 0").successCount; } catch { bad = 0; }
-    await wait(2);
+    D().runCommand("modularrouters:config_text blockBreakXPDrops false"); D().runCommand('modularrouters:config_text dimensionBlacklist "nether,the_end"'); await wait(2);
+    t.eq("switches and lists", [config.blockBreakXPDrops, config.dimensionBlacklist], [false, ["minecraft:nether", "minecraft:the_end"]]);
+    D().runCommand("modularrouters:config_text blockBreakXPDrops true"); D().runCommand("modularrouters:config_text dimensionBlacklist none"); await wait(2);
     t.eq("0 is refused", [bad, config.baseTickRate], [0, 7]);
     D().runCommand("modularrouters:config baseTickRate 20"); D().runCommand("modularrouters:config fePerEnergyUpgrade 50000"); await wait(2);
     t.eq("defaults are not stored", world.getDynamicProperty(`${MR}config`), "{}");

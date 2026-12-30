@@ -28,12 +28,12 @@ export function itemIcon(typeId) {
 const cell = (n, tooltip, selected) => ({ rawtext: [{ text: `${selected ? "s" : "c"}:${n > 1 ? String(n).padStart(2) : "  "};` }, ...tooltip] });
 export const EMPTY = { text: "" };
 
-/** @param {ItemStack|undefined} item */
-export function itemCell(item, selected) {
+/** @param {ItemStack|undefined} item @param {object[]} more extra tooltip lines */
+export function itemCell(item, selected, more = []) {
   if (!item) return EMPTY;
   const lore = item.getRawLore?.() ?? [];
   const name = item.nameTag ? { text: item.nameTag } : { translate: item.localizationKey };
-  return { text: cell(item.amount, [name, ...lore.flatMap((l) => [{ text: "\n§7" }, typeof l === "string" ? { text: l } : l])], selected), icon: itemIcon(item.typeId) };
+  return { text: cell(item.amount, [name, ...lore.flatMap((l) => [{ text: "\n§7" }, typeof l === "string" ? { text: l } : l]), ...more.flatMap((l) => [{ text: "\n§7" }, l])], selected), icon: itemIcon(item.typeId) };
 }
 /** @param d a descriptor from filters.js @param {object[]} more extra tooltip lines */
 export function ghostCell(d, selected, more = []) {

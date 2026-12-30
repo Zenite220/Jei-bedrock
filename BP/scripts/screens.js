@@ -1,14 +1,15 @@
 // The settings screen of a module and the screens of the smart filters.
 import { ItemStack, world } from "@minecraft/server";
 import { NS, blockAt, inventoryOf, isModule, isRouter, isUpgrade, signature, withAmount } from "./common.js";
-import { config } from "./config.js";
+import { config, optionsOf } from "./config.js";
 import { bleep } from "./effects.js";
 import { FILTER_LIMITS, INSPECTION_OPS, INSPECTION_SUBJECTS, describe, factsOf, isSmartFilter, readFilter, rebuild, validRegex, writeFilter } from "./filters.js";
 import { EMPTY, askNumber, askText, emptyCell, ghostCell, itemCell, itemIcon, nameOf, show, widget } from "./forms.js";
 import { handlerAt } from "./handlers.js";
-import { comparisonText, t } from "./lore.js";
+import { comparisonText, t, usageOf } from "./lore.js";
 import { REDSTONE_MODES, compilerFor } from "./modules.js";
 import { routerAt } from "./registry.js";
+import { SCREENS } from "./data_screens.js";
 import { giveTo } from "./screen.js";
 import { mayUse } from "./security.js";
 import { AUGMENT_SLOTS, FILTER_SIZE, MODULES, augmentCount, kindOf, maxAugments, readSettings, writeSettings } from "./settings.js";
@@ -108,9 +109,9 @@ async function loop(handle, state, draw, click) {
 /** After a question that took time: is the item still the one we showed? */
 const unchanged = (handle, item) => signature(handle.read()) === signature(item);
 
-const inventoryParts = (player, selected, locked) => Object.fromEntries(Array.from({ length: 36 }, (_, i) => {
+const inventoryParts = (player, selected, locked, help = false) => Object.fromEntries(Array.from({ length: 36 }, (_, i) => {
   const item = pockets(player).getItem(i);
-  return [i < 9 ? `hotbar_${i}` : `inv_${i - 9}`, i === locked || !item ? EMPTY : itemCell(item, selected === i)];
+  return [i < 9 ? `hotbar_${i}` : `inv_${i - 9}`, i === locked || !item ? EMPTY : itemCell(item, selected === i, help ? usageOf(item.typeId) : [])];
 }));
 
 // ------------------------------------------------------------------ modules
@@ -237,11 +238,11 @@ export async function moduleScreen(player, handle, canGoBack = false) {
     const tip = (name) => ({ text: t(`guiText.tooltip.${name}.${s[{ match_damage: "matchDamage", match_components: "matchComponents", match_item_tag: "matchItemTags", match_all: "matchAll" }[name] ?? name]}`),
       icon: widget(`${name}_${s[{ match_damage: "matchDamage", match_components: "matchComponents", match_item_tag: "matchItemTags", match_all: "matchAll" }[name] ?? name]}`) });
     const parts = {
-      background: { icon: `textures/modularrouters/gui/module/${kind}` }, title: { text: titleOf(item) },
-      help: { text: t(`guiText.tooltip.mouseOverHelp.${state.help}`), icon: widget(state.help ? "help_on" : "help_off") },
+      background: { icon: `textures/modularrouters/gui/module${optionsOf(player).moduleGuiBackgroundTint ? "" : "_plain"}/${kind}` }, title: { text: titleOf(item) },
+      help: { text: state.help ? join(t("guiText.tooltip.mouseOverHelp.true"), ...usageOf(item.typeId, handle.router).flatMap((l) => ["\n\n§r", l])) : t("guiText.tooltip.mouseOverHelp.false"), icon: widget(state.help ? "help_on" : "help_off") },
       whitelist: tip("whitelist"), match_damage: tip("match_damage"), match_components: tip("match_components"), match_item_tag: tip("match_item_tag"), match_all: tip("match_all"),
       termination: { text: join(t(`guiText.tooltip.terminate.${s.termination}.header`), "\n§7", t(`guiText.tooltip.terminate.${s.termination}`)), icon: widget(`terminate_${s.termination}`) },
-      ...inventoryParts(player, state.selected, locked), ...specificParts(kind, s, handle, state.help),
+      ...inventoryParts(player, state.selected, locked, state.help), ...specificParts(kind, s, handle, state.help),
     };
     if (canGoBack) parts.back = { icon: widget("back") };
     for (let i = 0; i < FILTER_SIZE; i++) {
@@ -250,7 +251,7 @@ export async function moduleScreen(player, handle, canGoBack = false) {
     }
     for (let i = 0; i < AUGMENT_SLOTS; i++) {
       const [name, n] = s.augments[i] ?? [];
-      parts[`augment_${i}`] = name ? ghostCell({ t: `${NS}:${name}_augment`, n }) : emptyCell();
+      parts[`augment_${i}`] = name ? ghostCell({ t: `${NS}:${name}_augment`, n }, false, usageOf(`${NS}:${name}_augment`).flatMap((l) => [text("\n§7"), l])) : emptyCell();
     }
     if (MODULES[kind].directional !== false) {
       for (const d of DIRECTIONS) {
@@ -528,7 +529,7 @@ function pickSample(player, slot, locked) {
   return item && describe(item);
 }
 
-const PAGE = 8;
+const PAGE = SCREENS.tag_filter.filter(([name]) => name.startsWith("option_")).length;
 function tagFilter(player, handle, more) {
   const locked = handle.module ? handle.module.slot : handle.slot;
   const tagsOf = (state, items) => (state.sample ? factsOf(state.sample.t).tags.filter((tag) => !items.includes(tag)).sort() : []);
@@ -593,8 +594,9 @@ export async function selectModuleScreen(player, block) {
     const container = router.container;
     const parts = { title: { text: t("port.selectModule") }, label_buffer: { text: t("guiText.label.buffer") }, label_upgrades: { text: t("guiText.label.upgrades") },
       label_modules: { text: t("guiText.label.modules") }, buffer_0: itemCell(container.getItem(0)) };
-    for (let i = 0; i < 9; i++) parts[`module_${i}`] = itemCell(container.getItem(1 + i));
-    for (let i = 0; i < 5; i++) parts[`upgrade_${i}`] = itemCell(container.getItem(10 + i));
+    const cell = (item) => itemCell(item, false, item && !isModule(item) ? usageOf(item.typeId, router) : []);
+    for (let i = 0; i < 9; i++) parts[`module_${i}`] = cell(container.getItem(1 + i));
+    for (let i = 0; i < 5; i++) parts[`upgrade_${i}`] = cell(container.getItem(10 + i));
     const name = await show(player, "select_module", parts);
     if (name === undefined) return;
     const slot = name.startsWith("module_") ? 1 + Number(name.slice(7)) : name.startsWith("upgrade_") ? 10 + Number(name.slice(8)) : 0;

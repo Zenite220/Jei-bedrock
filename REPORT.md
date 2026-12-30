@@ -29,6 +29,10 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook, the recipe viewer, the search and the advancements have windows of their own in the look of the mod.
 
+## New in 1.25.0
+
+A smaller download, 9.3 MB instead of 10.4, with the same files. The packager writes the pictures again without loss (checked pixel by pixel, also under transparent ones) and compresses the archive harder. Nothing turns grey, and blocks, items and entities keep their kind of colour.
+
 ## New in 1.24.0
 
 A player reported that the recipe viewer in the machines and the button in the pause menu do nothing. Both had one thing in common since 1.17.0: what they open was made by a `factory` whose length the interface worked out itself, a use the game has no example of. This is the likely cause, not a proven one, because the interface can only be seen in the game.

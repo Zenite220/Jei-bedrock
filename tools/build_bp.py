@@ -17,7 +17,7 @@ from ui_layout import NAMELESS, SCRIPT_TEXTS, layouts, display_items, screen_tex
 
 BP = os.path.join(ROOT, "BP")
 FV = "1.26.70"
-VERSION = [1, 24, 0]
+VERSION = [1, 25, 0]
 R, B, I, M, F, P, MISC, TAGS, MB = (load(f"{DATA}/{n}.json") for n in ("render", "blocks", "items", "machines", "fluids", "pipes", "misc", "tags", "multiblocks"))
 TAGS = load_tags()
 SIDES = ("front", "back", "left", "right", "top", "bottom")      # values of mi:output; without facing: north, south, west, east, up, down

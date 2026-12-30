@@ -9,7 +9,13 @@ import json
 import os
 import re
 import shutil
+import hashlib
 import zipfile
+import zlib
+from concurrent.futures import ProcessPoolExecutor
+
+import oxipng
+import zopfli.zlib
 
 from common import ROOT, load
 
@@ -87,6 +93,61 @@ for b in sorted(begins):
     n = [len(glob.glob(f"{r}/{glob.escape(b)}*.png")) for r in (f"{ROOT}/RP", f"{OUT}/RP")]
     assert n[0] == n[1] > 0, (b, n)
 print(len(names), "names of pictures and", len(begins), "beginnings of names checked")
+
+
+def smaller(path):
+    """The same picture in fewer bytes: every pixel stays, also the colour under transparent ones. The screens' pictures may get a palette; blocks,
+    items and entities keep their kind of colour, and nothing turns grey, which the game has drawn wrong before. Kept by content, so it runs once."""
+    with open(path, "rb") as f:
+        raw = f.read()
+    ui = "/textures/ui/" in path.replace(os.sep, "/")
+    kept = f"{ROOT}/build/png/{hashlib.sha1(raw).hexdigest()}{'-ui' if ui else ''}"
+    if not os.path.exists(kept):
+        keep = {} if ui else {"color_type_reduction": False, "bit_depth_reduction": False, "palette_reduction": False}
+        new = oxipng.optimize_from_memory(raw, level=4, strip=oxipng.StripChunks.safe(), grayscale_reduction=False, deflate=oxipng.Deflaters.zopfli(5), **keep)
+        with open(kept + f".{os.getpid()}", "wb") as f:
+            f.write(min(raw, new, key=len))
+        os.replace(kept + f".{os.getpid()}", kept)
+    shutil.copyfile(kept, path)
+
+
+os.makedirs(ROOT + "/build/png", exist_ok=True)
+with ProcessPoolExecutor() as pool:
+    list(pool.map(smaller, sorted(glob.glob(f"{OUT}/?P/**/*.png", recursive=True)), chunksize=16))
+# zopfli finds a shorter way to write the same deflate stream that every unpacker reads
+def squeeze(path):
+    """The shortest deflate stream of a file that any unpacker reads, kept by content. The pictures are deflate inside already: zopfli gains nothing on them."""
+    with open(path, "rb") as f:
+        raw = f.read()
+    kept = f"{ROOT}/build/png/{hashlib.sha1(raw).hexdigest()}.z"
+    if not os.path.exists(kept):
+        ways = [zlib.compress(raw, 9)] + ([] if path.endswith(".png") else [zopfli.zlib.compress(raw, numiterations=5)])
+        with open(kept + f".{os.getpid()}", "wb") as f:
+            f.write(min(ways, key=len)[2:-4])                        # a zlib stream without its 2 bytes of head and 4 of tail is what a zip holds
+        os.replace(kept + f".{os.getpid()}", kept)
+    with open(kept, "rb") as f:
+        return hashlib.sha1(raw).digest(), f.read()
+
+
+with ProcessPoolExecutor() as pool:
+    squeezed = dict(pool.map(squeeze, [f for f in glob.glob(f"{OUT}/?P/**/*", recursive=True) if os.path.isfile(f)] + [f"{ROOT}/LICENSE", f"{ROOT}/NOTICE.md"], chunksize=8))
+
+
+class Ready:
+    """What zipfile asks of a compressor, answered with what squeeze() made."""
+    def __init__(self, *_):
+        self.data = []
+
+    def compress(self, data):
+        self.data.append(data)
+        return b""
+
+    def flush(self):
+        raw = b"".join(self.data)
+        return squeezed.get(hashlib.sha1(raw).digest()) or zlib.compress(raw, 9)[2:-4]
+
+
+zipfile._get_compressor = Ready
 os.makedirs(ROOT + "/dist", exist_ok=True)
 STAMP = (2026, 1, 1, 0, 0, 0)                          # fixed, so the same files always give the same archive
 

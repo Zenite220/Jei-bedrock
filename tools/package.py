@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Packs BP/ and RP/ into dist/Modern Industrialization.mcaddon. The licence of the original mod travels in the "metadata" of both manifests.
+"""Packs BP/ and RP/ into dist/Modern Industrialization.mcaddon.
 
 What the game never asks for stays out of the archives: pictures and texts of the Java mod that nothing here shows (they are kept in RP/,
 because the checklist compares them with the jar), and the blanks in the JSON files. build/packed/ holds what was packed, for the tests

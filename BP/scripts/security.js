@@ -1,4 +1,4 @@
-// Who may use a router with a Security Upgrade. Filling the upgrade's player list is part of Phase 3.
+// Who may use a router with a Security Upgrade. The list is filled in use.js.
 import { EquipmentSlot } from "@minecraft/server";
 import { NS } from "./common.js";
 

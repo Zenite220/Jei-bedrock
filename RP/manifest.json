@@ -5,8 +5,8 @@
     "description": "pack.description",
     "uuid": "8999acf4-0b04-47e0-8d87-54f7d6d1d70a",
     "version": [
-      0,
       1,
+      0,
       0
     ],
     "min_engine_version": [
@@ -20,8 +20,8 @@
       "type": "resources",
       "uuid": "828b4f41-2788-4b41-a646-f944a69ae2f6",
       "version": [
-        0,
         1,
+        0,
         0
       ]
     }

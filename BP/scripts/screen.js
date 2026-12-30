@@ -27,6 +27,8 @@ export class RouterScreen {
     this.shown = new Map(); // control slot -> description of the item placed there
     this.known = []; // contents of the real slots after the last tick
     this.bufferType = undefined;
+    /** The configure button was pressed: whoever closes the screen first gets to choose a module. */
+    this.configuring = false;
   }
 
   get isOpen() {
@@ -48,6 +50,7 @@ export class RouterScreen {
     const container = this.router.container;
     if (container) this.applyPlayerChanges(container);
     this.viewers.delete(player.id);
+    this.configuring = false;
     if (this.isOpen) return;
     if (container) this.clearControls(container);
     this.router.invalidate();
@@ -116,6 +119,7 @@ export class RouterScreen {
     switch (slot) {
       case SLOTS.redstone: r.setRedstoneMode(next(REDSTONE_MODES, r.redstoneMode)); break;
       case SLOTS.eco: r.setEcoMode(!r.ecoMode); break;
+      case SLOTS.configure: this.configuring = !this.configuring; break;
       case SLOTS.energy_direction: r.energyDirection = next(ENERGY_DIRECTIONS, r.energyDirection); break;
     }
   }
@@ -216,6 +220,11 @@ export class RouterScreen {
     const seconds = r.ecoMode ? [config.ecoTimeout / 20, config.lowPowerTickRate / 20].map(String) : [];
     put(SLOTS.eco, r.ecoMode ? "eco_on" : "eco_off", seconds,
       (i) => i.setLore([{ translate: `${NS}.port.eco.${r.ecoMode ? "on" : "off"}`, with: seconds }]));
+    if (this.configuring || MODULES.some((slot) => container.getItem(slot))) {
+      put(SLOTS.configure, "configure", this.configuring === true, (i) => {
+        i.setLore([{ translate: `${NS}.port.configure.tooltip` }, ...(this.configuring ? [{ text: "§a✔" }] : [])]);
+      });
+    }
     const cost = r.modules.reduce((sum, m) => sum + (m.energyCost ?? 0), 0);
     if (r.energyCapacity > 0) {
       const rate = [String(r.energyRate)];

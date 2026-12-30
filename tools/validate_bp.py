@@ -50,7 +50,7 @@ ids = [m["uuid"] for d in (b, r) for m in (d["header"], *d["modules"])]
 check("different uuids", (i for i in ids if ids.count(i) > 1))
 check("script entry", (m["entry"] for m in b["modules"] if m["type"] == "script" and not (bp / m["entry"]).exists()))
 check("script imports", (f"{p.name}: {m}" for p, t in scripts.items() for m in re.findall(r'from "(\./[^"]+)"', t) if not (p.parent / m).exists()))
-check("only the stable API", (p.name for p, t in scripts.items() if re.search(r'from "(?!\./|@minecraft/server")', t)))
+check("only the stable API", (p.name for p, t in scripts.items() if re.search(r'from "(?!\./|@minecraft/server(-ui)?")', t)))
 keys = {k.replace("${NS}", "modularrouters") for t in scripts.values() for k in re.findall(r'translate: `(\$\{NS\}\.[\w.]+)`', t)}
 check("translation keys in scripts", (k for k in sorted(keys) if k not in lang))
 check("container size", (n for n, d in blocks.items() if d["components"]["minecraft:block_entity"]["container"]["slot_count"] != 22))

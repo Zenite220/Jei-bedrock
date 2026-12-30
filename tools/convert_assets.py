@@ -544,22 +544,34 @@ def book(jar, langs):
 
 # Strings the port needs that the Java mod has no key for. Kept short; everything else comes from the jar.
 PORT_STRINGS = {
-    "en_US": {"inventory": "Inventory", "configure": "Configure Modules", "configure.tooltip":
+    "en_US": {"smartFilter":
+              "Click again: open this filter. Click an inventory slot: remove it. Click another filter slot: move it.",
+              "inventory": "Inventory", "configure": "Configure Modules", "configure.tooltip":
               "Click, then close this screen to configure an installed module", "selectModule": "Select a Module",
               "enterValue": "Enter Value", "prev": "< Previous", "next": "Next >", "contents": "Contents"},
-    "fr_FR": {"inventory": "Inventaire", "configure": "Configurer les modules", "configure.tooltip":
+    "fr_FR": {"smartFilter":
+              "Cliquez encore : ouvrir ce filtre. Cliquez sur l'inventaire : le retirer. Cliquez sur un autre emplacement de filtre : le déplacer.",
+              "inventory": "Inventaire", "configure": "Configurer les modules", "configure.tooltip":
               "Cliquez puis fermez cet écran pour configurer un module installé", "selectModule": "Choisir un module",
               "enterValue": "Entrer une valeur", "prev": "< Précédent", "next": "Suivant >", "contents": "Sommaire"},
-    "ja_JP": {"inventory": "インベントリ", "configure": "モジュール設定", "configure.tooltip":
+    "ja_JP": {"smartFilter":
+              "もう一度クリック：フィルターを開く。インベントリをクリック：取り除く。別のフィルタースロットをクリック：移動する。",
+              "inventory": "インベントリ", "configure": "モジュール設定", "configure.tooltip":
               "クリックしてから画面を閉じると、装着済みモジュールを設定できます", "selectModule": "モジュールを選択",
               "enterValue": "値を入力", "prev": "< 前へ", "next": "次へ >", "contents": "目次"},
-    "ko_KR": {"inventory": "인벤토리", "configure": "모듈 설정", "configure.tooltip":
+    "ko_KR": {"smartFilter":
+              "다시 클릭: 필터 열기. 인벤토리 칸 클릭: 제거. 다른 필터 칸 클릭: 이동.",
+              "inventory": "인벤토리", "configure": "모듈 설정", "configure.tooltip":
               "클릭한 뒤 화면을 닫으면 설치된 모듈을 설정할 수 있습니다", "selectModule": "모듈 선택",
               "enterValue": "값 입력", "prev": "< 이전", "next": "다음 >", "contents": "목차"},
-    "ru_RU": {"inventory": "Инвентарь", "configure": "Настроить модули", "configure.tooltip":
+    "ru_RU": {"smartFilter":
+              "Нажмите ещё раз: открыть фильтр. Нажмите на инвентарь: убрать. Нажмите на другую ячейку фильтра: переместить.",
+              "inventory": "Инвентарь", "configure": "Настроить модули", "configure.tooltip":
               "Нажмите и закройте экран, чтобы настроить установленный модуль", "selectModule": "Выберите модуль",
               "enterValue": "Введите значение", "prev": "< Назад", "next": "Далее >", "contents": "Содержание"},
-    "zh_CN": {"inventory": "物品栏", "configure": "配置模块", "configure.tooltip":
+    "zh_CN": {"smartFilter":
+              "再次点击：打开此过滤器。点击物品栏：移除。点击其他过滤槽：移动。",
+              "inventory": "物品栏", "configure": "配置模块", "configure.tooltip":
               "点击后关闭此界面即可配置已安装的模块", "selectModule": "选择模块",
               "enterValue": "输入数值", "prev": "< 上一页", "next": "下一页 >", "contents": "目录"},
 }
@@ -596,7 +608,15 @@ def control_texts(t, lang):
     out[f"{item}energy_warning_none"] = "§6" + wrap(t[f"{MODID}.itemText.misc.energyWarning.noBuffer"], cjk)
     router = t[f"tile.{MODID}:modular_router.name"]
     out[f"{item}energy_gauge"] = "FE"
+    out[f"{item}configure"] = t[f"{MODID}.port.configure"]
     out[f"tile.{MODID}:modular_router_emitter.name"] = out[f"item.{MODID}:modular_router_configured"] = router
+    for i in range(5):  # see tools/build_looks.py
+        out[f"tile.{MODID}:modular_router_camo_{i}.name"] = out[f"tile.{MODID}:modular_router_camo_emitter_{i}.name"] = router
+        out[f"tile.{MODID}:template_frame_{i}.name"] = t[f"tile.{MODID}:template_frame.name"]
+    label = f"{MODID}.guiText.label."
+    for group, name in (("base", t["itemGroup.modularrouters"]), ("modules", t[label + "modules"]), ("upgrades", t[label + "upgrades"]),
+                        ("augments", t[f"{MODID}.itemText.augments"].rstrip(" :：")), ("filters", t[label + "filters"])):
+        out[f"{MODID}:itemGroup.name.{group}"] = out[f"itemGroup.name.{group}"] = name
     return out
 
 

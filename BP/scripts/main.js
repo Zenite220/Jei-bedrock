@@ -7,11 +7,20 @@ import { registerEnergyEvents } from "./energy.js";
 import { routerAt, routers, setRouterFactory } from "./registry.js";
 import { Router } from "./router.js";
 import { takeControls } from "./screen.js";
+import { session } from "./forms.js";
+import { selectModuleScreen } from "./screens.js";
 import { mayUse } from "./security.js";
+import { registerActivator } from "./activator.js";
+import { registerCrafting } from "./craft.js";
+import { registerFluidAndEnergy } from "./fluid.js";
+import { registerPickup } from "./pickup.js";
+import { registerTransport } from "./transport.js";
+import { registerItemUse, registerUseEvents } from "./use.js";
+import { registerWorldModules } from "./world.js";
 
 setRouterFactory((block, key) => new Router(block, key));
 
-system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRegistry }) => {
+system.beforeEvents.startup.subscribe(({ blockComponentRegistry, itemComponentRegistry, customCommandRegistry }) => {
   blockComponentRegistry.registerCustomComponent(`${NS}:router`, {
     onTick({ block }) {
       const router = routerAt(block);
@@ -25,6 +34,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRe
     onPlace,
     onBreak,
   });
+  registerItemUse(itemComponentRegistry);
   registerConfigCommand(customCommandRegistry);
 });
 
@@ -33,6 +43,13 @@ world.afterEvents.worldLoad.subscribe(() => {
   onConfigChange(() => { for (const r of routers.values()) r.invalidate(); });
 });
 registerEnergyEvents();
+registerTransport();
+registerWorldModules();
+registerActivator();
+registerFluidAndEnergy();
+registerPickup();
+registerUseEvents();
+registerCrafting();
 
 // ------------------------------------------------------------------ using a router
 world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
@@ -55,7 +72,11 @@ world.afterEvents.blockContainerOpened.subscribe(({ block, openSource }) => {
 });
 world.afterEvents.blockContainerClosed.subscribe(({ block, closeSource }) => {
   const player = closeSource.entity;
-  if (player && isRouter(block.typeId)) routerAt(block).screen.close(player);
+  if (!player || !isRouter(block.typeId)) return;
+  const { screen } = routerAt(block);
+  const configure = screen.configuring && player.isValid;
+  screen.close(player);
+  if (configure) session(player, () => selectModuleScreen(player, block)).catch((e) => report("screen", e));
 });
 
 // ------------------------------------------------------------------ control items never leave the screen

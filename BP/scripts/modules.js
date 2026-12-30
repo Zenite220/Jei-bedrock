@@ -1,4 +1,4 @@
-// Where module items plug into the router core. The modules themselves come in Phase 3.
+// Where module items plug into the router core.
 
 /**
  * What a module does once it is installed. `compile` returns an object with any of these members.

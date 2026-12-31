@@ -214,7 +214,7 @@ test("pipes: products and output tanks only, inputs stay; steam goes into the st
   t.set(2, 0, 3, "fluid_pipe"); const src = t.put(2, 0, 4, "steel_tank"); src.put(ST, 9000);
   await wait(2);
   const n = t.inst(3, 0, 2).nodes[0], q = t.inst(1, 0, 2).nodes[0], s = t.inst(2, 0, 3).nodes[0];
-  Object.assign(n.connect(4), { m: 2, w: false }); n.connect(5).w = false; q.connect(5).m = 2; q.connect(4); s.connect(3).m = 2; s.connect(2);
+  Object.assign((n.connect(4), n.conns[4]), { m: 2, w: false }); (n.connect(5), n.conns[5]).w = false; (q.connect(5), q.conns[5]).m = 2; q.connect(4); (s.connect(3), s.conns[3]).m = 2; s.connect(2);
   m.setSlot(0, "minecraft:dirt", 7); m.setSlot(4, DUST, 7); m.setSlot(5, "minecraft:gold_ingot", 2);
   Object.assign(m.fluids[1], { f: NS + "lubricant", a: 800 }); Object.assign(m.fluids[3], { f: W, a: 900 });
   await wait(130);

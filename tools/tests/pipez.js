@@ -86,7 +86,7 @@ test("energy through its pipes", async (t) => {
 
 test("a cauldron joins its liquids and those of this mod", async (t) => {
   const p = t.player(2, 0, 4); t.set(0, 0, 1, "minecraft:water"); for (const [x, z] of [[0, 0], [0, 2], [-1, 1]]) t.set(x, 0, z, "minecraft:glass"); pipe(t, 1, 0, 1, "fluid_pipe"); t.set(2, 0, 1, "minecraft:cauldron"); t.set(3, 0, 1, NS + "fluid_pipe"); const k = t.put(4, 0, 1, "bronze_tank"); await wait(3); arm(t, 1, 0, 1, "w", 2); arm(t, 1, 0, 1, "e", 1); scan(p);
-  const n = t.inst(3, 0, 1).nodes[0]; const c = n.connect(4); t.ok(c, "the pipe joins the cauldron"); c.m = 2; n.connect(5); t.inst(3, 0, 1).connectionsChanged();
+  const n = t.inst(3, 0, 1).nodes[0]; const c = (n.connect(4), n.conns[4]); t.ok(c, "the pipe joins the cauldron"); c.m = 2; n.connect(5); t.inst(3, 0, 1).connectionsChanged();
   t.ok(await until(() => k.amount === 1000, 200), `tank ${k.amount} ${k.res}`); t.eq(k.res, "minecraft:water", "water");
   // and back: lava
   const l = t.put(0, 0, 6, "bronze_tank"); l.put("minecraft:lava", 3000, false); t.set(1, 0, 6, NS + "fluid_pipe"); t.set(2, 0, 6, "minecraft:cauldron"); await wait(2); const q = t.inst(1, 0, 6).nodes[0]; q.connect(4).m = 2; q.connect(5); t.inst(1, 0, 6).connectionsChanged();

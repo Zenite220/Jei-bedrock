@@ -115,7 +115,7 @@ test("0 everything can be made step by step with the machines and voltages of th
 test("1 steam age: a boiler filled by bucket and lit with coal drives macerator, mixer, furnace and compressor through a pipe, to a bronze plate", async (t) => {
   const boiler = t.put(0, 0, 0, "bronze_boiler"), p = t.player(0, 0, -2), names = ["bronze_macerator", "bronze_mixer", "bronze_furnace", "bronze_compressor"];
   const ms = names.map((n, i) => t.put(1 + i, 0, 1, n)); for (let x = 1; x < 5; x++) t.set(x, 0, 0, "fluid_pipe");
-  await wait(3); t.inst(1, 0, 0).nodes[0].connect(4).m = 2; for (let x = 1; x < 5; x++) t.inst(x, 0, 0).nodes[0].connect(3);
+  await wait(3); (t.inst(1, 0, 0).nodes[0].connect(4), t.inst(1, 0, 0).nodes[0].conns[4]).m = 2; for (let x = 1; x < 5; x++) t.inst(x, 0, 0).nodes[0].connect(3);
   for (let k = 0; k < 3; k++) { p.setItem(stack("minecraft:water_bucket"), 0, true); await click(p, t, [0, 0, 0], "North"); }
   t.eq([boiler.fluids[0].f, boiler.fluids[0].a], [W, 3000], "three buckets of water");
   t.box(0, 0, 0).setItem(0, stack("minecraft:coal", 8));

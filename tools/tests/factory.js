@@ -10,8 +10,8 @@ test("coal, water and raw iron become iron plates through boiler, turbine, cable
   await wait(2);
   const steam = t.inst(1, 0, 1).nodes[0], water = t.inst(0, 1, 0).nodes[0];
   if (steam.net === water.net) { t.block(1, 1, 1).setType("minecraft:air"); t.block(1, 1, 0).setType("minecraft:air"); await wait(2); }
-  steam.connect(4).m = 2; steam.connect(5);
-  water.connect(3).m = 2; t.inst(0, 0, 0).nodes[0].connect(3);
+  steam.connect(4); steam.conns[4].m = 2; steam.connect(5); steam.conns[5].m = 0;
+  water.connect(3); water.conns[3].m = 2; t.inst(0, 0, 0).nodes[0].connect(3);
   t.box(0, 0, 1).setItem(0, stack("minecraft:coal", 64));
   for (let x = 3; x < 6; x++) t.set(x, 0, 1, "copper_cable");
   const chain = ["electric_macerator", "electric_furnace", "electric_compressor"].map((id, i) => t.put(3 + i, 0, 2, id));

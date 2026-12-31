@@ -11,7 +11,7 @@ import { seeThrough } from "./camouflage.js";
 import { pipeAt } from "../compat/pipez.js";
 import { cableOf, wiresWork, wireArms, touches } from "../compat/ae2.js";
 import { here } from "../compat/join.js";
-import { IN, OUT, queue, link, unlink, resolve } from "./network.js";
+import { IN, IN_OUT, OUT, queue, link, unlink, resolve } from "./network.js";
 
 const ORDER = new Map(Object.keys(PIPES).map((k, i) => [k, i]));
 /** An ME wire comes first: the cable that stands for it lies in the middle of the block. */
@@ -43,9 +43,13 @@ export class Node {
     const h = this.kind === "electricity" ? energyHandler(this.host, d) : this.kind === "fluid" ? fluidHandler(this.host, d) : itemHandler(this.host, d);
     return !!h && (this.kind !== "electricity" || h.can(this.tier));
   }
+  /** A fluid pipe at a machine takes and gives from the start; a tank is only filled until the wrench says otherwise, as before. */
+  atTank(d) { return !!fluidHandler(this.host, d)?.tank; }
+  /** What connects without a wrench: cables, and fluid pipes to machines. */
+  autoConnect(d) { if (this.kind === "electricity" || (this.kind === "fluid" && !this.atTank(d))) return this.connect(d); }
   connect(d) {
     if (this.conns[d] || !this.canConnect(d)) return undefined;
-    const c = this.kind === "electricity" ? {} : this.kind === "fluid" ? { m: IN, p: 0 } : { m: IN, w: true, ip: 0, ep: -10, f: [], u: null };
+    const c = this.kind === "electricity" ? {} : this.kind === "fluid" ? { m: this.atTank(d) ? IN : IN_OUT, p: 0 } : { m: IN, w: true, ip: 0, ep: -10, f: [], u: null };
     this.conns[d] = c;
     if (this.net) this.net.ends = null;
     return c;
@@ -61,7 +65,8 @@ export class Node {
   cycle(d) {
     const c = this.conns[d];
     if (!c) return;
-    if (this.kind !== "electricity" && c.m < OUT) c.m++;
+    const order = this.kind === "fluid" && !this.atTank(d) ? [IN_OUT, IN, OUT] : [IN, IN_OUT, OUT];
+    if (this.kind !== "electricity" && order.indexOf(c.m) < 2) c.m = order[order.indexOf(c.m) + 1];
     else this.disconnect(d);
   }
   save() {
@@ -160,7 +165,7 @@ export class PipeHost extends Inst {
       const b = this.blockAt(d);
       if (b && managedAt(b)) instAt(b);           // a pipe placed in the same tick may not have announced itself yet
       link(n, d, false);
-      if (n.kind === "electricity") n.connect(d);
+      n.autoConnect(d);
     }
   }
 

@@ -30,14 +30,18 @@ test("tanks connected both ways share evenly; machines are fed", async (t) => {
   const n1 = t.inst(1, 0, 1).nodes[0], n2 = t.inst(2, 0, 1).nodes[0];
   n1.connect(4).m = 1; n2.connect(5).m = 1;
   await wait(5);
-  const cap = 4000 + 16000 + 2000;
-  t.near(a.amount, (4000 * 4000) / cap, 2, "bronze tank share");
-  t.near(b.amount, (4000 * 16000) / cap, 2, "steel tank share");
-  t.eq(a.amount + b.amount + n1.net.amount, 4000, "sum");
-  t.ok(n1.connect(2), "macerator connects");
-  await wait(5);
-  t.eq(m.fluids[0].a, 2000, "macerator tank is full");
+  t.eq(m.fluids[0].a, 2000, "the macerator was joined by itself and is full");
   t.eq(a.amount + b.amount + n1.net.amount, 2000, "rest");
+  t.near(b.amount / a.amount, 4, 0.05, "the tanks share by their size");
+});
+
+test("fluid pipes join machines by themselves and carry from one to the next", async (t) => {
+  const from = t.put(0, 0, 1, "bronze_boiler"), to = t.put(3, 0, 1, "bronze_macerator");
+  const out = from.fluids[from.tanksWith(16)[0]]; out.f = ST; out.a = 1000;
+  line(t, "fluid_pipe", 1, 2, 1);
+  await wait(10);
+  t.eq(Object.keys(t.inst(1, 0, 1).nodes[0].conns).length + Object.keys(t.inst(2, 0, 1).nodes[0].conns).length, 2, "both ends joined");
+  t.ok(to.fluids[0].a > 0 && to.fluids[0].f === ST, "steam arrived " + to.fluids[0].a);
 });
 
 test("networks with different fluids do not join, blank ones do", async (t) => {

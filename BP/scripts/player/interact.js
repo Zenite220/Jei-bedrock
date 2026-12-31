@@ -422,6 +422,17 @@ export function registerEvents() {
     const name = names.get(player.id), inst = name && managedAt(block) ? instAt(block) : undefined;
     if (inst instanceof Tank || inst instanceof Barrel) { inst.name = name; inst.dirty = true; }
   });
+  // a machine put down beside pipes that are already there gets connected as if they had been put down after it
+  world.afterEvents.playerPlaceBlock.subscribe(({ block }) => system.run(() => {
+    if (!block.isValid || !managedAt(block) || !(instAt(block) instanceof Machine)) return;
+    for (let d = 0; d < 6; d++) {
+      const host = lookup(block.dimension.id, block.x + DX[d], block.y + DY[d], block.z + DZ[d]);
+      if (!(host instanceof PipeHost)) continue;
+      let changed = false;
+      for (const n of host.nodes) if (n.autoConnect(OPP[d])) changed = true;
+      if (changed) { host.updateConnections(); host.connectionsChanged(); }
+    }
+  }));
   world.afterEvents.playerBreakBlock.subscribe(touched);
   world.afterEvents.blockExplode.subscribe(touched);
   world.beforeEvents.explosion.subscribe((e) => {

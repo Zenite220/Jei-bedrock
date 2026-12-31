@@ -29,6 +29,10 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook, the recipe viewer, the search and the advancements have windows of their own in the look of the mod.
 
+## New in 1.29.0
+
+Fluid pipes did not move anything from one machine to another: they did not connect to machines without the wrench, and a new connection only put in. Now they connect to machines by themselves and take and give there; cables and fluid pipes also connect to a machine placed beside them later. This differs from the Java mod, on the wish of a player. Connections to tanks, and all item pipes, work as before. Pipes already in a world keep their settings.
+
 ## New in 1.28.0
 
 The + button moved items that were not in the inventory. In creative mode it created what was missing, which let resources be farmed for free; it now works there as in survival, and moves only what the player carries.

@@ -29,6 +29,10 @@ Row-by-row detail is in [CHECKLIST.md](CHECKLIST.md).
 
 **Interfaces:** 107 machine screens in JSON UI with the backgrounds, positions, gauges, buttons and tooltips of the Java mod. Machine details (output side, capacity limits, missing blocks), pipes, the forge hammer, tools, the guidebook, the recipe viewer, the search and the advancements have windows of their own in the look of the mod.
 
+## New in 1.28.0
+
+The + button moved items that were not in the inventory. In creative mode it created what was missing, which let resources be farmed for free; it now works there as in survival, and moves only what the player carries.
+
 ## New in 1.25.0
 
 A smaller download, 9.3 MB instead of 10.4, with the same files. The packager writes the pictures again without loss (checked pixel by pixel, also under transparent ones) and compresses the archive harder. Nothing turns grey, and blocks, items and entities keep their kind of colour.

@@ -26,7 +26,10 @@ async function use(item, settings, prepare, dy = 0) {
   r.invalidate();
   await wait(2);
   r.energy = 1000;
+  // Just after the server starts, it sometimes does not tick a chunk's blocks for a second. Count the router's own ticks.
+  const from = r.pulseCounter;
   await wait(25);
+  for (let i = 0; i < 100 && r.pulseCounter - from < 25; i++) await wait(1);
   const box = { location: { x: x - 2, y: Y - 1, z: z - 4 }, volume: { x: 5, y: 4, z: 4 } };
   const items = {};
   for (const e of D.getEntities({ type: "minecraft:item", ...box })) { const i = e.getComponent("minecraft:item").itemStack; items[i.typeId.slice(10)] = (items[i.typeId.slice(10)] ?? 0) + i.amount; }
@@ -35,7 +38,9 @@ async function use(item, settings, prepare, dy = 0) {
   return { held: held && `${held.typeId.slice(10)}x${held.amount}`, item: held, block: front.typeId.slice(10), state: (k) => front.permutation.getState(k), items, r, x, z, box, spent: 1000 - r.energy };
 }
 const ahead = (id, states) => (x, z) => set(x, z - 1, id, states);
-const mob = (type, more) => (x, z) => { const e = D.spawnEntity(`minecraft:${type}`, { x: x + 0.5, y: Y, z: z - 1.5 }); more?.(e); };
+// Animals that walk off before the router's turn would make a test fail for no fault of the router.
+const still = (e) => { e.addEffect("slowness", 2000, { amplifier: 255, showParticles: false }); return e; };
+const mob = (type, more) => (x, z) => { const e = still(D.spawnEntity(`minecraft:${type}`, { x: x + 0.5, y: Y, z: z - 1.5 })); more?.(e); };
 const entity = { action: "use_item_on_entity" };
 const near = (r, type) => D.getEntities({ type: `minecraft:${type}`, ...r.box });
 const enchanted = (id, e, level) => { const s = stack(id); s.getComponent("minecraft:enchantable").addEnchantment({ type: EnchantmentTypes.get(e), level }); return s; };
@@ -88,7 +93,7 @@ runTests([
     const tag = stack("name_tag"); tag.nameTag = "Bob";
     const named = await use(tag, entity, mob("pig"));
     t.eq("name tag", [named.held, near(named, "pig")[0].nameTag], [undefined, "Bob"]);
-    const pigs = await use(stack("carrot", 5), { ...entity, entityMode: "round_robin" }, (x, z) => { for (let i = 0; i < 2; i++) D.spawnEntity("minecraft:pig", { x: x + 0.5, y: Y, z: z - 1.5 }).triggerEvent("minecraft:ageable_grow_up"); });
+    const pigs = await use(stack("carrot", 5), { ...entity, entityMode: "round_robin" }, (x, z) => { for (let i = 0; i < 2; i++) still(D.spawnEntity("minecraft:pig", { x: x + 0.5, y: Y, z: z - 1.5 })).triggerEvent("minecraft:ageable_grow_up"); });
     await wait(21);
     t.eq("two pigs breed", [pigs.r.buffer.amount, near(pigs, "pig").filter((e) => e.hasComponent("minecraft:is_baby")).length], [3, 1]);
     const villager = await use(stack("bread", 5), entity, mob("villager_v2"));
@@ -99,8 +104,11 @@ runTests([
     const z = await use("iron_sword", hit, mob("zombie"));
     const [e] = near(z, "zombie");
     t.eq("iron sword: 6 less armour, one wear, 150 FE", [Math.round(20 - (e?.getComponent("minecraft:health").currentValue ?? 0)) >= 5, z.item.getComponent("minecraft:durability").damage, z.spent], [true, 1, 150]);
-    const strong = await use(enchanted("diamond_sword", "smite", 5), hit, mob("zombie"));
-    t.eq("Smite V: 19.5 less armour", near(strong, "zombie").filter((x) => x.getComponent("minecraft:health").currentValue > 1).length, 0);
+    // some zombies spawn with armour
+    const bare = (e) => { for (const part of ["head", "chest", "legs", "feet"]) e.runCommand(`replaceitem entity @s slot.armor.${part} 0 air`); };
+    const strong = await use(enchanted("diamond_sword", "smite", 5), hit, mob("zombie", bare));
+    const left = near(strong, "zombie").map((x) => x.getComponent("minecraft:health").currentValue);
+    t.eq(`Smite V: 19.5 less armour, left ${left}`, near(strong, "zombie").filter((x) => x.getComponent("minecraft:health").currentValue > 1).length, 0);
     const hand = await use(undefined, hit, mob("cow"));
     t.eq("bare hand: 1", near(hand, "cow")[0]?.getComponent("minecraft:health").currentValue, 9);
   }),
@@ -139,12 +147,13 @@ runTests([
   }),
   test("thrown by structure", async (t) => {
     const { Potions } = await import("@minecraft/server");
-    const cow = (x, z) => D.spawnEntity("minecraft:cow", { x: x + 0.5, y: Y, z: z - 2.5 });
+    const cow = (x, z) => still(D.spawnEntity("minecraft:cow", { x: x + 0.5, y: Y, z: z - 2.5 }));
     const seen = [];
     const watch = world.afterEvents.projectileHitBlock.subscribe(({ projectile }) => projectile.isValid && seen.push(projectile.typeId));
     const [splash, lingering, pearl] = await Promise.all([use(Potions.resolve("minecraft:strong_poison", "ThrownSplash"), {}, cow), use(Potions.resolve("minecraft:swiftness", "ThrownLingering"), {}), use(stack("ender_pearl", 3), {}, (x, z) => set(x, z - 4, "stone"))]);
     await wait(25);
     const effects = near(splash, "cow")[0]?.getEffect("poison");
+    t.ok(`the cow is there: ${near(splash, "cow").length}`, near(splash, "cow").length === 1);
     t.eq("splash potion", [splash.held, effects?.amplifier], [undefined, 1]);
     t.eq("lingering potion", [lingering.held, D.getEntities({ type: "minecraft:area_effect_cloud", location: { x: lingering.x, y: Y, z: lingering.z - 4 }, maxDistance: 5 }).length], [undefined, 1]);
     t.eq("ender pearl", [pearl.held, near(pearl, "ender_pearl").length], ["ender_pearlx2", 0]);
@@ -179,6 +188,6 @@ runTests([
     set(x, z, "brown_mushroom"); set(x + 1, z, "stone", undefined, Y + 1); for (let y = 4; y < 14; y++) set(x + 3, z, "stone", undefined, Y + y);
     t.eq("no room", [growMushroom(at(x, z)), at(x, z).typeId], [false, "minecraft:brown_mushroom"]);
     clear(x, z);
-    set(x, z, "warped_fungus"); t.ok("fungus", growFungus(at(x, z), "warped")); t.ok("wart blocks", count(x, z, /warped_wart_block$/) > 20); clear(x, z);
+    set(x, z, "warped_fungus"); t.ok("fungus", growFungus(at(x, z), "warped")); const wart = count(x, z, /warped_wart_block$/); t.ok(`wart blocks ${wart}`, wart > 20); clear(x, z);
   } },
 ], () => { D.runCommand("difficulty normal"); D.runCommand("gamerule domobloot false"); });

@@ -346,8 +346,8 @@ export class Router {
 
   /**
    * A Wither or the Ender Dragon broke the block. With a Blast Upgrade, Java does not let them (canEntityDestroy); here the
-   * block comes back at once. Loose items of several broken routers may have joined, so `kept` says what goes where, and only
-   * what really lies there goes back: nothing is made twice.
+   * block comes back at once. Everything goes back from `kept`, because the boss's own explosions may already have
+   * destroyed some of the loose items. What still lies there, perhaps joined with a neighbour's, is taken away: nothing is made twice.
    */
   putBack(block, permutation) {
     const kept = this.kept ?? [];
@@ -363,15 +363,15 @@ export class Router {
         d.changed = true;
         d.item = d.item.amount > some ? withAmount(d.item, d.item.amount - some) : undefined;
       }
-      return n;
     };
     block.setPermutation(permutation);
     this.block = block;
     const to = this.container;
     take(new ItemStack(ROUTER));
     kept.forEach((item, slot) => {
-      const n = item ? take(item) : 0;
-      if (n) to.setItem(slot, withAmount(item, n));
+      if (!item) return;
+      take(item);
+      to.setItem(slot, item);
     });
     for (const d of loose.filter((x) => x.changed)) {
       const at = d.entity.location;

@@ -19,7 +19,7 @@ from bp_recipes import PICKAXES, convert, variant  # noqa: E402
 
 NS = "modularrouters"
 FORMAT = "1.26.70"
-VERSION = [1, 3, 0]
+VERSION = [1, 3, 1]
 ENGINE = [1, 26, 70]
 ROUTER, EMITTER, CONFIGURED = f"{NS}:modular_router", f"{NS}:modular_router_emitter", f"{NS}:modular_router_configured"
 FACES = ["down", "up", "north", "south", "west", "east"]  # Java's Direction order, also Bedrock's

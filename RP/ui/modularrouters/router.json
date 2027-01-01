@@ -749,7 +749,19 @@
         "$checked_hover_control": "modularrouters_manual.glow",
         "$checked_locked_control": "modularrouters_manual.glow",
         "$checked_locked_hover_control": "modularrouters_manual.glow",
-        "layer": 2
+        "layer": 2,
+        "button_mappings": [
+         {
+          "from_button_id": "button.menu_select",
+          "to_button_id": "button.menu_ok",
+          "mapping_type": "pressed"
+         },
+         {
+          "from_button_id": "button.menu_ok",
+          "to_button_id": "button.menu_ok",
+          "mapping_type": "pressed"
+         }
+        ]
        }
       }
      ]
@@ -1107,7 +1119,19 @@
         "$checked_hover_control": "common.empty_panel",
         "$checked_locked_control": "common.empty_panel",
         "$checked_locked_hover_control": "common.empty_panel",
-        "layer": 10
+        "layer": 10,
+        "button_mappings": [
+         {
+          "from_button_id": "button.menu_select",
+          "to_button_id": "button.menu_ok",
+          "mapping_type": "pressed"
+         },
+         {
+          "from_button_id": "button.menu_ok",
+          "to_button_id": "button.menu_ok",
+          "mapping_type": "pressed"
+         }
+        ]
        }
       }
      ]

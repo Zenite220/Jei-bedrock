@@ -353,9 +353,14 @@ def picture(item, icons, ids):
             "property_bag": {"#item_id_aux": ids[item.split(":")[1]] * 65536}}
 
 
+# In a container's screen Mojang's beacon reacts to the press itself, with these mappings.
+PRESS = [{"from_button_id": f, "to_button_id": "button.menu_ok", "mapping_type": "pressed"} for f in ("button.menu_select", "button.menu_ok")]
+
+
 def help_ui(screen, size, touch_top=22):
     """The "?" tab outside a screen, and what it opens: a panel over the screen that closes with a click anywhere on it."""
     lines = len(manual_text.HELP[screen][0])
+    press = {"button_mappings": PRESS} if screen == "router" else {}
     body = []
     for i in range(lines):
         body += [{f"line_{i}": words(f"help.{screen}.{i}", color="#ffffff")}, {f"gap_{i}": gap(2)}]
@@ -363,7 +368,7 @@ def help_ui(screen, size, touch_top=22):
     tab = {"tab": {"type": "panel", **TL, "size": [22, 22], "offset": [size[0] + 1, touch_top], "layer": 12, "controls": [
         {"back": {"type": "image", "texture": f"{T}/frame", "size": ["100%", "100%"], "layer": 0}},
         {"icon": {"type": "image", "texture": f"{W}/help_on", "size": [16, 16], "layer": 1}},
-        {f"{group}_open@common.toggle": {**radio(group, 1, f"{NS}_manual.glow", f"{NS}_manual.glow"), "size": ["100%", "100%"], "layer": 2}}]}}
+        {f"{group}_open@common.toggle": {**radio(group, 1, f"{NS}_manual.glow", f"{NS}_manual.glow"), "size": ["100%", "100%"], "layer": 2, **press}}]}}
     panel = {"help": {"type": "panel", **TL, "size": ["100%", max(size[1], 72)], "layer": 45, "bindings": while_on(f"{group}_open"), "controls": [
         {"back": {"type": "image", "texture": f"{T}/help_panel", "size": ["100%", "100%"], "layer": 0}},
         {"icon": {"type": "image", **TL, "texture": f"{W}/help_on", "size": [16, 16], "offset": [5, 4], "layer": 2}},
@@ -372,7 +377,7 @@ def help_ui(screen, size, touch_top=22):
                         "offset": [-4, 4], "layer": 2}},
         {"body": {"type": "stack_panel", **TL, "orientation": "vertical", "size": ["100% - 14px", "100%c"], "offset": [7, 24], "layer": 1,
                   "controls": body}},
-        {f"{group}_close@common.toggle": {**radio(group, 0), "size": ["100%", "100%"], "layer": 10}}]}}
+        {f"{group}_close@common.toggle": {**radio(group, 0), "size": ["100%", "100%"], "layer": 10, **press}}]}}
     return [tab, panel]
 
 

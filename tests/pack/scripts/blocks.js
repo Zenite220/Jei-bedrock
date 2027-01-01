@@ -110,7 +110,10 @@ runTests([
     if (w.isValid) w.remove();
     await wait(3);
     t.ok(`it breaks routers without the upgrade: ${broken}`, broken > 5);
-    t.eq("those with it stand, with everything inside", blast.map((b) => (b.typeId.startsWith(MR) ? dump(inv(b)) : b.typeId)), before);
+    const after = blast.map((b) => (b.typeId.startsWith(MR) ? dump(inv(b)) : b.typeId));
+    t.eq("those with it stand, with everything inside", after.map((x, i) => [i, before[i], x]).filter(([, x, y]) => JSON.stringify(x) !== JSON.stringify(y)), []);
+    const loose = D.getEntities({ type: "minecraft:item" }).map((e) => e.getComponent("minecraft:item").itemStack.typeId).filter((id) => /void_module|_upgrade/.test(id));
+    t.eq("and nothing twice", loose, []);
     t.eq("mode kept", [...new Set(blast.map((b) => router(b).redstoneMode))], ["never"]);
   } },
 ]);

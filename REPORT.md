@@ -1,4 +1,4 @@
-# Report: Modular Routers Complete 1.3.0
+# Report: Modular Routers Complete 1.3.1
 
 Port of Modular Routers 13.2.7 (Minecraft Java 1.21.1) to Bedrock 1.26.70 and newer. File: `dist/modular_routers.mcaddon`.
 
@@ -59,6 +59,9 @@ On Bedrock Dedicated Server 1.26.71. Expected results come from Java's decompile
 
 In the last full run four checks failed at first. All four were faults of the tests (an expectation from the old version, one test
 clearing another's place, chickens that hop, a zombie's armour); corrected, they passed.
+
+Fixed in 1.3.1: a Wither could still destroy a router with a Blast Upgrade, or some of its contents, when its own explosion removed
+the loose items first (seen in 3 of 6 repeated tests). The contents now come back from the saved copy.
 
 New in 1.3.0: a "?" tab outside the router, module and filter screens that explains how to use them; a new manual with 57 pages that
 turns its pages without the server; Brazilian Portuguese for the whole add-on. A form now builds only the screens it shows, where before
